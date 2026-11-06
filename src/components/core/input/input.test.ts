@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, probe } from "../../../testing/probe.ts";
+import "../button/button.ts";
 import { SwellInput } from "./input.ts";
 
 const DANGER = "rgb(215, 55, 61)";
@@ -10,6 +11,16 @@ const TRANSPARENT = "rgba(0, 0, 0, 0)";
 const control = (el: Element) => el.querySelector("input") as HTMLInputElement;
 const part = (el: Element, name: string) =>
   el.querySelector(`.swell-input-${name}`) as HTMLElement;
+
+/** Waits one task: the button runs its form action after the click finishes dispatching. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+function form(html: string) {
+  const element = mount<HTMLFormElement>(`<form>${html}</form>`);
+  const submit = vi.fn((event: Event) => event.preventDefault());
+  element.addEventListener("submit", submit);
+  return submit;
+}
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -158,6 +169,44 @@ describe("swell-input", () => {
     document.body.append(el);
     customElements.define("swell-input-late", class extends SwellInput {});
     expect(control(el).disabled).toBe(true);
+  });
+
+  describe("Enter in the field", () => {
+    it("submits through the form's swell-button, with two fields", async () => {
+      const submit = form(
+        '<swell-input label="First"></swell-input><swell-input label="Last"></swell-input><swell-button>Pay</swell-button>',
+      );
+      await userEvent.type(page.getByLabelText("First"), "Ada{Enter}");
+      await settle();
+      expect(submit).toHaveBeenCalledTimes(1);
+    });
+
+    it("submits once with a single field", async () => {
+      const submit = form(
+        '<swell-input label="Code"></swell-input><swell-button>Apply</swell-button>',
+      );
+      await userEvent.type(page.getByLabelText("Code"), "A1{Enter}");
+      await settle();
+      expect(submit).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves a native submit button to the browser", async () => {
+      const submit = form(
+        '<swell-input label="A"></swell-input><swell-input label="B"></swell-input><button>Go</button>',
+      );
+      await userEvent.type(page.getByLabelText("A"), "x{Enter}");
+      await settle();
+      expect(submit).toHaveBeenCalledTimes(1);
+    });
+
+    it("doesn't submit when the form's submit button is disabled", async () => {
+      const submit = form(
+        '<swell-input label="A"></swell-input><swell-input label="B"></swell-input><swell-button disabled>Pay</swell-button>',
+      );
+      await userEvent.type(page.getByLabelText("A"), "x{Enter}");
+      await settle();
+      expect(submit).not.toHaveBeenCalled();
+    });
   });
 
   describe("appearance and size", () => {

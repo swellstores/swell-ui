@@ -5,6 +5,7 @@ import {
   type Description,
 } from "../../../runtime/description.ts";
 import { SwellFieldElement } from "../../../runtime/element.ts";
+import { submitImplicitly } from "../../../runtime/form.ts";
 import styles from "./input.css?inline";
 
 const TYPES = ["text", "email", "tel", "password", "number", "search", "url"];
@@ -144,6 +145,9 @@ export class SwellInput extends SwellFieldElement {
     this.#input = document.createElement("input");
     this.#input.className = "swell-input-control";
     this.#input.id = id;
+    this.#input.addEventListener("keydown", (event) =>
+      submitImplicitly(event, event.currentTarget as HTMLInputElement),
+    );
     this.#description = createDescription("swell-input", id);
     box.append(this.#label, this.#input);
     this.replaceChildren(box, this.#description.hint, this.#description.error);
