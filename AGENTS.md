@@ -14,15 +14,16 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 ## Project structure
 
 - A basic building block of any interface goes into the `core` module, `src/components/core/`. A specialized component goes into a module named after its subject, such as `src/components/payment/`.
-- Inside a module, a container the page is built from goes into `layout/<name>/`, and every other component into `elements/<name>/`. The folder is named after the tag without `swell-`.
+- Inside a module, each component gets a folder named after its tag without `swell-`: `src/components/core/button/`.
 
 ## Code style
 
 - Make each state an attribute (`disabled`, `invalid`, `loading`, …) and style it inside the component.
-- Style a text element from its own tokens (`--swell-caption-color-foreground`, `--swell-label-font-weight`), and text inside other elements from `font` (`--swell-font-size`).
-- Read each property from the component's own token (`--swell-button-color-background`, `--swell-block-padding`), and from a global token when the component has none (`--swell-focus-color`).
+- Style `<swell-text>` and the captions inside fields from the `text` tokens (`--swell-text-caption-font-size`), and other text inside a component from `font` (`--swell-font-size`).
+- Read each property from the component's own token (`--swell-button-color-background`, `--swell-status-padding`), and from a global token when the component has none (`--swell-focus-color`).
 - Give a property its own token when hosts change it for all instances, and an attribute when it varies per element.
-- Style each appearance and size through the custom state the base element sets: `:state(outline)`, `:state(small)`.
+- Write the values of the element without attributes; the build points each variant, size and type to its tokens.
+- Style each appearance through the custom state the base element sets: `:state(outline)`.
 - In a field component, start every selector with its tag (`swell-input input`). Style every other component in its shadow root, starting from `:host`.
 - Animate only with the `--swell-motion-*` tokens, so reduced motion turns every animation off.
 
@@ -32,11 +33,11 @@ Example:
 :host {
   display: inline-flex;
   align-items: center;
-  height: var(--swell-button-medium-height);
+  height: var(--swell-button-height);
   padding: 0 16px;
   border: 1px solid var(--swell-button-color-border);
   border-radius: var(--swell-button-border-radius);
-  font: 600 var(--swell-button-medium-font-size) / 1 var(--swell-font-family);
+  font: 600 var(--swell-button-font-size) / 1 var(--swell-font-family);
   background: var(--swell-button-color-background);
   color: var(--swell-button-color-foreground);
   transition: background-color var(--swell-motion-duration-fast) var(--swell-motion-easing);
@@ -45,11 +46,6 @@ Example:
 :host(:state(outline)) {
   background: transparent;
   color: var(--swell-button-color-accent);
-}
-
-:host(:state(small)) {
-  height: var(--swell-button-small-height);
-  font-size: var(--swell-button-small-font-size);
 }
 
 :host(:focus-visible) {
@@ -76,7 +72,7 @@ Example:
 
 ### Ask first
 
-- Adding, renaming or deprecating a token or a setting.
+- Adding, renaming or deprecating a token, a setting or an attribute value.
 - Adding a module, or moving a component between modules.
 - Adding a runtime dependency.
 - Changing the delivery or release setup.

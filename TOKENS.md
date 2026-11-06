@@ -1,33 +1,36 @@
 # Tokens
 
-Tokens are the design values of the components. The kit has a default for each token, and a host changes any of them through its configuration.
+Tokens are the design values of the components. The kit has a default for each token and looks finished with none configured; a host overrides the ones it needs through its configuration.
 
 ## Layers
 
-| Layer | What it holds | Groups |
-|---|---|---|
-| Global | values that several components share | `color`, `font`, `border`, `focus`, `motion`, `field`, `overlay` |
-| Elements | one component each | one group per element, for example `heading`, `button`, `status` |
-| Layout | the containers a page is built from | one group per layout component, for example `section` |
+| Layer | What it holds | Groups | In the configuration |
+|---|---|---|---|
+| Global | values that several components share | `color`, `font`, `border`, `focus`, `motion`, `control` | top level |
+| Components | one component each | one group per element, for example `button`, `status` | under `components` |
 
-- `color` is the global palette: `background`, `foreground`, `border`, `muted`, `accent`.
+- `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, and the quieter `secondary` palette.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easing of every transition.
-- `field` holds what every field component shares: inputs, selects, text areas, checkboxes, radios and switches.
-- `overlay` holds what everything above the page shares: menus, dropdowns, modals, tooltips.
-- A page is made of sections, a section of blocks, and a block of elements.
+- `control` holds what every control shares: the heights and font sizes of buttons and fields, their corner radius, and the boundary of fields. `control.field` holds what text fields share: the fill, the text, the appearance and the label.
 
-A global group and a component always have different names.
+A global group and a component always have different names. Global tokens are always defined on the page, so apps style their own markup with them; component tokens are read by their components.
 
-## Palettes
+## Palette
 
-Every group keeps its colors in its own `color` part: `color.accent`, `button.color.background`, `status.color.danger`.
+A palette names its colors by role:
 
-- A color that several components use belongs to the global palette. A color that one component uses belongs to that component's palette.
-- A component's colors default to the global palette, or to values that only this component has.
-- Palettes use the same names where they apply: `background` for the area, `foreground` for text and icons on it, `border`, and `accent` for the component's own color where it has no fill.
+| Role | What it colors |
+|---|---|
+| `background` | the area or the fill |
+| `foreground` | text and icons on it |
+| `border` | borders |
+| `accent` | the color where there is no fill: links, outlines, icons |
 
-`status` keeps a color for each of its types: `status.color.danger`, `status.color.success`, `status.color.warning`. Its `type` attribute picks the color with that name for the icon and the border.
+- Every group names its colors with these roles: `color.accent`, `button.color.background`, `status.color.accent`.
+- A color that several components use belongs to the global palette. A color that one component uses belongs to that component: `status.success.color.accent`.
+- The global palette has a `secondary` variant with the same roles, the quieter palette. A component's `secondary` variant takes its colors from it by default, and components without a variant take quiet areas from it: the background of status messages and the fill of filled fields are `{color.secondary.background}`.
+- `color.danger` colors errors: invalid fields, error messages and danger status messages.
 
 ## Attributes
 
@@ -35,69 +38,78 @@ Each attribute of an element answers one question:
 
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
-| `variant` | which values: colors and any other tokens | `primary`, `secondary`, the host's own | the values of each variant |
+| `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline` | the default, as a setting |
-| `size` | how large it is | `small`, `medium`, `large` | the size tokens, and the default as a setting |
-| `type` | what it means | `status`: `danger`, `success`, `warning` | — |
+| `size` | how large it is | `small`, `medium`, `large` | the size tokens |
+| `type` | what it is | `text`: `body`, `heading`, `subheading`, `caption`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
 
-An element without an attribute takes the default from the configuration.
+An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
 
 ### Variants
 
-Every component has two variants:
-
-- `primary` is the component without a `variant` attribute. Its values are the component's tokens.
-- `secondary` lists only what differs from `primary`. The kit sets it for `button` and `section`; for other components it equals `primary` until a host changes it.
-
-A host adds its own variants in its configuration. A variant changes only the element it is set on. Apps use `primary` and `secondary`.
+- `primary` is the element without a `variant` attribute. Its values are the group's tokens.
+- `secondary` holds the colors of the secondary variant and its `appearance` setting. A secondary value the host doesn't pass takes the kit's default for `secondary`, not the host's primary value.
+- A variant changes colors and the appearance setting, and only on the element it is set on.
+- The kit adds new variants; a host uses the ones the kit has.
 
 ### Appearance
 
-The component defines each appearance: which roles of its palette it uses for which part. For `button`:
+The component defines each appearance: which roles of its palette it uses for which part.
 
-| `appearance` | Background | Border | Text |
+| `button` | Background | Border | Text |
 |---|---|---|---|
 | `filled` | `background` | `border` | `foreground` |
 | `outline` | transparent | `border` | `accent` |
 | `plain` | transparent | — | `accent` |
 
-A host changes how an appearance looks through the palette of a variant: the `accent` of `button` in `primary` colors outline and plain primary buttons.
+| Text field | Background | Border |
+|---|---|---|
+| `outline` | transparent | `control.color.border`, all sides |
+| `filled` | `control.field.color.background` | `control.color.border`, bottom |
+| `underline` | transparent | `control.color.border`, bottom |
+
+A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon. An invalid field draws its border in `color.danger`.
+
+An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant.
 
 ### Size
 
-`size` picks the component's size tokens, such as `field.small.height` and `button.large.font.size`, from the element's variant. A button of each size follows the field of the same size, so a button next to a field has its height.
+`size` picks the size tokens: `control.small.height`, `button.large.font.size`. A button of each size takes the height and font size of the control of the same size, so a button next to a field has its height.
 
 ### Type
 
-`type` is what an element means. On `status`, it picks the color with the same name in `status.color` for the icon and the border, the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success` and `warning`.
+- On `text`, `type` picks the fonts. `heading` and `subheading` also give the element the heading role, with level 2 and 3; the `level` attribute changes the level and nothing else.
+- On `status`, `type` picks the color with the same name for the icon and the border, the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success`, `warning` and a status without a type.
 
 ## Themes
 
-The token files hold the values of the light theme. A token whose dark value differs has it in the dark file next to it. A secondary file holds references only, so the secondary variant follows the theme.
+The token files hold the values of the light theme. A token whose dark value differs has it in the dark file next to it. A theme switch changes only `color-scheme`.
 
 ## Names
 
 A token's name is its path from the general to the specific, and the last part is the property:
 
 ```
-<group>[.<part>].<property>
+<group>[.<attribute value>][.<part>].<property>
 ```
 
-- **group**: a global group or a component: `color`, `font`, `button`, `section`;
-- **part**: `color`, `border`, `font`, and a size: `small`, `medium`, `large`;
-- **property**: `radius`, `height`, `family`, `size`, `weight`, `tracking`, `padding`, `shadow`, and, in a `color` part, the name of the color: `background`, `foreground`, `border`, `danger`.
+- **group**: a global group or a component: `color`, `control`, `button`;
+- **attribute value**: a value of `variant`, `size` or `type` other than the default: `secondary`, `small`, `heading`;
+- **part**: `color`, `border`, `font`, `field` (in `control`), `label` (in `control.field`);
+- **property**: `radius`, `height`, `family`, `size`, `weight`, `tracking`, `padding`, `position`, and, in a `color` part, a role.
 
-Examples: `border.radius`, `heading.font.size`, `button.small.height`, `button.color.background`, `status.color.danger`.
+Examples: `border.radius`, `control.small.height`, `button.secondary.color.background`, `text.heading.font.size`, `control.field.label.position`.
 
-In CSS, each token is available as `--swell-` followed by its path, with dots replaced by hyphens: `--swell-button-color-background`.
+Within a group, each attribute value is a word of its own, different from the other attributes' values, the parts and the properties.
+
+In CSS, each token is available as `--swell-` followed by its name, with dots replaced by hyphens: `--swell-button-secondary-color-background`.
 
 | Token type | CSS value |
 |---|---|
-| `color` | `light-dark()` of the light and dark `hex` values, with `alpha` when present |
+| `color` | `light-dark()` of the light and dark `hex` values, with `alpha` when present; a derived color is a `color-mix()` |
 | `dimension` | a pixel length |
 | `fontFamily` | a font family list |
 | `fontWeight` | a number |
-| `shadow` | a `box-shadow` list |
 | `number` with the unit `em` (see [Extensions](#extensions)) | an `em` length; used by `tracking` |
 | `duration` | a time in `ms` |
 | `cubicBezier` | a `cubic-bezier()` function |
@@ -106,16 +118,17 @@ In CSS, each token is available as `--swell-` followed by its path, with dots re
 
 A default written as `{name}` is a reference: the token takes the value of the token `name` until the host passes its own value.
 
-A token references the global token that does the same job:
-
-- a component token references a global token: `button.border.radius` → `border.radius`, `button.color.accent` → `color.accent`, `button.medium.height` → `field.medium.height`;
-- a global token references another global token: `field.color.border` → `color.border`, `focus.color` → `color.accent`;
-- a layout component references the one around it: `block.color.background` → `section.color.background`.
+- A component token references a global token or a token of its own group: `button.height` → `control.height`, `button.color.background` → `button.color.accent`.
+- A global token references another global token: `focus.color` → `color.accent`, `color.secondary.border` → `color.border`.
+- A component token under an attribute value references the palette or another global token, so it keeps its value when the host changes the group's own token: `button.secondary.color.background` → `color.secondary.background`.
 
 Concrete defaults belong to:
 
-- global values that no other token expresses: `color.accent`, `font.size`, `field.medium.height`, `overlay.shadow`;
-- values that only one component has: `heading.font.size`, `caption.color.foreground`, `status.color.danger`, `section.padding`.
+- the base values, the ones most sites change: `color.background`, `color.foreground`, `color.accent`, `color.danger`, `font.family`, `font.size`, `border.radius`, `control.height`;
+- other global values that no token expresses: `focus.width`, `motion.easing`;
+- values that only one component has: `text.heading.font.size`, `status.padding`, `status.success.color.accent`.
+
+A derived color defaults to a share of `color.foreground` mixed into `color.background`, so it follows the background and the text in both themes: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `control.color.border`.
 
 ## Contract files
 
@@ -123,14 +136,16 @@ The contract is written in the [W3C Design Tokens format 2025.10](https://www.de
 
 | File | Contents |
 |---|---|
-| `tokens/<group>.json` | one global group: primary variant, light theme |
+| `tokens/<group>.json` | one global group, light theme |
 | `tokens/<group>.dark.json` | the dark values of that group |
-| `src/components/<module>/<kind>/<name>/tokens.json` | one component: primary variant, light theme |
-| `src/components/<module>/<kind>/<name>/tokens.dark.json` | the dark values of that component |
-| `src/components/<module>/<kind>/<name>/tokens.secondary.json` | the secondary variant of that component, as references |
-| `resolver.json` | at the repository root; combines the global groups, elements and layout, then the `theme` modifier (`light`, `dark`), then the `variant` modifier (`primary`, `secondary`) |
+| `src/components/<module>/<name>/tokens.json` | one component, light theme |
+| `src/components/<module>/<name>/tokens.dark.json` | the dark values of that component |
+| `resolver.json` | at the repository root; combines the global groups and the components, then the `theme` modifier (`light`, `dark`) |
 
-Each file holds exactly one group, named after the file or the component folder. A dark or secondary file changes tokens that exist in the base file. `resolver.json` lists every token file by path.
+- Each file holds exactly one group, named after the file or the component folder.
+- Attribute values and the palette's `secondary` are subgroups in the file of their group.
+- A dark file changes tokens that exist in the base file.
+- `resolver.json` lists every token file by path.
 
 ## Extensions
 
@@ -138,62 +153,71 @@ Swell UI keeps its own data in `$extensions` under the key `is.swell.ui`, built 
 
 | Key | On | Holds |
 |---|---|---|
-| `settings` | a group | the group's settings, each with its `description`, its allowed `values` and its `default`; in a secondary file, a new `default` |
-| `contrast` | a color token | the name of the color token that must contrast with it, such as the text on a background: `button.color.background` names `button.color.foreground` |
+| `attributes` | a group | the values of each attribute that have a subgroup: `{ "variant": ["secondary"], "size": ["small", "large"] }` |
+| `settings` | a group or a subgroup | its settings, each with its `description`, its allowed `values` and its `default` |
+| `contrast` | a color token | the tokens it must contrast with, each with the minimum `ratio`: `[{ "token": "color.background", "ratio": 4.5 }]`; 4.5 for text, 3 for focus outlines, control boundaries and icons |
+| `mix` | a derived color token | `{ "of": "color.foreground", "amount": 0.11, "into": "color.background" }`: the default mixes that share of `of` into `into`; `$value` and the dark value hold the result |
 | `unit` | a `number` token | the CSS unit: `em` for `tracking` |
 
 ## Settings
 
-Settings hold the choices of a component that are not values:
+Settings hold the choices of a component that no value expresses:
 
-- `appearance` on `button`, `field` and `status`, and `size` on `button` and `field`: the default of the attribute with the same name;
-- `label` on `field`: where the label of an input or select sits, `above` or `floating`.
-
-A variant can change the default of a setting: the secondary variant draws buttons as `outline`.
+| Setting | Values | Default |
+|---|---|---|
+| `button.appearance` | `filled`, `outline`, `plain` | `filled` |
+| `button.secondary.appearance` | `filled`, `outline`, `plain` | `outline` |
+| `status.appearance` | `filled`, `outline`, `plain` | `filled` |
+| `control.field.appearance` | `outline`, `filled`, `underline` | `outline` |
+| `control.field.label.position` | `above`, `floating` | `above` |
 
 ## Configuration
 
-A host configures the kit from JavaScript:
+A host configures the kit from JavaScript, before the components render:
 
 ```js
 SwellUI.configure({
-  primary: {
-    color: {
-      light: { accent: "#0a7c4a", background: "#ffffff" },
-      dark: { accent: "#5b8cff", background: "#14171d" },
+  color: {
+    background: { light: "#ffffff", dark: "#14171d" },
+    foreground: { light: "#0e1117", dark: "#e8eaef" },
+    accent: { light: "#0a7c4a", dark: "#3ecf8e" },
+  },
+  font: { family: "Inter", size: "15px" },
+  control: {
+    height: "40px",
+    field: { appearance: "filled", label: { position: "floating" } },
+  },
+  components: {
+    button: {
+      border: { radius: "12px" },
+      variant: { secondary: { appearance: "filled" } },
     },
-    font: { family: "Inter" },
-    field: { appearance: "filled", size: "small" },
-    button: { border: { radius: "999px" } },
-  },
-  secondary: {
-    button: { color: { light: { background: "transparent" } } },
-  },
-  express: {
-    button: { color: { light: { background: "#000000", foreground: "#ffffff" } } },
+    text: { type: { heading: { font: { size: "22px", weight: 700 } } } },
   },
 });
 
-SwellUI.setTheme("dark");
+SwellUI.setTheme("auto");
 ```
 
-- **The top-level keys are variants:** `primary`, `secondary` and the host's own, such as `express`. A host variant lists what differs from `primary`, or from `secondary` when it has `extends: "secondary"`.
-- **Inside a variant, keys follow the token names:** `button.border.radius` is `button: { border: { radius } }`. Settings sit next to the tokens of their group: `field: { appearance }`.
-- **Inside a `color` part, the first key is the theme:** `light` or `dark`. A color that `dark` leaves out takes the kit's dark default.
-- **`configure` replaces the whole configuration** on each call.
-- **`setTheme` chooses `light`, `dark` or `auto`;** `auto` follows the system setting and is the default. With `auto`, the kit uses dark colors when the configuration gives `dark` colors or no colors at all.
-- **`getConfig()` returns the configuration and the theme,** which the host passes to app frames.
-- **The host passes both colors of every `contrast` pair,** and the TypeScript type of the configuration requires both.
+- **The keys follow the token names.** `button.border.radius` is `components: { button: { border: { radius } } }`. Settings sit at their names: `control: { field: { appearance } }`.
+- **Service keys group the configuration and are not part of any name.** Global groups sit at the top level and components under `components`; inside a group, attribute values sit under `variant`, `size` and `type`: `color: { variant: { secondary: { … } } }` sets `color.secondary.*`, `control: { size: { small: { height } } }` sets `control.small.height`.
+- **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
 - **Font families are names.** The host loads the font files.
+- **`configure` replaces the whole configuration** on each call; a token the host leaves out takes its default.
+- **Unknown keys and invalid setting values are reported in the console and skipped.** The TypeScript type of the configuration is generated from the token files.
+- **`setTheme` chooses `light`, `dark` or `auto`.** `light` is the default; `auto` follows the system setting.
+- **`getConfig()` returns the configuration and the theme,** which the host passes to app frames.
 
 ## Adding a token
 
-**A global token** is added for a value that several components share. It goes into the file of its group, and a new group gets its own file in `tokens/`. Its default is a concrete value or a reference to another global token.
+**A global token** is added for a value that several components share. It goes into the file of its group, and a new group gets its own file in `tokens/`. Its default is a concrete value, a reference to another global token, or a mix.
 
-**A component token** goes into the component's `tokens.json`. Its default is a reference to a global token, or a value that only this component has.
+**A component token** goes into the component's `tokens.json`. Its default is a reference to a global token or to a token of its group, or a value that only this component has.
 
-**A dark value** goes into the dark file next to the token. **A secondary value** goes into `tokens.secondary.json`, as a reference.
+**A dark value** goes into the dark file next to the token.
+
+**An attribute value**, such as a new variant, is a subgroup of the component listed in its `attributes`. A variant holds colors and its `appearance` setting, and its defaults reference the palette.
 
 **A setting** is added when hosts need to choose how components are built. It lists its allowed values and its default.
 
-A new token or setting has a default that leaves the look of every host unchanged. A token or setting is marked with `$deprecated` before a major release renames or removes it. ARCHITECTURE.md → Versioning has the release rules.
+A new token, setting or attribute value has a default that leaves the look of every host unchanged. A token or setting is marked with `$deprecated` before a major release renames or removes it. ARCHITECTURE.md → Versioning has the release rules.

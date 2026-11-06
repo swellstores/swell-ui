@@ -11,7 +11,7 @@ Swell UI is one set of UI components for every Swell surface:
 - app components inside the checkout and the dashboard;
 - merchants' custom storefronts.
 
-A host loads the kit from a CDN, configures it from JavaScript, and uses the components as HTML elements. Every value that can differ between hosts comes from a token. That is how one component looks native in every host.
+A host loads the kit from a CDN, configures it from JavaScript, and uses the components as HTML elements. The host owns the page and its layout; the kit provides the controls, text and status messages inside it. Every value that can differ between hosts comes from a token, and every token has a default, so the kit looks finished with no configuration and one component looks native in every host.
 
 ## Code Map
 
@@ -19,18 +19,19 @@ A host loads the kit from a CDN, configures it from JavaScript, and uses the com
 
 The global groups of the token contract, in the W3C Design Tokens format (2025.10), with their dark values in `<group>.dark.json`. TOKENS.md describes the token contract and every token file, including the components' token files and `resolver.json` at the repository root.
 
-**Architecture Invariant:** the token files (`tokens/*.json` and each component's `tokens*.json`) are the only place that defines token names, meanings and defaults. The components' CSS fallback chains, the TypeScript type of the configuration and the editor's controls are generated from them.
+**Architecture Invariant:** the token files (`tokens/*.json` and each component's `tokens*.json`) are the only place that defines token names, meanings and defaults. The global defaults stylesheet, the components' CSS fallback chains, the TypeScript type of the configuration and the editor's controls are generated from them.
 
 ### `src/runtime/`
 
 Shared by every module. It ships in `ui.js`, and every other module uses it.
 
-- `configure` writes the host's configuration as `--swell-*` CSS variables: the primary values on the page root, and each other variant as values of the elements that carry it.
+- Adopts the global defaults into the document: the default of every global token on the page root.
+- `configure` writes the host's values as `--swell-*` CSS variables on the page root, after the defaults.
 - `setTheme` switches between light, dark and the system setting.
-- Provides the base element class for both kinds of components, and attaches each component's stylesheet: to the document for field components, to the shadow root for the others.
+- Provides the base element class for both kinds of components, and attaches each component's stylesheet: to the shadow root of a shadow DOM component, and to the root that holds a field component, the document or a shadow root.
 - Loads on-demand modules.
 
-**Architecture Invariant:** references between tokens are compiled into the components' CSS as chains of fallback values, such as `var(--swell-button-color-background, var(--swell-color-accent, …))`. The runtime writes the values it is given and resolves no references.
+**Architecture Invariant:** references between tokens are compiled into the components' CSS as chains of fallback values that end at a global variable, such as `var(--swell-button-color-background, var(--swell-button-color-accent, var(--swell-color-accent)))`. The runtime writes the defaults and the values it is given, on the page root only, and resolves no references.
 
 **Architecture Invariant:** a color is written as `light-dark(light, dark)`, so switching the theme changes only `color-scheme`.
 
@@ -45,9 +46,9 @@ Each folder in `src/components/` is a module, and each module becomes one file o
 
 **Architecture Invariant:** `core` imports nothing from other modules. Other modules may import `core`.
 
-### `src/components/<module>/layout/<name>/` and `src/components/<module>/elements/<name>/`
+### `src/components/<module>/<name>/`
 
-One folder per component: the element, its styles, its story and its token files. `layout` holds the containers a page is built from, such as `<swell-section>`; `elements` holds every other component, such as `<swell-button>`.
+One folder per component, named after its tag without `swell-`: the element, its styles, its story, its tests and its token files.
 
 **Architecture Invariant:** every component is a custom element named `swell-<name>`.
 
@@ -60,9 +61,9 @@ One folder per component: the element, its styles, its story and its token files
 
 **Architecture Invariant:** every value that can differ between hosts comes from a `--swell-*` variable. Values that are the same on every host are constants of the component.
 
-**Architecture Invariant:** the `variant`, `appearance` and `size` attributes change only the element they are set on. A component's CSS describes the primary look through its own tokens; the runtime supplies the values of every other variant.
+**Architecture Invariant:** the `variant`, `appearance`, `size` and `type` attributes change only the element they are set on; an element of the same kind inside it keeps its own values. A component's CSS reads the values of the element without attributes, and the build adds, for each attribute value its group lists, the rule that points the element to that value's tokens.
 
-**Architecture Invariant:** the base element reads each attribute, or the configured default when the element has none, and exposes it as a custom state, such as `:state(outline)` or `:state(small)`. A component's CSS styles appearances and sizes through these states.
+**Architecture Invariant:** the base element reads the `appearance` attribute, or the appearance setting of the element's variant when it has none, and exposes it as a custom state, such as `:state(outline)`; a field component exposes its label position the same way, as `:state(floating)`. A component's CSS styles appearances through these states.
 
 ### `custom-elements.json`
 
@@ -78,12 +79,12 @@ The stories of every component. The visual check runs on them.
 
 The host passes:
 
-- its configuration, through `configure`: values of any tokens and settings for each variant, with colors for each theme;
+- its configuration, through `configure`: values of any tokens and settings, with colors for each theme;
 - the theme, through `setTheme`;
 - font files: the host loads them, and the configuration carries the family names;
-- the variant, appearance and size of a single element, as its attributes, and the type of a status message, as its `type` attribute.
+- the variant, appearance, size and type of a single element, as its attributes.
 
-**Architecture Invariant:** hosts change how components look only through tokens and attributes. When a host needs a difference, the kit gains a token, a setting or an attribute.
+**Architecture Invariant:** hosts change how components look only through tokens and attributes. When a host needs a difference, the kit gains a token, a setting, an attribute or an attribute value.
 
 ### Host → app frames
 
@@ -98,17 +99,18 @@ The frame runtime loads that same version in the app frame and calls `configure`
 
 The checkout editor builds its controls from the token files:
 
-- each global group becomes a section of the general settings, such as Colors and Fields;
-- each element and layout component becomes its own section, such as Buttons and Sections, with its variants and settings inside;
-- every color has a light and a dark value.
+- each global group becomes a section of the general settings, such as Colors and Controls;
+- each component becomes its own section, such as Buttons, with its variants, types, sizes and settings inside;
+- every color has a light and a dark value;
+- a derived color follows its base values until the merchant sets it.
 
-The editor stores concrete values. Palettes derived from a merchant's brand color are computed in the editor; the kit receives the result.
+The editor stores concrete values.
 
 ## Cross-Cutting Concerns
 
 ### Theming
 
-Every component works in both themes. The host chooses `light`, `dark` or `auto`, which follows the system setting.
+Every component works in both themes. The host chooses `light`, the default, `dark` or `auto`, which follows the system setting.
 
 ### Accessibility
 
@@ -116,7 +118,7 @@ Every component meets WCAG 2.2 at level AA:
 
 - Everything works from the keyboard: Tab moves between components, Enter and Space activate them, Escape closes what is above the page.
 - Focus is always visible and the same on every component: the `focus` tokens, with a contrast of at least 3:1 against the background.
-- Screen readers get roles and states: `aria-invalid`, `aria-describedby` for hints and errors, `alert` and `status` for status messages.
+- Screen readers get roles and states: `aria-invalid`, `aria-describedby` for hints and errors, `alert` and `status` for status messages, `heading` for headings.
 - Text has a contrast of at least 4.5:1, interface parts at least 3:1. Tests check every `contrast` pair of the defaults; the checkout editor checks the merchant's values.
 - Every target is at least 24×24px.
 - In forced colors mode, components use the system colors.
@@ -132,7 +134,7 @@ Versions follow SemVer.
 | Release | What it contains |
 |---|---|
 | patch | fixes |
-| minor | new components, attributes, tokens and settings, each with a default |
+| minor | new components, attributes, attribute values, tokens and settings, each with a default |
 | major | renames and removals |
 
 Within a major version, existing tags, attributes, events and tokens keep their names and meaning.

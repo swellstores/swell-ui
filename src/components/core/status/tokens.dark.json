@@ -1,0 +1,29 @@
+{
+  "status": {
+    "$description": "Dark theme values of status.",
+    "success": {
+      "color": {
+        "accent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.2431, 0.8118, 0.5569],
+            "hex": "#3ecf8e"
+          }
+        }
+      }
+    },
+    "warning": {
+      "color": {
+        "accent": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.9412, 0.6667, 0.2353],
+            "hex": "#f0aa3c"
+          }
+        }
+      }
+    }
+  }
+}

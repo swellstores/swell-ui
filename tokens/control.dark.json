@@ -1,0 +1,15 @@
+{
+  "control": {
+    "$description": "Dark theme values of control.",
+    "color": {
+      "border": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4784, 0.4863, 0.5098],
+          "hex": "#7a7c82"
+        }
+      }
+    }
+  }
+}
