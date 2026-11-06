@@ -1,0 +1,102 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { mount, probe } from "../../../testing/probe.ts";
+import { SwellCheckbox } from "./checkbox.ts";
+
+const ACCENT = "rgb(58, 102, 245)";
+
+const control = (el: Element) => el.querySelector("input") as HTMLInputElement;
+const box = (el: Element) =>
+  el.querySelector(".swell-checkbox-box") as HTMLElement;
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+describe("swell-checkbox", () => {
+  it("is a checkbox named by its label, toggled by Space and by its label", async () => {
+    const el = mount('<swell-checkbox label="Subscribe"></swell-checkbox>');
+    const checkbox = page.getByRole("checkbox", { name: "Subscribe" });
+    const change = vi.fn();
+    el.addEventListener("change", change);
+    control(el).focus();
+    await userEvent.keyboard(" ");
+    expect(control(el).checked).toBe(true);
+    await userEvent.click(page.getByText("Subscribe"));
+    expect(control(el).checked).toBe(false);
+    expect(change).toHaveBeenCalledTimes(2);
+    await expect.element(checkbox).toBeInTheDocument();
+  });
+
+  it("keeps a checked state set before it was connected", () => {
+    const el = document.createElement("swell-checkbox");
+    el.checked = true;
+    document.body.append(el);
+    expect(control(el).checked).toBe(true);
+    el.checked = false;
+    expect(control(el).checked).toBe(false);
+  });
+
+  it("keeps a checked state set before it was defined", () => {
+    const el = document.createElement("swell-checkbox-later") as SwellCheckbox;
+    el.checked = true;
+    document.body.append(el);
+    customElements.define(
+      "swell-checkbox-later",
+      class extends SwellCheckbox {},
+    );
+    expect(control(el).checked).toBe(true);
+  });
+
+  it("takes part in its form", () => {
+    const form = mount<HTMLFormElement>(
+      '<form><swell-checkbox label="News" name="news" checked></swell-checkbox></form>',
+    );
+    const el = form.querySelector("swell-checkbox") as SwellCheckbox;
+    expect(new FormData(form).get("news")).toBe("on");
+    el.checked = false;
+    expect(new FormData(form).has("news")).toBe(false);
+    form.reset();
+    expect(el.checked).toBe(true);
+  });
+
+  it("shows the error and marks the checkbox while invalid", async () => {
+    mount(
+      '<swell-checkbox label="Accept the terms" error="Accept the terms to continue" invalid required></swell-checkbox>',
+    );
+    const checkbox = page.getByRole("checkbox", { name: "Accept the terms" });
+    await expect.element(checkbox).toHaveAttribute("aria-invalid", "true");
+    await expect
+      .element(checkbox)
+      .toHaveAccessibleDescription("Accept the terms to continue");
+  });
+
+  it("leaves the tab order when disabled", async () => {
+    const before = mount('<input aria-label="Before">');
+    mount('<swell-checkbox label="News" disabled></swell-checkbox>');
+    const after = mount('<input aria-label="After">');
+    before.focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(after);
+  });
+
+  it("draws its box from the control and the accent", () => {
+    const el = mount<SwellCheckbox>(
+      '<swell-checkbox label="News"></swell-checkbox>',
+    );
+    expect(getComputedStyle(box(el)).borderTopColor).toBe(
+      probe("var(--swell-control-color-border)", "border-top-color"),
+    );
+    expect(getComputedStyle(box(el)).borderTopLeftRadius).toBe("4px");
+    el.checked = true;
+    for (const animation of box(el).getAnimations()) animation.finish();
+    expect(getComputedStyle(box(el)).backgroundColor).toBe(ACCENT);
+  });
+
+  it("gives the native control a 24px target", () => {
+    const rect = control(
+      mount('<swell-checkbox label="News"></swell-checkbox>'),
+    ).getBoundingClientRect();
+    expect([rect.width, rect.height]).toEqual([24, 24]);
+  });
+});

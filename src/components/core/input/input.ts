@@ -1,4 +1,9 @@
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
+import {
+  createDescription,
+  describe,
+  type Description,
+} from "../../../runtime/description.ts";
 import { SwellFieldElement } from "../../../runtime/element.ts";
 import styles from "./input.css?inline";
 
@@ -57,8 +62,7 @@ export class SwellInput extends SwellFieldElement {
 
   #input: HTMLInputElement | undefined;
   #label: HTMLLabelElement | undefined;
-  #hint: HTMLElement | undefined;
-  #error: HTMLElement | undefined;
+  #description: Description | undefined;
   #pending: string | undefined;
 
   /** The current value of the field. */
@@ -92,14 +96,9 @@ export class SwellInput extends SwellFieldElement {
     this.#input = document.createElement("input");
     this.#input.className = "swell-input-control";
     this.#input.id = id;
-    this.#hint = document.createElement("div");
-    this.#hint.className = "swell-input-hint";
-    this.#hint.id = `${id}-hint`;
-    this.#error = document.createElement("div");
-    this.#error.className = "swell-input-error";
-    this.#error.id = `${id}-error`;
+    this.#description = createDescription("swell-input", id);
     box.append(this.#label, this.#input);
-    this.replaceChildren(box, this.#hint, this.#error);
+    this.replaceChildren(box, this.#description.hint, this.#description.error);
     for (const name of [...OWN, ...PASSED, ...FLAGS]) this.#sync(name);
     if (this.#pending !== undefined) {
       this.#input.value = this.#pending;
@@ -125,25 +124,7 @@ export class SwellInput extends SwellFieldElement {
     else if (name === "label") {
       (this.#label as HTMLLabelElement).textContent = value ?? "";
       (this.#label as HTMLLabelElement).hidden = !value;
-    } else this.#describe();
-  }
-
-  #describe() {
-    const input = this.#input as HTMLInputElement;
-    const hint = this.#hint as HTMLElement;
-    const error = this.#error as HTMLElement;
-    const invalid = this.hasAttribute("invalid");
-    hint.textContent = this.getAttribute("hint") ?? "";
-    hint.hidden = !hint.textContent;
-    error.textContent = this.getAttribute("error") ?? "";
-    error.hidden = !invalid || !error.textContent;
-    if (invalid) input.setAttribute("aria-invalid", "true");
-    else input.removeAttribute("aria-invalid");
-    const described = [hint.hidden ? "" : hint.id, error.hidden ? "" : error.id]
-      .filter(Boolean)
-      .join(" ");
-    if (described) input.setAttribute("aria-describedby", described);
-    else input.removeAttribute("aria-describedby");
+    } else describe(this, input, this.#description as Description);
   }
 }
 
