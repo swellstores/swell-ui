@@ -25,6 +25,14 @@ export default defineConfig(
       },
     },
   },
+  {
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_" },
+      ],
+    },
+  },
   wc.configs["flat/recommended"],
   storybook.configs["flat/recommended"],
   { files: ["**/*.js"], extends: [tseslint.configs.disableTypeChecked] },

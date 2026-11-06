@@ -13,7 +13,9 @@
     "lint": "eslint . && stylelint \"src/**/*.css\" --allow-empty-input && prettier --check .",
     "format": "prettier --write . && eslint --fix . && stylelint \"src/**/*.css\" --fix --allow-empty-input",
     "test": "vitest run",
-    "tokens": "node scripts/tokens/cli.ts"
+    "tokens": "node scripts/tokens/cli.ts",
+    "build": "vite build",
+    "analyze": "cem analyze --config custom-elements-manifest.config.js"
   },
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "0.11.0",
@@ -39,5 +41,6 @@
     "typescript-eslint": "8.72.1",
     "vite": "8.3.6",
     "vitest": "5.1.0"
-  }
+  },
+  "customElements": "custom-elements.json"
 }

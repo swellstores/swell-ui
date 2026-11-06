@@ -1,0 +1,139 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { configure, setTheme } from "./config.ts";
+import { defineElement } from "./define.ts";
+import { SwellFieldElement, SwellShadowElement } from "./element.ts";
+
+class TestShadow extends SwellShadowElement {
+  static override group = "button";
+  static override appearance = "button";
+  static override styles = `
+    :host { --_swell-button-color-accent: var(--swell-button-color-accent, var(--swell-color-accent)); color: var(--_swell-button-color-accent); }
+    :host([variant="secondary"]) { --_swell-button-color-accent: var(--swell-button-secondary-color-accent, var(--swell-color-secondary-accent)); }
+  `;
+}
+
+class TestField extends SwellFieldElement {
+  static override appearance = "control.field";
+  static override styles =
+    "swell-test-field input { color: var(--swell-color-accent); }";
+  protected override render() {
+    this.replaceChildren(document.createElement("input"));
+  }
+}
+
+defineElement("swell-test-shadow", TestShadow);
+defineElement("swell-test-field", TestField);
+
+const ACCENT = "rgb(58, 102, 245)";
+const FOREGROUND = "rgb(14, 17, 23)";
+
+function mount<T extends HTMLElement>(html: string): T {
+  const host = document.createElement("div");
+  host.innerHTML = html;
+  document.body.append(host);
+  return host.firstElementChild as T;
+}
+
+afterEach(() => {
+  document.body.replaceChildren();
+  configure({});
+  setTheme("light");
+});
+
+describe("appearance state", () => {
+  it("uses the kit's default without an attribute", () => {
+    expect(
+      mount("<swell-test-shadow></swell-test-shadow>").matches(
+        ":state(filled)",
+      ),
+    ).toBe(true);
+  });
+
+  it("follows the appearance attribute", () => {
+    const el = mount(
+      '<swell-test-shadow appearance="outline"></swell-test-shadow>',
+    );
+    expect(el.matches(":state(outline)")).toBe(true);
+    expect(el.matches(":state(filled)")).toBe(false);
+  });
+
+  it("ignores an unknown appearance", () => {
+    expect(
+      mount(
+        '<swell-test-shadow appearance="ghost"></swell-test-shadow>',
+      ).matches(":state(filled)"),
+    ).toBe(true);
+  });
+
+  it("takes the variant's setting", () => {
+    const el = mount(
+      '<swell-test-shadow variant="secondary"></swell-test-shadow>',
+    );
+    expect(el.matches(":state(outline)")).toBe(true);
+    el.removeAttribute("variant");
+    expect(el.matches(":state(filled)")).toBe(true);
+    expect(el.matches(":state(outline)")).toBe(false);
+  });
+
+  it("treats an unknown variant as primary", () => {
+    expect(
+      mount('<swell-test-shadow variant="nope"></swell-test-shadow>').matches(
+        ":state(filled)",
+      ),
+    ).toBe(true);
+  });
+
+  it("updates connected elements when the configuration changes", () => {
+    const el = mount("<swell-test-shadow></swell-test-shadow>");
+    configure({ components: { button: { appearance: "plain" } } });
+    expect(el.matches(":state(plain)")).toBe(true);
+  });
+});
+
+describe("label position state", () => {
+  it("follows the configuration", () => {
+    const el = mount("<swell-test-field></swell-test-field>");
+    expect(el.matches(":state(above)")).toBe(true);
+    configure({ control: { field: { label: { position: "floating" } } } });
+    expect(el.matches(":state(floating)")).toBe(true);
+    expect(el.matches(":state(above)")).toBe(false);
+  });
+});
+
+describe("attributes stay on their element", () => {
+  it("keeps the primary values on a nested element of the same kind", () => {
+    const outer = mount(
+      '<swell-test-shadow variant="secondary"><swell-test-shadow></swell-test-shadow></swell-test-shadow>',
+    );
+    const inner = outer.firstElementChild as HTMLElement;
+    expect(getComputedStyle(outer).color).toBe(FOREGROUND);
+    expect(getComputedStyle(inner).color).toBe(ACCENT);
+  });
+});
+
+describe("field stylesheet", () => {
+  it("is adopted into the shadow root that holds the field, once", () => {
+    const host = mount<HTMLElement>("<div></div>");
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML =
+      "<swell-test-field></swell-test-field><swell-test-field></swell-test-field>";
+    const input = root.querySelector("input") as HTMLInputElement;
+    expect(getComputedStyle(input).color).toBe(ACCENT);
+    const field = root.adoptedStyleSheets.filter((sheet) =>
+      [...sheet.cssRules].some((r) => r.cssText.includes("swell-test-field")),
+    );
+    expect(field).toHaveLength(1);
+  });
+
+  it("renders the field's markup once when it moves", () => {
+    const el = mount<HTMLElement>("<swell-test-field></swell-test-field>");
+    document.body.append(el);
+    expect(el.querySelectorAll("input")).toHaveLength(1);
+  });
+});
+
+describe("defineElement", () => {
+  it("does nothing for a tag that is defined", () => {
+    expect(() => defineElement("swell-test-shadow", TestShadow)).not.toThrow();
+  });
+});

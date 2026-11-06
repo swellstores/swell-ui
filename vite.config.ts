@@ -1,9 +1,24 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import pkg from "./package.json" with { type: "json" };
 import { swellTokens } from "./scripts/tokens/vite-plugin.ts";
+
+/** The oldest browsers with `:state()` and `light-dark()`. */
+const BROWSERS = ["chrome125", "firefox126", "safari17.5"];
 
 export default defineConfig({
   plugins: [swellTokens()],
+  define: { __SWELL_UI_VERSION__: JSON.stringify(pkg.version) },
+  build: {
+    target: BROWSERS,
+    cssTarget: BROWSERS,
+    lib: {
+      entry: "src/components/core/index.ts",
+      name: "SwellUI",
+      formats: ["iife"],
+      fileName: () => "ui.js",
+    },
+  },
   test: {
     projects: [
       {
