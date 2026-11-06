@@ -1,6 +1,7 @@
 import "./button/button.ts";
 import "./checkbox/checkbox.ts";
 import "./input/input.ts";
+import "./link/link.ts";
 import "./status/status.ts";
 import "./text/text.ts";
 
