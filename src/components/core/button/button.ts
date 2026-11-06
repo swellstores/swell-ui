@@ -35,6 +35,7 @@ export class SwellButton extends SwellShadowElement {
   constructor() {
     super();
     this.addEventListener("click", this.#onClick, { capture: true });
+    this.addEventListener("click", this.#onActivate);
     this.addEventListener("keydown", this.#onKeyDown);
     this.addEventListener("keyup", this.#onKeyUp);
   }
@@ -90,16 +91,21 @@ export class SwellButton extends SwellShadowElement {
     }
   }
 
+  /** Stops a click on an inactive button before any other listener sees it. */
   #onClick = (event: MouseEvent) => {
-    if (this.#inactive) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      return;
-    }
-    const form = this.internals.form;
-    if (!form) return;
-    if (this.type === "submit") form.requestSubmit();
-    else if (this.type === "reset") form.reset();
+    if (!this.#inactive) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+
+  /** Runs the form action after the click has finished dispatching, unless a listener cancelled it, as a native button does. */
+  #onActivate = (event: MouseEvent) => {
+    setTimeout(() => {
+      const form = this.internals.form;
+      if (event.defaultPrevented || !form) return;
+      if (this.type === "submit") form.requestSubmit();
+      else if (this.type === "reset") form.reset();
+    });
   };
 
   #onKeyDown = (event: KeyboardEvent) => {

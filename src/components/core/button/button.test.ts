@@ -8,6 +8,9 @@ const ACCENT = "rgb(58, 102, 245)";
 const FOREGROUND = "rgb(14, 17, 23)";
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
+/** Waits one task: the button runs its form action after the click finishes dispatching. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 afterEach(() => {
   document.body.replaceChildren();
   document.body.style.height = "";
@@ -68,7 +71,7 @@ describe("swell-button", () => {
       expect(click).not.toHaveBeenCalled();
     });
 
-    it("follows a disabled fieldset", () => {
+    it("follows a disabled fieldset", async () => {
       const form = mount<HTMLFormElement>(
         "<form><fieldset disabled><swell-button>Pay</swell-button></fieldset></form>",
       );
@@ -77,6 +80,7 @@ describe("swell-button", () => {
       const el = form.querySelector("swell-button") as SwellButton;
       expect(el.getAttribute("aria-disabled")).toBe("true");
       el.click();
+      await settle();
       expect(submit).not.toHaveBeenCalled();
     });
 
@@ -103,28 +107,51 @@ describe("swell-button", () => {
       };
     }
 
-    it("submits the form", () => {
+    it("submits the form", async () => {
       const { submit, button } = form("<swell-button>Pay</swell-button>");
       button.click();
+      await settle();
       expect(submit).toHaveBeenCalledTimes(1);
     });
 
-    it("leaves the form alone with type button", () => {
+    it("leaves the form alone with type button", async () => {
       const { submit, button } = form(
         '<swell-button type="button">Edit</swell-button>',
       );
       button.click();
+      await settle();
       expect(submit).not.toHaveBeenCalled();
     });
 
-    it("resets the form with type reset", () => {
+    it("resets the form with type reset", async () => {
       const { element, button } = form(
         '<swell-button type="reset">Reset</swell-button>',
       );
       const input = element.querySelector("input") as HTMLInputElement;
       input.value = "B2";
       button.click();
+      await settle();
       expect(input.value).toBe("A1");
+    });
+
+    it("leaves the form alone when a click listener cancels the click", async () => {
+      const { submit, button } = form("<swell-button>Pay</swell-button>");
+      button.addEventListener("click", (event) => event.preventDefault());
+      button.click();
+      await settle();
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it("leaves the form alone when a listener on the form cancels the click", async () => {
+      const { element, button } = form(
+        '<swell-button type="reset">Reset</swell-button>',
+      );
+      const input = element.querySelector("input") as HTMLInputElement;
+      input.value = "B2";
+      element.addEventListener("click", (event) => event.preventDefault());
+      button.click();
+      await settle();
+      expect(input.value).toBe("B2");
     });
   });
 
