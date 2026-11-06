@@ -1,3 +1,5 @@
+import "./button/button.ts";
+
 export { configure, getConfig, setTheme } from "../../runtime/index.ts";
 export type { Color, Config, Theme } from "../../runtime/index.ts";
 

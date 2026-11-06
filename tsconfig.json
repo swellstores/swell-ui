@@ -17,5 +17,11 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true
   },
-  "include": ["src", "scripts", ".storybook", "*.config.ts", "*.config.js"]
+  "include": [
+    "src",
+    "scripts",
+    ".storybook/**/*.ts",
+    "*.config.ts",
+    "*.config.js"
+  ]
 }

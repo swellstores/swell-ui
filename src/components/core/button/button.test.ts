@@ -1,0 +1,183 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { configure, setTheme } from "../../../runtime/config.ts";
+import { mount, probe } from "../../../testing/probe.ts";
+import { SwellButton } from "./button.ts";
+
+const ACCENT = "rgb(58, 102, 245)";
+const FOREGROUND = "rgb(14, 17, 23)";
+const TRANSPARENT = "rgba(0, 0, 0, 0)";
+
+afterEach(() => {
+  document.body.replaceChildren();
+  document.body.style.height = "";
+  window.scrollTo(0, 0);
+  configure({});
+  setTheme("light");
+});
+
+describe("swell-button", () => {
+  it("is a button named by its content", async () => {
+    mount("<swell-button>Continue</swell-button>");
+    await expect
+      .element(page.getByRole("button", { name: "Continue" }))
+      .toBeVisible();
+  });
+
+  it("takes focus with Tab", async () => {
+    const el = mount("<swell-button>Continue</swell-button>");
+    await userEvent.tab();
+    expect(document.activeElement).toBe(el);
+  });
+
+  it("clicks once on Enter", async () => {
+    const el = mount("<swell-button>Continue</swell-button>");
+    const click = vi.fn();
+    el.addEventListener("click", click);
+    el.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
+  it("clicks once on Space without scrolling the page", async () => {
+    document.body.style.height = "5000px";
+    const el = mount("<swell-button>Continue</swell-button>");
+    const click = vi.fn();
+    el.addEventListener("click", click);
+    el.focus({ preventScroll: true });
+    const before = window.scrollY;
+    await userEvent.keyboard(" ");
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(window.scrollY).toBe(before);
+  });
+
+  describe("disabled", () => {
+    it("leaves the tab order and blocks clicks", async () => {
+      // WebKit's Tab skips native buttons, as Safari does, so inputs surround the button.
+      const first = mount('<input aria-label="Before">');
+      mount("<swell-button disabled>Continue</swell-button>");
+      const last = mount('<input aria-label="After">');
+      const el = document.querySelector("swell-button") as SwellButton;
+      const click = vi.fn();
+      el.addEventListener("click", click);
+      first.focus();
+      await userEvent.tab();
+      expect(document.activeElement).toBe(last);
+      expect(el.getAttribute("aria-disabled")).toBe("true");
+      el.click();
+      expect(click).not.toHaveBeenCalled();
+    });
+
+    it("follows a disabled fieldset", () => {
+      const form = mount<HTMLFormElement>(
+        "<form><fieldset disabled><swell-button>Pay</swell-button></fieldset></form>",
+      );
+      const submit = vi.fn((event: Event) => event.preventDefault());
+      form.addEventListener("submit", submit);
+      const el = form.querySelector("swell-button") as SwellButton;
+      expect(el.getAttribute("aria-disabled")).toBe("true");
+      el.click();
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it("keeps a property set before the element was defined", () => {
+      const el = document.createElement("swell-button-later") as SwellButton;
+      el.disabled = true;
+      document.body.append(el);
+      customElements.define("swell-button-later", class extends SwellButton {});
+      expect(el.getAttribute("aria-disabled")).toBe("true");
+    });
+  });
+
+  describe("in a form", () => {
+    function form(html: string) {
+      const element = mount<HTMLFormElement>(
+        `<form><input name="code" value="A1">${html}</form>`,
+      );
+      const submit = vi.fn((event: Event) => event.preventDefault());
+      element.addEventListener("submit", submit);
+      return {
+        element,
+        submit,
+        button: element.querySelector("swell-button") as SwellButton,
+      };
+    }
+
+    it("submits the form", () => {
+      const { submit, button } = form("<swell-button>Pay</swell-button>");
+      button.click();
+      expect(submit).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves the form alone with type button", () => {
+      const { submit, button } = form(
+        '<swell-button type="button">Edit</swell-button>',
+      );
+      button.click();
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it("resets the form with type reset", () => {
+      const { element, button } = form(
+        '<swell-button type="reset">Reset</swell-button>',
+      );
+      const input = element.querySelector("input") as HTMLInputElement;
+      input.value = "B2";
+      button.click();
+      expect(input.value).toBe("A1");
+    });
+  });
+
+  describe("look", () => {
+    it("fills a primary button with the accent", () => {
+      const el = mount("<swell-button>Pay</swell-button>");
+      expect(el.matches(":state(filled)")).toBe(true);
+      expect(getComputedStyle(el).backgroundColor).toBe(ACCENT);
+    });
+
+    it("draws a secondary button with an outline", () => {
+      const el = mount('<swell-button variant="secondary">Edit</swell-button>');
+      expect(el.matches(":state(outline)")).toBe(true);
+      expect(getComputedStyle(el).backgroundColor).toBe(TRANSPARENT);
+      expect(getComputedStyle(el).borderTopColor).toBe(
+        probe("var(--swell-color-border)", "border-top-color"),
+      );
+      expect(getComputedStyle(el).color).toBe(FOREGROUND);
+    });
+
+    it("fills a secondary button with the quiet background", () => {
+      const el = mount(
+        '<swell-button variant="secondary" appearance="filled">Edit</swell-button>',
+      );
+      expect(getComputedStyle(el).backgroundColor).toBe(
+        probe("var(--swell-color-secondary-background)"),
+      );
+      expect(getComputedStyle(el).color).toBe(FOREGROUND);
+    });
+
+    it("draws a plain button without a border", () => {
+      const el = mount(
+        '<swell-button appearance="plain">Cancel</swell-button>',
+      );
+      expect(getComputedStyle(el).borderTopColor).toBe(TRANSPARENT);
+      expect(getComputedStyle(el).color).toBe(ACCENT);
+    });
+
+    it("takes the height of the control of its size", () => {
+      const el = mount('<swell-button size="small">Apply</swell-button>');
+      expect(getComputedStyle(el).height).toBe("32px");
+      configure({ control: { size: { small: { height: "36px" } } } });
+      expect(getComputedStyle(el).height).toBe("36px");
+      expect(
+        getComputedStyle(mount("<swell-button>Pay</swell-button>")).height,
+      ).toBe("44px");
+    });
+
+    it("shows the focus outline from the focus tokens", async () => {
+      const el = mount("<swell-button>Pay</swell-button>");
+      await userEvent.tab();
+      expect(getComputedStyle(el).outlineWidth).toBe("2px");
+      expect(getComputedStyle(el).outlineColor).toBe(ACCENT);
+    });
+  });
+});

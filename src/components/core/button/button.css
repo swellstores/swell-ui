@@ -1,0 +1,67 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: var(--swell-button-height);
+  padding: 0 16px;
+  border: 1px solid var(--swell-button-color-border);
+  border-radius: var(--swell-button-border-radius);
+  font: 600 var(--swell-button-font-size) / 1 var(--swell-font-family);
+  white-space: nowrap;
+  background: var(--swell-button-color-background);
+  color: var(--swell-button-color-foreground);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--swell-motion-duration-fast)
+      var(--swell-motion-easing),
+    border-color var(--swell-motion-duration-fast) var(--swell-motion-easing),
+    color var(--swell-motion-duration-fast) var(--swell-motion-easing);
+}
+
+:host(:state(outline)) {
+  background: transparent;
+  color: var(--swell-button-color-accent);
+}
+
+:host(:state(plain)) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--swell-button-color-accent);
+}
+
+:host(:hover) {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentcolor 8%, transparent),
+    color-mix(in srgb, currentcolor 8%, transparent)
+  );
+}
+
+:host(:active) {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentcolor 12%, transparent),
+    color-mix(in srgb, currentcolor 12%, transparent)
+  );
+}
+
+:host(:focus-visible) {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: var(--swell-focus-offset);
+}
+
+:host([aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: 0.5;
+  background-image: none;
+}
+
+@media (forced-colors: active) {
+  :host {
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+}
