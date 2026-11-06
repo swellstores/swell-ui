@@ -6,11 +6,7 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [
-            0.4549,
-            0.4863,
-            0.5529
-          ],
+          "components": [0.4549, 0.4863, 0.5529],
           "hex": "#747c8d"
         }
       }

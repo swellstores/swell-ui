@@ -14,11 +14,7 @@
         {
           "color": {
             "colorSpace": "srgb",
-            "components": [
-              0.0627,
-              0.0941,
-              0.1569
-            ],
+            "components": [0.0627, 0.0941, 0.1569],
             "alpha": 0.25,
             "hex": "#101828"
           },

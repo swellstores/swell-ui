@@ -6,28 +6,17 @@
         "settings": {
           "appearance": {
             "description": "How inputs, selects and text areas are drawn when the element has no appearance attribute: outline (border on all sides), filled (filled background), underline (bottom border).",
-            "values": [
-              "outline",
-              "filled",
-              "underline"
-            ],
+            "values": ["outline", "filled", "underline"],
             "default": "outline"
           },
           "size": {
             "description": "Size of the component when its element has no size attribute.",
-            "values": [
-              "small",
-              "medium",
-              "large"
-            ],
+            "values": ["small", "medium", "large"],
             "default": "medium"
           },
           "label": {
             "description": "Where the label of an input or select sits: above it, or floating inside it.",
-            "values": [
-              "above",
-              "floating"
-            ],
+            "values": ["above", "floating"],
             "default": "above"
           }
         }
