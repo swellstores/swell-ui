@@ -1,0 +1,42 @@
+{
+  "font": {
+    "$description": "What every text shares.",
+    "family": {
+      "$type": "fontFamily",
+      "$value": [
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "Segoe UI",
+        "Roboto",
+        "Helvetica Neue",
+        "Helvetica",
+        "Arial",
+        "sans-serif"
+      ],
+      "$description": "Font family."
+    },
+    "size": {
+      "$type": "dimension",
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "Base font size."
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$value": 400,
+      "$description": "Base font weight."
+    },
+    "tracking": {
+      "$type": "number",
+      "$value": 0,
+      "$description": "Base letter spacing, in em.",
+      "$extensions": {
+        "is.swell.ui": {
+          "unit": "em"
+        }
+      }
+    }
+  }
+}

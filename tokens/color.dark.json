@@ -1,0 +1,65 @@
+{
+  "color": {
+    "$description": "Dark theme values of color.",
+    "background": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0784,
+          0.0902,
+          0.1137
+        ],
+        "hex": "#14171d"
+      }
+    },
+    "foreground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9098,
+          0.9176,
+          0.9373
+        ],
+        "hex": "#e8eaef"
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1333,
+          0.149,
+          0.1843
+        ],
+        "hex": "#22262f"
+      }
+    },
+    "muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.102,
+          0.1176,
+          0.149
+        ],
+        "hex": "#1a1e26"
+      }
+    },
+    "accent": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3569,
+          0.549,
+          1.0
+        ],
+        "hex": "#5b8cff"
+      }
+    }
+  }
+}

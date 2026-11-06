@@ -1,0 +1,31 @@
+{
+  "focus": {
+    "$description": "The focus outline, the same on every interactive component.",
+    "color": {
+      "$type": "color",
+      "$value": "{color.accent}",
+      "$description": "Color of the focus outline.",
+      "$extensions": {
+        "is.swell.ui": {
+          "contrast": "color.background"
+        }
+      }
+    },
+    "width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Width of the focus outline."
+    },
+    "offset": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Gap between a component and its focus outline."
+    }
+  }
+}

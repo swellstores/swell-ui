@@ -1,0 +1,80 @@
+{
+  "color": {
+    "$description": "The global palette: colors that several components use.",
+    "background": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff"
+      },
+      "$description": "Page background.",
+      "$extensions": {
+        "is.swell.ui": {
+          "contrast": "color.foreground"
+        }
+      }
+    },
+    "foreground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0549,
+          0.0667,
+          0.0902
+        ],
+        "hex": "#0e1117"
+      },
+      "$description": "Text and icons on the page background."
+    },
+    "border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8941,
+          0.9059,
+          0.9255
+        ],
+        "hex": "#e4e7ec"
+      },
+      "$description": "Borders and dividers."
+    },
+    "muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9647,
+          0.9647,
+          0.9686
+        ],
+        "hex": "#f6f6f7"
+      },
+      "$description": "Soft background: secondary sections, status messages."
+    },
+    "accent": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2275,
+          0.4,
+          0.9608
+        ],
+        "hex": "#3a66f5"
+      },
+      "$description": "Accent color: primary buttons, checked controls, links.",
+      "$extensions": {
+        "is.swell.ui": {
+          "contrast": "color.background"
+        }
+      }
+    }
+  }
+}

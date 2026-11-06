@@ -1,0 +1,13 @@
+{
+  "border": {
+    "$description": "Borders of every component.",
+    "radius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Base corner radius."
+    }
+  }
+}

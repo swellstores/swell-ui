@@ -1,0 +1,32 @@
+{
+  "button": {
+    "$description": "Secondary variant of button.",
+    "color": {
+      "accent": {
+        "$type": "color",
+        "$value": "{color.foreground}"
+      },
+      "background": {
+        "$type": "color",
+        "$value": "{color.muted}"
+      },
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground}"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.border}"
+      }
+    },
+    "$extensions": {
+      "is.swell.ui": {
+        "settings": {
+          "appearance": {
+            "default": "outline"
+          }
+        }
+      }
+    }
+  }
+}

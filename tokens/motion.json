@@ -1,0 +1,41 @@
+{
+  "motion": {
+    "$description": "Durations and easing of every transition. With reduced motion in the system settings, components change state without movement.",
+    "duration": {
+      "fast": {
+        "$type": "duration",
+        "$value": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "$description": "Hover, focus and press."
+      },
+      "base": {
+        "$type": "duration",
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        },
+        "$description": "Switches, checkboxes, expanding content."
+      },
+      "slow": {
+        "$type": "duration",
+        "$value": {
+          "value": 300,
+          "unit": "ms"
+        },
+        "$description": "Menus, dropdowns and modals appearing."
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "$value": [
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "$description": "Easing of every transition."
+    }
+  }
+}

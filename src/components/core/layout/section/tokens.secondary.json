@@ -1,0 +1,11 @@
+{
+  "section": {
+    "$description": "Secondary variant of section.",
+    "color": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.muted}"
+      }
+    }
+  }
+}

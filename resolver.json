@@ -1,0 +1,134 @@
+{
+  "name": "Swell UI",
+  "version": "2025.10",
+  "description": "Swell UI token contract: global groups, elements and layout, then the theme, then the variant.",
+  "sets": {
+    "global": {
+      "description": "Global groups.",
+      "sources": [
+        {
+          "$ref": "tokens/color.json"
+        },
+        {
+          "$ref": "tokens/font.json"
+        },
+        {
+          "$ref": "tokens/focus.json"
+        },
+        {
+          "$ref": "tokens/motion.json"
+        },
+        {
+          "$ref": "tokens/border.json"
+        },
+        {
+          "$ref": "tokens/field.json"
+        },
+        {
+          "$ref": "tokens/overlay.json"
+        }
+      ]
+    },
+    "elements": {
+      "description": "Elements.",
+      "sources": [
+        {
+          "$ref": "src/components/core/elements/text/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/elements/heading/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/elements/subheading/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/elements/caption/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/elements/label/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/elements/button/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/elements/checkbox/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/elements/link/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/elements/status/tokens.json"
+        }
+      ]
+    },
+    "layout": {
+      "description": "Layout components.",
+      "sources": [
+        {
+          "$ref": "src/components/core/layout/section/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/layout/block/tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "description": "Light or dark theme. Light values are in the base files.",
+      "contexts": {
+        "light": [],
+        "dark": [
+          {
+            "$ref": "tokens/color.dark.json"
+          },
+          {
+            "$ref": "tokens/overlay.dark.json"
+          },
+          {
+            "$ref": "src/components/core/elements/caption/tokens.dark.json"
+          },
+          {
+            "$ref": "src/components/core/elements/status/tokens.dark.json"
+          },
+          {
+            "$ref": "src/components/core/layout/section/tokens.dark.json"
+          }
+        ]
+      },
+      "default": "light"
+    },
+    "variant": {
+      "description": "Component variant. Primary values are in the base files; secondary files hold references only.",
+      "contexts": {
+        "primary": [],
+        "secondary": [
+          {
+            "$ref": "src/components/core/elements/button/tokens.secondary.json"
+          },
+          {
+            "$ref": "src/components/core/layout/section/tokens.secondary.json"
+          }
+        ]
+      },
+      "default": "primary"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/global"
+    },
+    {
+      "$ref": "#/sets/elements"
+    },
+    {
+      "$ref": "#/sets/layout"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/variant"
+    }
+  ]
+}
