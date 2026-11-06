@@ -107,10 +107,7 @@ export const FloatingLabel: Story = {
             value="Oslo"
           ></swell-input>`,
       )}
-      <swell-input
-        aria-label="Search"
-        placeholder="Search products"
-      ></swell-input>
+      <swell-input placeholder="Search products"></swell-input>
     </div>
   `,
 };
