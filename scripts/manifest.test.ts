@@ -1,0 +1,87 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { beforeAll, describe, expect, it } from "vitest";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+
+interface Declaration {
+  tagName?: string;
+  attributes?: { name: string }[];
+  events?: { name: string }[];
+}
+
+let declarations: Declaration[] = [];
+
+beforeAll(() => {
+  execFileSync(
+    "npx",
+    ["cem", "analyze", "--config", "custom-elements-manifest.config.js"],
+    { cwd: root, stdio: "pipe" },
+  );
+  const manifest = JSON.parse(
+    readFileSync(`${root}custom-elements.json`, "utf8"),
+  ) as {
+    modules: { declarations?: Declaration[] }[];
+  };
+  declarations = manifest.modules.flatMap(
+    (module) => module.declarations ?? [],
+  );
+}, 60_000);
+
+const element = (tag: string) =>
+  declarations.find((declaration) => declaration.tagName === tag);
+const names = (list?: { name: string }[]) =>
+  (list ?? []).map((item) => item.name);
+
+describe("custom-elements.json", () => {
+  it("lists every attribute of swell-input and its events", () => {
+    expect(names(element("swell-input")?.attributes)).toEqual(
+      expect.arrayContaining([
+        "label",
+        "hint",
+        "error",
+        "invalid",
+        "value",
+        "type",
+        "appearance",
+        "size",
+        "disabled",
+        "readonly",
+        "required",
+        "name",
+        "placeholder",
+        "autocomplete",
+        "inputmode",
+        "minlength",
+        "maxlength",
+        "pattern",
+        "min",
+        "max",
+        "step",
+      ]),
+    );
+    expect(names(element("swell-input")?.events)).toEqual(
+      expect.arrayContaining(["input", "change"]),
+    );
+  });
+
+  it("lists every attribute of swell-checkbox and its event", () => {
+    expect(names(element("swell-checkbox")?.attributes)).toEqual(
+      expect.arrayContaining([
+        "label",
+        "hint",
+        "error",
+        "invalid",
+        "checked",
+        "value",
+        "disabled",
+        "required",
+        "name",
+      ]),
+    );
+    expect(names(element("swell-checkbox")?.events)).toEqual(
+      expect.arrayContaining(["change"]),
+    );
+  });
+});

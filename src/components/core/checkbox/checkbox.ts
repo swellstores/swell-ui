@@ -25,6 +25,10 @@ let count = 0;
  * @attr {boolean} invalid - Marks the checkbox invalid and shows the error.
  * @attr {boolean} checked - The default state.
  * @attr {string} value - The value sent with the form; `on` by default.
+ * @attr {boolean} disabled - Disables the checkbox.
+ * @attr {boolean} required - Makes the checkbox required.
+ * @attr {string} name - The name sent with the form.
+ * @fires change - The user checks or unchecks the box; it bubbles from the native input.
  */
 export class SwellCheckbox extends SwellFieldElement {
   static override labelPosition = false;

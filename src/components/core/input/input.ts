@@ -45,6 +45,21 @@ let count = 0;
  * @attr {"text" | "email" | "tel" | "password" | "number" | "search" | "url"} type - The kind of value; `text` by default.
  * @attr {"outline" | "filled" | "underline"} appearance - How the field is drawn; the configured setting by default.
  * @attr {"small" | "medium" | "large"} size - How large the field is.
+ * @attr {boolean} disabled - Disables the field.
+ * @attr {boolean} readonly - Makes the field read-only.
+ * @attr {boolean} required - Makes the field required.
+ * @attr {string} name - The name sent with the form.
+ * @attr {string} placeholder - Text shown while the field is empty.
+ * @attr {string} autocomplete - The autofill hint of the native input.
+ * @attr {string} inputmode - The virtual keyboard to show.
+ * @attr {number} minlength - The shortest allowed value.
+ * @attr {number} maxlength - The longest allowed value.
+ * @attr {string} pattern - The pattern the value matches.
+ * @attr {string} min - The smallest allowed value.
+ * @attr {string} max - The largest allowed value.
+ * @attr {string} step - The step between allowed values.
+ * @fires input - The value changes as the user types; it bubbles from the native input.
+ * @fires change - The user commits a new value; it bubbles from the native input.
  * @cssstate outline - The field has a border on all sides.
  * @cssstate filled - The field has a fill and a bottom border.
  * @cssstate underline - The field has a bottom border.
