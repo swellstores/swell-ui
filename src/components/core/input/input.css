@@ -97,8 +97,18 @@ swell-input:state(floating) .swell-input-label {
     var(--swell-motion-easing);
 }
 
-swell-input:state(floating) .swell-input-control {
+swell-input:state(underline):state(floating) .swell-input-label {
+  left: 0;
+}
+
+swell-input:state(floating):has(.swell-input-label:not([hidden]))
+  .swell-input-control {
   padding-top: 14px;
+}
+
+swell-input:state(floating):has(.swell-input-label:not([hidden]))
+  .swell-input-control:not(:focus)::placeholder {
+  color: transparent;
 }
 
 swell-input:state(floating):has(
@@ -107,6 +117,7 @@ swell-input:state(floating):has(
   )
   .swell-input-label {
   font-size: var(--swell-text-caption-font-size);
+  color: var(--swell-control-field-label-color-foreground);
   transform: translateY(calc(-50% - 9px));
 }
 

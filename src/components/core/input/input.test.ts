@@ -273,6 +273,56 @@ describe("swell-input", () => {
   });
 
   describe("floating label", () => {
+    const floating = () =>
+      configure({ control: { field: { label: { position: "floating" } } } });
+
+    it("hides a placeholder while the label rests on it", () => {
+      floating();
+      const input = control(
+        mount(
+          '<swell-input label="Name" placeholder="Ada Lovelace"></swell-input>',
+        ),
+      );
+      expect(getComputedStyle(input, "::placeholder").color).toBe(TRANSPARENT);
+      input.focus();
+      expect(getComputedStyle(input, "::placeholder").color).not.toBe(
+        TRANSPARENT,
+      );
+    });
+
+    it("colors the raised label from the label token", async () => {
+      configure({
+        control: {
+          field: {
+            label: { position: "floating", color: { foreground: "#123456" } },
+          },
+        },
+      });
+      const el = mount('<swell-input label="City"></swell-input>');
+      await userEvent.type(page.getByLabelText("City"), "Oslo");
+      control(el).blur();
+      expect(getComputedStyle(part(el, "label")).color).toBe("rgb(18, 52, 86)");
+    });
+
+    it("lines the label up with the text of an underline field", () => {
+      floating();
+      const el = mount(
+        '<swell-input label="City" appearance="underline"></swell-input>',
+      );
+      const offset =
+        part(el, "label").getBoundingClientRect().left -
+        control(el).getBoundingClientRect().left;
+      expect(offset).toBe(0);
+    });
+
+    it("keeps no room for a label it doesn't have", () => {
+      floating();
+      expect(
+        getComputedStyle(control(mount("<swell-input></swell-input>")))
+          .paddingTop,
+      ).toBe("0px");
+    });
+
     it("raises the label when the field has a value", async () => {
       configure({ control: { field: { label: { position: "floating" } } } });
       const el = mount('<swell-input label="City"></swell-input>');

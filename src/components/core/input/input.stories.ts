@@ -96,6 +96,21 @@ export const FloatingLabel: Story = {
   parameters: {
     swellConfig: { control: { field: { label: { position: "floating" } } } },
   },
-  render: () =>
-    html`<div style=${grid}>${states("outline")}${states("filled")}</div>`,
+  render: () => html`
+    <div style=${grid}>
+      ${(["outline", "filled", "underline"] as const).map((appearance) => states(appearance))}
+      ${(["small", "medium", "large"] as const).map(
+        (size) =>
+          html`<swell-input
+            size=${size}
+            label=${`Size ${size}`}
+            value="Oslo"
+          ></swell-input>`,
+      )}
+      <swell-input
+        aria-label="Search"
+        placeholder="Search products"
+      ></swell-input>
+    </div>
+  `,
 };
