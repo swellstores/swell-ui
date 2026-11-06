@@ -122,7 +122,7 @@ function read(
     if (isTokenValue(name, value)) result.tokens.set(name, value);
     else
       result.warnings.push(
-        `Swell UI: ${configPath} has a value of the wrong type: ${JSON.stringify(value)}`,
+        `Swell UI: ${configPath} takes a CSS value of its type without ; { } ! or comments, not ${JSON.stringify(value)}`,
       );
     return;
   }

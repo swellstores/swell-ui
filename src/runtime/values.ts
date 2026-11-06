@@ -21,25 +21,33 @@ const isPair = (value: unknown): value is { light: string; dark: string } =>
   typeof (value as { light?: unknown }).light === "string" &&
   typeof (value as { dark?: unknown }).dark === "string";
 
-/** Whether `value` fits a token of `name`. */
+/** Characters that would end the declaration, open or close a rule, or comment out the rest. */
+const UNSAFE = /[;{}!]|\/\*|\*\//;
+
+const safe = (value: string) => !UNSAFE.test(value);
+
+/** Whether `value` fits a token of `name` and stays inside its own declaration. */
 export function isTokenValue(name: string, value: unknown): boolean {
   const token = TOKENS[name];
   if (!token) return false;
   switch (token.type) {
     case "color":
-      return typeof value === "string" || isPair(value);
+      return typeof value === "string"
+        ? safe(value)
+        : isPair(value) && safe(value.light) && safe(value.dark);
     case "fontFamily":
-      return (
-        typeof value === "string" ||
-        (Array.isArray(value) &&
-          value.every((item) => typeof item === "string"))
-      );
-    case "fontWeight":
-      return typeof value === "number" || typeof value === "string";
+      return typeof value === "string"
+        ? safe(value)
+        : Array.isArray(value) &&
+            value.every((item) => typeof item === "string" && safe(item));
     case "number":
       return typeof value === "number";
+    case "fontWeight":
+      return (
+        typeof value === "number" || (typeof value === "string" && safe(value))
+      );
     default:
-      return typeof value === "string";
+      return typeof value === "string" && safe(value);
   }
 }
 

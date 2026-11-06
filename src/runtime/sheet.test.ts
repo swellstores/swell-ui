@@ -74,6 +74,39 @@ describe("flatten", () => {
   });
 });
 
+describe("unsafe values", () => {
+  const breakout =
+    'red; } input[value^="4"] { visibility: hidden; } :root { --x: 1';
+
+  it.each([
+    breakout,
+    "red;",
+    "red }",
+    "{ red",
+    "red !important",
+    "red /* x",
+    "x */ red",
+  ])("rejects %s and warns", (accent) => {
+    const { tokens, warnings } = flatten({ color: { accent } });
+    expect(tokens.size).toBe(0);
+    expect(warnings).toEqual([expect.stringContaining("color.accent")]);
+  });
+
+  it("rejects an unsafe theme value and an unsafe font name", () => {
+    const { tokens } = flatten({
+      color: { accent: { light: "red", dark: "red; }" } },
+      font: { family: ["Inter", "x; } a { color: red"] },
+    });
+    expect(tokens.size).toBe(0);
+  });
+
+  it("keeps the stylesheet to its own rules", () => {
+    expect(
+      buildConfigCss({ color: { accent: breakout } }, "light"),
+    ).not.toContain("visibility");
+  });
+});
+
 describe("buildConfigCss", () => {
   it("sets the theme and turns motion off under reduced motion", () => {
     expect(buildConfigCss({}, "light")).toBe(
