@@ -1,4 +1,5 @@
 import { channelDistance, contrastRatio, mixSrgb } from "./color.ts";
+import { cssVar } from "./compile.ts";
 import {
   hexOf,
   referenceOf,
@@ -33,8 +34,6 @@ const PART_AND_PROPERTY_WORDS = new Set([
 ]);
 
 const THEMES: Theme[] = ["light", "dark"];
-
-export const cssVar = (name: string) => `--swell-${name.replaceAll(".", "-")}`;
 
 /** Every problem of the contract; an empty list means it is valid. */
 export function validateContract(
