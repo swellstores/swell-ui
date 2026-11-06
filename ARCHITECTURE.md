@@ -73,6 +73,13 @@ The Custom Elements Manifest is generated from `src/components/`. It is the sing
 
 The stories of every component. The visual check runs on them.
 
+### `scripts/`
+
+The build tooling, run by Node:
+
+- `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, contrast pairs, mixes, settings and the file list.
+- `scripts/stylelint/` holds the rule that starts every selector of a component stylesheet with its tag or with `:host`.
+
 ## Boundaries
 
 ### Host → kit
