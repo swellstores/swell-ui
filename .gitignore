@@ -5,3 +5,4 @@ custom-elements.json
 .superpowers/
 *.log
 .DS_Store
+.vitest/
