@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  font: var(--swell-text-font-weight) var(--swell-text-font-size) / 1.5
+    var(--swell-text-font-family);
+  letter-spacing: var(--swell-text-font-tracking);
+  color: var(--swell-text-color-foreground);
+}
+
+:host([type="heading"]),
+:host([type="subheading"]) {
+  line-height: 1.25;
+}

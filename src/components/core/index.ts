@@ -2,6 +2,7 @@ import "./button/button.ts";
 import "./checkbox/checkbox.ts";
 import "./input/input.ts";
 import "./status/status.ts";
+import "./text/text.ts";
 
 export { configure, getConfig, setTheme } from "../../runtime/index.ts";
 export type { Color, Config, Theme } from "../../runtime/index.ts";
