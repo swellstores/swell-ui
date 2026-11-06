@@ -5,8 +5,19 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 - [ARCHITECTURE.md](ARCHITECTURE.md) has the code map and the invariants every change keeps. Read it before adding or moving code.
 - [TOKENS.md](TOKENS.md) is the token contract.
 
+## Commands
+
+- Install: `npm ci`, then `npx playwright install chromium firefox webkit` for the browser tests.
+- Storybook: `npm run storybook`.
+- Build `dist/ui.js`: `npm run build`; generate `custom-elements.json`: `npm run analyze`.
+- Check the token files and regenerate `src/runtime/tokens.generated.ts`: `npm run tokens`.
+- Format: `npm run format`.
+- The full check: `npm run check`.
+- One test file: `npx vitest run --project components src/components/core/button/button.test.ts`. The token tooling runs in `--project scripts`, the stories with axe in `--project storybook`.
+
 ## Testing
 
+- Tests sit next to the code they test, as `<name>.test.ts`.
 - Each component's story shows every option, variant and state in both themes.
 - axe-core checks every story, and every component has keyboard tests.
 - The visual check of the storybook passes before a release.
