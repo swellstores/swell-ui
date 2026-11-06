@@ -1,4 +1,5 @@
 import "./button/button.ts";
+import "./input/input.ts";
 import "./status/status.ts";
 
 export { configure, getConfig, setTheme } from "../../runtime/index.ts";
