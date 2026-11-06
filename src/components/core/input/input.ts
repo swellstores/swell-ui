@@ -77,12 +77,60 @@ export class SwellInput extends SwellFieldElement {
     else this.#pending = String(value);
   }
 
+  get disabled(): boolean {
+    return this.hasAttribute("disabled");
+  }
+
+  set disabled(value: boolean) {
+    this.toggleAttribute("disabled", Boolean(value));
+  }
+
+  get required(): boolean {
+    return this.hasAttribute("required");
+  }
+
+  set required(value: boolean) {
+    this.toggleAttribute("required", Boolean(value));
+  }
+
+  get readOnly(): boolean {
+    return this.hasAttribute("readonly");
+  }
+
+  set readOnly(value: boolean) {
+    this.toggleAttribute("readonly", Boolean(value));
+  }
+
+  get invalid(): boolean {
+    return this.hasAttribute("invalid");
+  }
+
+  set invalid(value: boolean) {
+    this.toggleAttribute("invalid", Boolean(value));
+  }
+
+  get name(): string {
+    return this.getAttribute("name") ?? "";
+  }
+
+  set name(value: string) {
+    this.setAttribute("name", value);
+  }
+
   override focus(options?: FocusOptions): void {
     this.#input?.focus(options);
   }
 
   override connectedCallback(): void {
-    upgradeProperty(this, "value");
+    for (const name of [
+      "value",
+      "disabled",
+      "required",
+      "readOnly",
+      "invalid",
+      "name",
+    ])
+      upgradeProperty(this, name);
     super.connectedCallback();
   }
 

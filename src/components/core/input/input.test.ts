@@ -129,6 +129,37 @@ describe("swell-input", () => {
     expect(input.disabled).toBe(true);
   });
 
+  it("reflects its states as properties, set before and after it connects", () => {
+    const el = document.createElement("swell-input");
+    el.disabled = true;
+    el.required = true;
+    el.readOnly = true;
+    el.invalid = true;
+    el.name = "email";
+    document.body.append(el);
+    const input = control(el);
+    expect([
+      input.disabled,
+      input.required,
+      input.readOnly,
+      input.name,
+    ]).toEqual([true, true, true, "email"]);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    el.disabled = false;
+    el.invalid = false;
+    expect(el.hasAttribute("disabled")).toBe(false);
+    expect(input.disabled).toBe(false);
+    expect(input.hasAttribute("aria-invalid")).toBe(false);
+  });
+
+  it("keeps a disabled state set before it was defined", () => {
+    const el = document.createElement("swell-input-late") as SwellInput;
+    el.disabled = true;
+    document.body.append(el);
+    customElements.define("swell-input-late", class extends SwellInput {});
+    expect(control(el).disabled).toBe(true);
+  });
+
   describe("appearance and size", () => {
     it("draws an outline field with four borders", () => {
       const input = control(mount('<swell-input label="A"></swell-input>'));

@@ -48,6 +48,24 @@ describe("swell-checkbox", () => {
     expect(control(el).checked).toBe(true);
   });
 
+  it("reflects its states as properties, set before it connects", () => {
+    const el = document.createElement("swell-checkbox");
+    el.disabled = true;
+    el.required = true;
+    el.invalid = true;
+    el.name = "news";
+    document.body.append(el);
+    const input = control(el);
+    expect([input.disabled, input.required, input.name]).toEqual([
+      true,
+      true,
+      "news",
+    ]);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    el.disabled = false;
+    expect(input.disabled).toBe(false);
+  });
+
   it("takes part in its form", () => {
     const form = mount<HTMLFormElement>(
       '<form><swell-checkbox label="News" name="news" checked></swell-checkbox></form>',
