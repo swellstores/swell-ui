@@ -455,6 +455,11 @@ describe("swell-radio-option", () => {
       expect(style(pickup as Element, "frame").opacity).toBe("0.5");
     });
 
+    it("fades the marker of a disabled group", () => {
+      const element = mount(segmented("disabled"));
+      expect(getComputedStyle(marker(element)).opacity).toBe("0.5");
+    });
+
     it("follows the checked option when its width changes", async () => {
       const holder = mount<HTMLElement>(
         `<div style="width: 400px">${segmented().replace('value="ship" appearance', 'value="pickup" appearance')}</div>`,

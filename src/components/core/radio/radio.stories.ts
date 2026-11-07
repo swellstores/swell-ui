@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
-import { html, nothing } from "lit";
+import { html, nothing, svg } from "lit";
 import "../input/input.ts";
 import "../text/text.ts";
 import "./radio-option.ts";
 import "./radio.ts";
 
 interface Args {
-  appearance: "plain" | "outline";
+  appearance: "plain" | "outline" | "segmented";
   label: string;
   hint: string;
   error: string;
@@ -15,6 +15,51 @@ interface Args {
   required: boolean;
   disabled: boolean;
 }
+
+/** An outline icon from the prototype, decorative. */
+const icon = (paths: string[]) => html`
+  <svg
+    slot="start"
+    aria-hidden="true"
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    ${paths.map((d) => svg`<path d=${d}></path>`)}
+  </svg>
+`;
+
+const truck = () =>
+  icon([
+    "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2",
+    "M15 18H9",
+    "M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14",
+    "M5 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
+    "M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
+  ]);
+const store = () =>
+  icon(["M3 9l1.5-5h15L21 9", "M4 9v11h16V9", "M9 20v-6h6v6"]);
+const locker = () => icon(["M4 4h16v16H4z", "M12 4v16", "M8 10h1", "M15 10h1"]);
+
+const fulfillment = () => html`
+  <swell-radio-option value="ship">${truck()}Shipping</swell-radio-option>
+  <swell-radio-option value="pickup">${store()}Pickup</swell-radio-option>
+`;
+
+/** A payment logo drawn as a badge, so the stories need no network. */
+const logo = (text: string, background: string, foreground: string) => html`
+  <span
+    slot="start"
+    aria-hidden="true"
+    style="display: grid; place-items: center; min-width: 40px; height: 24px; padding: 0 6px; border-radius: 4px; font: 800 11px/1 sans-serif; background: ${background}; color: ${foreground}"
+    >${text}</span
+  >
+`;
 
 const rates = () => html`
   <swell-radio-option value="standard" hint="5–7 business days">
@@ -82,7 +127,10 @@ const meta: Meta<Args> = {
     disabled: false,
   },
   argTypes: {
-    appearance: { control: "inline-radio", options: ["plain", "outline"] },
+    appearance: {
+      control: "inline-radio",
+      options: ["plain", "outline", "segmented"],
+    },
     value: {
       control: "inline-radio",
       options: ["", "standard", "express", "overnight"],
@@ -164,6 +212,47 @@ export const Overview: Story = {
         disabled
       >
         ${rates()}
+      </swell-radio>
+      <swell-radio label="Pay with" value="card" appearance="outline">
+        <swell-radio-option value="card">
+          ${logo("VISA", "#1a1f71", "#ffffff")}Card ending in 4242
+          <span slot="end">04/27</span>
+        </swell-radio-option>
+        <swell-radio-option value="paypal">
+          ${logo("PayPal", "#ffc439", "#0b2a6b")}PayPal
+        </swell-radio-option>
+      </swell-radio>
+      <swell-radio label="Delivery method" value="ship" appearance="segmented">
+        ${fulfillment()}
+      </swell-radio>
+      <swell-radio
+        label="Delivery method"
+        value="locker"
+        appearance="segmented"
+      >
+        <swell-radio-option value="ship">${truck()}Shipping</swell-radio-option>
+        <swell-radio-option value="pickup" disabled>
+          ${store()}Pickup
+        </swell-radio-option>
+        <swell-radio-option value="locker"
+          >${locker()}Locker</swell-radio-option
+        >
+      </swell-radio>
+      <swell-radio
+        label="Delivery method"
+        error="Choose a delivery method."
+        invalid
+        appearance="segmented"
+      >
+        ${fulfillment()}
+      </swell-radio>
+      <swell-radio
+        label="Delivery method"
+        value="pickup"
+        appearance="segmented"
+        disabled
+      >
+        ${fulfillment()}
       </swell-radio>
     </div>
   `,

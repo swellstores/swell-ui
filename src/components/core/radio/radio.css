@@ -83,6 +83,10 @@
     var(--swell-motion-easing);
 }
 
+:host(:state(segmented):disabled) .marker {
+  opacity: 0.5;
+}
+
 :host(:state(segmented):dir(rtl)) .marker:not([hidden]) {
   transform: translateX(calc(var(--marker-index) * -100%));
 }
