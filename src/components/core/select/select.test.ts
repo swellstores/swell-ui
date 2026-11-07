@@ -703,7 +703,7 @@ describe("swell-select", () => {
       );
       expect(box.boxShadow).not.toBe("none");
       const error = part(select, "swell-select-error");
-      expect(error.querySelector("svg")).not.toBeNull();
+      expect(error.querySelector("svg")).toBeNull();
       expect(error.textContent).toBe("Choose a country");
     });
 
