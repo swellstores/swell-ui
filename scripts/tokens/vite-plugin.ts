@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { Plugin } from "vite";
-import { chain, cssVar } from "./compile.ts";
+import { cssVar } from "../../src/runtime/css.ts";
+import { chain } from "./compile.ts";
 import { loadContract, type Contract, type Token } from "./contract.ts";
 import { tokenFilesOnDisk } from "./files.ts";
 import { GENERATED_MODULE, isRuntimeModuleCurrent } from "./generate.ts";

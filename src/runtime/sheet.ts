@@ -1,3 +1,4 @@
+import { cssVar } from "./css.ts";
 import {
   ATTRIBUTES,
   GROUPS,
@@ -189,8 +190,6 @@ const COLOR_SCHEME: Record<Theme, string> = {
   dark: "dark",
   system: "light dark",
 };
-
-const cssVar = (name: string) => `--swell-${name.replaceAll(".", "-")}`;
 
 const REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) { :root { ${Object.entries(
   TOKENS,

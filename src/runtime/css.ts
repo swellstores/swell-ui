@@ -1,0 +1,21 @@
+/** CSS naming shared by the runtime and the token tool; this module imports nothing. */
+
+/** The CSS variable of token `name`: `button.color.background` → `--swell-button-color-background`. */
+export const cssVar = (name: string): string =>
+  `--swell-${name.replaceAll(".", "-")}`;
+
+const GENERIC_FAMILIES = new Set([
+  "serif",
+  "sans-serif",
+  "monospace",
+  "cursive",
+  "fantasy",
+  "system-ui",
+]);
+
+/** A font family name as CSS: a generic family or a single identifier as is, any other name quoted. */
+export function familyName(name: string): string {
+  return GENERIC_FAMILIES.has(name) || /^-?[A-Za-z][A-Za-z0-9-]*$/.test(name)
+    ? name
+    : JSON.stringify(name);
+}

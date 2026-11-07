@@ -1,3 +1,4 @@
+import { cssVar, familyName } from "../../src/runtime/css.ts";
 import {
   referenceOf,
   type Contract,
@@ -5,26 +6,9 @@ import {
   type Token,
 } from "./contract.ts";
 
-export const cssVar = (name: string) => `--swell-${name.replaceAll(".", "-")}`;
-
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-
-const GENERIC_FAMILIES = new Set([
-  "serif",
-  "sans-serif",
-  "monospace",
-  "cursive",
-  "fantasy",
-  "system-ui",
-]);
-
-function familyName(name: string): string {
-  return GENERIC_FAMILIES.has(name) || /^-?[A-Za-z][A-Za-z0-9-]*$/.test(name)
-    ? name
-    : JSON.stringify(name);
-}
 
 function hexWithAlpha(value: Json): string {
   const hex = String(value.hex);
