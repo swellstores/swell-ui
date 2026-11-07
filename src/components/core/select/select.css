@@ -253,23 +253,35 @@
   color: var(--swell-control-field-color-foreground);
   box-shadow: 0 20px 40px -18px rgb(0 0 0 / 35%);
   transform-origin: top;
-  transition:
-    opacity var(--swell-motion-duration-base) var(--swell-motion-easing),
-    transform var(--swell-motion-duration-base) var(--swell-motion-easing);
 }
 
-/* A list opened above the field grows from the field too. */
+/*
+ * The list pops in from the field's side. The script marks a list placed above the field after it opens;
+ * the new animation name restarts the entrance from that side before anything is painted.
+ */
+:host .list:popover-open {
+  animation: swell-select-below var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
+}
+
 :host .list.above {
   transform-origin: bottom;
 }
 
-@starting-style {
-  :host .list:popover-open {
+:host .list.above:popover-open {
+  animation-name: swell-select-above;
+}
+
+@keyframes swell-select-below {
+  from {
     opacity: 0;
     transform: scale(0.96) translateY(-6px);
   }
+}
 
-  :host .list.above:popover-open {
+@keyframes swell-select-above {
+  from {
+    opacity: 0;
     transform: scale(0.96) translateY(6px);
   }
 }

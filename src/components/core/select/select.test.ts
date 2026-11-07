@@ -864,35 +864,49 @@ describe("swell-select", () => {
       expect(Math.abs(gap - 12)).toBeLessThanOrEqual(0.5);
     });
 
-    it("pops its list in from .96 of its size, from the field's side", async () => {
-      const select = mount<SwellSelect>(COUNTRY);
-      await userEvent.click(combobox());
-      const list = part(select, "list");
-      const transition = list
-        .getAnimations()
-        .find(
-          (animation) =>
-            (animation as CSSTransition).transitionProperty === "transform",
+    it("pops its list in from .96 of its size, from the field's side, on every open", async () => {
+      /** The scale and the vertical shift the list's running entrance starts from. */
+      const start = (select: Element) => {
+        const list = part(select, "list");
+        const entrance = list
+          .getAnimations()
+          .find((animation) =>
+            (
+              (animation.effect as KeyframeEffect | null)?.getKeyframes() ?? []
+            ).some((frame) => frame.transform),
+          );
+        const [from] =
+          (entrance?.effect as KeyframeEffect | null)?.getKeyframes() ?? [];
+        const matrix = new DOMMatrix(String(from?.transform));
+        return { scale: matrix.a, shift: matrix.f };
+      };
+      const origin = (select: Element) =>
+        parseFloat(
+          getComputedStyle(part(select, "list")).transformOrigin.split(
+            " ",
+          )[1] ?? "",
         );
-      const [from] =
-        (transition?.effect as KeyframeEffect | null)?.getKeyframes() ?? [];
-      expect(new DOMMatrix(String(from?.transform)).a).toBeCloseTo(0.96, 3);
-      settle(select);
-      expect(
-        parseFloat(getComputedStyle(list).transformOrigin.split(" ")[1] ?? ""),
-      ).toBe(0);
+      const high = mount<SwellSelect>(COUNTRY);
+      await userEvent.click(combobox());
+      expect(start(high).scale).toBeCloseTo(0.96, 3);
+      expect(start(high).shift).toBeLessThan(0);
+      settle(high);
+      expect(origin(high)).toBe(0);
       await userEvent.keyboard("{Escape}");
       document.body.replaceChildren();
       const low = mount(
         `<div style="position: fixed; bottom: 40px; left: 0; right: 0">${COUNTRY}</div>`,
       ).querySelector("swell-select") as SwellSelect;
-      await userEvent.click(combobox());
-      settle(low);
-      const lowList = part(low, "list");
-      const origin = parseFloat(
-        getComputedStyle(lowList).transformOrigin.split(" ")[1] ?? "",
-      );
-      expect(origin).toBeCloseTo(lowList.getBoundingClientRect().height, 0);
+      for (let open = 0; open < 2; open++) {
+        await userEvent.click(combobox());
+        expect(start(low).shift).toBeGreaterThan(0);
+        settle(low);
+        expect(origin(low)).toBeCloseTo(
+          part(low, "list").getBoundingClientRect().height,
+          0,
+        );
+        await userEvent.keyboard("{Escape}");
+      }
     });
 
     it("turns the chevron over while open", async () => {
