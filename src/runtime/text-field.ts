@@ -1,0 +1,178 @@
+import { upgradeProperty } from "./define.ts";
+import {
+  createDescription,
+  describe,
+  type Description,
+} from "./description.ts";
+import { SwellFieldElement } from "./element.ts";
+
+type Control = HTMLInputElement | HTMLTextAreaElement;
+
+/** The attributes a text field keeps on itself or turns into its label, hint and error. */
+const OWN = ["label", "hint", "error", "invalid", "value", "placeholder"];
+/** The attributes a text field sets on its native control as they are. */
+const FLAGS = ["disabled", "readonly", "required"];
+
+const counts = new Map<string, number>();
+
+/**
+ * A text field: a native control with its label, hint and error, rendered into light DOM.
+ * A subclass names its control and the attributes it passes to it.
+ */
+export abstract class SwellTextFieldElement extends SwellFieldElement {
+  static override appearance = "control.field";
+  /** The tag of the native control. */
+  static control: "input" | "textarea" = "input";
+  /** The prefix of the classes and ids of the field's parts, such as `swell-input`. */
+  static prefix = "";
+  /** Attributes copied to the native control as they are. */
+  static passed: string[] = [];
+  /** Attributes the subclass handles itself, in `syncControl`. */
+  static own: string[] = [];
+
+  /** Every attribute a text field observes, for the subclass's `observedAttributes`. */
+  static attributesOf(passed: string[], own: string[] = []): string[] {
+    return [
+      ...SwellFieldElement.observedAttributes,
+      ...OWN,
+      ...own,
+      ...passed,
+      ...FLAGS,
+    ];
+  }
+
+  #control: Control | undefined;
+  #label: HTMLLabelElement | undefined;
+  #description: Description | undefined;
+  #pending: string | undefined;
+
+  get #field(): typeof SwellTextFieldElement {
+    return this.definition as typeof SwellTextFieldElement;
+  }
+
+  /** The current value of the field. */
+  get value(): string {
+    return this.#control
+      ? this.#control.value
+      : (this.#pending ?? this.getAttribute("value") ?? "");
+  }
+
+  set value(value: string) {
+    if (this.#control) this.#control.value = String(value);
+    else this.#pending = String(value);
+  }
+
+  get disabled(): boolean {
+    return this.hasAttribute("disabled");
+  }
+
+  set disabled(value: boolean) {
+    this.toggleAttribute("disabled", Boolean(value));
+  }
+
+  get required(): boolean {
+    return this.hasAttribute("required");
+  }
+
+  set required(value: boolean) {
+    this.toggleAttribute("required", Boolean(value));
+  }
+
+  get readOnly(): boolean {
+    return this.hasAttribute("readonly");
+  }
+
+  set readOnly(value: boolean) {
+    this.toggleAttribute("readonly", Boolean(value));
+  }
+
+  get invalid(): boolean {
+    return this.hasAttribute("invalid");
+  }
+
+  set invalid(value: boolean) {
+    this.toggleAttribute("invalid", Boolean(value));
+  }
+
+  get name(): string {
+    return this.getAttribute("name") ?? "";
+  }
+
+  set name(value: string) {
+    this.setAttribute("name", value);
+  }
+
+  override focus(options?: FocusOptions): void {
+    this.#control?.focus(options);
+  }
+
+  override connectedCallback(): void {
+    for (const name of [
+      "value",
+      "disabled",
+      "required",
+      "readOnly",
+      "invalid",
+      "name",
+    ])
+      upgradeProperty(this, name);
+    super.connectedCallback();
+  }
+
+  /** Sets up the native control once it is created, such as its listeners. */
+  protected setUpControl(_control: Control): void {}
+
+  /** Applies an attribute from the subclass's `own` list to the native control. */
+  protected syncControl(_name: string, _control: Control): void {}
+
+  protected override render(): void {
+    const { control: tag, prefix } = this.#field;
+    const cloned = this.querySelector<Control>(`.${prefix}-control`);
+    if (cloned && cloned.value !== cloned.defaultValue)
+      this.#pending ??= cloned.value;
+    const count = (counts.get(prefix) ?? 0) + 1;
+    counts.set(prefix, count);
+    const id = `${prefix}-${count}`;
+    const box = document.createElement("div");
+    box.className = `${prefix}-box`;
+    this.#label = document.createElement("label");
+    this.#label.className = `${prefix}-label`;
+    this.#label.htmlFor = id;
+    this.#control = document.createElement(tag);
+    this.#control.className = `${prefix}-control`;
+    this.#control.id = id;
+    this.setUpControl(this.#control);
+    this.#description = createDescription(prefix, id);
+    box.append(this.#label, this.#control);
+    this.replaceChildren(box, this.#description.hint, this.#description.error);
+    for (const name of this.#names()) this.#sync(name);
+    if (this.#pending !== undefined) {
+      this.#control.value = this.#pending;
+      this.#pending = undefined;
+    }
+  }
+
+  protected override update(name: string): void {
+    if (this.#control && this.#names().includes(name)) this.#sync(name);
+  }
+
+  #names(): string[] {
+    return [...OWN, ...this.#field.own, ...this.#field.passed, ...FLAGS];
+  }
+
+  #sync(name: string) {
+    const control = this.#control as Control;
+    const value = this.getAttribute(name);
+    if (FLAGS.includes(name)) control.toggleAttribute(name, value !== null);
+    else if (this.#field.passed.includes(name)) {
+      if (value === null) control.removeAttribute(name);
+      else control.setAttribute(name, value);
+    } else if (this.#field.own.includes(name)) this.syncControl(name, control);
+    else if (name === "value") control.defaultValue = value ?? "";
+    else if (name === "placeholder") control.placeholder = value ?? " ";
+    else if (name === "label") {
+      (this.#label as HTMLLabelElement).textContent = value ?? "";
+      (this.#label as HTMLLabelElement).hidden = !value;
+    } else describe(this, control, this.#description as Description);
+  }
+}
