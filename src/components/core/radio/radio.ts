@@ -46,7 +46,7 @@ function requiredMessage(): string {
  * @attr {boolean} disabled - Disables every option.
  * @attr {"plain" | "outline"} appearance - How the options are drawn: the circle and the label, or each option in a frame; the `radio.appearance` setting by default.
  * @fires input - The user chose another option.
- * @fires change - The user chose another option, after `input`.
+ * @fires change - The user chose another option, after `input`. Events of fields in the options' details bubble through the group too: the group's own have it as their `target`.
  * @cssstate plain - The options are drawn plain.
  * @cssstate outline - Each option is drawn in a frame.
  */

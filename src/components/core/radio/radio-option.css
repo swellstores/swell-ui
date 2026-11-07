@@ -215,20 +215,22 @@
 }
 
 :host .content {
-  padding: 8px 0 0 30px;
+  padding-block: 8px 0;
+  padding-inline: 30px 0;
 }
 
 :host(:state(end)) .content {
-  padding-left: 0;
+  padding-inline-start: 0;
 }
 
 :host(:state(outline)) .content {
-  padding: 0 var(--swell-radio-padding) 16px
-    calc(var(--swell-radio-padding) + 32px);
+  padding-block: 0 16px;
+  padding-inline: calc(var(--swell-radio-padding) + 32px)
+    var(--swell-radio-padding);
 }
 
 :host(:state(outline):state(end)) .content {
-  padding-left: var(--swell-radio-padding);
+  padding-inline-start: var(--swell-radio-padding);
 }
 
 @media (forced-colors: active) {

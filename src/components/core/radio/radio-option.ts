@@ -64,7 +64,7 @@ const TEMPLATE = `
  * @tag swell-radio-option
  * @slot - The label of the option.
  * @slot end - Content at the end of the row, such as a price or logos.
- * @slot details - Content shown while the option is chosen, such as card fields.
+ * @slot details - Content shown while the option is chosen, such as card fields. While hidden it stays in the page and in the form: render it only while the option is chosen, or disable its fields.
  * @attr {string} value - The value the group takes when the option is chosen; `on` by default.
  * @attr {string} hint - Help text under the label.
  * @attr {boolean} disabled - Disables the option.

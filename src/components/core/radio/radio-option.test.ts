@@ -182,6 +182,30 @@ describe("swell-radio-option", () => {
     expect(getComputedStyle(details(bank as Element)).display).toBe("none");
   });
 
+  it("indents the details from the circle's side in both directions", () => {
+    for (const dir of ["ltr", "rtl"]) {
+      for (const appearance of ["plain", "outline"]) {
+        document.body.replaceChildren();
+        const [card] = options(
+          mount(
+            PAYMENT.replace(
+              "<swell-radio ",
+              `<swell-radio dir="${dir}" appearance="${appearance}" `,
+            ),
+          ),
+        );
+        const content = style(card as Element, "content");
+        const [start, end] =
+          dir === "ltr"
+            ? [content.paddingLeft, content.paddingRight]
+            : [content.paddingRight, content.paddingLeft];
+        expect(parseFloat(start), `${dir} ${appearance}`).toBeGreaterThan(
+          parseFloat(end),
+        );
+      }
+    }
+  });
+
   it("reveals the details without a transition when motion is off", () => {
     configure({
       motion: { duration: { base: "0ms", fast: "0ms", slow: "0ms" } },
