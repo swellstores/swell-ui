@@ -53,7 +53,7 @@ describe("flatten", () => {
   it("warns about an unknown key and skips it", () => {
     const { tokens, warnings } = flatten({
       components: { button: { colour: {} } },
-    } as never);
+    });
     expect(tokens.size).toBe(0);
     expect(warnings).toEqual([
       expect.stringContaining("components.button.colour"),
@@ -63,7 +63,7 @@ describe("flatten", () => {
   it("warns about an invalid setting value and skips it", () => {
     const { settings, warnings } = flatten({
       components: { button: { appearance: "ghost" } },
-    } as never);
+    });
     expect(settings.size).toBe(0);
     expect(warnings).toEqual([expect.stringContaining("ghost")]);
   });
@@ -85,15 +85,44 @@ describe("flatten", () => {
   ])(
     "skips an attribute value outside its service key and names the right path",
     (config, path) => {
-      const { tokens, warnings } = flatten(config as never);
+      const { tokens, warnings } = flatten(config);
       expect(tokens.size).toBe(0);
       expect(warnings).toEqual([expect.stringContaining(path)]);
     },
   );
 
   it("warns about a component outside components", () => {
-    const { warnings } = flatten({ button: {} } as never);
+    const { warnings } = flatten({ button: {} });
     expect(warnings).toEqual([expect.stringContaining("button")]);
+  });
+});
+
+describe("the applied configuration", () => {
+  it("keeps the accepted values at their configuration paths", () => {
+    const { config } = flatten({
+      theme: "dark",
+      color: { accent: "red;" },
+      font: { family: ["Inter", "sans-serif"] },
+      components: {
+        button: {
+          colour: {},
+          variant: {
+            secondary: { appearance: "filled", color: { background: "#eee" } },
+          },
+        },
+      },
+    });
+    expect(config).toEqual({
+      theme: "dark",
+      font: { family: ["Inter", "sans-serif"] },
+      components: {
+        button: {
+          variant: {
+            secondary: { appearance: "filled", color: { background: "#eee" } },
+          },
+        },
+      },
+    });
   });
 });
 
@@ -132,7 +161,7 @@ describe("unsafe values", () => {
 
 describe("theme in flatten", () => {
   it("warns about an unknown theme", () => {
-    const { theme, warnings } = flatten({ theme: "auto" } as never);
+    const { theme, warnings } = flatten({ theme: "auto" });
     expect(theme).toBeUndefined();
     expect(warnings).toEqual([expect.stringContaining("auto")]);
   });

@@ -51,6 +51,12 @@ export function isTokenValue(name: string, value: unknown): boolean {
   }
 }
 
+/** A copy of an accepted value with its data only: a color pair keeps `light` and `dark`. */
+export function plain(value: unknown): unknown {
+  if (isPair(value)) return { light: value.light, dark: value.dark };
+  return Array.isArray(value) ? (value as unknown[]).slice() : value;
+}
+
 /** The CSS text of a configured value of token `name`. */
 export function toCss(name: string, value: unknown): string {
   const token = TOKENS[name];

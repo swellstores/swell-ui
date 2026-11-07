@@ -204,10 +204,10 @@ SwellUI.setTheme("dark");
 - **Service keys group the configuration and are not part of any name.** Global groups and `theme` sit at the top level and components under `components`; inside a group, attribute values sit under `variant`, `size` and `type`: `color: { variant: { secondary: { … } } }` sets `color.secondary.*`, `control: { size: { small: { height } } }` sets `control.small.height`.
 - **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
 - **Font families are names.** The host loads the font files.
-- **`configure` replaces the whole configuration,** the theme included, on each call; a token the host leaves out takes its default.
-- **Unknown keys and invalid setting values are reported in the console and skipped.** The TypeScript type of the configuration is generated from the token files.
+- **`configure` replaces the whole configuration,** the theme included, on each call; a token the host leaves out takes its default, and `configure()` with no configuration restores every default.
+- **Unknown keys and invalid values are reported in the console and skipped,** and so is a configuration that is not an object. The TypeScript type of the configuration is generated from the token files.
 - **The theme is `light`, `dark` or `system`,** set with the `theme` key or with `setTheme`, which keeps the rest of the configuration; `system` follows the system setting. Without a theme, the kit follows the `color-scheme` of the page and writes none.
-- **`getConfig()` returns the configuration with the theme in effect,** read from the page's `color-scheme` when the host set none. The host passes it to app frames.
+- **`getConfig()` returns the applied configuration with the theme in effect:** the keys and values `configure` accepted, and the theme read from the page's `color-scheme` when the host set none. The host passes it to app frames.
 
 ## Adding a token
 

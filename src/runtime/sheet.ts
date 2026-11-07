@@ -7,7 +7,7 @@ import {
   type Config,
   type Theme,
 } from "./tokens.generated.ts";
-import { isTokenValue, toCss } from "./values.ts";
+import { isTokenValue, plain, toCss } from "./values.ts";
 
 export interface Flattened {
   /** Configured values by token name. */
@@ -16,6 +16,8 @@ export interface Flattened {
   settings: Map<string, string>;
   /** The theme the host chose; none means the page's `color-scheme`. */
   theme?: Theme;
+  /** The accepted values, the theme included, at their configuration paths. */
+  config: Config;
   /** One message per key or value that was skipped. */
   warnings: string[];
 }
@@ -39,19 +41,37 @@ const GROUP_NAMES = new Set(
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** Reads a configuration into token and setting names, without the service keys. */
-export function flatten(config: Config): Flattened {
+/** Writes an accepted `value` into the applied configuration at `configPath`, such as `components.button.border.radius`. */
+function place(result: Flattened, configPath: string, value: unknown) {
+  const keys = configPath.split(".");
+  let node = result.config as Record<string, unknown>;
+  for (const key of keys.slice(0, -1))
+    node = (node[key] ??= {}) as Record<string, unknown>;
+  node[keys.at(-1) as string] = plain(value);
+}
+
+/**
+ * Reads a configuration into token and setting names, without the service keys.
+ * No configuration, `undefined` or `null`, reads as an empty one.
+ */
+export function flatten(config: unknown): Flattened {
   const result: Flattened = {
     tokens: new Map(),
     settings: new Map(),
+    config: {},
     warnings: [],
   };
-  for (const [key, value] of Object.entries(
-    config as Record<string, unknown>,
-  )) {
+  if (config === undefined || config === null) return result;
+  if (!isObject(config)) {
+    result.warnings.push("Swell UI: the configuration is not an object");
+    return result;
+  }
+  for (const [key, value] of Object.entries(config)) {
     if (key === "theme") {
-      if (THEMES.includes(value as Theme)) result.theme = value as Theme;
-      else
+      if (THEMES.includes(value as Theme)) {
+        result.theme = value as Theme;
+        place(result, key, value);
+      } else
         result.warnings.push(
           `Swell UI: theme is ${JSON.stringify(value)}; it takes ${THEMES.join(", ")}`,
         );
@@ -135,17 +155,20 @@ function read(
 ) {
   const setting = SETTINGS[name];
   if (setting) {
-    if (typeof value === "string" && setting.values.includes(value))
+    if (typeof value === "string" && setting.values.includes(value)) {
       result.settings.set(name, value);
-    else
+      place(result, configPath, value);
+    } else
       result.warnings.push(
         `Swell UI: ${configPath} is ${JSON.stringify(value)}; it takes ${setting.values.join(", ")}`,
       );
     return;
   }
   if (TOKENS[name]) {
-    if (isTokenValue(name, value)) result.tokens.set(name, value);
-    else
+    if (isTokenValue(name, value)) {
+      result.tokens.set(name, value);
+      place(result, configPath, value);
+    } else
       result.warnings.push(
         `Swell UI: ${configPath} takes a CSS value of its type without ; { } ! or comments, not ${JSON.stringify(value)}`,
       );

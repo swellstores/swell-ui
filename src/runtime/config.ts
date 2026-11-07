@@ -25,11 +25,11 @@ function apply() {
   for (const listener of listeners) listener();
 }
 
-/** Replaces the whole configuration, its theme included. */
-export function configure(config: Config): void {
+/** Replaces the whole configuration, its theme included; with no configuration, restores the defaults. */
+export function configure(config?: Config | null): void {
   const flattened = flatten(config);
   for (const warning of flattened.warnings) console.warn(warning);
-  current = structuredClone(config);
+  current = flattened.config;
   settings = flattened.settings;
   apply();
 }
@@ -54,7 +54,7 @@ function pageTheme(): Theme {
   return dark ? "dark" : "light";
 }
 
-/** A copy of the configuration with the theme in effect, for app frames. */
+/** A copy of the applied configuration with the theme in effect, for app frames. */
 export function getConfig(): Config {
   const config = structuredClone(current);
   return { ...config, theme: config.theme ?? pageTheme() };
