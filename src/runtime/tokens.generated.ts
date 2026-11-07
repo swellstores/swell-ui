@@ -148,6 +148,7 @@ export interface Config {
       height?: string;
       font?: {
         size?: string;
+        tracking?: number;
       };
       size?: {
         small?: {
@@ -160,6 +161,7 @@ export interface Config {
           height?: string;
           font?: {
             size?: string;
+            tracking?: number;
           };
         };
       };
@@ -436,6 +438,10 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "button.font.size": {
     "type": "dimension"
   },
+  "button.font.tracking": {
+    "type": "number",
+    "unit": "em"
+  },
   "button.small.height": {
     "type": "dimension"
   },
@@ -447,6 +453,10 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "button.large.font.size": {
     "type": "dimension"
+  },
+  "button.large.font.tracking": {
+    "type": "number",
+    "unit": "em"
   },
   "button.border.radius": {
     "type": "dimension"
