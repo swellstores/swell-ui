@@ -18,8 +18,13 @@ const ICONS: Record<string, string> = {
   ),
 };
 
+/** How long a new region stays empty, so screen readers register it before its message: as in Angular CDK and React Aria. */
+const REGISTER_MS = 100;
+
 /**
  * A status message: an error, a success or a warning.
+ * A status added after the page has loaded shows its message a moment later, so screen readers announce it;
+ * a danger status is announced by the browser when it is added.
  *
  * @tag swell-status
  * @slot - The message.
@@ -36,13 +41,54 @@ export class SwellStatus extends SwellShadowElement {
   static override styles = styles;
   static override template = `<div part="message" role="status"><span class="icon" aria-hidden="true" hidden></span><slot></slot></div>`;
 
+  #slot: HTMLSlotElement | undefined;
+  #waiting: ReturnType<typeof setTimeout> | undefined;
+  #shown = false;
+
   override connectedCallback(): void {
     this.#render();
+    if (!this.#shown && this.#waiting === undefined) {
+      if (document.readyState === "complete" && !this.#danger) this.#wait();
+      else this.#show();
+    }
     super.connectedCallback();
   }
 
+  override disconnectedCallback(): void {
+    clearTimeout(this.#waiting);
+    this.#waiting = undefined;
+    super.disconnectedCallback();
+  }
+
   protected override update(name: string): void {
-    if (name === "type") this.#render();
+    if (name !== "type") return;
+    this.#render();
+    if (this.#danger && !this.#shown) this.#show();
+  }
+
+  get #danger(): boolean {
+    return this.getAttribute("type") === "danger";
+  }
+
+  get #message(): HTMLElement {
+    return this.shadowRoot?.querySelector('[part="message"]') as HTMLElement;
+  }
+
+  /** Empties the region and fills it a moment later. */
+  #wait() {
+    this.#slot ??= this.shadowRoot?.querySelector("slot") ?? undefined;
+    this.#slot?.remove();
+    this.#message.classList.add("waiting");
+    this.#waiting = setTimeout(() => this.#show(), REGISTER_MS);
+  }
+
+  #show() {
+    clearTimeout(this.#waiting);
+    this.#waiting = undefined;
+    if (this.#slot) this.#message.append(this.#slot);
+    this.#slot = undefined;
+    this.#message.classList.remove("waiting");
+    this.#shown = true;
   }
 
   #render() {

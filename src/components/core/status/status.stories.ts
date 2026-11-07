@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import "../button/button.ts";
 import "./status.ts";
 
@@ -132,10 +132,10 @@ export const Live: Story = {
     const light = canvasElement.querySelector("[data-live]") as HTMLElement;
     const canvas = within(light);
     const added = light.querySelector("[data-added]") as HTMLElement;
+    const region = (status: Element | null) =>
+      status?.shadowRoot?.querySelector('[part="message"]');
     const role = (status: Element | null) =>
-      status?.shadowRoot
-        ?.querySelector('[part="message"]')
-        ?.getAttribute("role");
+      region(status)?.getAttribute("role");
     await userEvent.click(canvas.getByText("Change the message"));
     const kept = light.querySelector("[data-kept]");
     await expect(kept).toHaveTextContent(UPDATES[0] as string);
@@ -146,6 +146,11 @@ export const Live: Story = {
     await userEvent.click(canvas.getByText("Show a confirmation"));
     await expect(added).toHaveTextContent("Your order was placed.");
     await expect(role(added.firstElementChild)).toBe("status");
+    await waitFor(() =>
+      expect(
+        region(added.firstElementChild)?.querySelector("slot"),
+      ).toBeTruthy(),
+    );
     await userEvent.click(canvas.getByText("Clear"));
     await expect(added.childElementCount).toBe(0);
   },

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, probe } from "../../../testing/probe.ts";
@@ -13,9 +13,13 @@ const message = (el: Element) =>
 const icon = (el: Element) =>
   el.shadowRoot?.querySelector(".icon") as HTMLElement;
 
+const slot = (el: Element) => message(el).querySelector("slot");
+
 afterEach(() => {
   document.body.replaceChildren();
   configure({});
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("swell-status", () => {
@@ -91,5 +95,67 @@ describe("swell-status", () => {
     expect(el.tabIndex).toBe(-1);
     await userEvent.tab();
     expect(document.activeElement).toBe(el.querySelector("swell-button"));
+  });
+
+  describe("announcement", () => {
+    it("fills the region of a status added after the page loaded a moment later", () => {
+      vi.useFakeTimers();
+      const el = mount('<swell-status type="success">Saved</swell-status>');
+      expect(slot(el)).toBeNull();
+      expect(getComputedStyle(message(el)).opacity).toBe("0");
+      vi.advanceTimersByTime(100);
+      expect(
+        slot(el)
+          ?.assignedNodes()
+          .map((node) => node.textContent),
+      ).toEqual(["Saved"]);
+      expect(message(el).getAttribute("role")).toBe("status");
+    });
+
+    it("shows a danger status at once", () => {
+      vi.useFakeTimers();
+      const el = mount('<swell-status type="danger">Declined</swell-status>');
+      expect(slot(el)).not.toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("shows a status that was on the page while it loaded at once", () => {
+      vi.useFakeTimers();
+      vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
+      const el = mount('<swell-status type="success">Saved</swell-status>');
+      expect(slot(el)).not.toBeNull();
+    });
+
+    it("doesn't wait again when the status moves", () => {
+      vi.useFakeTimers();
+      const el = mount("<swell-status>Saved</swell-status>");
+      vi.advanceTimersByTime(100);
+      mount("<div></div>").append(el);
+      expect(slot(el)).not.toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("stops waiting when the status is removed", () => {
+      vi.useFakeTimers();
+      mount('<swell-status type="success">Saved</swell-status>').remove();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("shows the message of a status put back while it waited", () => {
+      vi.useFakeTimers();
+      const el = mount('<swell-status type="success">Saved</swell-status>');
+      el.remove();
+      document.body.append(el);
+      vi.advanceTimersByTime(100);
+      expect(slot(el)).not.toBeNull();
+    });
+
+    it("shows the message at once when the type becomes danger", () => {
+      vi.useFakeTimers();
+      const el = mount('<swell-status type="success">Saved</swell-status>');
+      el.setAttribute("type", "danger");
+      expect(slot(el)).not.toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 });

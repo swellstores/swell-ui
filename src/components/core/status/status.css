@@ -15,6 +15,12 @@
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-status-color-background);
   color: var(--swell-status-color-foreground);
+  transition: opacity var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
+}
+
+:host [part="message"].waiting {
+  opacity: 0;
 }
 
 :host(:state(outline)) [part="message"] {
