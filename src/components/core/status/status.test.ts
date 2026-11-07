@@ -50,15 +50,50 @@ describe("swell-status", () => {
     expect(icon(el).innerHTML).not.toBe(success);
   });
 
-  it("draws a filled danger message", () => {
+  it("tints a filled message with its type's color", () => {
     const el = mount(
       '<swell-status type="danger">Card declined</swell-status>',
     );
-    expect(getComputedStyle(message(el)).borderTopColor).toBe(DANGER);
+    const mix = (share: number) =>
+      probe(
+        `color-mix(in srgb, var(--swell-color-danger) ${share}%, transparent)`,
+      );
+    expect(getComputedStyle(message(el)).backgroundColor).toBe(mix(9));
+    expect(getComputedStyle(message(el)).borderTopColor).toBe(mix(35));
+    expect(getComputedStyle(icon(el)).color).toBe(DANGER);
+  });
+
+  it("keeps the background and border of a message without a type", () => {
+    const el = mount("<swell-status>Note</swell-status>");
     expect(getComputedStyle(message(el)).backgroundColor).toBe(
       probe("var(--swell-color-secondary-background)"),
     );
-    expect(getComputedStyle(icon(el)).color).toBe(DANGER);
+  });
+
+  it("keeps the full color in the border of an outline message", () => {
+    const el = mount(
+      '<swell-status type="danger" appearance="outline">A</swell-status>',
+    );
+    expect(getComputedStyle(message(el)).borderTopColor).toBe(DANGER);
+  });
+
+  it("draws an 18px icon with a thin stroke, 12px from the text", () => {
+    const el = mount('<swell-status type="success">Saved</swell-status>');
+    const box = icon(el).getBoundingClientRect();
+    expect([box.width, box.height]).toEqual([18, 18]);
+    const svg = icon(el).querySelector("svg") as SVGElement;
+    expect(svg.getAttribute("viewBox")).toBe("0 0 24 24");
+    expect(svg.getAttribute("stroke-width")).toBe("1.75");
+    expect(getComputedStyle(message(el)).columnGap).toBe("12px");
+  });
+
+  it("slides in", () => {
+    const el = mount('<swell-status type="success">Saved</swell-status>');
+    const [entrance] = message(el).getAnimations();
+    const effect = entrance?.effect as KeyframeEffect | null;
+    const [from] = effect?.getKeyframes() ?? [];
+    expect([from?.opacity, from?.transform]).toEqual(["0", "translateY(-6px)"]);
+    expect(effect?.getTiming().duration).toBe(450);
   });
 
   it("drops the background in outline and the border and padding in plain", () => {

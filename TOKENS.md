@@ -29,7 +29,7 @@ A palette names its colors by role:
 
 - Every group names its colors with these roles: `color.accent`, `button.color.background`, `status.color.accent`.
 - A color that several components use belongs to the global palette. A color that one component uses belongs to that component: `status.success.color.accent`.
-- The global palette has a `secondary` variant with the same roles, the quieter palette. A component's `secondary` variant takes its colors from it by default, and components without a variant take quiet areas from it: the background of status messages and the fill of filled fields are `{color.secondary.background}`.
+- The global palette has a `secondary` variant with the same roles, the quieter palette. A component's `secondary` variant takes its colors from it by default, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
 - `color.danger` colors errors: invalid fields, error messages and danger status messages.
 
 ## Attributes
@@ -74,7 +74,7 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
 | `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `control.color.border`, which marks the choice at 3:1; the marker takes `control.border.radius`, the track 4px more | none |
 
-A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
+A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon. A filled message with a type takes its background and border as 9% and 35% of its type's color. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
 
 An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` from its `appearance` attribute only: the setting leaves it out, so a configuration doesn't turn every group into a switch.
 

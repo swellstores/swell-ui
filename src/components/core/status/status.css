@@ -4,7 +4,7 @@
 
 :host [part="message"] {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: flex-start;
   box-sizing: border-box;
   padding: var(--swell-status-padding) calc(var(--swell-status-padding) + 4px);
@@ -15,6 +15,15 @@
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-status-color-background);
   color: var(--swell-status-color-foreground);
+  animation: swell-status-enter var(--swell-motion-duration-slow)
+    var(--swell-motion-easing);
+}
+
+@keyframes swell-status-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 :host .announcement {
@@ -36,11 +45,26 @@
   background: transparent;
 }
 
+/* A filled message with a type takes its background and border as shares of the type's color. */
+:host(:state(filled):state(typed)) [part="message"] {
+  border-color: color-mix(
+    in srgb,
+    var(--swell-status-color-accent) 35%,
+    transparent
+  );
+  background: color-mix(
+    in srgb,
+    var(--swell-status-color-accent) 9%,
+    transparent
+  );
+}
+
 :host .icon {
   display: block;
   flex: none;
-  width: 1.4em;
-  height: 1.4em;
+  width: 18px;
+  height: 18px;
+  margin-block: calc((1lh - 18px) / 2);
   color: var(--swell-status-color-accent);
 }
 
