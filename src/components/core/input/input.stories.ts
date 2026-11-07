@@ -26,7 +26,7 @@ const meta: Meta<Args> = {
   },
   argTypes: {
     appearance: {
-      control: "inline-radio",
+      control: { type: "inline-radio", labels: { "": "default" } },
       options: ["", "outline", "filled", "underline"],
     },
     size: { control: "inline-radio", options: ["small", "medium", "large"] },

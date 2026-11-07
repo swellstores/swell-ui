@@ -23,7 +23,7 @@ const meta: Meta<Args> = {
   argTypes: {
     variant: { control: "inline-radio", options: ["primary", "secondary"] },
     appearance: {
-      control: "inline-radio",
+      control: { type: "inline-radio", labels: { "": "default" } },
       options: ["", "filled", "outline", "plain"],
     },
     size: { control: "inline-radio", options: ["small", "medium", "large"] },

@@ -14,11 +14,11 @@ const meta: Meta<Args> = {
   args: { message: "Your card was declined.", type: "danger", appearance: "" },
   argTypes: {
     type: {
-      control: "inline-radio",
+      control: { type: "inline-radio", labels: { "": "none" } },
       options: ["", "danger", "success", "warning"],
     },
     appearance: {
-      control: "inline-radio",
+      control: { type: "inline-radio", labels: { "": "default" } },
       options: ["", "filled", "outline", "plain"],
     },
   },

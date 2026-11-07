@@ -14,7 +14,7 @@ const meta: Meta<Args> = {
   args: { text: "Delivery", type: "heading", variant: "primary" },
   argTypes: {
     type: {
-      control: "inline-radio",
+      control: { type: "inline-radio", labels: { "": "body" } },
       options: ["", "heading", "subheading", "caption"],
     },
     variant: { control: "inline-radio", options: ["primary", "secondary"] },
