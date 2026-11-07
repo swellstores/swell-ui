@@ -93,6 +93,30 @@ describe("swell-radio-option", () => {
     );
   });
 
+  it("sizes a one-line outline option to its padding", () => {
+    const [, express] = options(mount(group('appearance="outline"')));
+    expect(part(express as Element, "row").getBoundingClientRect().height).toBe(
+      45,
+    );
+  });
+
+  it("puts 2px between label and hint", () => {
+    const [standard] = options(mount(group('appearance="outline"')));
+    const gap =
+      part(standard as Element, "hint").getBoundingClientRect().top -
+      part(standard as Element, "label").getBoundingClientRect().bottom;
+    expect(gap).toBeCloseTo(2, 1);
+  });
+
+  it("moves at the prototype's pace", () => {
+    const [standard] = options(mount(group('appearance="outline"')));
+    const durations = (name: string) =>
+      style(standard as Element, name).transitionDuration;
+    expect(durations("frame")).toBe("0.25s");
+    expect(durations("check")).toBe("0.2s, 0.25s");
+    expect(durations("details").split(", ")[0]).toBe("0.45s");
+  });
+
   it("darkens an unchosen option on hover", async () => {
     const [, express] = options(mount(group('appearance="outline"')));
     await userEvent.hover(part(express as Element, "row"));
@@ -408,10 +432,11 @@ describe("swell-radio-option", () => {
 
     it("draws the marker and the text from the tokens", () => {
       configure({
+        control: { border: { radius: "6px" } },
         components: {
           radio: {
             color: { background: "#fafafa" },
-            border: { radius: "6px" },
+            border: { radius: "12px" },
           },
         },
       });
@@ -421,6 +446,7 @@ describe("swell-radio-option", () => {
       expect(mark.backgroundColor).toBe("rgb(250, 250, 250)");
       expect(mark.borderTopLeftRadius).toBe("6px");
       expect(getComputedStyle(track(element)).borderTopLeftRadius).toBe("10px");
+      expect(style(ship as Element, "frame").borderTopLeftRadius).toBe("6px");
       expect(style(ship as Element, "label").color).toBe(
         probe("var(--swell-color-foreground)", "color"),
       );
@@ -444,11 +470,12 @@ describe("swell-radio-option", () => {
       ).toBeLessThan(1);
     });
 
-    it("outlines the focused segment", async () => {
+    it("outlines the focused segment inside", async () => {
       tabFromField();
       const [ship] = options(mount(segmented()));
       await userEvent.tab();
       expect(style(ship as Element, "frame").outlineStyle).toBe("solid");
+      expect(style(ship as Element, "frame").outlineOffset).toBe("-2px");
       expect(style(ship as Element, "frame").outlineColor).toBe(
         color("--swell-focus-color", "outline-color"),
       );
