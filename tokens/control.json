@@ -85,13 +85,7 @@
               "of": "color.foreground",
               "amount": 0.48,
               "into": "color.background"
-            },
-            "contrast": [
-              {
-                "token": "color.background",
-                "ratio": 3
-              }
-            ]
+            }
           }
         }
       }
@@ -113,17 +107,7 @@
         "background": {
           "$type": "color",
           "$value": "{color.secondary.background}",
-          "$description": "Fill of filled fields.",
-          "$extensions": {
-            "is.swell.ui": {
-              "contrast": [
-                {
-                  "token": "control.field.color.foreground",
-                  "ratio": 4.5
-                }
-              ]
-            }
-          }
+          "$description": "Fill of filled fields."
         },
         "foreground": {
           "$type": "color",
@@ -189,13 +173,7 @@
                   "of": "color.foreground",
                   "amount": 0.76,
                   "into": "color.background"
-                },
-                "contrast": [
-                  {
-                    "token": "color.background",
-                    "ratio": 4.5
-                  }
-                ]
+                }
               }
             }
           }

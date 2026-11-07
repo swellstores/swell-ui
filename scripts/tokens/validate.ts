@@ -1,4 +1,4 @@
-import { channelDistance, contrastRatio, mixSrgb } from "./color.ts";
+import { channelDistance, mixSrgb } from "./color.ts";
 import { cssVar } from "./compile.ts";
 import {
   hexOf,
@@ -48,7 +48,6 @@ export function validateContract(
     ...[...contract.tokens.values()].flatMap((token) => [
       ...checkReferences(contract, token),
       ...checkCycles(contract, token),
-      ...checkContrast(contract, token),
       ...checkMix(contract, token),
       ...checkUnit(token),
     ]),
@@ -163,31 +162,6 @@ function colorIn(
   } catch {
     return null;
   }
-}
-
-function checkContrast(contract: Contract, token: Token): string[] {
-  const problems: string[] = [];
-  for (const pair of token.contrast) {
-    const other = contract.tokens.get(pair.token);
-    if (!other || other.type !== "color" || token.type !== "color") {
-      problems.push(
-        `${token.name}: contrast target ${pair.token} is not a color token`,
-      );
-      continue;
-    }
-    for (const theme of THEMES) {
-      const a = colorIn(contract, token.name, theme);
-      const b = colorIn(contract, pair.token, theme);
-      if (!a || !b) continue;
-      const ratio = contrastRatio(a, b);
-      if (ratio < pair.ratio) {
-        problems.push(
-          `${token.name}: contrast with ${pair.token} is ${ratio.toFixed(2)} in the ${theme} theme, below ${pair.ratio}`,
-        );
-      }
-    }
-  }
-  return problems;
 }
 
 function checkMix(contract: Contract, token: Token): string[] {

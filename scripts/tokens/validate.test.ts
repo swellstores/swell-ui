@@ -41,11 +41,7 @@ function fixture(): Files {
     },
     "tokens/color.json": {
       color: {
-        background: token(
-          "color",
-          color("#ffffff"),
-          ext({ contrast: [{ token: "color.foreground", ratio: 4.5 }] }),
-        ),
+        background: token("color", color("#ffffff")),
         foreground: token("color", color("#0e1117")),
         border: token(
           "color",
@@ -275,28 +271,6 @@ describe("validateContract", () => {
       }),
       "color.foreground",
       "button.color.background",
-    );
-  });
-
-  it("8: contrast pairs exist and meet their ratio in both themes", () => {
-    expectMessage(
-      edit((f) => {
-        f["tokens/color.json"].color.background.$extensions[
-          "is.swell.ui"
-        ].contrast = [{ token: "size.height", ratio: 4.5 }];
-      }),
-      "color.background",
-      "size.height",
-    );
-    expectMessage(
-      edit((f) => {
-        f["tokens/color.dark.json"].color.foreground = dark(
-          "color",
-          color("#222222"),
-        );
-      }),
-      "color.background",
-      "dark",
     );
   });
 

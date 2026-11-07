@@ -156,7 +156,6 @@ Swell UI keeps its own data in `$extensions` under the key `is.swell.ui`, built 
 |---|---|---|
 | `attributes` | a group | the values of each attribute that have a subgroup: `{ "variant": ["secondary"], "size": ["small", "large"] }` |
 | `settings` | a group or a subgroup | its settings, each with its `description`, its allowed `values` and its `default` |
-| `contrast` | a color token | the tokens it must contrast with, each with the minimum `ratio`: `[{ "token": "color.background", "ratio": 4.5 }]`; 4.5 for text, 3 for focus outlines, control boundaries and icons |
 | `mix` | a derived color token | `{ "of": "color.foreground", "amount": 0.11, "into": "color.background" }`: the default mixes that share of `of` into `into`; `$value` and the dark value hold the result |
 | `unit` | a `number` token | the CSS unit: `em` for `tracking` |
 

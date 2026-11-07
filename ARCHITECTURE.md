@@ -77,7 +77,7 @@ The stories of every component. The visual check runs on them.
 
 The build tooling, run by Node:
 
-- `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, contrast pairs, mixes, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings and attribute values, and the TypeScript type of the configuration.
+- `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, mixes, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings and attribute values, and the TypeScript type of the configuration.
 - Its Vite plugin rewrites each component stylesheet: every component token is read through an alias declared on the element, with one rule per attribute value, so an attribute changes only its element.
 - `scripts/stylelint/` holds the rule that starts every selector of a component stylesheet with its tag or with `:host`.
 
@@ -127,7 +127,7 @@ Every component meets WCAG 2.2 at level AA:
 - Everything works from the keyboard: Tab moves between components, Enter and Space activate them, Escape closes what is above the page.
 - Focus is always visible: buttons, links and checkboxes show an outline from the `focus` tokens on keyboard focus, and text fields draw their border in `focus.color` with a soft ring. The indicator has a contrast of at least 3:1 against the background.
 - Screen readers get roles and states: `aria-invalid`, `aria-describedby` for hints and errors, `alert` and `status` for status messages, `heading` for headings.
-- Text has a contrast of at least 4.5:1, interface parts at least 3:1. Tests check every `contrast` pair of the defaults; the checkout editor checks the merchant's values.
+- Text has a contrast of at least 4.5:1, interface parts at least 3:1. For the kit's defaults, axe checks every story in both themes and the token tests check the interface parts; the checkout editor checks the merchant's values.
 - Every target is at least 24×24px.
 - In forced colors mode, components use the system colors.
 

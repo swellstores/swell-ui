@@ -4,17 +4,7 @@
     "color": {
       "$type": "color",
       "$value": "{color.accent}",
-      "$description": "Color of the focus outline.",
-      "$extensions": {
-        "is.swell.ui": {
-          "contrast": [
-            {
-              "token": "color.background",
-              "ratio": 3
-            }
-          ]
-        }
-      }
+      "$description": "Color of the focus outline."
     },
     "width": {
       "$type": "dimension",

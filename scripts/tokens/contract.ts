@@ -29,7 +29,6 @@ export interface Token {
   dark?: unknown;
   description: string;
   unit?: string;
-  contrast: { token: string; ratio: number }[];
   mix?: { of: string; amount: number; into: string };
 }
 
@@ -270,12 +269,6 @@ function addToken(
     );
   }
   const own = swell(node);
-  const contrast = Array.isArray(own.contrast)
-    ? own.contrast.filter(isObject).map((pair) => ({
-        token: String(pair.token),
-        ratio: Number(pair.ratio),
-      }))
-    : [];
   const mix = isObject(own.mix)
     ? {
         of: String(own.mix.of),
@@ -299,7 +292,6 @@ function addToken(
             typeof own.unit === "string" ? own.unit : JSON.stringify(own.unit),
         }
       : {}),
-    contrast,
     ...(mix ? { mix } : {}),
   });
 }
