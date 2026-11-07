@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
-import { html, nothing } from "lit";
+import { html, nothing, svg } from "lit";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
 import "./button.ts";
 
@@ -9,6 +9,8 @@ interface Args {
   appearance: "" | "filled" | "outline" | "plain";
   size: "small" | "medium" | "large";
   disabled: boolean;
+  loading: boolean;
+  arrow: boolean;
 }
 
 const meta: Meta<Args> = {
@@ -27,6 +29,8 @@ export const Playground: Story = {
     appearance: "",
     size: "medium",
     disabled: false,
+    loading: false,
+    arrow: true,
   },
   argTypes: {
     variant: { control: "inline-radio", options: ["primary", "secondary"] },
@@ -35,15 +39,25 @@ export const Playground: Story = {
       options: ["", "filled", "outline", "plain"],
     },
     size: { control: "inline-radio", options: ["small", "medium", "large"] },
+    arrow: { name: "end arrow", description: "An arrow in the `end` slot." },
   },
-  render: ({ label, variant, appearance, size, disabled }) => html`
+  render: ({
+    label,
+    variant,
+    appearance,
+    size,
+    disabled,
+    loading,
+    arrow,
+  }) => html`
     <swell-button
       variant=${variant}
       appearance=${appearance || nothing}
       size=${size}
       ?disabled=${disabled}
+      ?loading=${loading}
     >
-      ${label}
+      ${label}${arrow ? icon("end", ARROW) : nothing}
     </swell-button>
   `,
 };
@@ -54,21 +68,22 @@ const SIZES = ["small", "medium", "large"] as const;
 
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
-/** An arrow after the label, decorative. */
-const arrow = html`
+const ARROW = svg`<path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>`;
+const LOCK = svg`<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>`;
+
+/** A decorative icon for the `start` or `end` slot. */
+const icon = (slot: "start" | "end", paths: ReturnType<typeof svg>) => html`
   <svg
+    slot=${slot}
     aria-hidden="true"
-    width="16"
-    height="16"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="2"
+    stroke-width="1.75"
     stroke-linecap="round"
     stroke-linejoin="round"
   >
-    <path d="M5 12h14"></path>
-    <path d="m12 5 7 7-7 7"></path>
+    ${paths}
   </svg>
 `;
 
@@ -122,11 +137,39 @@ export const Overview: Story = {
               >`,
             ),
           ),
+        ),
+      ),
+      section(
+        "Icons",
+        grid(
           example(
-            "With an icon",
-            html`<swell-button>Continue${arrow}</swell-button>`,
+            "End",
+            html`<swell-button
+              >Continue to delivery${icon("end", ARROW)}</swell-button
+            >`,
+          ),
+          example(
+            "Start",
+            html`<swell-button size="large"
+              >${icon("start", LOCK)}Pay $123.18</swell-button
+            >`,
           ),
         ),
+        "Icons in the start and end slots are drawn at 18px; the end icon moves toward the end on hover.",
+      ),
+      section(
+        "Loading",
+        grid(
+          ...VARIANTS.map((variant) =>
+            example(
+              `${name(variant)} · loading`,
+              html`<swell-button variant=${variant} loading
+                >Processing…</swell-button
+              >`,
+            ),
+          ),
+        ),
+        "A loading button shows a spinner, ignores clicks and keeps its focus.",
       ),
     ),
 };

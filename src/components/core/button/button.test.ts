@@ -8,7 +8,15 @@ import {
   snapsBorders,
   tabFromField,
 } from "../../../testing/probe.ts";
+import "../input/input.ts";
 import { SwellButton } from "./button.ts";
+
+const ICON = (slot: string) =>
+  `<svg slot="${slot}" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 12h14"/></svg>`;
+const icon = (el: Element, slot: string) =>
+  el.querySelector(`[slot="${slot}"]`) as SVGElement;
+const spinner = (el: Element) =>
+  el.shadowRoot?.querySelector(".spinner") as HTMLElement;
 
 const ACCENT = "rgb(58, 102, 245)";
 const FOREGROUND = "rgb(14, 17, 23)";
@@ -58,6 +66,108 @@ describe("swell-button", () => {
     await userEvent.keyboard(" ");
     expect(click).toHaveBeenCalledTimes(1);
     expect(window.scrollY).toBe(before);
+  });
+
+  describe("icons", () => {
+    it("sizes start and end icons to 18px", () => {
+      const el = mount(
+        `<swell-button>${ICON("start")}Pay${ICON("end")}</swell-button>`,
+      );
+      for (const slot of ["start", "end"]) {
+        const box = icon(el, slot).getBoundingClientRect();
+        expect([box.width, box.height]).toEqual([18, 18]);
+      }
+    });
+
+    it("nudges the end icon 4px toward the end on hover", async () => {
+      const ltr = mount(`<swell-button>Continue${ICON("end")}</swell-button>`);
+      const rtl = mount(
+        `<div dir="rtl"><swell-button>Continue${ICON("end")}</swell-button></div>`,
+      ).firstElementChild as HTMLElement;
+      for (const [el, shift] of [
+        [ltr, 4],
+        [rtl, -4],
+      ] as const) {
+        await userEvent.hover(el);
+        for (const animation of icon(el, "end").getAnimations())
+          animation.finish();
+        expect(
+          new DOMMatrix(getComputedStyle(icon(el, "end")).transform).e,
+        ).toBe(shift);
+        await userEvent.unhover(el);
+      }
+    });
+  });
+
+  describe("loading", () => {
+    it("ignores clicks, Enter and Space while loading", async () => {
+      const el = mount<SwellButton>("<swell-button loading>Pay</swell-button>");
+      expect(el.loading).toBe(true);
+      const click = vi.fn();
+      el.addEventListener("click", click);
+      el.click();
+      el.focus();
+      await userEvent.keyboard("{Enter}");
+      await userEvent.keyboard(" ");
+      expect(click).not.toHaveBeenCalled();
+    });
+
+    it("submits nothing when Enter is pressed in a field of its form", async () => {
+      const form = mount<HTMLFormElement>(
+        '<form><swell-input label="Email"></swell-input><swell-button loading>Pay</swell-button></form>',
+      );
+      const submit = vi.fn((event: Event) => event.preventDefault());
+      form.addEventListener("submit", submit);
+      (form.querySelector("input") as HTMLInputElement).focus();
+      await userEvent.keyboard("{Enter}");
+      await settle();
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it("stays focusable and busy while loading", () => {
+      const el = mount<SwellButton>("<swell-button>Pay</swell-button>");
+      el.focus();
+      el.loading = true;
+      expect(el.hasAttribute("loading")).toBe(true);
+      expect(document.activeElement).toBe(el);
+      expect(el.tabIndex).toBe(0);
+      expect(el.getAttribute("aria-busy")).toBe("true");
+      el.loading = false;
+      expect(el.hasAttribute("aria-busy")).toBe(false);
+    });
+
+    it("shows the spinner in place of start and hides end", () => {
+      const el = mount(
+        `<swell-button loading>${ICON("start")}Pay${ICON("end")}</swell-button>`,
+      );
+      const box = spinner(el).getBoundingClientRect();
+      expect([box.width, box.height]).toEqual([16, 16]);
+      expect(icon(el, "start").getBoundingClientRect().width).toBe(0);
+      expect(icon(el, "end").getBoundingClientRect().width).toBe(0);
+    });
+
+    it("keeps the spinner visible with motion off, and doesn't fade", () => {
+      configure({
+        motion: { duration: { fast: "0ms", base: "0ms", slow: "0ms" } },
+      });
+      const el = mount("<swell-button loading>Pay</swell-button>");
+      expect(spinner(el).getBoundingClientRect().width).toBe(16);
+      expect(getComputedStyle(el).opacity).toBe("1");
+    });
+
+    it("sweeps its fill over the border of a filled button", () => {
+      const el = mount("<swell-button loading>Pay</swell-button>");
+      const sweep = el.shadowRoot?.querySelector(".sweep") as HTMLElement;
+      for (const animation of sweep.getAnimations()) animation.finish();
+      const fill = sweep.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      expect([fill.width, fill.height]).toEqual([box.width, box.height]);
+    });
+
+    it("hides the spinner when not loading", () => {
+      const el = mount("<swell-button>Pay</swell-button>");
+      expect(getComputedStyle(spinner(el)).display).toBe("none");
+    });
   });
 
   describe("disabled", () => {

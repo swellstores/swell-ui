@@ -4,16 +4,23 @@ import styles from "./button.css?inline";
 
 type ButtonType = "submit" | "reset" | "button";
 
+const TEMPLATE = `<span class="sweep" aria-hidden="true"></span><span class="spinner" aria-hidden="true"></span><slot name="start"></slot><slot></slot><slot name="end"></slot>`;
+
 /**
  * A button. It submits or resets the form it belongs to, like a native button.
  *
+ * While `loading`, the button shows a spinner in place of its `start` content, hides its `end` content and ignores clicks; it keeps its focus.
+ *
  * @tag swell-button
  * @slot - The label of the button.
+ * @slot start - An icon before the label, drawn at 18px.
+ * @slot end - An icon after the label, drawn at 18px; it moves toward the end on hover.
  * @attr {"primary" | "secondary"} variant - Which colors the button takes.
  * @attr {"filled" | "outline" | "plain"} appearance - How the button is drawn; the variant's setting by default.
  * @attr {"small" | "medium" | "large"} size - How large the button is.
  * @attr {"submit" | "reset" | "button"} type - What the button does in a form; `submit` by default.
  * @attr {boolean} disabled - Removes the button from the tab order and ignores clicks.
+ * @attr {boolean} loading - Shows a spinner, marks the button busy and ignores clicks; the button stays in the tab order.
  * @cssstate filled - The button is filled.
  * @cssstate outline - The button has an outline.
  * @cssstate plain - The button has neither a fill nor a border.
@@ -22,10 +29,12 @@ export class SwellButton extends SwellShadowElement {
   static override group = "button";
   static override appearance = "button";
   static override styles = styles;
+  static override template = TEMPLATE;
   static formAssociated = true;
   static override observedAttributes = [
     ...SwellShadowElement.observedAttributes,
     "disabled",
+    "loading",
   ];
 
   #formDisabled = false;
@@ -48,6 +57,14 @@ export class SwellButton extends SwellShadowElement {
     this.toggleAttribute("disabled", Boolean(value));
   }
 
+  get loading(): boolean {
+    return this.hasAttribute("loading");
+  }
+
+  set loading(value: boolean) {
+    this.toggleAttribute("loading", Boolean(value));
+  }
+
   get type(): ButtonType {
     const type = this.getAttribute("type");
     return type === "reset" || type === "button" ? type : "submit";
@@ -59,8 +76,10 @@ export class SwellButton extends SwellShadowElement {
 
   override connectedCallback(): void {
     upgradeProperty(this, "disabled");
+    upgradeProperty(this, "loading");
     if (!this.hasAttribute("role")) this.setAttribute("role", "button");
     this.#syncDisabled();
+    this.#syncLoading();
     super.connectedCallback();
   }
 
@@ -71,6 +90,12 @@ export class SwellButton extends SwellShadowElement {
 
   protected override update(name: string): void {
     if (name === "disabled") this.#syncDisabled();
+    else if (name === "loading") this.#syncLoading();
+  }
+
+  #syncLoading() {
+    if (this.loading) this.setAttribute("aria-busy", "true");
+    else this.removeAttribute("aria-busy");
   }
 
   get #inactive(): boolean {
@@ -91,9 +116,9 @@ export class SwellButton extends SwellShadowElement {
     }
   }
 
-  /** Stops a click on an inactive button before any other listener sees it. */
+  /** Stops a click on an inactive or loading button before any other listener sees it. */
   #onClick = (event: MouseEvent) => {
-    if (!this.#inactive) return;
+    if (!this.#inactive && !this.loading) return;
     event.preventDefault();
     event.stopImmediatePropagation();
   };
