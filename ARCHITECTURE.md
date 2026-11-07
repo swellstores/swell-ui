@@ -71,7 +71,7 @@ The Custom Elements Manifest is generated from `src/components/`. It is the sing
 
 ### Storybook
 
-The stories of every component. The visual check runs on them.
+The stories of every component; the visual check runs on them. The sidebar starts with Introduction and Foundations (the global tokens), then one root per module, named after its folder in `src/components/`. Every component has a Docs page generated from `custom-elements.json` and its `tokens.json`, a Playground, an Overview and its special cases. The toolbar chooses the theme, the brand configuration and the text direction.
 
 ### `scripts/`
 

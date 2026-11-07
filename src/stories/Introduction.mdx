@@ -1,0 +1,33 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# Swell UI
+
+Web components for Swell checkout, dashboard, apps and storefronts, styled by the host through design tokens.
+
+The components are custom elements, so they work with any framework or none. They look finished with no configuration, and each host overrides the design tokens it needs.
+
+## Loading the kit
+
+```html
+<script src="https://<cdn>/v1/ui.js"></script>
+```
+
+## Configuring it
+
+```js
+SwellUI.configure({
+  color: { accent: { light: "#0a7c4a", dark: "#3ecf8e" } },
+  control: { field: { label: { position: "floating" } } },
+  theme: "system",
+});
+```
+
+The configuration and the token contract are described in `TOKENS.md` in the repository; installation and usage in `README.md`.
+
+## Reading this Storybook
+
+- **Foundations** show the global tokens: colors, typography, controls and motion.
+- **Core** holds the components of the base bundle. Each has a **Docs** page with its attributes, slots, events, states and tokens, a **Playground** with controls, and an **Overview** of every variant and state.
+- The toolbar switches the theme (light and dark side by side, or one of them), the brand configuration and the text direction.
