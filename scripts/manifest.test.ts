@@ -110,4 +110,31 @@ describe("custom-elements.json", () => {
       expect.arrayContaining(["", "end", "details"]),
     );
   });
+
+  it("lists the attributes, slots and events of swell-select and swell-select-option", () => {
+    expect(names(element("swell-select")?.attributes)).toEqual(
+      expect.arrayContaining([
+        "label",
+        "hint",
+        "error",
+        "invalid",
+        "name",
+        "value",
+        "placeholder",
+        "required",
+        "disabled",
+        "appearance",
+        "size",
+      ]),
+    );
+    expect(names(element("swell-select")?.events)).toEqual(
+      expect.arrayContaining(["input", "change"]),
+    );
+    expect(names(element("swell-select-option")?.attributes)).toEqual(
+      expect.arrayContaining(["value", "hint", "disabled"]),
+    );
+    expect(names(element("swell-select-option")?.slots)).toEqual(
+      expect.arrayContaining(["", "start"]),
+    );
+  });
 });

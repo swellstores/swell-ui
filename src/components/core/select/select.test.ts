@@ -594,6 +594,35 @@ describe("swell-select", () => {
       expect(style(select, "swell-select-error").fontWeight).toBe("600");
     });
 
+    it("starts the placeholder and the chosen text where the field's padding ends", () => {
+      const select = mount<SwellSelect>(COUNTRY.replace(' value="US"', ""));
+      const start = () =>
+        part(
+          select,
+          select.value ? "text" : "placeholder",
+        ).getBoundingClientRect().left -
+        field(select).getBoundingClientRect().left;
+      expect(start()).toBe(15);
+      select.value = "CA";
+      expect(start()).toBe(15);
+    });
+
+    it("keeps the chevron in the middle of the field with a floating label", () => {
+      floating();
+      for (const value of ["", ' value="US"']) {
+        document.body.replaceChildren();
+        const select = mount(COUNTRY.replace(' value="US"', value));
+        const middle = (element: Element) => {
+          const rect = element.getBoundingClientRect();
+          return (rect.top + rect.bottom) / 2;
+        };
+        expect(
+          Math.abs(middle(part(select, "chevron")) - middle(field(select))),
+          value,
+        ).toBeLessThan(1.5);
+      }
+    });
+
     it("shows the placeholder in the quiet color", () => {
       const select = mount(COUNTRY.replace(' value="US"', ""));
       expect(style(select, "placeholder").color).toBe(

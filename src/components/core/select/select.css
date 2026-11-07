@@ -4,7 +4,7 @@
 }
 
 :host [hidden] {
-  display: none;
+  display: none !important;
 }
 
 :host .box {
@@ -204,8 +204,10 @@
   inset-inline-start: 0;
 }
 
-/* The raised label and the value form one block, centered in the field. */
-:host(:state(floating)) .box:has(.label:not([hidden])) .field {
+/* The raised label and the value form one block, centered in the field; the chevron stays in the middle. */
+:host(:state(floating))
+  .box:has(.label:not([hidden]))
+  :is(.value, .placeholder) {
   padding-top: calc(var(--swell-text-caption-font-size) * 1.2);
   line-height: 1.2;
 }
