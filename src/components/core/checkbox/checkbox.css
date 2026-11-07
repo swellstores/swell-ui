@@ -59,7 +59,7 @@ swell-checkbox .swell-checkbox-box svg {
   transform: scale(0.4);
   transition:
     opacity var(--swell-motion-duration-fast) var(--swell-motion-easing),
-    transform var(--swell-motion-duration-slow) var(--swell-motion-easing);
+    transform var(--swell-motion-duration-base) var(--swell-motion-spring);
 }
 
 swell-checkbox[invalid] .swell-checkbox-box {

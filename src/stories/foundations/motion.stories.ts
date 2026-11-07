@@ -13,10 +13,12 @@ export default meta;
 
 const DURATIONS = ["fast", "base", "slow"];
 
-const dot = (duration: string) =>
+const EASINGS = ["easing", "spring"];
+
+const dot = (duration: string, easing = "easing") =>
   html`<div
     class="motion-dot"
-    style="width: 24px; height: 24px; border-radius: 50%; background: var(--swell-color-accent); transition: transform var(--swell-motion-duration-${duration}) var(--swell-motion-easing)"
+    style="width: 24px; height: 24px; border-radius: 50%; background: var(--swell-color-accent); transition: transform var(--swell-motion-duration-${duration}) var(--swell-motion-${easing})"
   ></div>`;
 
 function play(event: Event) {
@@ -34,7 +36,15 @@ export const Durations: StoryObj = {
             >Play</swell-button
           >
           ${grid(...DURATIONS.map((duration) => example(`motion.duration.${duration}`, dot(duration))))}`,
-        "Every transition takes one of these durations and motion.easing; with reduced motion they are zero.",
+        "Every transition takes one of these durations and an easing; with reduced motion the durations are zero.",
+      ),
+      section(
+        "Easings",
+        html`<swell-button size="small" variant="secondary" @click=${play}
+            >Play</swell-button
+          >
+          ${grid(...EASINGS.map((easing) => example(`motion.${easing}`, dot("slow", easing))))}`,
+        "motion.easing for every transition, motion.spring for pops that overshoot, such as a check.",
       ),
     ),
 };

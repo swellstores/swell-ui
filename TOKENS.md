@@ -11,7 +11,7 @@ Tokens are the design values of the components. The kit has a default for each t
 
 - `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, and the quieter `secondary` palette.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
-- `motion` holds the durations and the easing of every transition.
+- `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check.
 - `control` holds what every control shares: the heights and font sizes of buttons and fields, their corner radius, and the boundary of fields. `control.field` holds what text fields share: the fill, the text, the appearance and the label.
 
 A global group and a component always have different names. Global tokens are always defined on the page, so apps style their own markup with them; component tokens are read by their components.

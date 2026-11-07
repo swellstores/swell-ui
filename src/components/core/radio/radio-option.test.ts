@@ -41,6 +41,15 @@ function settle(element: Element) {
     for (const animation of node.getAnimations()) animation.finish();
 }
 
+/** The timing function of the transition of `property` in a computed style. */
+function timingOf(style: CSSStyleDeclaration, property: string): string {
+  const properties = style.transitionProperty.split(", ");
+  const timings = style.transitionTimingFunction.split(/,\s*(?![^(]*\))/);
+  return timings[properties.indexOf(property)] ?? "";
+}
+
+const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
+
 afterEach(() => {
   document.body.replaceChildren();
   configure({});
@@ -115,6 +124,17 @@ describe("swell-radio-option", () => {
     expect(durations("frame")).toBe("0.25s");
     expect(durations("check")).toBe("0.2s, 0.25s");
     expect(durations("details").split(", ")[0]).toBe("0.45s");
+  });
+
+  it("pops the check and the dot with the spring", () => {
+    const [plain] = options(mount(group()));
+    expect(
+      timingOf(style(plain as Element, "indicator", "::after"), "transform"),
+    ).toBe(SPRING);
+    const [outline] = options(mount(group('appearance="outline"')));
+    expect(timingOf(style(outline as Element, "check"), "transform")).toBe(
+      SPRING,
+    );
   });
 
   it("darkens an unchosen option on hover", async () => {
