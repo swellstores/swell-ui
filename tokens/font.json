@@ -37,6 +37,11 @@
           "unit": "em"
         }
       }
+    },
+    "leading": {
+      "$type": "number",
+      "$value": 1.5,
+      "$description": "Base line height, as a multiple of the font size."
     }
   }
 }

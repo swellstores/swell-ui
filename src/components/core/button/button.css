@@ -1,0 +1,84 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: var(--swell-button-height);
+  padding: 0 18px;
+  border: 1px solid var(--swell-button-color-border);
+  border-radius: var(--swell-button-border-radius);
+  font: 650 var(--swell-button-font-size) / 1 var(--swell-font-family);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  background: var(--swell-button-color-background);
+  color: var(--swell-button-color-foreground);
+  box-shadow: 0 6px 14px -10px
+    color-mix(in srgb, var(--swell-button-color-background) 60%, transparent);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--swell-motion-duration-fast)
+      var(--swell-motion-easing),
+    border-color var(--swell-motion-duration-fast) var(--swell-motion-easing),
+    color var(--swell-motion-duration-fast) var(--swell-motion-easing),
+    box-shadow var(--swell-motion-duration-base) var(--swell-motion-easing),
+    transform var(--swell-motion-duration-base) var(--swell-motion-easing);
+}
+
+:host(:state(outline)) {
+  background: transparent;
+  color: var(--swell-button-color-accent);
+  box-shadow: none;
+}
+
+:host(:state(plain)) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--swell-button-color-accent);
+  box-shadow: none;
+}
+
+:host(:hover) {
+  transform: translateY(-1px);
+}
+
+:host(:state(filled):hover) {
+  box-shadow: 0 10px 20px -10px
+    color-mix(in srgb, var(--swell-button-color-background) 65%, transparent);
+}
+
+:host(:state(outline):hover),
+:host(:state(plain):hover) {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentcolor 6%, transparent),
+    color-mix(in srgb, currentcolor 6%, transparent)
+  );
+}
+
+:host(:active) {
+  transform: scale(0.985);
+}
+
+:host(:focus-visible) {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: var(--swell-focus-offset);
+}
+
+:host([aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: 0.5;
+  background-image: none;
+  box-shadow: none;
+  transform: none;
+}
+
+@media (forced-colors: active) {
+  :host {
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+}

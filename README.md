@@ -2,11 +2,11 @@
 
 Web components for Swell checkout, dashboard, apps and storefronts, styled by the host through design tokens.
 
-The components are custom elements (`<swell-button>`, `<swell-input>`, `<swell-checkbox>`, …), so they work with any framework or none. Each host passes its own design tokens, so the same component looks native in every host.
+The components are custom elements (`<swell-button>`, `<swell-input>`, `<swell-checkbox>`, …), so they work with any framework or none. They look finished with no configuration, and each host overrides the design tokens it needs, so the same component looks native in every host.
 
 ## Background
 
-Swell apps add their own UI to the checkout and the dashboard, and that UI has to look like the host around it. The kit gives every host and app the same components, and each host configures their look from JavaScript: a palette, fonts and sizes that everything shares, and the values of single components, with a light and a dark value for every color. [TOKENS.md](TOKENS.md) describes the tokens.
+Swell apps add their own UI to the checkout and the dashboard, and that UI has to look like the host around it. The kit gives every host and app the same components, and each host configures their look from JavaScript: a few base values that everything follows, such as the accent color, the font and the corner radius, and the values of single components, with a light and a dark value for any color. [TOKENS.md](TOKENS.md) describes the tokens.
 
 ## Install
 
@@ -36,14 +36,15 @@ Use the elements in plain markup:
 <swell-button variant="secondary" appearance="plain" size="small">Cancel</swell-button>
 ```
 
-Configure their look once, from JavaScript:
+Configure their look once, from JavaScript, before the components render:
 
 ```js
 SwellUI.configure({
-  primary: {
-    color: { light: { accent: "#0a7c4a" } },
-    button: { border: { radius: "999px" } },
+  color: { accent: { light: "#0a7c4a", dark: "#3ecf8e" } },
+  components: {
+    button: { border: { radius: "12px" } },
   },
+  theme: "system",
 });
 ```
 
@@ -51,7 +52,7 @@ SwellUI.configure({
 
 ## App components
 
-In an app frame created by `@swell/apps-sdk`, the kit is loaded with the host's configuration and theme. An app uses the elements directly, or styles its own markup with the `--swell-*` CSS variables.
+In an app frame created by `@swell/apps-sdk`, the kit is loaded with the host's configuration and theme. An app uses the elements directly, or styles its own markup with the global `--swell-*` CSS variables, such as `--swell-color-accent` and `--swell-border-radius`.
 
 ## API
 

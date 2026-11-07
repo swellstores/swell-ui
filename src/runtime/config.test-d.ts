@@ -1,0 +1,78 @@
+import type { Config } from "./tokens.generated.ts";
+
+export const fromTokens: Config = {
+  color: {
+    background: { light: "#ffffff", dark: "#14171d" },
+    foreground: { light: "#0e1117", dark: "#e8eaef" },
+    accent: { light: "#0a7c4a", dark: "#3ecf8e" },
+  },
+  font: { family: "Inter", size: "15px" },
+  control: {
+    height: "40px",
+    field: { appearance: "filled", label: { position: "floating" } },
+  },
+  components: {
+    button: {
+      border: { radius: "12px" },
+      variant: { secondary: { appearance: "filled" } },
+    },
+    text: { type: { heading: { font: { size: "22px", weight: 700 } } } },
+  },
+};
+
+export const withTheme: Config = { theme: "system" };
+
+export const unknownTheme: Config = {
+  // @ts-expect-error: a theme the kit doesn't have
+  theme: "auto",
+};
+
+export const withServiceKeys: Config = {
+  color: {
+    accent: "#0a7c4a",
+    variant: { secondary: { foreground: "#667085" } },
+  },
+  control: { size: { small: { height: "36px" } } },
+  font: { family: ["Inter", "sans-serif"], tracking: -0.01, leading: 1.6 },
+};
+
+export const unknownToken: Config = {
+  components: {
+    button: {
+      // @ts-expect-error: an unknown token
+      colour: {},
+    },
+  },
+};
+
+export const badSetting: Config = {
+  components: {
+    button: {
+      // @ts-expect-error: a setting value outside its values
+      appearance: "ghost",
+    },
+  },
+};
+
+export const oneTheme: Config = {
+  color: {
+    // @ts-expect-error: a color with only one theme
+    accent: { light: "#000000" },
+  },
+};
+
+export const unknownVariant: Config = {
+  components: {
+    button: {
+      variant: {
+        // @ts-expect-error: a variant the kit doesn't have
+        tertiary: {},
+      },
+    },
+  },
+};
+
+export const topLevelComponent: Config = {
+  // @ts-expect-error: a component outside `components`
+  button: {},
+};

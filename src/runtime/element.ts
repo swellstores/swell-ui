@@ -1,0 +1,138 @@
+import { onChange, resolveSetting } from "./config.ts";
+import { ATTRIBUTES, SETTINGS } from "./tokens.generated.ts";
+
+const sheets = new WeakMap<object, CSSStyleSheet>();
+
+function sheetOf(element: typeof SwellElement): CSSStyleSheet {
+  let sheet = sheets.get(element);
+  if (!sheet) {
+    sheet = new CSSStyleSheet();
+    sheet.replaceSync(element.styles);
+    sheets.set(element, sheet);
+  }
+  return sheet;
+}
+
+/** The base of every Swell UI element: it turns the appearance into a custom state. */
+export abstract class SwellElement extends HTMLElement {
+  /** The token group whose attribute values the element supports, such as `button`. */
+  static group: string | null = null;
+  /** The settings node of the element's appearance, such as `button` or `control.field`. */
+  static appearance: string | null = null;
+  /** The component's CSS, imported with `?inline`. */
+  static styles = "";
+  static observedAttributes = ["variant", "appearance", "size", "type"];
+
+  protected readonly internals: ElementInternals;
+  #states: string[] = [];
+  #unsubscribe: (() => void) | undefined;
+
+  constructor() {
+    super();
+    this.internals = this.attachInternals();
+  }
+
+  protected get definition(): typeof SwellElement {
+    return this.constructor as typeof SwellElement;
+  }
+
+  connectedCallback(): void {
+    this.#unsubscribe ??= onChange(() => this.updateStates());
+    this.updateStates();
+  }
+
+  disconnectedCallback(): void {
+    this.#unsubscribe?.();
+    this.#unsubscribe = undefined;
+  }
+
+  attributeChangedCallback(
+    name: string,
+    previous: string | null,
+    value: string | null,
+  ): void {
+    if (previous === value) return;
+    if (name === "variant" || name === "appearance") this.updateStates();
+    this.update(name);
+  }
+
+  /** Called when an observed attribute changes. */
+  protected update(_name: string): void {}
+
+  /** States beyond the appearance, such as the label position of a field. */
+  protected extraStates(): string[] {
+    return [];
+  }
+
+  protected stylesheet(): CSSStyleSheet {
+    return sheetOf(this.definition);
+  }
+
+  protected updateStates(): void {
+    const appearance = this.#appearance();
+    const next = [...(appearance ? [appearance] : []), ...this.extraStates()];
+    for (const state of this.#states)
+      if (!next.includes(state)) this.internals.states.delete(state);
+    for (const state of next) this.internals.states.add(state);
+    this.#states = next;
+  }
+
+  #appearance(): string | undefined {
+    const { appearance: node, group } = this.definition;
+    if (!node) return undefined;
+    const values = SETTINGS[`${node}.appearance`]?.values ?? [];
+    const attribute = this.getAttribute("appearance");
+    if (attribute && values.includes(attribute)) return attribute;
+    const variant = this.getAttribute("variant");
+    if (variant && group && ATTRIBUTES[group]?.variant?.includes(variant)) {
+      const own = resolveSetting(`${node}.${variant}`, "appearance");
+      if (own) return own;
+    }
+    return resolveSetting(node, "appearance");
+  }
+}
+
+/** A component that renders into shadow DOM and shows its children through slots. */
+export abstract class SwellShadowElement extends SwellElement {
+  static template = "<slot></slot>";
+  static shadowOptions: ShadowRootInit = { mode: "open" };
+
+  constructor() {
+    super();
+    const definition = this.definition as typeof SwellShadowElement;
+    const root = this.attachShadow(definition.shadowOptions);
+    root.adoptedStyleSheets = [this.stylesheet()];
+    root.innerHTML = definition.template;
+  }
+}
+
+function adopt(root: Node, sheet: CSSStyleSheet) {
+  if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+  if (!root.adoptedStyleSheets.includes(sheet))
+    root.adoptedStyleSheets.push(sheet);
+}
+
+/** A field component: it renders its own markup into light DOM and styles it from the root that holds it. */
+export abstract class SwellFieldElement extends SwellElement {
+  /** Whether the element shows the label position as a state. */
+  static labelPosition = true;
+  #rendered = false;
+
+  override connectedCallback(): void {
+    adopt(this.getRootNode(), this.stylesheet());
+    if (!this.#rendered) {
+      this.#rendered = true;
+      this.render();
+    }
+    super.connectedCallback();
+  }
+
+  /** Builds the element's markup with `replaceChildren()`; runs once, on the first connect. */
+  protected abstract render(): void;
+
+  protected override extraStates(): string[] {
+    if (!(this.definition as typeof SwellFieldElement).labelPosition) return [];
+    const position = resolveSetting("control.field.label", "position");
+    return position ? [position] : [];
+  }
+}

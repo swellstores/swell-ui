@@ -29,12 +29,7 @@
     },
     "easing": {
       "$type": "cubicBezier",
-      "$value": [
-        0.2,
-        0,
-        0,
-        1
-      ],
+      "$value": [0.2, 0.8, 0.2, 1],
       "$description": "Easing of every transition."
     }
   }

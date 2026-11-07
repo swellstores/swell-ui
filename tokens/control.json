@@ -1,0 +1,184 @@
+{
+  "control": {
+    "$description": "What every control shares: the heights and font sizes of buttons and fields, their corner radius, and the boundary of fields. `field` holds what text fields share.",
+    "$extensions": {
+      "is.swell.ui": {
+        "attributes": {
+          "size": ["small", "large"]
+        }
+      }
+    },
+    "height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "Height of medium buttons, inputs and selects."
+    },
+    "font": {
+      "size": {
+        "$type": "dimension",
+        "$value": "{font.size}",
+        "$description": "Font size of medium controls."
+      }
+    },
+    "small": {
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        },
+        "$description": "Height of small controls."
+      },
+      "font": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          },
+          "$description": "Font size of small controls."
+        }
+      }
+    },
+    "large": {
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 52,
+          "unit": "px"
+        },
+        "$description": "Height of large controls."
+      },
+      "font": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          },
+          "$description": "Font size of large controls."
+        }
+      }
+    },
+    "border": {
+      "radius": {
+        "$type": "dimension",
+        "$value": "{border.radius}",
+        "$description": "Corner radius of buttons and fields."
+      }
+    },
+    "color": {
+      "border": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5451, 0.5529, 0.5647],
+          "hex": "#8b8d90"
+        },
+        "$description": "Boundary of fields, checkboxes, radios and switches.",
+        "$extensions": {
+          "is.swell.ui": {
+            "mix": {
+              "of": "color.foreground",
+              "amount": 0.48,
+              "into": "color.background"
+            }
+          }
+        }
+      }
+    },
+    "field": {
+      "$description": "What text fields share: inputs, selects, text areas.",
+      "$extensions": {
+        "is.swell.ui": {
+          "settings": {
+            "appearance": {
+              "description": "How text fields are drawn when the element has no appearance attribute: outline (border on all sides), filled (fill and a bottom border), underline (bottom border).",
+              "values": ["outline", "filled", "underline"],
+              "default": "outline"
+            }
+          }
+        }
+      },
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": "{color.secondary.background}",
+          "$description": "Fill of filled fields."
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.foreground}",
+          "$description": "Text of fields."
+        }
+      },
+      "label": {
+        "$description": "Labels of text fields.",
+        "$extensions": {
+          "is.swell.ui": {
+            "settings": {
+              "position": {
+                "description": "Where the label of a text field sits: above it, or floating inside it.",
+                "values": ["above", "floating"],
+                "default": "above"
+              }
+            }
+          }
+        },
+        "font": {
+          "family": {
+            "$type": "fontFamily",
+            "$value": "{font.family}",
+            "$description": "Font family of field labels."
+          },
+          "size": {
+            "$type": "dimension",
+            "$value": {
+              "value": 13,
+              "unit": "px"
+            },
+            "$description": "Font size of field labels."
+          },
+          "weight": {
+            "$type": "fontWeight",
+            "$value": 600,
+            "$description": "Font weight of field labels."
+          },
+          "tracking": {
+            "$type": "number",
+            "$value": "{font.tracking}",
+            "$description": "Letter spacing of field labels, in em.",
+            "$extensions": {
+              "is.swell.ui": {
+                "unit": "em"
+              }
+            }
+          }
+        },
+        "color": {
+          "foreground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.2824, 0.2902, 0.3098],
+              "hex": "#484a4f"
+            },
+            "$description": "Color of field labels.",
+            "$extensions": {
+              "is.swell.ui": {
+                "mix": {
+                  "of": "color.foreground",
+                  "amount": 0.76,
+                  "into": "color.background"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

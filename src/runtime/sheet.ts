@@ -1,0 +1,172 @@
+import {
+  ATTRIBUTES,
+  GROUPS,
+  SETTINGS,
+  TOKENS,
+  type Attribute,
+  type Config,
+  type Theme,
+} from "./tokens.generated.ts";
+import { isTokenValue, toCss } from "./values.ts";
+
+export interface Flattened {
+  /** Configured values by token name. */
+  tokens: Map<string, unknown>;
+  /** Configured settings by setting name, such as `button.secondary.appearance`. */
+  settings: Map<string, string>;
+  /** The theme the host chose; none means the page's `color-scheme`. */
+  theme?: Theme;
+  /** One message per key or value that was skipped. */
+  warnings: string[];
+}
+
+export const THEMES: readonly Theme[] = ["light", "dark", "system"];
+
+const SERVICE_KEYS = new Set<string>(["variant", "size", "type"]);
+
+/** Every name that groups tokens or settings, such as `button.color` and `control.field.label`. */
+const GROUP_NAMES = new Set(
+  [...Object.keys(TOKENS), ...Object.keys(SETTINGS)].flatMap((name) =>
+    name
+      .split(".")
+      .slice(1, -1)
+      .map((_, i, parts) =>
+        [name.split(".")[0], ...parts.slice(0, i + 1)].join("."),
+      ),
+  ),
+);
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Reads a configuration into token and setting names, without the service keys. */
+export function flatten(config: Config): Flattened {
+  const result: Flattened = {
+    tokens: new Map(),
+    settings: new Map(),
+    warnings: [],
+  };
+  for (const [key, value] of Object.entries(
+    config as Record<string, unknown>,
+  )) {
+    if (key === "theme") {
+      if (THEMES.includes(value as Theme)) result.theme = value as Theme;
+      else
+        result.warnings.push(
+          `Swell UI: theme is ${JSON.stringify(value)}; it takes ${THEMES.join(", ")}`,
+        );
+    } else if (key === "components") {
+      for (const [component, values] of Object.entries(
+        isObject(value) ? value : {},
+      )) {
+        if (GROUPS[component] === "components")
+          readGroup(result, component, values, `components.${component}`);
+        else
+          result.warnings.push(
+            `Swell UI: unknown component components.${component} in the configuration`,
+          );
+      }
+    } else if (GROUPS[key] === "global") {
+      readGroup(result, key, value, key);
+    } else {
+      result.warnings.push(
+        `Swell UI: unknown group ${key} in the configuration`,
+      );
+    }
+  }
+  return result;
+}
+
+function readGroup(
+  result: Flattened,
+  group: string,
+  value: unknown,
+  configPath: string,
+) {
+  if (!isObject(value)) {
+    result.warnings.push(`Swell UI: ${configPath} is not an object`);
+    return;
+  }
+  for (const [key, child] of Object.entries(value)) {
+    const values = SERVICE_KEYS.has(key)
+      ? ATTRIBUTES[group]?.[key as Attribute]
+      : undefined;
+    if (values && isObject(child)) {
+      for (const [attributeValue, nested] of Object.entries(child)) {
+        if (values.includes(attributeValue)) {
+          read(
+            result,
+            `${group}.${attributeValue}`,
+            nested,
+            `${configPath}.${key}.${attributeValue}`,
+          );
+        } else {
+          result.warnings.push(
+            `Swell UI: unknown ${key} ${configPath}.${key}.${attributeValue} in the configuration`,
+          );
+        }
+      }
+    } else {
+      read(result, `${group}.${key}`, child, `${configPath}.${key}`);
+    }
+  }
+}
+
+function read(
+  result: Flattened,
+  name: string,
+  value: unknown,
+  configPath: string,
+) {
+  const setting = SETTINGS[name];
+  if (setting) {
+    if (typeof value === "string" && setting.values.includes(value))
+      result.settings.set(name, value);
+    else
+      result.warnings.push(
+        `Swell UI: ${configPath} is ${JSON.stringify(value)}; it takes ${setting.values.join(", ")}`,
+      );
+    return;
+  }
+  if (TOKENS[name]) {
+    if (isTokenValue(name, value)) result.tokens.set(name, value);
+    else
+      result.warnings.push(
+        `Swell UI: ${configPath} takes a CSS value of its type without ; { } ! or comments, not ${JSON.stringify(value)}`,
+      );
+    return;
+  }
+  if (isObject(value) && GROUP_NAMES.has(name)) {
+    for (const [key, child] of Object.entries(value))
+      read(result, `${name}.${key}`, child, `${configPath}.${key}`);
+    return;
+  }
+  result.warnings.push(
+    `Swell UI: unknown key ${configPath} in the configuration`,
+  );
+}
+
+const COLOR_SCHEME: Record<Theme, string> = {
+  light: "light",
+  dark: "dark",
+  system: "light dark",
+};
+
+const cssVar = (name: string) => `--swell-${name.replaceAll(".", "-")}`;
+
+const REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) { :root { ${Object.entries(
+  TOKENS,
+)
+  .filter(([, token]) => token.type === "duration")
+  .map(([name]) => `${cssVar(name)}: 0ms;`)
+  .join(" ")} } }`;
+
+/** The configuration stylesheet: the host's values, and its theme when it chose one, on the page root. */
+export function buildConfigCss(config: Config): string {
+  const { tokens, theme } = flatten(config);
+  const declarations = theme ? [`color-scheme: ${COLOR_SCHEME[theme]};`] : [];
+  for (const [name, value] of tokens)
+    declarations.push(`${cssVar(name)}: ${toCss(name, value)};`);
+  const body = declarations.length ? ` ${declarations.join(" ")} ` : "";
+  return `:root {${body}}\n${REDUCED_MOTION}`;
+}

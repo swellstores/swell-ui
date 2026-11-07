@@ -1,0 +1,135 @@
+import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
+import { SwellShadowElement } from "../../../runtime/element.ts";
+import styles from "./button.css?inline";
+
+type ButtonType = "submit" | "reset" | "button";
+
+/**
+ * A button. It submits or resets the form it belongs to, like a native button.
+ *
+ * @tag swell-button
+ * @slot - The label of the button.
+ * @attr {"primary" | "secondary"} variant - Which colors the button takes.
+ * @attr {"filled" | "outline" | "plain"} appearance - How the button is drawn; the variant's setting by default.
+ * @attr {"small" | "medium" | "large"} size - How large the button is.
+ * @attr {"submit" | "reset" | "button"} type - What the button does in a form; `submit` by default.
+ * @attr {boolean} disabled - Removes the button from the tab order and ignores clicks.
+ * @cssstate filled - The button is filled.
+ * @cssstate outline - The button has an outline.
+ * @cssstate plain - The button has neither a fill nor a border.
+ */
+export class SwellButton extends SwellShadowElement {
+  static override group = "button";
+  static override appearance = "button";
+  static override styles = styles;
+  static formAssociated = true;
+  static override observedAttributes = [
+    ...SwellShadowElement.observedAttributes,
+    "disabled",
+  ];
+
+  #formDisabled = false;
+  #ownTabindex = false;
+  #spacePressed = false;
+
+  constructor() {
+    super();
+    this.addEventListener("click", this.#onClick, { capture: true });
+    this.addEventListener("click", this.#onActivate);
+    this.addEventListener("keydown", this.#onKeyDown);
+    this.addEventListener("keyup", this.#onKeyUp);
+  }
+
+  get disabled(): boolean {
+    return this.hasAttribute("disabled");
+  }
+
+  set disabled(value: boolean) {
+    this.toggleAttribute("disabled", Boolean(value));
+  }
+
+  get type(): ButtonType {
+    const type = this.getAttribute("type");
+    return type === "reset" || type === "button" ? type : "submit";
+  }
+
+  set type(value: ButtonType) {
+    this.setAttribute("type", value);
+  }
+
+  override connectedCallback(): void {
+    upgradeProperty(this, "disabled");
+    if (!this.hasAttribute("role")) this.setAttribute("role", "button");
+    this.#syncDisabled();
+    super.connectedCallback();
+  }
+
+  formDisabledCallback(disabled: boolean): void {
+    this.#formDisabled = disabled;
+    this.#syncDisabled();
+  }
+
+  protected override update(name: string): void {
+    if (name === "disabled") this.#syncDisabled();
+  }
+
+  get #inactive(): boolean {
+    return this.disabled || this.#formDisabled;
+  }
+
+  #syncDisabled() {
+    if (this.#inactive) {
+      this.setAttribute("aria-disabled", "true");
+      if (this.#ownTabindex) this.removeAttribute("tabindex");
+      this.#ownTabindex = false;
+    } else {
+      this.removeAttribute("aria-disabled");
+      if (!this.hasAttribute("tabindex")) {
+        this.setAttribute("tabindex", "0");
+        this.#ownTabindex = true;
+      }
+    }
+  }
+
+  /** Stops a click on an inactive button before any other listener sees it. */
+  #onClick = (event: MouseEvent) => {
+    if (!this.#inactive) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+
+  /** Runs the form action after the click has finished dispatching, unless a listener cancelled it, as a native button does. */
+  #onActivate = (event: MouseEvent) => {
+    setTimeout(() => {
+      const form = this.internals.form;
+      if (event.defaultPrevented || !form) return;
+      if (this.type === "submit") form.requestSubmit();
+      else if (this.type === "reset") form.reset();
+    });
+  };
+
+  #onKeyDown = (event: KeyboardEvent) => {
+    if (event.target !== this) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (!this.#inactive) this.click();
+    } else if (event.key === " ") {
+      event.preventDefault();
+      this.#spacePressed = true;
+    }
+  };
+
+  #onKeyUp = (event: KeyboardEvent) => {
+    if (event.key !== " " || !this.#spacePressed) return;
+    this.#spacePressed = false;
+    if (!this.#inactive) this.click();
+  };
+}
+
+defineElement("swell-button", SwellButton);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "swell-button": SwellButton;
+  }
+}

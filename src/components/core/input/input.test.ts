@@ -1,0 +1,386 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { configure } from "../../../runtime/config.ts";
+import { mount, probe } from "../../../testing/probe.ts";
+import "../button/button.ts";
+import { SwellInput } from "./input.ts";
+
+const DANGER = "rgb(215, 55, 61)";
+const TRANSPARENT = "rgba(0, 0, 0, 0)";
+
+const control = (el: Element) => el.querySelector("input") as HTMLInputElement;
+const part = (el: Element, name: string) =>
+  el.querySelector(`.swell-input-${name}`) as HTMLElement;
+
+/** Waits one task: the button runs its form action after the click finishes dispatching. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+function form(html: string) {
+  const element = mount<HTMLFormElement>(`<form>${html}</form>`);
+  const submit = vi.fn((event: Event) => event.preventDefault());
+  element.addEventListener("submit", submit);
+  return submit;
+}
+
+afterEach(() => {
+  document.body.replaceChildren();
+  configure({});
+});
+
+describe("swell-input", () => {
+  it("labels its native input and describes it with the hint", async () => {
+    const el = mount(
+      '<swell-input label="Email" hint="We send the receipt here"></swell-input>',
+    );
+    const input = page.getByLabelText("Email");
+    expect(input.element()).toBe(control(el));
+    await expect
+      .element(input)
+      .toHaveAccessibleDescription("We send the receipt here");
+  });
+
+  it("shows the error and marks the input while invalid", async () => {
+    const el = mount(
+      '<swell-input label="Email" hint="For the receipt" error="Enter an email" invalid></swell-input>',
+    );
+    const input = control(el);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(part(el, "error").hidden).toBe(false);
+    await expect
+      .element(page.getByLabelText("Email"))
+      .toHaveAccessibleDescription("For the receipt Enter an email");
+    expect(getComputedStyle(input).borderTopColor).toBe(DANGER);
+    el.removeAttribute("invalid");
+    expect(input.hasAttribute("aria-invalid")).toBe(false);
+    expect(part(el, "error").hidden).toBe(true);
+  });
+
+  it("reports typing through its own events and value", async () => {
+    const el = mount<SwellInput>('<swell-input label="Name"></swell-input>');
+    const onInput = vi.fn();
+    el.addEventListener("input", onInput);
+    await userEvent.type(page.getByLabelText("Name"), "Ada");
+    expect(onInput).toHaveBeenCalledTimes(3);
+    expect(el.value).toBe("Ada");
+    el.value = "Grace";
+    expect(control(el).value).toBe("Grace");
+  });
+
+  it("takes part in its form", async () => {
+    const form = mount<HTMLFormElement>(
+      '<form><swell-input label="Email" name="email" value="a@b.c"></swell-input></form>',
+    );
+    const input = page.getByLabelText("Email");
+    await userEvent.clear(input);
+    await userEvent.type(input, "ada@example.com");
+    expect(new FormData(form).get("email")).toBe("ada@example.com");
+    form.reset();
+    expect(new FormData(form).get("email")).toBe("a@b.c");
+  });
+
+  it("keeps a value set before it was connected", () => {
+    const el = document.createElement("swell-input");
+    el.value = "early";
+    document.body.append(el);
+    expect(control(el).value).toBe("early");
+  });
+
+  it("keeps a value set before it was defined", () => {
+    const el = document.createElement("swell-input-later") as SwellInput;
+    el.value = "earlier";
+    document.body.append(el);
+    customElements.define("swell-input-later", class extends SwellInput {});
+    expect(control(el).value).toBe("earlier");
+  });
+
+  it("keeps one set of markup and the value when it moves", async () => {
+    const el = mount<SwellInput>('<swell-input label="City"></swell-input>');
+    await userEvent.type(page.getByLabelText("City"), "Oslo");
+    document.body.append(el);
+    expect(el.querySelectorAll("input, label")).toHaveLength(2);
+    expect(el.value).toBe("Oslo");
+  });
+
+  it("renders its own markup and ids when it is cloned", () => {
+    const el = mount(
+      '<swell-input label="City" hint="Where we deliver"></swell-input>',
+    );
+    document.body.append(el.cloneNode(true));
+    const ids = [...document.querySelectorAll("[id]")].map((node) => node.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(document.querySelectorAll("swell-input input")).toHaveLength(2);
+  });
+
+  it("is styled inside a host's shadow root", () => {
+    const outside = mount('<swell-input label="A"></swell-input>');
+    const host = mount("<div></div>");
+    host.attachShadow({ mode: "open" }).innerHTML =
+      '<swell-input label="B"></swell-input>';
+    const inside = host.shadowRoot?.querySelector("swell-input") as Element;
+    expect(getComputedStyle(control(inside)).borderTopColor).toBe(
+      getComputedStyle(control(outside)).borderTopColor,
+    );
+    expect(getComputedStyle(control(inside)).height).toBe("48px");
+  });
+
+  it("passes its attributes to the native input and its focus", async () => {
+    const el = mount<SwellInput>(
+      '<swell-input label="Email" type="email" autocomplete="email" required></swell-input>',
+    );
+    const input = control(el);
+    expect(input.type).toBe("email");
+    expect(input.getAttribute("autocomplete")).toBe("email");
+    expect(input.required).toBe(true);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(input);
+    input.blur();
+    el.focus();
+    expect(document.activeElement).toBe(input);
+    el.setAttribute("disabled", "");
+    expect(input.disabled).toBe(true);
+  });
+
+  it("reflects its states as properties, set before and after it connects", () => {
+    const el = document.createElement("swell-input");
+    el.disabled = true;
+    el.required = true;
+    el.readOnly = true;
+    el.invalid = true;
+    el.name = "email";
+    document.body.append(el);
+    const input = control(el);
+    expect([
+      input.disabled,
+      input.required,
+      input.readOnly,
+      input.name,
+    ]).toEqual([true, true, true, "email"]);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    el.disabled = false;
+    el.invalid = false;
+    expect(el.hasAttribute("disabled")).toBe(false);
+    expect(input.disabled).toBe(false);
+    expect(input.hasAttribute("aria-invalid")).toBe(false);
+  });
+
+  it("keeps a disabled state set before it was defined", () => {
+    const el = document.createElement("swell-input-late") as SwellInput;
+    el.disabled = true;
+    document.body.append(el);
+    customElements.define("swell-input-late", class extends SwellInput {});
+    expect(control(el).disabled).toBe(true);
+  });
+
+  describe("Enter in the field", () => {
+    it("submits through the form's swell-button, with two fields", async () => {
+      const submit = form(
+        '<swell-input label="First"></swell-input><swell-input label="Last"></swell-input><swell-button>Pay</swell-button>',
+      );
+      await userEvent.type(page.getByLabelText("First"), "Ada{Enter}");
+      await settle();
+      expect(submit).toHaveBeenCalledTimes(1);
+    });
+
+    it("submits once with a single field", async () => {
+      const submit = form(
+        '<swell-input label="Code"></swell-input><swell-button>Apply</swell-button>',
+      );
+      await userEvent.type(page.getByLabelText("Code"), "A1{Enter}");
+      await settle();
+      expect(submit).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves a native submit button to the browser", async () => {
+      const submit = form(
+        '<swell-input label="A"></swell-input><swell-input label="B"></swell-input><button>Go</button>',
+      );
+      await userEvent.type(page.getByLabelText("A"), "x{Enter}");
+      await settle();
+      expect(submit).toHaveBeenCalledTimes(1);
+    });
+
+    it("doesn't submit when the form's submit button is disabled", async () => {
+      const submit = form(
+        '<swell-input label="A"></swell-input><swell-input label="B"></swell-input><swell-button disabled>Pay</swell-button>',
+      );
+      await userEvent.type(page.getByLabelText("A"), "x{Enter}");
+      await settle();
+      expect(submit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("appearance and size", () => {
+    it("styles the label from the field label tokens", () => {
+      const label = part(
+        mount('<swell-input label="Email"></swell-input>'),
+        "label",
+      );
+      const style = getComputedStyle(label);
+      expect([style.fontSize, style.fontWeight]).toEqual(["13px", "600"]);
+      expect(style.color).toBe(
+        probe("var(--swell-control-field-label-color-foreground)", "color"),
+      );
+    });
+
+    it("draws the border in the focus color while focused", () => {
+      const input = control(mount('<swell-input label="Email"></swell-input>'));
+      input.focus();
+      for (const animation of input.getAnimations()) animation.finish();
+      expect(getComputedStyle(input).borderTopColor).toBe(
+        probe("var(--swell-focus-color)", "border-top-color"),
+      );
+    });
+
+    it("shows focus with its border and a ring, without an outline", () => {
+      const input = control(mount('<swell-input label="Email"></swell-input>'));
+      input.focus();
+      for (const animation of input.getAnimations()) animation.finish();
+      expect(getComputedStyle(input).outlineStyle).toBe("none");
+      expect(getComputedStyle(input).boxShadow).not.toBe("none");
+    });
+
+    it("keeps the focus visible on an invalid field", () => {
+      const el = mount(
+        '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
+      );
+      control(el).focus();
+      for (const animation of control(el).getAnimations()) animation.finish();
+      expect(getComputedStyle(control(el)).borderTopColor).toBe(
+        probe("var(--swell-focus-color)", "border-top-color"),
+      );
+    });
+
+    it("rings an invalid field and puts an icon in its error", () => {
+      const el = mount(
+        '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
+      );
+      for (const animation of control(el).getAnimations()) animation.finish();
+      expect(getComputedStyle(control(el)).boxShadow).not.toBe("none");
+      expect(part(el, "error").querySelector("svg")).not.toBeNull();
+      expect(part(el, "error").textContent).toBe("Enter an email");
+    });
+
+    it("draws an outline field with four borders", () => {
+      const input = control(mount('<swell-input label="A"></swell-input>'));
+      const style = getComputedStyle(input);
+      expect([
+        style.borderTopWidth,
+        style.borderLeftWidth,
+        style.borderBottomWidth,
+      ]).toEqual(["1px", "1px", "1px"]);
+      expect(style.borderTopColor).toBe(
+        probe("var(--swell-control-color-border)", "border-top-color"),
+      );
+      expect(style.backgroundColor).toBe(TRANSPARENT);
+    });
+
+    it("draws a filled field with a fill and a bottom border", () => {
+      const style = getComputedStyle(
+        control(
+          mount('<swell-input label="A" appearance="filled"></swell-input>'),
+        ),
+      );
+      expect(style.backgroundColor).toBe(
+        probe("var(--swell-control-field-color-background)"),
+      );
+      expect([style.borderTopWidth, style.borderBottomWidth]).toEqual([
+        "0px",
+        "1px",
+      ]);
+    });
+
+    it("draws an underline field with a bottom border only", () => {
+      const style = getComputedStyle(
+        control(
+          mount('<swell-input label="A" appearance="underline"></swell-input>'),
+        ),
+      );
+      expect(style.backgroundColor).toBe(TRANSPARENT);
+      expect([style.borderTopWidth, style.borderBottomWidth]).toEqual([
+        "0px",
+        "1px",
+      ]);
+    });
+
+    it("takes the height of the control of its size", () => {
+      expect(
+        getComputedStyle(
+          control(mount('<swell-input label="A" size="large"></swell-input>')),
+        ).height,
+      ).toBe("52px");
+    });
+
+    it("styles the hint as a caption", () => {
+      const hint = part(
+        mount('<swell-input label="A" hint="Optional"></swell-input>'),
+        "hint",
+      );
+      expect(getComputedStyle(hint).color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+      expect(getComputedStyle(hint).fontSize).toBe("13px");
+    });
+  });
+
+  describe("floating label", () => {
+    const floating = () =>
+      configure({ control: { field: { label: { position: "floating" } } } });
+
+    it("hides a placeholder while the label rests on it", () => {
+      floating();
+      const input = control(
+        mount(
+          '<swell-input label="Name" placeholder="Ada Lovelace"></swell-input>',
+        ),
+      );
+      expect(getComputedStyle(input, "::placeholder").color).toBe(TRANSPARENT);
+      input.focus();
+      expect(getComputedStyle(input, "::placeholder").color).not.toBe(
+        TRANSPARENT,
+      );
+    });
+
+    it("colors the raised label from the label token", async () => {
+      configure({
+        control: {
+          field: {
+            label: { position: "floating", color: { foreground: "#123456" } },
+          },
+        },
+      });
+      const el = mount('<swell-input label="City"></swell-input>');
+      await userEvent.type(page.getByLabelText("City"), "Oslo");
+      control(el).blur();
+      expect(getComputedStyle(part(el, "label")).color).toBe("rgb(18, 52, 86)");
+    });
+
+    it("lines the label up with the text of an underline field", () => {
+      floating();
+      const el = mount(
+        '<swell-input label="City" appearance="underline"></swell-input>',
+      );
+      const offset =
+        part(el, "label").getBoundingClientRect().left -
+        control(el).getBoundingClientRect().left;
+      expect(offset).toBe(0);
+    });
+
+    it("keeps no room for a label it doesn't have", () => {
+      floating();
+      expect(
+        getComputedStyle(control(mount("<swell-input></swell-input>")))
+          .paddingTop,
+      ).toBe("0px");
+    });
+
+    it("raises the label when the field has a value", async () => {
+      configure({ control: { field: { label: { position: "floating" } } } });
+      const el = mount('<swell-input label="City"></swell-input>');
+      expect(el.matches(":state(floating)")).toBe(true);
+      expect(getComputedStyle(part(el, "label")).fontSize).toBe("14px");
+      await userEvent.type(page.getByLabelText("City"), "Oslo");
+      control(el).blur();
+      expect(getComputedStyle(part(el, "label")).fontSize).toBe("13px");
+    });
+  });
+});

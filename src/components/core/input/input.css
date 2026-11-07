@@ -1,0 +1,192 @@
+swell-input {
+  display: grid;
+  gap: 6px;
+}
+
+swell-input [hidden] {
+  display: none;
+}
+
+swell-input .swell-input-box {
+  display: grid;
+  gap: 6px;
+  position: relative;
+}
+
+swell-input .swell-input-label {
+  font: var(--swell-control-field-label-font-weight)
+    var(--swell-control-field-label-font-size) / var(--swell-font-leading)
+    var(--swell-control-field-label-font-family);
+  letter-spacing: var(--swell-control-field-label-font-tracking);
+  color: var(--swell-control-field-label-color-foreground);
+}
+
+swell-input .swell-input-control {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--swell-control-height);
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--swell-control-color-border);
+  border-radius: var(--swell-control-border-radius);
+  font: var(--swell-font-weight) var(--swell-control-font-size) / normal
+    var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  background: transparent;
+  color: var(--swell-control-field-color-foreground);
+  transition:
+    border-color var(--swell-motion-duration-fast) var(--swell-motion-easing),
+    box-shadow var(--swell-motion-duration-base) var(--swell-motion-easing);
+}
+
+swell-input[disabled] .swell-input-control {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+swell-input .swell-input-control:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--swell-control-color-border) 60%,
+    var(--swell-control-field-color-foreground)
+  );
+}
+
+swell-input .swell-input-control::placeholder {
+  color: var(--swell-color-secondary-foreground);
+  opacity: 1;
+}
+
+swell-input:state(filled) .swell-input-control {
+  border-width: 0 0 1px;
+  border-radius: var(--swell-control-border-radius)
+    var(--swell-control-border-radius) 0 0;
+  background: var(--swell-control-field-color-background);
+}
+
+swell-input:state(underline) .swell-input-control {
+  padding-inline: 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+swell-input[invalid] .swell-input-control {
+  border-color: var(--swell-color-danger);
+  animation: swell-input-shake var(--swell-motion-duration-slow)
+    var(--swell-motion-easing);
+}
+
+swell-input .swell-input-control:focus {
+  border-color: var(--swell-focus-color);
+  outline: none;
+}
+
+swell-input:state(outline)[invalid] .swell-input-control {
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--swell-color-danger) 12%, transparent);
+}
+
+swell-input:state(outline) .swell-input-control:focus {
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--swell-focus-color) 16%, transparent);
+}
+
+swell-input:state(filled) .swell-input-control:focus,
+swell-input:state(underline) .swell-input-control:focus {
+  box-shadow: inset 0 -1px 0 var(--swell-focus-color);
+}
+
+@keyframes swell-input-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+
+  50% {
+    transform: translateX(3px);
+  }
+
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+swell-input .swell-input-hint,
+swell-input .swell-input-error {
+  font: var(--swell-font-weight) var(--swell-text-caption-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  color: var(--swell-color-secondary-foreground);
+}
+
+swell-input .swell-input-error:not([hidden]) {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--swell-color-danger);
+}
+
+swell-input .swell-input-error svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+swell-input:state(floating) .swell-input-box {
+  display: block;
+}
+
+swell-input:state(floating) .swell-input-label {
+  position: absolute;
+  top: calc(var(--swell-control-height) / 2);
+  left: 15px;
+  font-size: var(--swell-control-font-size);
+  font-weight: var(--swell-font-weight);
+  line-height: 1;
+  color: var(--swell-color-secondary-foreground);
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: transform var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
+}
+
+swell-input:state(underline):state(floating) .swell-input-label {
+  left: 0;
+}
+
+swell-input:state(floating):has(.swell-input-label:not([hidden]))
+  .swell-input-control {
+  padding-top: 14px;
+}
+
+swell-input:state(floating):has(.swell-input-label:not([hidden]))
+  .swell-input-control:not(:focus)::placeholder {
+  color: transparent;
+}
+
+swell-input:state(floating):has(
+    .swell-input-control:focus,
+    .swell-input-control:not(:placeholder-shown)
+  )
+  .swell-input-label {
+  font-size: var(--swell-text-caption-font-size);
+  font-weight: var(--swell-control-field-label-font-weight);
+  color: var(--swell-control-field-label-color-foreground);
+  transform: translateY(calc(-50% - 9px));
+}
+
+@media (pointer: coarse) {
+  swell-input .swell-input-control {
+    font-size: max(16px, var(--swell-control-font-size));
+  }
+}
+
+@media (forced-colors: active) {
+  swell-input .swell-input-control {
+    border-color: FieldText;
+    box-shadow: none;
+  }
+
+  swell-input .swell-input-control:focus {
+    outline: 2px solid Highlight;
+  }
+}

@@ -1,0 +1,132 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  configure,
+  getConfig,
+  onChange,
+  resolveSetting,
+  setTheme,
+} from "./config.ts";
+
+const root = () => getComputedStyle(document.documentElement);
+
+afterEach(() => {
+  configure({});
+  document.documentElement.style.colorScheme = "";
+  vi.restoreAllMocks();
+});
+
+describe("defaults", () => {
+  it("defines the global tokens with no configuration", () => {
+    expect(root().getPropertyValue("--swell-color-accent")).toContain(
+      "#3a66f5",
+    );
+    expect(root().getPropertyValue("--swell-control-height").trim()).toBe(
+      "48px",
+    );
+  });
+});
+
+describe("configure", () => {
+  it("writes the host's values on the page root", () => {
+    configure({ color: { accent: "#0a7c4a" } });
+    expect(root().getPropertyValue("--swell-color-accent").trim()).toBe(
+      "#0a7c4a",
+    );
+  });
+
+  it("replaces the previous configuration", () => {
+    configure({ color: { accent: "#0a7c4a" } });
+    configure({});
+    expect(root().getPropertyValue("--swell-color-accent")).toContain(
+      "#3a66f5",
+    );
+  });
+
+  it("reports an unknown key once and keeps the rest", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    configure({
+      color: { accent: "#0a7c4a" },
+      components: { button: { colour: {} } },
+    } as never);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain(
+      "components.button.colour",
+    );
+    expect(root().getPropertyValue("--swell-color-accent").trim()).toBe(
+      "#0a7c4a",
+    );
+  });
+});
+
+describe("theme", () => {
+  it("leaves color-scheme to the page by default", () => {
+    expect(root().colorScheme).toBe("normal");
+    document.documentElement.style.colorScheme = "dark";
+    expect(root().colorScheme).toBe("dark");
+  });
+
+  it("takes the theme from the configuration and from setTheme", () => {
+    configure({ theme: "dark" });
+    expect(root().colorScheme).toBe("dark");
+    setTheme("system");
+    expect(root().colorScheme).toBe("light dark");
+    configure({});
+    expect(root().colorScheme).toBe("normal");
+  });
+
+  it("ignores an unknown theme", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    setTheme("auto" as never);
+    expect(root().colorScheme).toBe("normal");
+  });
+});
+
+describe("getConfig", () => {
+  it("returns a copy of the configuration with its theme", () => {
+    const config = { color: { accent: "#0a7c4a" }, theme: "dark" as const };
+    configure(config);
+    const copy = getConfig();
+    expect(copy).toEqual(config);
+    (copy.color as { accent: string }).accent = "#000000";
+    expect(getConfig()).toEqual(config);
+  });
+
+  it("reports the page's theme when the host set none", () => {
+    expect(getConfig().theme).toBe("light");
+    document.documentElement.style.colorScheme = "dark";
+    expect(getConfig().theme).toBe("dark");
+    document.documentElement.style.colorScheme = "light dark";
+    expect(getConfig().theme).toBe("system");
+  });
+});
+
+describe("resolveSetting", () => {
+  it("returns the kit's default for each node", () => {
+    expect(resolveSetting("button", "appearance")).toBe("filled");
+    expect(resolveSetting("button.secondary", "appearance")).toBe("outline");
+    expect(resolveSetting("control.field.label", "position")).toBe("above");
+  });
+
+  it("returns the host's value, per node", () => {
+    configure({ components: { button: { appearance: "plain" } } });
+    expect(resolveSetting("button", "appearance")).toBe("plain");
+    expect(resolveSetting("button.secondary", "appearance")).toBe("outline");
+  });
+
+  it("returns undefined for a node without the setting", () => {
+    expect(resolveSetting("button.nope", "appearance")).toBeUndefined();
+  });
+});
+
+describe("onChange", () => {
+  it("runs once per configure and per setTheme until unsubscribed", () => {
+    const listener = vi.fn();
+    const off = onChange(listener);
+    configure({});
+    setTheme("dark");
+    expect(listener).toHaveBeenCalledTimes(2);
+    off();
+    configure({});
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+});

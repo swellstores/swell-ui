@@ -1,0 +1,14 @@
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  min-height: 100vh;
+}
+
+.theme {
+  padding: 24px;
+  background: var(--swell-color-background);
+  color: var(--swell-color-foreground);
+  font: var(--swell-font-size) / 1.5 var(--swell-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

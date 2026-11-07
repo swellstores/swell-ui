@@ -1,0 +1,141 @@
+swell-checkbox {
+  display: grid;
+  gap: 4px;
+}
+
+swell-checkbox [hidden] {
+  display: none;
+}
+
+swell-checkbox .swell-checkbox-row {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+swell-checkbox .swell-checkbox-target {
+  display: grid;
+  position: relative;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+swell-checkbox .swell-checkbox-control {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+swell-checkbox .swell-checkbox-box {
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  border: 1px solid var(--swell-control-color-border);
+  border-radius: var(--swell-checkbox-border-radius);
+  background: transparent;
+  color: transparent;
+  pointer-events: none;
+  transition:
+    background-color var(--swell-motion-duration-base)
+      var(--swell-motion-easing),
+    border-color var(--swell-motion-duration-base) var(--swell-motion-easing);
+}
+
+swell-checkbox .swell-checkbox-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--swell-motion-duration-fast) var(--swell-motion-easing),
+    transform var(--swell-motion-duration-slow) var(--swell-motion-easing);
+}
+
+swell-checkbox[invalid] .swell-checkbox-box {
+  border-color: var(--swell-color-danger);
+}
+
+swell-checkbox .swell-checkbox-error svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+swell-checkbox .swell-checkbox-control:hover + .swell-checkbox-box {
+  border-color: color-mix(
+    in srgb,
+    var(--swell-control-color-border) 60%,
+    var(--swell-text-color-foreground)
+  );
+}
+
+swell-checkbox .swell-checkbox-control:checked + .swell-checkbox-box {
+  border-color: var(--swell-color-accent);
+  background: var(--swell-color-accent);
+  color: var(--swell-color-background);
+}
+
+swell-checkbox .swell-checkbox-control:checked + .swell-checkbox-box svg {
+  opacity: 1;
+  transform: none;
+}
+
+swell-checkbox .swell-checkbox-control:focus-visible + .swell-checkbox-box {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: var(--swell-focus-offset);
+}
+
+swell-checkbox .swell-checkbox-label {
+  padding-top: 2px;
+  font: var(--swell-text-font-weight) var(--swell-text-font-size) /
+    var(--swell-text-font-leading) var(--swell-text-font-family);
+  letter-spacing: var(--swell-text-font-tracking);
+  color: var(--swell-text-color-foreground);
+  cursor: pointer;
+}
+
+swell-checkbox[disabled] .swell-checkbox-row {
+  opacity: 0.5;
+}
+
+swell-checkbox[disabled] .swell-checkbox-control,
+swell-checkbox[disabled] .swell-checkbox-label {
+  cursor: not-allowed;
+}
+
+swell-checkbox .swell-checkbox-hint,
+swell-checkbox .swell-checkbox-error {
+  padding-left: 30px;
+  font: var(--swell-font-weight) var(--swell-text-caption-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  color: var(--swell-color-secondary-foreground);
+}
+
+swell-checkbox .swell-checkbox-error:not([hidden]) {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--swell-color-danger);
+}
+
+@media (forced-colors: active) {
+  swell-checkbox .swell-checkbox-box {
+    border-color: FieldText;
+  }
+
+  swell-checkbox .swell-checkbox-control:checked + .swell-checkbox-box {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

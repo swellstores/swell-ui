@@ -1,0 +1,12 @@
+import "./button/button.ts";
+import "./checkbox/checkbox.ts";
+import "./input/input.ts";
+import "./link/link.ts";
+import "./status/status.ts";
+import "./text/text.ts";
+
+export { configure, getConfig, setTheme } from "../../runtime/index.ts";
+export type { Color, Config, Theme } from "../../runtime/index.ts";
+
+/** The exact release of the kit on the page. */
+export const version: string = __SWELL_UI_VERSION__;
