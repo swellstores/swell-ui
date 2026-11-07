@@ -320,6 +320,43 @@ describe("swell-input", () => {
       );
       expect(getComputedStyle(hint).fontSize).toBe("13px");
     });
+
+    it("draws the hint and the error from the text tokens", () => {
+      configure({
+        components: {
+          text: {
+            font: {
+              family: "Georgia",
+              weight: 300,
+              tracking: 0.05,
+              leading: 2,
+            },
+            variant: { secondary: { color: { foreground: "#008000" } } },
+          },
+        },
+      });
+      const el = mount(
+        '<swell-input label="A" hint="Optional" error="Required" invalid></swell-input>',
+      );
+      const hint = getComputedStyle(part(el, "hint"));
+      expect(hint.fontFamily).toContain("Georgia");
+      expect(hint.fontWeight).toBe("300");
+      expect(hint.letterSpacing).toBe("0.65px");
+      expect(hint.lineHeight).toBe("26px");
+      expect(hint.color).toBe("rgb(0, 128, 0)");
+      const error = getComputedStyle(part(el, "error"));
+      expect(error.fontFamily).toContain("Georgia");
+      expect(error.fontWeight).toBe("600");
+    });
+
+    it("takes the hint font from text, not from the base font", () => {
+      configure({
+        font: { family: "Georgia" },
+        components: { text: { font: { family: "Courier" } } },
+      });
+      const el = mount('<swell-input label="A" hint="Optional"></swell-input>');
+      expect(getComputedStyle(part(el, "hint")).fontFamily).toBe("Courier");
+    });
   });
 
   describe("floating label", () => {

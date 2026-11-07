@@ -116,9 +116,10 @@ swell-checkbox[disabled] .swell-checkbox-label {
 swell-checkbox .swell-checkbox-hint,
 swell-checkbox .swell-checkbox-error {
   padding-left: 30px;
-  font: var(--swell-font-weight) var(--swell-text-caption-font-size) /
-    var(--swell-font-leading) var(--swell-font-family);
-  color: var(--swell-color-secondary-foreground);
+  font: var(--swell-text-font-weight) var(--swell-text-caption-font-size) /
+    var(--swell-text-font-leading) var(--swell-text-font-family);
+  letter-spacing: var(--swell-text-font-tracking);
+  color: var(--swell-text-secondary-color-foreground);
 }
 
 swell-checkbox .swell-checkbox-error:not([hidden]) {

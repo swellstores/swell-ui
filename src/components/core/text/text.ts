@@ -34,7 +34,7 @@ export class SwellText extends SwellShadowElement {
 
   #syncRole() {
     const type = this.getAttribute("type") ?? "";
-    const defaultLevel = LEVELS[type];
+    const defaultLevel = Object.hasOwn(LEVELS, type) ? LEVELS[type] : undefined;
     if (defaultLevel === undefined) {
       if (this.#ownRole) {
         this.removeAttribute("role");

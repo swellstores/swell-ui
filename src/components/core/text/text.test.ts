@@ -36,6 +36,15 @@ describe("swell-text", () => {
       .toBeInTheDocument();
   });
 
+  it.each(["constructor", "toString", "__proto__"])(
+    "isn't a heading with the type %s",
+    (type) => {
+      const el = mount(`<swell-text type="${type}">Free shipping</swell-text>`);
+      expect(el.hasAttribute("role")).toBe(false);
+      expect(el.hasAttribute("aria-level")).toBe(false);
+    },
+  );
+
   it.each(["", 'type="caption"'])("isn't a heading with %s", async (type) => {
     mount(`<swell-text ${type}>Free shipping</swell-text>`);
     await expect.element(page.getByRole("heading")).not.toBeInTheDocument();

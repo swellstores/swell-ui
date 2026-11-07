@@ -112,9 +112,10 @@ swell-input:state(underline) .swell-input-control:focus {
 
 swell-input .swell-input-hint,
 swell-input .swell-input-error {
-  font: var(--swell-font-weight) var(--swell-text-caption-font-size) /
-    var(--swell-font-leading) var(--swell-font-family);
-  color: var(--swell-color-secondary-foreground);
+  font: var(--swell-text-font-weight) var(--swell-text-caption-font-size) /
+    var(--swell-text-font-leading) var(--swell-text-font-family);
+  letter-spacing: var(--swell-text-font-tracking);
+  color: var(--swell-text-secondary-color-foreground);
 }
 
 swell-input .swell-input-error:not([hidden]) {

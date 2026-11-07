@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { configure } from "../../../runtime/config.ts";
 import { mount, probe } from "../../../testing/probe.ts";
 import { SwellCheckbox } from "./checkbox.ts";
 
@@ -8,9 +9,12 @@ const ACCENT = "rgb(58, 102, 245)";
 const control = (el: Element) => el.querySelector("input") as HTMLInputElement;
 const box = (el: Element) =>
   el.querySelector(".swell-checkbox-box") as HTMLElement;
+const part = (el: Element, name: string) =>
+  el.querySelector(`.swell-checkbox-${name}`) as HTMLElement;
 
 afterEach(() => {
   document.body.replaceChildren();
+  configure({});
 });
 
 describe("swell-checkbox", () => {
@@ -116,5 +120,39 @@ describe("swell-checkbox", () => {
       mount('<swell-checkbox label="News"></swell-checkbox>'),
     ).getBoundingClientRect();
     expect([rect.width, rect.height]).toEqual([24, 24]);
+  });
+
+  it("draws the hint and the error from the text tokens", () => {
+    configure({
+      components: {
+        text: {
+          font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
+          variant: { secondary: { color: { foreground: "#008000" } } },
+        },
+      },
+    });
+    const el = mount(
+      '<swell-checkbox label="A" hint="Optional" error="Required" invalid></swell-checkbox>',
+    );
+    const hint = getComputedStyle(part(el, "hint"));
+    expect(hint.fontFamily).toContain("Georgia");
+    expect(hint.fontWeight).toBe("300");
+    expect(hint.letterSpacing).toBe("0.65px");
+    expect(hint.lineHeight).toBe("26px");
+    expect(hint.color).toBe("rgb(0, 128, 0)");
+    const error = getComputedStyle(part(el, "error"));
+    expect(error.fontFamily).toContain("Georgia");
+    expect(error.fontWeight).toBe("600");
+  });
+
+  it("takes the hint font from text, not from the base font", () => {
+    configure({
+      font: { family: "Georgia" },
+      components: { text: { font: { family: "Courier" } } },
+    });
+    const el = mount(
+      '<swell-checkbox label="A" hint="Optional"></swell-checkbox>',
+    );
+    expect(getComputedStyle(part(el, "hint")).fontFamily).toBe("Courier");
   });
 });
