@@ -245,6 +245,46 @@ describe("swell-radio-option", () => {
     expect(indicator.left).toBeGreaterThanOrEqual(end.right);
   });
 
+  describe("indicator-position", () => {
+    it("puts the circle where the group's attribute says, over the setting", () => {
+      const [, express] = options(mount(group('indicator-position="end"')));
+      expect(express?.matches(":state(end)")).toBe(true);
+      configure({ components: { radio: { indicator: { position: "end" } } } });
+      const [, other] = options(mount(group('indicator-position="start"')));
+      expect(other?.matches(":state(start)")).toBe(true);
+    });
+
+    it("keeps both positions on one page", () => {
+      const ends = options(mount(group('indicator-position="end"')));
+      const starts = options(mount(group()));
+      expect(ends.every((option) => option.matches(":state(end)"))).toBe(true);
+      expect(starts.every((option) => option.matches(":state(start)"))).toBe(
+        true,
+      );
+    });
+
+    it("ignores an unknown value", () => {
+      const [, express] = options(mount(group('indicator-position="middle"')));
+      expect(express?.matches(":state(start)")).toBe(true);
+    });
+
+    it("moves the circle when the attribute changes", () => {
+      const element = mount<SwellRadio>(group());
+      const [, express] = options(element);
+      element.setAttribute("indicator-position", "end");
+      expect(express?.matches(":state(end)")).toBe(true);
+      element.removeAttribute("indicator-position");
+      expect(express?.matches(":state(start)")).toBe(true);
+    });
+
+    it("leaves a segmented group without a circle", () => {
+      const [ship] = options(
+        mount(group('appearance="segmented" indicator-position="end"')),
+      );
+      expect(style(ship as Element, "indicator").display).toBe("none");
+    });
+  });
+
   it("shows the details of the chosen option only", () => {
     const element = mount<SwellRadio>(PAYMENT);
     const [card, paypal, bank] = options(element);

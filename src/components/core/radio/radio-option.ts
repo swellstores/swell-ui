@@ -1,6 +1,7 @@
 import { resolveSetting } from "../../../runtime/config.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
+import { SETTINGS } from "../../../runtime/tokens.generated.ts";
 import styles from "./radio-option.css?inline";
 
 /** What the group tells each of its options. */
@@ -37,6 +38,9 @@ export function groupOf(option: Element): HTMLElement | undefined {
 }
 
 let apply: (option: SwellRadioOption, state: OptionState) => void;
+
+/** The positions of the circle, from the `radio.indicator.position` setting. */
+const POSITIONS = SETTINGS["radio.indicator.position"]?.values ?? [];
 
 /** Applies the group's state to an option. */
 export function syncOption(option: SwellRadioOption, state: OptionState): void {
@@ -177,7 +181,10 @@ export class SwellRadioOption extends SwellShadowElement {
     return groupOf(this) ?? this;
   }
 
+  /** The circle's position: the group's `indicator-position`, else the setting. */
   protected override extraStates(): string[] {
+    const own = groupOf(this)?.getAttribute("indicator-position");
+    if (own && POSITIONS.includes(own)) return [own];
     return [resolveSetting("radio.indicator", "position") ?? "start"];
   }
 
