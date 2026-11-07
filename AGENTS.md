@@ -9,7 +9,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 
 - Install: `npm ci`, then `npx playwright install chromium firefox webkit` for the browser tests.
 - Storybook: `npm run storybook`.
-- Build `dist/ui.js`: `npm run build`; generate `custom-elements.json`: `npm run analyze`.
+- Build `dist/ui.js`: `npm run build`; generate `custom-elements.json`: `npm run analyze`. Storybook and the stories import it: `npm test`, `npm run typecheck` and `npm run storybook` generate it first; run `npm run analyze` once before calling `npx vitest` directly on a fresh clone.
 - Check the token files and regenerate `src/runtime/tokens.generated.ts`: `npm run tokens`.
 - Format: `npm run format`.
 - The full check: `npm run check`.
@@ -18,7 +18,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 ## Testing
 
 - Tests sit next to the code they test, as `<name>.test.ts`.
-- Each component's story shows every option, variant and state in both themes.
+- Each component has a generated Docs page, a Playground with controls, and an Overview built from labelled sections (`src/stories/sections.ts`) that shows every option, variant and state in both themes.
 - axe-core checks every story, and every component has keyboard tests.
 - The visual check of the storybook passes before a release.
 - Before a release, VoiceOver in Chrome and Safari announces every message of the `Core/Status/Live` story.
@@ -26,6 +26,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 ## Project structure
 
 - A basic building block of any interface goes into the `core` module, `src/components/core/`. A specialized component goes into a module named after its subject, such as `src/components/payment/`.
+- Story helpers, the Storybook brands and the Introduction and Foundations pages go into `src/stories/`.
 - Inside a module, each component gets a folder named after its tag without `swell-`: `src/components/core/button/`. Its option element sits in the same folder as `<name>-option.ts`, with `<name>-option.css`: `src/components/core/radio/radio-option.ts`.
 
 ## Code style

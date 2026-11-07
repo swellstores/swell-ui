@@ -4,6 +4,10 @@
   min-height: 100vh;
 }
 
+.themes.in-docs {
+  min-height: 0;
+}
+
 .theme {
   padding: 24px;
   background: var(--swell-color-background);
@@ -11,4 +15,54 @@
   font: var(--swell-font-size) / 1.5 var(--swell-font-family);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.sb-page {
+  display: grid;
+  gap: 40px;
+}
+
+.sb-section {
+  display: grid;
+  gap: 12px;
+}
+
+.sb-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 32px;
+  align-items: flex-start;
+}
+
+.sb-grid + .sb-grid {
+  margin-top: 12px;
+}
+
+/* Fields fill even columns, so their widths line up and none overflows a narrow theme column. */
+.sb-grid:has(> .sb-example > .sb-sample > :is(swell-input, swell-select)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+}
+
+/* Groups, checkboxes and messages carry longer text and take wider columns. */
+.sb-grid:has(
+  > .sb-example > .sb-sample > :is(swell-radio, swell-checkbox, swell-status)
+) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+
+.sb-example {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+/* A rule above the caption sets it apart from the hints and errors of the example. */
+.sb-caption {
+  padding-top: 6px;
+  border-top: 1px dashed var(--swell-color-border);
+  font: 13px / 1.4 var(--swell-font-family);
+  color: var(--swell-color-secondary-foreground);
 }

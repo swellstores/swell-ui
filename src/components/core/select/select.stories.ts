@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
+import { example, grid, section, sections } from "../../../stories/sections.ts";
 import "./select-option.ts";
 import "./select.ts";
 
@@ -52,6 +53,13 @@ const flagged = () => html`
 const meta: Meta<Args> = {
   title: "Core/Select",
   component: "swell-select",
+};
+
+export default meta;
+
+type Story = StoryObj<Args>;
+
+export const Playground: Story = {
   args: {
     appearance: "outline",
     size: "medium",
@@ -72,13 +80,6 @@ const meta: Meta<Args> = {
     size: { control: "inline-radio", options: ["small", "medium", "large"] },
     value: { control: "inline-radio", options: ["", "US", "CA", "GB", "DE"] },
   },
-};
-
-export default meta;
-
-type Story = StoryObj<Args>;
-
-export const Playground: Story = {
   render: ({
     appearance,
     size,
@@ -111,46 +112,110 @@ export const Playground: Story = {
 };
 
 export const Overview: Story = {
-  render: () => html`
-    <div style="display: grid; gap: 24px; max-width: 360px">
-      <swell-select label="Outline" value="US">${countries()}</swell-select>
-      <swell-select label="Filled" value="US" appearance="filled">
-        ${countries()}
-      </swell-select>
-      <swell-select label="Underline" value="US" appearance="underline">
-        ${countries()}
-      </swell-select>
-      <swell-select label="Small" value="CA" size="small">
-        ${countries()}
-      </swell-select>
-      <swell-select label="Large" value="CA" size="large">
-        ${countries()}
-      </swell-select>
-      <swell-select label="Country" placeholder="Select a country">
-        ${countries()}
-      </swell-select>
-      <swell-select
-        label="Country"
-        value="GB"
-        hint="We ship to these countries."
-      >
-        ${countries()}
-      </swell-select>
-      <swell-select
-        label="Country"
-        placeholder="Select a country"
-        error="Choose a country."
-        invalid
-        required
-      >
-        ${countries()}
-      </swell-select>
-      <swell-select label="Disabled" value="DE" disabled>
-        ${countries()}
-      </swell-select>
-      <swell-select label="With flags" value="CA">${flagged()}</swell-select>
-    </div>
-  `,
+  parameters: { controls: { disable: true } },
+  render: () =>
+    sections(
+      section(
+        "Appearances",
+        grid(
+          example(
+            "Outline",
+            html`<swell-select label="Country" value="US"
+              >${countries()}</swell-select
+            >`,
+          ),
+          example(
+            "Filled",
+            html`<swell-select label="Country" value="US" appearance="filled">
+              ${countries()}
+            </swell-select>`,
+          ),
+          example(
+            "Underline",
+            html`<swell-select
+              label="Country"
+              value="US"
+              appearance="underline"
+            >
+              ${countries()}
+            </swell-select>`,
+          ),
+        ),
+      ),
+      section(
+        "Sizes",
+        grid(
+          example(
+            "Small",
+            html`<swell-select label="Country" value="CA" size="small">
+              ${countries()}
+            </swell-select>`,
+          ),
+          example(
+            "Medium",
+            html`<swell-select label="Country" value="CA" size="medium">
+              ${countries()}
+            </swell-select>`,
+          ),
+          example(
+            "Large",
+            html`<swell-select label="Country" value="CA" size="large">
+              ${countries()}
+            </swell-select>`,
+          ),
+        ),
+      ),
+      section(
+        "States",
+        grid(
+          example(
+            "Placeholder",
+            html`<swell-select label="Country" placeholder="Select a country">
+              ${countries()}
+            </swell-select>`,
+          ),
+          example(
+            "With a hint",
+            html`<swell-select
+              label="Country"
+              value="GB"
+              hint="We ship to these countries."
+            >
+              ${countries()}
+            </swell-select>`,
+          ),
+          example(
+            "Invalid with an error",
+            html`<swell-select
+              label="Country"
+              placeholder="Select a country"
+              error="Choose a country."
+              invalid
+              required
+            >
+              ${countries()}
+            </swell-select>`,
+          ),
+          example(
+            "Disabled",
+            html`<swell-select label="Country" value="DE" disabled>
+              ${countries()}
+            </swell-select>`,
+          ),
+        ),
+      ),
+      section(
+        "With icons",
+        grid(
+          example(
+            "Flags at the start, hints on options",
+            html`<swell-select label="Ship to" value="CA"
+              >${flagged()}</swell-select
+            >`,
+          ),
+        ),
+      ),
+    ),
 };
 
 const openList = () => html`
@@ -163,16 +228,27 @@ const openList = () => html`
 const openIn =
   (theme: number) =>
   ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const select = canvasElement.querySelectorAll("swell-select")[theme];
+    const selects = canvasElement.querySelectorAll("swell-select");
+    const select = selects[Math.min(theme, selects.length - 1)];
     (select?.shadowRoot?.querySelector(".field") as HTMLElement).click();
   };
 
-export const Open: Story = { render: openList, play: openIn(0) };
+export const Open: Story = {
+  parameters: { controls: { disable: true } },
+  render: openList,
+  play: openIn(0),
+};
 
-export const OpenDark: Story = { render: openList, play: openIn(1) };
+export const OpenDark: Story = {
+  parameters: { controls: { disable: true } },
+  render: openList,
+  play: openIn(1),
+};
 
 export const FloatingLabel: Story = {
   parameters: {
+    controls: { disable: true },
+    docs: { story: { inline: false, iframeHeight: 420 } },
     swellConfig: { control: { field: { label: { position: "floating" } } } },
   },
   render: () => html`

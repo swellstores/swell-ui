@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg } from "lit";
+import { example, grid, section, sections } from "../../../stories/sections.ts";
 import "../input/input.ts";
 import "../text/text.ts";
 import "./radio-option.ts";
@@ -116,6 +117,13 @@ const payments = () => html`
 const meta: Meta<Args> = {
   title: "Core/Radio",
   component: "swell-radio",
+};
+
+export default meta;
+
+type Story = StoryObj<Args>;
+
+export const Playground: Story = {
   args: {
     appearance: "outline",
     label: "Delivery",
@@ -136,13 +144,6 @@ const meta: Meta<Args> = {
       options: ["", "standard", "express", "overnight"],
     },
   },
-};
-
-export default meta;
-
-type Story = StoryObj<Args>;
-
-export const Playground: Story = {
   render: ({
     appearance,
     label,
@@ -171,63 +172,120 @@ export const Playground: Story = {
 };
 
 export const Overview: Story = {
-  render: () => html`
-    <div style="display: grid; gap: 32px; max-width: 420px">
-      <swell-radio label="Delivery" value="standard">${rates()}</swell-radio>
-      <swell-radio label="Delivery" hint="Nothing is chosen yet.">
-        ${rates()}
-      </swell-radio>
-      <swell-radio
-        label="Delivery"
-        error="Choose a delivery method."
-        invalid
-        required
-      >
-        ${rates()}
-      </swell-radio>
-      <swell-radio label="Delivery" value="express" disabled>
-        ${rates()}
-      </swell-radio>
-      <swell-radio label="Delivery" value="standard" appearance="outline">
-        ${rates()}
-      </swell-radio>
-      <swell-radio label="Ship to" value="home" appearance="outline">
-        ${addresses()}
-      </swell-radio>
-      <swell-radio label="Payment" value="card" appearance="outline">
-        ${payments()}
-      </swell-radio>
-      <swell-radio
-        label="Delivery"
-        error="Choose a delivery method."
-        invalid
-        appearance="outline"
-      >
-        ${rates()}
-      </swell-radio>
-      <swell-radio
-        label="Delivery"
-        value="express"
-        appearance="outline"
-        disabled
-      >
-        ${rates()}
-      </swell-radio>
-      <swell-radio label="Pay with" value="card" appearance="outline">
-        <swell-radio-option value="card">
-          ${logo("VISA", "#1a1f71", "#ffffff")}Card ending in 4242
-          <span slot="end">04/27</span>
-        </swell-radio-option>
-        <swell-radio-option value="paypal">
-          ${logo("PayPal", "#ffc439", "#0b2a6b")}PayPal
-        </swell-radio-option>
-      </swell-radio>
-    </div>
-  `,
+  parameters: { controls: { disable: true } },
+  render: () =>
+    sections(
+      section(
+        "Plain",
+        grid(
+          example(
+            "Chosen",
+            html`<swell-radio label="Delivery" value="standard"
+              >${rates()}</swell-radio
+            >`,
+          ),
+          example(
+            "Nothing chosen, with a hint",
+            html`<swell-radio label="Delivery" hint="Nothing is chosen yet.">
+              ${rates()}
+            </swell-radio>`,
+          ),
+        ),
+      ),
+      section(
+        "Outline",
+        grid(
+          example(
+            "Delivery rates, the price at the end",
+            html`<swell-radio
+              label="Delivery"
+              value="standard"
+              appearance="outline"
+            >
+              ${rates()}
+            </swell-radio>`,
+          ),
+          example(
+            "Saved addresses with hints",
+            html`<swell-radio label="Ship to" value="home" appearance="outline">
+              ${addresses()}
+            </swell-radio>`,
+          ),
+          example(
+            "Payment with details",
+            html`<swell-radio label="Payment" value="card" appearance="outline">
+              ${payments()}
+            </swell-radio>`,
+          ),
+          example(
+            "Payment logos at the start",
+            html`<swell-radio
+              label="Pay with"
+              value="card"
+              appearance="outline"
+            >
+              <swell-radio-option value="card">
+                ${logo("VISA", "#1a1f71", "#ffffff")}Card ending in 4242
+                <span slot="end">04/27</span>
+              </swell-radio-option>
+              <swell-radio-option value="paypal">
+                ${logo("PayPal", "#ffc439", "#0b2a6b")}PayPal
+              </swell-radio-option>
+            </swell-radio>`,
+          ),
+        ),
+      ),
+      section(
+        "States",
+        grid(
+          example(
+            "Plain · invalid with an error",
+            html`<swell-radio
+              label="Delivery"
+              error="Choose a delivery method."
+              invalid
+              required
+            >
+              ${rates()}
+            </swell-radio>`,
+          ),
+          example(
+            "Plain · disabled",
+            html`<swell-radio label="Delivery" value="express" disabled>
+              ${rates()}
+            </swell-radio>`,
+          ),
+          example(
+            "Outline · invalid with an error",
+            html`<swell-radio
+              label="Delivery"
+              error="Choose a delivery method."
+              invalid
+              appearance="outline"
+            >
+              ${rates()}
+            </swell-radio>`,
+          ),
+          example(
+            "Outline · disabled",
+            html`<swell-radio
+              label="Delivery"
+              value="express"
+              appearance="outline"
+              disabled
+            >
+              ${rates()}
+            </swell-radio>`,
+          ),
+        ),
+      ),
+    ),
 };
 
 export const IndicatorAtTheEnd: Story = {
   parameters: {
+    controls: { disable: true },
+    docs: { story: { inline: false, iframeHeight: 420 } },
     swellConfig: {
       components: { radio: { indicator: { position: "end" } } },
     },
@@ -246,6 +304,7 @@ export const IndicatorAtTheEnd: Story = {
 };
 
 export const Segmented: Story = {
+  parameters: { controls: { disable: true } },
   render: () => html`
     <div style="display: grid; gap: 32px; max-width: 420px">
       <swell-radio label="Delivery method" value="ship" appearance="segmented">
