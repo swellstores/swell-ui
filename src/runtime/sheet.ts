@@ -77,6 +77,14 @@ export function flatten(config: Config): Flattened {
   return result;
 }
 
+/** The attribute whose value `key` is in `group`, such as `variant` for `secondary`. */
+function attributeOf(group: string, key: string): string | undefined {
+  const attributes = ATTRIBUTES[group] ?? {};
+  return Object.keys(attributes).find((attribute) =>
+    attributes[attribute as Attribute]?.includes(key),
+  );
+}
+
 function readGroup(
   result: Flattened,
   group: string,
@@ -88,6 +96,13 @@ function readGroup(
     return;
   }
   for (const [key, child] of Object.entries(value)) {
+    const misplaced = attributeOf(group, key);
+    if (misplaced) {
+      result.warnings.push(
+        `Swell UI: ${configPath}.${key} goes under ${misplaced}: ${configPath}.${misplaced}.${key}`,
+      );
+      continue;
+    }
     const values = SERVICE_KEYS.has(key)
       ? ATTRIBUTES[group]?.[key as Attribute]
       : undefined;

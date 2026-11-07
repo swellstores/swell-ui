@@ -68,6 +68,29 @@ describe("flatten", () => {
     expect(warnings).toEqual([expect.stringContaining("ghost")]);
   });
 
+  it.each([
+    [
+      {
+        components: {
+          button: { secondary: { color: { background: "#eee" } } },
+        },
+      },
+      "components.button.variant.secondary",
+    ],
+    [{ control: { small: { height: "30px" } } }, "control.size.small"],
+    [
+      { color: { secondary: { background: "#eee" } } },
+      "color.variant.secondary",
+    ],
+  ])(
+    "skips an attribute value outside its service key and names the right path",
+    (config, path) => {
+      const { tokens, warnings } = flatten(config as never);
+      expect(tokens.size).toBe(0);
+      expect(warnings).toEqual([expect.stringContaining(path)]);
+    },
+  );
+
   it("warns about a component outside components", () => {
     const { warnings } = flatten({ button: {} } as never);
     expect(warnings).toEqual([expect.stringContaining("button")]);
