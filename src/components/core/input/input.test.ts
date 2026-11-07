@@ -270,14 +270,49 @@ describe("swell-input", () => {
       );
     });
 
-    it("rings an invalid field and puts an icon in its error", () => {
+    it("rings an invalid field at 9% and shows its error without an icon", () => {
       const el = mount(
         '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
       );
       for (const animation of control(el).getAnimations()) animation.finish();
-      expect(getComputedStyle(control(el)).boxShadow).not.toBe("none");
-      expect(part(el, "error").querySelector("svg")).not.toBeNull();
+      expect(getComputedStyle(control(el)).boxShadow).toContain(
+        probe("color-mix(in srgb, var(--swell-color-danger) 9%, transparent)"),
+      );
+      expect(part(el, "error").querySelector("svg")).toBeNull();
       expect(part(el, "error").textContent).toBe("Enter an email");
+    });
+
+    it("slides its error in", () => {
+      const el = mount(
+        '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
+      );
+      const [entrance] = part(el, "error").getAnimations();
+      expect(entrance).toBeDefined();
+      const [from] = (entrance as CSSAnimation).effect?.getKeyframes() ?? [];
+      expect(from?.opacity).toBe("0");
+      expect(from?.transform).toBe("translateY(-6px)");
+    });
+
+    it("shakes an invalid field like the prototype", () => {
+      const el = mount('<swell-input label="Email" invalid></swell-input>');
+      const [shake] = control(el).getAnimations();
+      const frames = (shake as CSSAnimation).effect?.getKeyframes() ?? [];
+      const at = (offset: number) =>
+        frames.find((frame) => Math.abs((frame.offset ?? -1) - offset) < 0.001)
+          ?.transform;
+      expect([at(0.1), at(0.2), at(0.3), at(0.4)]).toEqual([
+        "translateX(-1px)",
+        "translateX(2px)",
+        "translateX(-5px)",
+        "translateX(5px)",
+      ]);
+    });
+
+    it("fades its placeholder to .85", () => {
+      const input = control(
+        mount('<swell-input placeholder="Search products"></swell-input>'),
+      );
+      expect(getComputedStyle(input, "::placeholder").opacity).toBe("0.85");
     });
 
     it("draws an outline field with four borders", () => {
@@ -411,18 +446,66 @@ describe("swell-input", () => {
       );
     });
 
-    it("colors the raised label from the label token", async () => {
+    it("keeps the quiet label color while raised", async () => {
       configure({
-        control: {
-          field: {
-            label: { position: "floating", color: { foreground: "#123456" } },
-          },
-        },
+        control: { field: { label: { color: { foreground: "#123456" } } } },
       });
       const el = mount('<swell-input label="City"></swell-input>');
       await userEvent.type(page.getByLabelText("City"), "Oslo");
       control(el).blur();
-      expect(getComputedStyle(part(el, "label")).color).toBe("rgb(18, 52, 86)");
+      expect(getComputedStyle(part(el, "label")).color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+    });
+
+    it("raises its label to 12px, weight 500, 6px from the top", () => {
+      const el = mount('<swell-input label="City"></swell-input>');
+      control(el).focus();
+      const label = part(el, "label");
+      for (const animation of label.getAnimations()) animation.finish();
+      const style = getComputedStyle(label);
+      expect([style.fontSize, style.fontWeight, style.lineHeight]).toEqual([
+        "12px",
+        "500",
+        "16px",
+      ]);
+      const top =
+        label.getBoundingClientRect().top -
+        control(el).getBoundingClientRect().top;
+      expect(Math.abs(top - 6)).toBeLessThanOrEqual(0.5);
+    });
+
+    it("animates the size of its label", () => {
+      const label = part(
+        mount('<swell-input label="City"></swell-input>'),
+        "label",
+      );
+      const properties = getComputedStyle(label).transitionProperty;
+      expect(properties).toContain("font-size");
+      expect(properties).toContain("line-height");
+    });
+
+    it("centers its text 32px from the top under a floating label", () => {
+      const input = control(
+        mount('<swell-input label="City" value="Oslo"></swell-input>'),
+      );
+      const style = getComputedStyle(input);
+      const box = input.getBoundingClientRect();
+      const top =
+        parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop);
+      const bottom =
+        parseFloat(style.borderBottomWidth) + parseFloat(style.paddingBottom);
+      expect(top + (box.height - top - bottom) / 2).toBeCloseTo(32, 0);
+    });
+
+    it("puts the floating label at the inline start", () => {
+      const el = mount<HTMLElement>(
+        '<div dir="rtl"><swell-input label="City"></swell-input></div>',
+      ).firstElementChild as HTMLElement;
+      const gap =
+        control(el).getBoundingClientRect().right -
+        part(el, "label").getBoundingClientRect().right;
+      expect(Math.abs(gap - 15)).toBeLessThanOrEqual(0.5);
     });
 
     it("lines the label up with the text of an underline field", () => {
@@ -476,7 +559,8 @@ describe("swell-input", () => {
         expect(label.bottom).toBeLessThanOrEqual(textTop + 0.5);
         expect(
           Math.abs(label.top - box.top - (box.bottom - textBottom)),
-        ).toBeLessThanOrEqual(1.5);
+          // The prototype's block sits 1.5px below the middle: 6px above the label, 7.5px under the text.
+        ).toBeLessThanOrEqual(2);
       },
     );
 
@@ -487,7 +571,9 @@ describe("swell-input", () => {
       expect(getComputedStyle(part(el, "label")).fontSize).toBe("14px");
       await userEvent.type(page.getByLabelText("City"), "Oslo");
       control(el).blur();
-      expect(getComputedStyle(part(el, "label")).fontSize).toBe("13px");
+      for (const animation of part(el, "label").getAnimations())
+        animation.finish();
+      expect(getComputedStyle(part(el, "label")).fontSize).toBe("12px");
     });
   });
 });

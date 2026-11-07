@@ -169,17 +169,8 @@
 }
 
 :host .swell-select-error:not([hidden]) {
-  display: flex;
-  gap: 6px;
-  align-items: center;
   font-weight: 600;
   color: var(--swell-color-danger);
-}
-
-:host .swell-select-error svg {
-  flex: none;
-  width: 14px;
-  height: 14px;
 }
 
 :host(:state(floating)) .box {

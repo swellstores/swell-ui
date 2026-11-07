@@ -65,12 +65,6 @@ swell-checkbox[invalid] .swell-checkbox-box {
   border-color: var(--swell-color-danger);
 }
 
-swell-checkbox .swell-checkbox-error svg {
-  flex: none;
-  width: 14px;
-  height: 14px;
-}
-
 swell-checkbox .swell-checkbox-control:hover + .swell-checkbox-box {
   border-color: color-mix(
     in srgb,
@@ -123,9 +117,6 @@ swell-checkbox .swell-checkbox-error {
 }
 
 swell-checkbox .swell-checkbox-error:not([hidden]) {
-  display: flex;
-  gap: 6px;
-  align-items: center;
   font-weight: 600;
   color: var(--swell-color-danger);
 }

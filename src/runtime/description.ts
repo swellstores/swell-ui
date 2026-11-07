@@ -4,9 +4,7 @@ export interface Description {
   error: HTMLElement;
 }
 
-const ERROR_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75v3.5"/><path d="M8 11h.01"/></svg>`;
-
-/** Creates the hint and error elements, with classes `<prefix>-hint` and `<prefix>-error`; the error has an icon. */
+/** Creates the hint and error elements, with classes `<prefix>-hint` and `<prefix>-error`. */
 export function createDescription(prefix: string, id: string): Description {
   const hint = document.createElement("div");
   hint.className = `${prefix}-hint`;
@@ -14,7 +12,6 @@ export function createDescription(prefix: string, id: string): Description {
   const error = document.createElement("div");
   error.className = `${prefix}-error`;
   error.id = `${id}-error`;
-  error.innerHTML = ERROR_ICON;
   error.append(document.createElement("span"));
   return { hint, error };
 }

@@ -54,7 +54,7 @@ swell-input .swell-input-control:hover {
 
 swell-input .swell-input-control::placeholder {
   color: var(--swell-color-secondary-foreground);
-  opacity: 1;
+  opacity: 0.85;
 }
 
 swell-input:state(filled) .swell-input-control {
@@ -83,7 +83,7 @@ swell-input .swell-input-control:focus {
 
 swell-input:state(outline)[invalid] .swell-input-control {
   box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--swell-color-danger) 12%, transparent);
+    color-mix(in srgb, var(--swell-color-danger) 9%, transparent);
 }
 
 swell-input:state(outline) .swell-input-control:focus {
@@ -97,16 +97,25 @@ swell-input:state(underline) .swell-input-control:focus {
 }
 
 @keyframes swell-input-shake {
-  25% {
-    transform: translateX(-4px);
+  10%,
+  90% {
+    transform: translateX(-1px);
   }
 
-  50% {
-    transform: translateX(3px);
+  20%,
+  80% {
+    transform: translateX(2px);
   }
 
-  75% {
-    transform: translateX(-2px);
+  30%,
+  50%,
+  70% {
+    transform: translateX(-5px);
+  }
+
+  40%,
+  60% {
+    transform: translateX(5px);
   }
 }
 
@@ -119,45 +128,48 @@ swell-input .swell-input-error {
 }
 
 swell-input .swell-input-error:not([hidden]) {
-  display: flex;
-  gap: 6px;
-  align-items: center;
   font-weight: 600;
   color: var(--swell-color-danger);
+  animation: swell-input-enter var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
 }
 
-swell-input .swell-input-error svg {
-  flex: none;
-  width: 14px;
-  height: 14px;
+@keyframes swell-input-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 swell-input:state(floating) .swell-input-box {
   display: block;
 }
 
+/* The label rests in the middle of the field; raised, it moves 10px above the middle, so in a 48px field its top is 6px from the field's top. */
 swell-input:state(floating) .swell-input-label {
   position: absolute;
+  inset-inline-start: 15px;
   top: calc(var(--swell-control-height) / 2);
-  left: 15px;
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
-  line-height: 1.2;
+  line-height: 20px;
   color: var(--swell-color-secondary-foreground);
   pointer-events: none;
   transform: translateY(-50%);
-  transition: transform var(--swell-motion-duration-base)
-    var(--swell-motion-easing);
+  transition:
+    transform var(--swell-motion-duration-base) var(--swell-motion-easing),
+    font-size var(--swell-motion-duration-base) var(--swell-motion-easing),
+    line-height var(--swell-motion-duration-base) var(--swell-motion-easing);
 }
 
 swell-input:state(underline):state(floating) .swell-input-label {
-  left: 0;
+  inset-inline-start: 0;
 }
 
-/* The raised label and the text form one block, centered in the field. */
+/* The text sits under the raised label: in a 48px field its middle is 32px from the field's top. */
 swell-input:state(floating):has(.swell-input-label:not([hidden]))
   .swell-input-control {
-  padding-top: calc(var(--swell-text-caption-font-size) * 1.2);
+  padding-top: 16px;
   padding-bottom: 0;
   line-height: 1.2;
 }
@@ -167,7 +179,7 @@ swell-input:is(:state(filled), :state(underline)):state(floating):has(
     .swell-input-label:not([hidden])
   )
   .swell-input-control {
-  padding-top: calc(var(--swell-text-caption-font-size) * 1.2 + 1px);
+  padding-top: 17px;
 }
 
 swell-input:state(floating):has(.swell-input-label:not([hidden]))
@@ -180,25 +192,15 @@ swell-input:state(floating):has(
     .swell-input-control:not(:placeholder-shown)
   )
   .swell-input-label {
-  font-size: var(--swell-text-caption-font-size);
-  font-weight: var(--swell-control-field-label-font-weight);
-  color: var(--swell-control-field-label-color-foreground);
-  transform: translateY(calc(-50% - var(--swell-control-font-size) * 0.6));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  transform: translateY(calc(-50% - 10px));
 }
 
 @media (pointer: coarse) {
   swell-input .swell-input-control {
     font-size: max(16px, var(--swell-control-font-size));
-  }
-
-  swell-input:state(floating):has(
-      .swell-input-control:focus,
-      .swell-input-control:not(:placeholder-shown)
-    )
-    .swell-input-label {
-    transform: translateY(
-      calc(-50% - max(16px, var(--swell-control-font-size)) * 0.6)
-    );
   }
 }
 
