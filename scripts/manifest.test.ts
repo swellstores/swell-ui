@@ -10,6 +10,7 @@ interface Declaration {
   attributes?: { name: string }[];
   events?: { name: string }[];
   slots?: { name: string }[];
+  members?: { name: string }[];
 }
 
 let declarations: Declaration[] = [];
@@ -65,6 +66,40 @@ describe("custom-elements.json", () => {
     expect(names(element("swell-input")?.events)).toEqual(
       expect.arrayContaining(["input", "change"]),
     );
+  });
+
+  it("lists the attributes and properties of swell-textarea, and the properties of swell-input", () => {
+    expect(names(element("swell-textarea")?.attributes)).toEqual(
+      expect.arrayContaining([
+        "label",
+        "hint",
+        "error",
+        "invalid",
+        "value",
+        "appearance",
+        "disabled",
+        "readonly",
+        "required",
+        "name",
+        "placeholder",
+        "autocomplete",
+        "minlength",
+        "maxlength",
+        "rows",
+      ]),
+    );
+    for (const tag of ["swell-input", "swell-textarea"])
+      expect(names(element(tag)?.members)).toEqual(
+        expect.arrayContaining([
+          "value",
+          "disabled",
+          "required",
+          "readOnly",
+          "invalid",
+          "name",
+          "focus",
+        ]),
+      );
   });
 
   it("lists every attribute of swell-checkbox and its event", () => {

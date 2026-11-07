@@ -1,5 +1,5 @@
 export default {
-  globs: ["src/components/**/*.ts"],
+  globs: ["src/components/**/*.ts", "src/runtime/text-field.ts"],
   exclude: [
     "**/*.test.ts",
     "**/*.test-d.ts",
