@@ -388,6 +388,16 @@ describe("swell-radio-option", () => {
       const [ship, pickup] = options(element);
       expect(near(box(marker(element)), box(ship as Element))).toBe(true);
       expect(marker(element).getAnimations()).toHaveLength(0);
+      const later = mount(
+        segmented().replace(
+          'value="ship" appearance',
+          'value="pickup" appearance',
+        ),
+      );
+      expect(near(box(marker(later)), box(options(later)[1] as Element))).toBe(
+        true,
+      );
+      expect(marker(later).getAnimations()).toHaveLength(0);
       await userEvent.click(part(pickup as Element, "row"));
       settleGroup(element);
       expect(near(box(marker(element)), box(pickup as Element))).toBe(true);
@@ -475,23 +485,28 @@ describe("swell-radio-option", () => {
 
     it("places the marker once a hidden group is shown", async () => {
       const holder = mount<HTMLElement>(
-        `<div style="display: none">${segmented()}</div>`,
+        `<div style="display: none">${segmented().replace('value="ship" appearance', 'value="pickup" appearance')}</div>`,
       );
       const element = holder.firstElementChild as Element;
       holder.style.display = "block";
       await frames();
       expect(
-        near(box(marker(element)), box(options(element)[0] as Element)),
+        near(box(marker(element)), box(options(element)[1] as Element)),
       ).toBe(true);
     });
 
     it("puts the marker under the checked option right to left", () => {
-      const element = mount(segmented('dir="rtl"'));
+      const element = mount(
+        segmented('dir="rtl"').replace(
+          'value="ship" appearance',
+          'value="pickup" appearance',
+        ),
+      );
       const [ship, pickup] = options(element);
       expect(box(ship as Element).left).toBeGreaterThan(
         box(pickup as Element).left,
       );
-      expect(near(box(marker(element)), box(ship as Element))).toBe(true);
+      expect(near(box(marker(element)), box(pickup as Element))).toBe(true);
     });
 
     it("brings the circles back when the configuration leaves segmented", () => {

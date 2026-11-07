@@ -61,6 +61,7 @@ const TEMPLATE = `
 
 /**
  * One option of a radio group. It lives only as a direct child of `<swell-radio>`, which holds the choice.
+ * In a segmented group an option shows its `start` and its label; its hint, `end` and `details` are not drawn.
  *
  * @tag swell-radio-option
  * @slot - The label of the option.

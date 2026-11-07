@@ -305,4 +305,8 @@
   :host(:state(outline):state(checked)) .frame {
     border-color: Highlight;
   }
+
+  :host(:state(segmented):state(checked)) .radio {
+    color: HighlightText;
+  }
 }
