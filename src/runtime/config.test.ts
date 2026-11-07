@@ -42,6 +42,23 @@ describe("configure", () => {
     );
   });
 
+  it("applies the radio tokens and settings", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const radio = {
+      padding: "20px",
+      appearance: "outline",
+      indicator: { position: "end" },
+    } as const;
+    configure({ components: { radio } });
+    expect(root().getPropertyValue("--swell-radio-padding").trim()).toBe(
+      "20px",
+    );
+    expect(resolveSetting("radio", "appearance")).toBe("outline");
+    expect(resolveSetting("radio.indicator", "position")).toBe("end");
+    expect(getConfig().components?.radio).toEqual(radio);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it("reports an unknown key once and keeps the rest", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     configure({

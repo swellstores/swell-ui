@@ -222,6 +222,16 @@ describe("validateContract", () => {
     );
     expectMessage(
       edit((f) => {
+        f[BUTTON].button.$extensions["is.swell.ui"].attributes = {
+          variant: ["secondary", "indicator"],
+        };
+      }),
+      "button",
+      "indicator",
+      "part or property",
+    );
+    expectMessage(
+      edit((f) => {
         const attributes =
           f[BUTTON].button.$extensions["is.swell.ui"].attributes;
         attributes.type = ["secondary"];

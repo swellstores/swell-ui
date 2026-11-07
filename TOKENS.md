@@ -7,7 +7,7 @@ Tokens are the design values of the components. The kit has a default for each t
 | Layer | What it holds | Groups | In the configuration |
 |---|---|---|---|
 | Global | values that several components share | `color`, `font`, `border`, `focus`, `motion`, `control` | top level |
-| Components | one component each | one group per element, for example `button`, `status` | under `components` |
+| Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
 - `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, and the quieter `secondary` palette.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
@@ -39,7 +39,7 @@ Each attribute of an element answers one question:
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
-| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline` | the default, as a setting |
+| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline` | the default, as a setting |
 | `size` | how large it is | `small`, `medium`, `large` | the size tokens |
 | `type` | what it is | `text`: `body`, `heading`, `subheading`, `caption`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
 
@@ -68,9 +68,16 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `filled` | `control.field.color.background` | `control.color.border`, bottom |
 | `underline` | transparent | `control.color.border`, bottom |
 
-A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon. An invalid field draws its border in `color.danger`.
+| `radio` option | Frame | Circle |
+|---|---|---|
+| `plain` | none | `control.color.border`; chosen: filled with `color.accent` |
+| `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
 
-An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant.
+A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames.
+
+An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance.
+
+The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state.
 
 ### Size
 
@@ -95,7 +102,7 @@ A token's name is its path from the general to the specific, and the last part i
 
 - **group**: a global group or a component: `color`, `control`, `button`;
 - **attribute value**: a value of `variant`, `size` or `type` other than the default: `secondary`, `small`, `heading`;
-- **part**: `color`, `border`, `font`, `field` (in `control`), `label` (in `control.field`);
+- **part**: `color`, `border`, `font`, `field` (in `control`), `label` (in `control.field`), `indicator` (in `radio`);
 - **property**: `radius`, `height`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, and, in a `color` part, a role.
 
 Examples: `border.radius`, `control.small.height`, `button.secondary.color.background`, `text.heading.font.size`, `control.field.label.position`.
@@ -170,6 +177,8 @@ Settings hold the choices of a component that no value expresses:
 | `status.appearance` | `filled`, `outline`, `plain` | `filled` |
 | `control.field.appearance` | `outline`, `filled`, `underline` | `outline` |
 | `control.field.label.position` | `above`, `floating` | `above` |
+| `radio.appearance` | `plain`, `outline` | `plain` |
+| `radio.indicator.position` | `start`, `end` | `start` |
 
 ## Configuration
 

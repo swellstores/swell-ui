@@ -26,6 +26,7 @@ const transform = (code: string, file: string) => {
 
 const BUTTON = "src/components/core/button/button.css?inline";
 const INPUT = "src/components/core/input/input.css";
+const RADIO_OPTION = "src/components/core/radio/radio-option.css";
 
 describe("swellTokens transform", () => {
   it("reads component tokens through aliases declared on the element", () => {
@@ -39,6 +40,27 @@ describe("swellTokens transform", () => {
     );
     expect(out).toContain(
       ':host([variant="secondary"]) { --_swell-button-color-background: var(--swell-button-secondary-color-background, var(--swell-color-secondary-background)); }',
+    );
+  });
+
+  it("rewrites an option stylesheet with the tokens of its component", () => {
+    const out = transform(
+      ":host { padding: var(--swell-radio-padding); }",
+      RADIO_OPTION,
+    )?.code;
+    expect(out).toContain("padding: var(--_swell-radio-padding)");
+    expect(out).toContain(
+      ":host { --_swell-radio-padding: var(--swell-radio-padding, 16px); }",
+    );
+  });
+
+  it("takes the tag of an option stylesheet from its file name", () => {
+    const out = transform(
+      "swell-radio-option .row { padding: var(--swell-radio-padding); }",
+      RADIO_OPTION,
+    )?.code;
+    expect(out).toContain(
+      "swell-radio-option { --_swell-radio-padding: var(--swell-radio-padding, 16px); }",
     );
   });
 

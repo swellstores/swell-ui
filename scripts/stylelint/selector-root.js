@@ -31,7 +31,7 @@ const rule = (primary) => (root, result) => {
   if (!primary) return;
   const file = root.source?.input.file;
   if (!file) return;
-  const tag = `swell-${path.basename(path.dirname(file))}`;
+  const tag = `swell-${path.basename(file, ".css")}`;
   let kind = null;
 
   root.walkRules((node) => {

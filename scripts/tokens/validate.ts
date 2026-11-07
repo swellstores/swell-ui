@@ -16,6 +16,7 @@ const PART_AND_PROPERTY_WORDS = new Set([
   "font",
   "field",
   "label",
+  "indicator",
   "duration",
   "radius",
   "height",

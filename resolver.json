@@ -42,6 +42,9 @@
           "$ref": "src/components/core/checkbox/tokens.json"
         },
         {
+          "$ref": "src/components/core/radio/tokens.json"
+        },
+        {
           "$ref": "src/components/core/status/tokens.json"
         }
       ]
