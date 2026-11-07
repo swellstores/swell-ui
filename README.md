@@ -44,8 +44,8 @@ SwellUI.configure({
   components: {
     button: { border: { radius: "12px" } },
   },
+  theme: "system",
 });
-SwellUI.setTheme("auto");
 ```
 
 [TOKENS.md → Configuration](TOKENS.md#configuration) describes the configuration and the theme.

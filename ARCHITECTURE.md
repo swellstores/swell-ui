@@ -27,7 +27,7 @@ Shared by every module. It ships in `ui.js`, and every other module uses it.
 
 - Adopts the global defaults into the document: the default of every global token on the page root.
 - `configure` writes the host's values as `--swell-*` CSS variables on the page root, after the defaults.
-- `setTheme` switches between light, dark and the system setting.
+- `configure` and `setTheme` set the theme: light, dark or the system setting. Until the host sets one, the kit follows the page's `color-scheme` and writes none.
 - Provides the base element class for both kinds of components, and attaches each component's stylesheet: to the shadow root of a shadow DOM component, and to the root that holds a field component, the document or a shadow root.
 - Loads on-demand modules.
 
@@ -88,7 +88,7 @@ The build tooling, run by Node:
 The host passes:
 
 - its configuration, through `configure`: values of any tokens and settings, with colors for each theme;
-- the theme, through `setTheme`;
+- the theme, through `configure` or `setTheme`;
 - font files: the host loads them, and the configuration carries the family names;
 - the variant, appearance, size and type of a single element, as its attributes.
 
@@ -99,9 +99,9 @@ The host passes:
 The host gives `@swell/apps-sdk` two things:
 
 - the exact kit version it loaded (`SwellUI.version`);
-- its configuration and theme (`SwellUI.getConfig()`).
+- its configuration with the theme in effect (`SwellUI.getConfig()`).
 
-The frame runtime loads that same version in the app frame and calls `configure` and `setTheme` with the same values.
+The frame runtime loads that same version in the app frame and calls `configure` with that configuration.
 
 ### Kit → editor
 
@@ -118,7 +118,7 @@ The editor stores concrete values.
 
 ### Theming
 
-Every component works in both themes. The host chooses `light`, the default, `dark` or `auto`, which follows the system setting.
+Every component works in both themes. By default the kit follows the page's `color-scheme`; the host can choose `light`, `dark` or `system`, which follows the system setting.
 
 ### Accessibility
 

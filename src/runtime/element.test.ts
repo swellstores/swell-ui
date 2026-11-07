@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { configure, setTheme } from "./config.ts";
+import { configure } from "./config.ts";
 import { defineElement } from "./define.ts";
 import { SwellFieldElement, SwellShadowElement } from "./element.ts";
 
@@ -37,7 +37,6 @@ function mount<T extends HTMLElement>(html: string): T {
 afterEach(() => {
   document.body.replaceChildren();
   configure({});
-  setTheme("light");
 });
 
 describe("appearance state", () => {

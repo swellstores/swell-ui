@@ -1,4 +1,4 @@
-import { buildConfigCss, flatten } from "./sheet.ts";
+import { buildConfigCss, flatten, THEMES } from "./sheet.ts";
 import {
   DEFAULTS_CSS,
   SETTINGS,
@@ -6,10 +6,7 @@ import {
   type Theme,
 } from "./tokens.generated.ts";
 
-const THEMES: readonly Theme[] = ["light", "dark", "auto"];
-
 let current: Config = {};
-let theme: Theme = "light";
 let settings = new Map<string, string>();
 const listeners = new Set<() => void>();
 
@@ -17,18 +14,18 @@ const listeners = new Set<() => void>();
 export const defaultsSheet = new CSSStyleSheet();
 defaultsSheet.replaceSync(DEFAULTS_CSS);
 
-/** The host's values and the theme, on the page root, after the defaults. */
+/** The host's values and theme, on the page root, after the defaults. */
 export const configSheet = new CSSStyleSheet();
-configSheet.replaceSync(buildConfigCss(current, theme));
+configSheet.replaceSync(buildConfigCss(current));
 
 document.adoptedStyleSheets.push(defaultsSheet, configSheet);
 
 function apply() {
-  configSheet.replaceSync(buildConfigCss(current, theme));
+  configSheet.replaceSync(buildConfigCss(current));
   for (const listener of listeners) listener();
 }
 
-/** Replaces the whole configuration. */
+/** Replaces the whole configuration, its theme included. */
 export function configure(config: Config): void {
   const flattened = flatten(config);
   for (const warning of flattened.warnings) console.warn(warning);
@@ -37,21 +34,30 @@ export function configure(config: Config): void {
   apply();
 }
 
-/** Chooses the light theme, the dark one, or the system setting. */
-export function setTheme(next: Theme): void {
-  if (!THEMES.includes(next)) {
+/** Chooses the light theme, the dark one, or the system setting, and keeps the rest of the configuration. */
+export function setTheme(theme: Theme): void {
+  if (!THEMES.includes(theme)) {
     console.warn(
-      `Swell UI: unknown theme ${JSON.stringify(next)}; it takes ${THEMES.join(", ")}`,
+      `Swell UI: unknown theme ${JSON.stringify(theme)}; it takes ${THEMES.join(", ")}`,
     );
     return;
   }
-  theme = next;
+  current = { ...current, theme };
   apply();
 }
 
-/** The configuration and the theme, for app frames. */
-export function getConfig(): { config: Config; theme: Theme } {
-  return { config: structuredClone(current), theme };
+/** The theme of the page's own `color-scheme`. */
+function pageTheme(): Theme {
+  const scheme = getComputedStyle(document.documentElement).colorScheme;
+  const dark = scheme.includes("dark");
+  if (dark && scheme.includes("light")) return "system";
+  return dark ? "dark" : "light";
+}
+
+/** A copy of the configuration with the theme in effect, for app frames. */
+export function getConfig(): Config {
+  const config = structuredClone(current);
+  return { ...config, theme: config.theme ?? pageTheme() };
 }
 
 /** The value of setting `name` on `node`: the host's, else the kit's default; `undefined` when the node has none. */

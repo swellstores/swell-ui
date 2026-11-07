@@ -14,9 +14,13 @@ export interface Flattened {
   tokens: Map<string, unknown>;
   /** Configured settings by setting name, such as `button.secondary.appearance`. */
   settings: Map<string, string>;
+  /** The theme the host chose; none means the page's `color-scheme`. */
+  theme?: Theme;
   /** One message per key or value that was skipped. */
   warnings: string[];
 }
+
+export const THEMES: readonly Theme[] = ["light", "dark", "system"];
 
 const SERVICE_KEYS = new Set<string>(["variant", "size", "type"]);
 
@@ -45,7 +49,13 @@ export function flatten(config: Config): Flattened {
   for (const [key, value] of Object.entries(
     config as Record<string, unknown>,
   )) {
-    if (key === "components") {
+    if (key === "theme") {
+      if (THEMES.includes(value as Theme)) result.theme = value as Theme;
+      else
+        result.warnings.push(
+          `Swell UI: theme is ${JSON.stringify(value)}; it takes ${THEMES.join(", ")}`,
+        );
+    } else if (key === "components") {
       for (const [component, values] of Object.entries(
         isObject(value) ? value : {},
       )) {
@@ -139,7 +149,7 @@ function read(
 const COLOR_SCHEME: Record<Theme, string> = {
   light: "light",
   dark: "dark",
-  auto: "light dark",
+  system: "light dark",
 };
 
 const cssVar = (name: string) => `--swell-${name.replaceAll(".", "-")}`;
@@ -151,10 +161,12 @@ const REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) { :root { ${Obje
   .map(([name]) => `${cssVar(name)}: 0ms;`)
   .join(" ")} } }`;
 
-/** The configuration stylesheet: the host's values and the theme on the page root. */
-export function buildConfigCss(config: Config, theme: Theme): string {
-  const declarations = [`color-scheme: ${COLOR_SCHEME[theme]};`];
-  for (const [name, value] of flatten(config).tokens)
+/** The configuration stylesheet: the host's values, and its theme when it chose one, on the page root. */
+export function buildConfigCss(config: Config): string {
+  const { tokens, theme } = flatten(config);
+  const declarations = theme ? [`color-scheme: ${COLOR_SCHEME[theme]};`] : [];
+  for (const [name, value] of tokens)
     declarations.push(`${cssVar(name)}: ${toCss(name, value)};`);
-  return `:root { ${declarations.join(" ")} }\n${REDUCED_MOTION}`;
+  const body = declarations.length ? ` ${declarations.join(" ")} ` : "";
+  return `:root {${body}}\n${REDUCED_MOTION}`;
 }

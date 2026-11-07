@@ -20,6 +20,13 @@ export const fromTokens: Config = {
   },
 };
 
+export const withTheme: Config = { theme: "system" };
+
+export const unknownTheme: Config = {
+  // @ts-expect-error: a theme the kit doesn't have
+  theme: "auto",
+};
+
 export const withServiceKeys: Config = {
   color: {
     accent: "#0a7c4a",

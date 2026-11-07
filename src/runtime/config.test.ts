@@ -11,7 +11,7 @@ const root = () => getComputedStyle(document.documentElement);
 
 afterEach(() => {
   configure({});
-  setTheme("light");
+  document.documentElement.style.colorScheme = "";
   vi.restoreAllMocks();
 });
 
@@ -58,24 +58,45 @@ describe("configure", () => {
   });
 });
 
-describe("setTheme", () => {
-  it("switches color-scheme on the page root", () => {
-    setTheme("dark");
+describe("theme", () => {
+  it("leaves color-scheme to the page by default", () => {
+    expect(root().colorScheme).toBe("normal");
+    document.documentElement.style.colorScheme = "dark";
     expect(root().colorScheme).toBe("dark");
-    setTheme("light");
-    expect(root().colorScheme).toBe("light");
+  });
+
+  it("takes the theme from the configuration and from setTheme", () => {
+    configure({ theme: "dark" });
+    expect(root().colorScheme).toBe("dark");
+    setTheme("system");
+    expect(root().colorScheme).toBe("light dark");
+    configure({});
+    expect(root().colorScheme).toBe("normal");
+  });
+
+  it("ignores an unknown theme", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    setTheme("auto" as never);
+    expect(root().colorScheme).toBe("normal");
   });
 });
 
 describe("getConfig", () => {
-  it("returns a copy of the configuration and the theme", () => {
-    const config = { color: { accent: "#0a7c4a" } };
+  it("returns a copy of the configuration with its theme", () => {
+    const config = { color: { accent: "#0a7c4a" }, theme: "dark" as const };
     configure(config);
-    setTheme("auto");
     const copy = getConfig();
-    expect(copy).toEqual({ config, theme: "auto" });
-    (copy.config.color as { accent: string }).accent = "#000000";
-    expect(getConfig().config).toEqual(config);
+    expect(copy).toEqual(config);
+    (copy.color as { accent: string }).accent = "#000000";
+    expect(getConfig()).toEqual(config);
+  });
+
+  it("reports the page's theme when the host set none", () => {
+    expect(getConfig().theme).toBe("light");
+    document.documentElement.style.colorScheme = "dark";
+    expect(getConfig().theme).toBe("dark");
+    document.documentElement.style.colorScheme = "light dark";
+    expect(getConfig().theme).toBe("system");
   });
 });
 

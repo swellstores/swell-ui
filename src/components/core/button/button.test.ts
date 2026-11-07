@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { configure, setTheme } from "../../../runtime/config.ts";
+import { configure } from "../../../runtime/config.ts";
 import { mount, probe } from "../../../testing/probe.ts";
 import { SwellButton } from "./button.ts";
 
@@ -16,7 +16,6 @@ afterEach(() => {
   document.body.style.height = "";
   window.scrollTo(0, 0);
   configure({});
-  setTheme("light");
 });
 
 describe("swell-button", () => {
