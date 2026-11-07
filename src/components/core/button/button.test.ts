@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe } from "../../../testing/probe.ts";
+import { mount, probe, tabFromField } from "../../../testing/probe.ts";
 import { SwellButton } from "./button.ts";
 
 const ACCENT = "rgb(58, 102, 245)";
@@ -27,6 +27,7 @@ describe("swell-button", () => {
   });
 
   it("takes focus with Tab", async () => {
+    tabFromField();
     const el = mount("<swell-button>Continue</swell-button>");
     await userEvent.tab();
     expect(document.activeElement).toBe(el);
@@ -211,6 +212,7 @@ describe("swell-button", () => {
     });
 
     it("shows the focus outline from the focus tokens", async () => {
+      tabFromField();
       const el = mount("<swell-button>Pay</swell-button>");
       await userEvent.tab();
       expect(getComputedStyle(el).outlineWidth).toBe("2px");
