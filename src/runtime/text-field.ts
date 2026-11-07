@@ -122,6 +122,11 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
   /** Sets up the native control once it is created, such as its listeners. */
   protected setUpControl(_control: Control): void {}
 
+  /** The element that holds the native control in the field's box: the control itself, or a wrapper around it. */
+  protected wrapControl(control: Control): Element {
+    return control;
+  }
+
   /** Applies an attribute from the subclass's `own` list to the native control. */
   protected syncControl(_name: string, _control: Control): void {}
 
@@ -143,7 +148,7 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
     this.#control.id = id;
     this.setUpControl(this.#control);
     this.#description = createDescription(prefix, id);
-    box.append(this.#label, this.#control);
+    box.append(this.#label, this.wrapControl(this.#control));
     this.replaceChildren(box, this.#description.hint, this.#description.error);
     for (const name of this.#names()) this.#sync(name);
     if (this.#pending !== undefined) {

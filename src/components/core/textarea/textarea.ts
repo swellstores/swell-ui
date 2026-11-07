@@ -39,6 +39,14 @@ export class SwellTextarea extends SwellTextFieldElement {
   static override passed = PASSED;
   static override observedAttributes =
     SwellTextFieldElement.attributesOf(PASSED);
+
+  /** Puts the textarea in a frame that draws the field, so the text scrolls under the floating label's row, not under the label. */
+  protected override wrapControl(control: HTMLTextAreaElement): Element {
+    const frame = document.createElement("div");
+    frame.className = "swell-textarea-frame";
+    frame.append(control);
+    return frame;
+  }
 }
 
 defineElement("swell-textarea", SwellTextarea);

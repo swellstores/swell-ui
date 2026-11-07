@@ -9,6 +9,8 @@ const control = (el: Element) =>
   el.querySelector("textarea") as HTMLTextAreaElement;
 const part = (el: Element, name: string) =>
   el.querySelector(`.swell-textarea-${name}`) as HTMLElement;
+/** The visible field: the frame around the native textarea. */
+const frame = (el: Element) => part(el, "frame");
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -63,12 +65,26 @@ describe("swell-textarea", () => {
   it("is 80px tall with a floating label", () => {
     const el = mount('<swell-textarea label="Note"></swell-textarea>');
     expect(el.matches(":state(floating)")).toBe(true);
-    expect(control(el).getBoundingClientRect().height).toBeCloseTo(80, 0);
+    expect(frame(el).getBoundingClientRect().height).toBeCloseTo(80, 0);
+  });
+
+  it("keeps typed lines out from under the floating label", async () => {
+    const el = mount('<swell-textarea label="Note"></swell-textarea>');
+    await userEvent.type(
+      page.getByLabelText("Note"),
+      "one{Enter}two{Enter}three{Enter}four{Enter}five",
+    );
+    expect(control(el).scrollTop).toBeGreaterThan(0);
+    for (const animation of part(el, "label").getAnimations())
+      animation.finish();
+    expect(control(el).getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      part(el, "label").getBoundingClientRect().bottom,
+    );
   });
 
   it("follows its rows", () => {
-    const short = control(mount('<swell-textarea label="A"></swell-textarea>'));
-    const tall = control(
+    const short = frame(mount('<swell-textarea label="A"></swell-textarea>'));
+    const tall = frame(
       mount('<swell-textarea label="B" rows="4"></swell-textarea>'),
     );
     expect(
@@ -80,7 +96,7 @@ describe("swell-textarea", () => {
   it("floats its label like an input", () => {
     const el = mount('<swell-textarea label="Note"></swell-textarea>');
     const label = part(el, "label");
-    const field = control(el).getBoundingClientRect();
+    const field = frame(el).getBoundingClientRect();
     const rest = label.getBoundingClientRect();
     expect((rest.top + rest.bottom) / 2 - field.top).toBeCloseTo(24, 0);
     control(el).focus();
@@ -100,8 +116,8 @@ describe("swell-textarea", () => {
     expect(part(el, "error").hidden).toBe(false);
     expect(part(el, "error").textContent).toBe("Too long");
     expect(control(el).getAttribute("aria-invalid")).toBe("true");
-    for (const animation of control(el).getAnimations()) animation.finish();
-    expect(getComputedStyle(control(el)).boxShadow).toContain(
+    for (const animation of frame(el).getAnimations()) animation.finish();
+    expect(getComputedStyle(frame(el)).boxShadow).toContain(
       probe("color-mix(in srgb, var(--swell-color-danger) 9%, transparent)"),
     );
   });
@@ -142,6 +158,31 @@ describe("swell-textarea", () => {
       ),
     );
     expect(getComputedStyle(textarea, "::placeholder").opacity).toBe("1");
+  });
+
+  it("draws its border in the focus color with a ring while focused", () => {
+    const el = mount('<swell-textarea label="Note"></swell-textarea>');
+    control(el).focus();
+    for (const animation of frame(el).getAnimations()) animation.finish();
+    const style = getComputedStyle(frame(el));
+    expect(style.borderTopColor).toBe(
+      probe("var(--swell-focus-color)", "border-top-color"),
+    );
+    expect(style.boxShadow).not.toBe("none");
+  });
+
+  it("draws a filled frame with a fill and a bottom border", () => {
+    const el = mount(
+      '<swell-textarea label="Note" appearance="filled"></swell-textarea>',
+    );
+    const style = getComputedStyle(frame(el));
+    expect([style.borderTopWidth, style.borderBottomWidth]).toEqual([
+      "0px",
+      "1px",
+    ]);
+    expect(style.backgroundColor).toBe(
+      probe("var(--swell-control-field-color-background)"),
+    );
   });
 
   it("resizes vertically only", () => {
