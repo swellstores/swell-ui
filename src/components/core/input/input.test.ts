@@ -288,7 +288,8 @@ describe("swell-input", () => {
       );
       const [entrance] = part(el, "error").getAnimations();
       expect(entrance).toBeDefined();
-      const [from] = (entrance as CSSAnimation).effect?.getKeyframes() ?? [];
+      const [from] =
+        (entrance?.effect as KeyframeEffect | null)?.getKeyframes() ?? [];
       expect(from?.opacity).toBe("0");
       expect(from?.transform).toBe("translateY(-6px)");
     });
@@ -296,7 +297,8 @@ describe("swell-input", () => {
     it("shakes an invalid field like the prototype", () => {
       const el = mount('<swell-input label="Email" invalid></swell-input>');
       const [shake] = control(el).getAnimations();
-      const frames = (shake as CSSAnimation).effect?.getKeyframes() ?? [];
+      const frames =
+        (shake?.effect as KeyframeEffect | null)?.getKeyframes() ?? [];
       const at = (offset: number) =>
         frames.find((frame) => Math.abs((frame.offset ?? -1) - offset) < 0.001)
           ?.transform;
