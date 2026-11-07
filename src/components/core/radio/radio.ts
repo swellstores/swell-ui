@@ -11,7 +11,7 @@ import styles from "./radio.css?inline";
 const TEMPLATE = `
   <div class="group" role="radiogroup">
     <div class="label" id="label" hidden></div>
-    <div class="options"><slot></slot></div>
+    <div class="options"><span class="marker" aria-hidden="true" hidden></span><slot></slot></div>
   </div>`;
 
 let message: string | undefined;
@@ -44,15 +44,17 @@ function requiredMessage(): string {
  * @attr {string} value - The value of the option chosen by default.
  * @attr {boolean} required - The form can't be sent until an option is chosen.
  * @attr {boolean} disabled - Disables every option.
- * @attr {"plain" | "outline"} appearance - How the options are drawn: the circle and the label, or each option in a frame; the `radio.appearance` setting by default.
+ * @attr {"plain" | "outline" | "segmented"} appearance - How the options are drawn: the circle and the label, each option in a frame, or the options sharing a track like a switch. `segmented` is set with this attribute only and suits two or three short options; the `radio.appearance` setting gives the default.
  * @fires input - The user chose another option.
  * @fires change - The user chose another option, after `input`. Events of fields in the options' details bubble through the group too: the group's own have it as their `target`.
  * @cssstate plain - The options are drawn plain.
  * @cssstate outline - Each option is drawn in a frame.
+ * @cssstate segmented - The options share a track.
  */
 export class SwellRadio extends SwellShadowElement {
   static override group = "radio";
   static override appearance = "radio";
+  static override appearances = ["segmented"];
   static override styles = styles;
   static override template = TEMPLATE;
   static formAssociated = true;
@@ -72,6 +74,7 @@ export class SwellRadio extends SwellShadowElement {
   #group: HTMLElement;
   #label: HTMLElement;
   #slot: HTMLSlotElement;
+  #marker: HTMLElement;
   #description: Description;
   /** The choice made since the last reset, or `undefined` to follow the `value` attribute. */
   #chosen: string | undefined;
@@ -84,6 +87,7 @@ export class SwellRadio extends SwellShadowElement {
     this.#group = root.querySelector(".group") as HTMLElement;
     this.#label = root.querySelector(".label") as HTMLElement;
     this.#slot = root.querySelector("slot") as HTMLSlotElement;
+    this.#marker = root.querySelector(".marker") as HTMLElement;
     this.#description = createDescription("swell-radio", "group");
     this.#group.append(this.#description.hint, this.#description.error);
     this.#slot.addEventListener("slotchange", () => this.#sync());
@@ -201,7 +205,7 @@ export class SwellRadio extends SwellShadowElement {
       .assignedElements()
       .filter(
         (element): element is SwellRadioOption =>
-          element instanceof SwellRadioOption,
+          element instanceof SwellRadioOption && !element.hidden,
       );
   }
 
@@ -291,6 +295,26 @@ export class SwellRadio extends SwellShadowElement {
       );
     else this.internals.setValidity({});
     this.#syncLabel(inactive);
+    this.#place();
+  }
+
+  /**
+   * Tells the marker of a segmented group which of its equal segments is checked; CSS places it from that,
+   * so it follows every resize without measuring. It stays hidden while nothing is checked.
+   */
+  #place() {
+    const options = this.#options();
+    const index = options.findIndex((option) => option.checked);
+    this.#marker.hidden = index < 0;
+    this.#marker.classList.toggle("faded", Boolean(options[index]?.disabled));
+    this.#marker.style.setProperty(
+      "--marker-index",
+      String(Math.max(index, 0)),
+    );
+    this.#marker.style.setProperty(
+      "--marker-count",
+      String(Math.max(options.length, 1)),
+    );
   }
 
   #syncLabel(inactive: boolean) {

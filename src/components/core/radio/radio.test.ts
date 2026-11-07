@@ -70,6 +70,16 @@ describe("swell-radio", () => {
       .toHaveAttribute("aria-disabled", "true");
   });
 
+  it("leaves the start content out of the option's name", async () => {
+    mount(`
+      <swell-radio label="Payment" value="card">
+        <swell-radio-option value="card"><img slot="start" alt="Visa" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='14'/>">Card</swell-radio-option>
+      </swell-radio>`);
+    await expect
+      .element(page.getByRole("radio", { name: "Card", exact: true }))
+      .toBeInTheDocument();
+  });
+
   it("takes its name from aria-label without a label", async () => {
     mount(`
       <swell-radio aria-label="Ship to" value="home">
@@ -402,6 +412,25 @@ describe("swell-radio", () => {
       expect(group.value).toBe("card");
       expect(field.value).toBe("4242");
       expect(document.activeElement).toBe(field);
+    });
+
+    it("keeps the radio group's keys in the segmented appearance", async () => {
+      tabFromField();
+      const group = mount<SwellRadio>(
+        DELIVERY.replace(
+          "<swell-radio ",
+          '<swell-radio appearance="segmented" ',
+        ),
+      );
+      const next = after();
+      const [standard, express] = options(group);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(standard);
+      await userEvent.keyboard("{ArrowRight}");
+      expect(group.value).toBe("express");
+      expect(document.activeElement).toBe(express);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(next);
     });
 
     it("skips a disabled group", async () => {

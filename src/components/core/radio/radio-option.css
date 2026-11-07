@@ -6,6 +6,10 @@
   color: var(--swell-text-color-foreground);
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 :host [hidden] {
   display: none;
 }
@@ -41,6 +45,17 @@
 :host(:state(outline)) .radio {
   gap: 12px;
   align-items: center;
+}
+
+:host .start {
+  display: none;
+  flex: none;
+  align-items: center;
+  align-self: center;
+}
+
+:host(:state(start-content)) .start {
+  display: flex;
 }
 
 :host .text {
@@ -153,6 +168,11 @@
   outline-offset: var(--swell-focus-offset);
 }
 
+:host(:state(segmented):state(focused)) .frame {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: 0;
+}
+
 :host(:state(invalid):not(:state(checked))) .indicator,
 :host(:state(outline):state(invalid):not(:state(checked))) .frame {
   border-color: var(--swell-color-danger);
@@ -233,6 +253,47 @@
   padding-inline-start: var(--swell-radio-padding);
 }
 
+:host(:state(segmented)) :is(.indicator, .hint, .end, .details) {
+  display: none;
+}
+
+:host(:state(segmented)) :is(.frame, .row) {
+  box-sizing: border-box;
+  height: 100%;
+  border-radius: var(--swell-radio-border-radius);
+}
+
+:host(:state(segmented)) .row {
+  padding-inline: 12px;
+}
+
+:host(:state(segmented)) .radio {
+  justify-content: center;
+  gap: 8px;
+  align-items: center;
+  height: 100%;
+  min-height: 0;
+  color: var(--swell-color-secondary-foreground);
+  transition: color var(--swell-motion-duration-base) var(--swell-motion-easing);
+}
+
+:host(:state(segmented):state(checked)) .radio,
+:host(:state(segmented):not(:state(disabled)):hover) .radio {
+  color: var(--swell-text-color-foreground);
+}
+
+:host(:state(segmented)) .text {
+  flex: 0 1 auto;
+  padding-top: 0;
+}
+
+:host(:state(segmented)) .label {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (forced-colors: active) {
   :host .indicator,
   :host(:state(outline)) .frame {
@@ -247,5 +308,9 @@
 
   :host(:state(outline):state(checked)) .frame {
     border-color: Highlight;
+  }
+
+  :host(:state(segmented):state(checked)) .radio {
+    color: HighlightText;
   }
 }

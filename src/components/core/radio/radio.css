@@ -45,3 +45,62 @@
   width: 14px;
   height: 14px;
 }
+
+:host .marker {
+  display: none;
+}
+
+:host(:state(segmented)) .options {
+  position: relative;
+  box-sizing: border-box;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0;
+  height: var(--swell-control-height);
+  padding: 4px;
+  border-radius: calc(var(--swell-radio-border-radius) + 4px);
+  background: var(--swell-color-secondary-background);
+}
+
+:host(:state(segmented)[invalid]) .options {
+  box-shadow: inset 0 0 0 1px var(--swell-color-danger);
+}
+
+:host(:state(segmented)) .marker:not([hidden]) {
+  display: block;
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: calc(
+    4px + var(--marker-index) * (100% - 8px) / var(--marker-count)
+  );
+  box-sizing: border-box;
+  width: calc((100% - 8px) / var(--marker-count));
+  border-radius: var(--swell-radio-border-radius);
+  background: var(--swell-radio-color-background);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 10%),
+    0 0 0 1px var(--swell-control-color-border);
+  transition:
+    left var(--swell-motion-duration-slow) var(--swell-motion-easing),
+    right var(--swell-motion-duration-slow) var(--swell-motion-easing);
+}
+
+:host(:state(segmented):disabled) .marker,
+:host(:state(segmented)) .marker.faded {
+  opacity: 0.5;
+}
+
+:host(:state(segmented)) ::slotted(swell-radio-option) {
+  position: relative;
+  min-width: 0;
+}
+
+@media (forced-colors: active) {
+  :host(:state(segmented)) .options {
+    outline: 1px solid CanvasText;
+  }
+
+  :host(:state(segmented)) .marker:not([hidden]) {
+    background: Highlight;
+  }
+}

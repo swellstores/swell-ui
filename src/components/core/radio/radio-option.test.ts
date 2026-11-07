@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, probe, tabFromField } from "../../../testing/probe.ts";
@@ -7,6 +7,8 @@ import type { SwellRadioOption } from "./radio-option.ts";
 import "./radio.ts";
 
 const ACCENT = "rgb(58, 102, 245)";
+const FLAG =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='14'><rect width='20' height='14' fill='%233a66f5'/></svg>";
 const WHITE = "rgb(255, 255, 255)";
 
 const group = (attributes = "") => `
@@ -107,6 +109,53 @@ describe("swell-radio-option", () => {
     expect(style(express as Element, "frame").borderTopColor).toBe(
       color("--swell-color-danger"),
     );
+  });
+
+  it("puts the start content between the circle and the label", () => {
+    for (const appearance of ["plain", "outline"]) {
+      for (const position of ["start", "end"] as const) {
+        document.body.replaceChildren();
+        configure({ components: { radio: { indicator: { position } } } });
+        const [card] = options(
+          mount(`
+            <swell-radio label="Payment" value="card" appearance="${appearance}">
+              <swell-radio-option value="card"><img slot="start" src="${FLAG}" alt="" width="20" height="14">Card</swell-radio-option>
+            </swell-radio>`),
+        );
+        const box = (element: Element) => element.getBoundingClientRect();
+        const image = box((card as Element).querySelector("img") as Element);
+        const label = box(part(card as Element, "label"));
+        const circle = box(part(card as Element, "indicator"));
+        const where = `${appearance} ${position}`;
+        expect(image.width, where).toBe(20);
+        expect(image.right, where).toBeLessThanOrEqual(label.left);
+        if (position === "start")
+          expect(circle.right, where).toBeLessThanOrEqual(image.left);
+        else expect(circle.left, where).toBeGreaterThanOrEqual(label.right);
+      }
+    }
+  });
+
+  it("keeps no room for an empty start", () => {
+    const [, express] = options(mount(group()));
+    const gap =
+      part(express as Element, "label").getBoundingClientRect().left -
+      part(express as Element, "indicator").getBoundingClientRect().right;
+    expect(gap).toBe(8);
+  });
+
+  it("takes the segmented appearance from the group's attribute only", () => {
+    const element = mount<SwellRadio>(group('appearance="segmented"'));
+    expect(element.matches(":state(segmented)")).toBe(true);
+    expect(options(element)[0]?.matches(":state(segmented)")).toBe(true);
+    document.body.replaceChildren();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    configure({ components: { radio: { appearance: "segmented" } } as never });
+    const configured = mount<SwellRadio>(group());
+    expect(configured.matches(":state(plain)")).toBe(true);
+    expect(options(configured)[1]?.matches(":state(plain)")).toBe(true);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it("follows the setting and a later configuration", () => {
@@ -294,5 +343,252 @@ describe("swell-radio-option", () => {
     expect(label.color).toBe(
       color("--swell-control-field-label-color-foreground", "color"),
     );
+  });
+
+  describe("segmented", () => {
+    const ICON = `<svg slot="start" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" fill="currentColor"/></svg>`;
+    const segmented = (attributes = "") => `
+      <swell-radio label="Delivery method" value="ship" appearance="segmented" ${attributes}>
+        <swell-radio-option value="ship" hint="2–5 days">${ICON}Shipping<span slot="end">$5</span><div slot="details">Details</div></swell-radio-option>
+        <swell-radio-option value="pickup">${ICON}Pickup</swell-radio-option>
+      </swell-radio>`;
+    const track = (element: Element) => part(element, "options");
+    const marker = (element: Element) => part(element, "marker");
+    const box = (element: Element) => element.getBoundingClientRect();
+    const near = (a: DOMRect, b: DOMRect) =>
+      [
+        [a.left, b.left],
+        [a.top, b.top],
+        [a.width, b.width],
+        [a.height, b.height],
+      ].every(([x = 0, y = 0]) => Math.abs(x - y) < 1);
+    const settleGroup = (element: Element) => {
+      for (const node of element.shadowRoot?.querySelectorAll("*") ?? [])
+        for (const animation of node.getAnimations()) animation.finish();
+    };
+    const frames = () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+
+    it("draws a track as tall as a control, with equal segments", () => {
+      const element = mount(segmented());
+      const [ship, pickup] = options(element);
+      const style = getComputedStyle(track(element));
+      expect(box(track(element)).height).toBe(48);
+      expect(style.paddingTop).toBe("4px");
+      expect(style.backgroundColor).toBe(
+        probe("var(--swell-color-secondary-background)"),
+      );
+      expect(
+        Math.abs(box(ship as Element).width - box(pickup as Element).width),
+      ).toBeLessThan(1);
+      expect(box(ship as Element).height).toBe(40);
+    });
+
+    it("puts the marker under the checked option and moves it on a choice", async () => {
+      const element = mount(segmented());
+      const [ship, pickup] = options(element);
+      expect(near(box(marker(element)), box(ship as Element))).toBe(true);
+      expect(marker(element).getAnimations()).toHaveLength(0);
+      const later = mount(
+        segmented().replace(
+          'value="ship" appearance',
+          'value="pickup" appearance',
+        ),
+      );
+      expect(near(box(marker(later)), box(options(later)[1] as Element))).toBe(
+        true,
+      );
+      expect(marker(later).getAnimations()).toHaveLength(0);
+      await userEvent.click(part(pickup as Element, "row"));
+      settleGroup(element);
+      expect(near(box(marker(element)), box(pickup as Element))).toBe(true);
+    });
+
+    it("draws the marker and the text from the tokens", () => {
+      configure({
+        components: {
+          radio: {
+            color: { background: "#fafafa" },
+            border: { radius: "6px" },
+          },
+        },
+      });
+      const element = mount(segmented());
+      const [ship, pickup] = options(element);
+      const mark = getComputedStyle(marker(element));
+      expect(mark.backgroundColor).toBe("rgb(250, 250, 250)");
+      expect(mark.borderTopLeftRadius).toBe("6px");
+      expect(getComputedStyle(track(element)).borderTopLeftRadius).toBe("10px");
+      expect(style(ship as Element, "label").color).toBe(
+        probe("var(--swell-color-foreground)", "color"),
+      );
+      expect(style(pickup as Element, "label").color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+      expect(style(pickup as Element, "label").fontWeight).toBe("600");
+    });
+
+    it("centers the start and the label and hides the circle, hint, end and details", () => {
+      const [ship] = options(mount(segmented()));
+      for (const name of ["indicator", "hint", "end", "details"])
+        expect(style(ship as Element, name).display, name).toBe("none");
+      const icon = box((ship as Element).querySelector("svg") as Element);
+      const label = box(part(ship as Element, "label"));
+      expect(Math.abs(label.left - icon.right - 8)).toBeLessThan(1);
+      const middle = (icon.left + label.right) / 2;
+      const segment = box(ship as Element);
+      expect(
+        Math.abs(middle - (segment.left + segment.right) / 2),
+      ).toBeLessThan(1);
+    });
+
+    it("outlines the focused segment", async () => {
+      tabFromField();
+      const [ship] = options(mount(segmented()));
+      await userEvent.tab();
+      expect(style(ship as Element, "frame").outlineStyle).toBe("solid");
+      expect(style(ship as Element, "frame").outlineColor).toBe(
+        color("--swell-focus-color", "outline-color"),
+      );
+    });
+
+    it("rings the track of an invalid group in danger", () => {
+      const element = mount(segmented("invalid"));
+      expect(getComputedStyle(track(element)).boxShadow).toContain(
+        color("--swell-color-danger"),
+      );
+    });
+
+    it("fades a disabled segment", () => {
+      const [, pickup] = options(
+        mount(segmented().replace('value="pickup"', 'value="pickup" disabled')),
+      );
+      expect(style(pickup as Element, "frame").opacity).toBe("0.5");
+    });
+
+    it("fades the marker of a disabled group", () => {
+      const element = mount(segmented("disabled"));
+      expect(getComputedStyle(marker(element)).opacity).toBe("0.5");
+    });
+
+    it("follows the checked option when its width changes", async () => {
+      const holder = mount<HTMLElement>(
+        `<div style="width: 400px">${segmented().replace('value="ship" appearance', 'value="pickup" appearance')}</div>`,
+      );
+      const element = holder.firstElementChild as Element;
+      holder.style.width = "300px";
+      await frames();
+      settleGroup(element);
+      expect(
+        near(box(marker(element)), box(options(element)[1] as Element)),
+      ).toBe(true);
+    });
+
+    it("places the marker once a hidden group is shown", async () => {
+      const holder = mount<HTMLElement>(
+        `<div style="display: none">${segmented().replace('value="ship" appearance', 'value="pickup" appearance')}</div>`,
+      );
+      const element = holder.firstElementChild as Element;
+      holder.style.display = "block";
+      await frames();
+      expect(
+        near(box(marker(element)), box(options(element)[1] as Element)),
+      ).toBe(true);
+    });
+
+    it("puts the marker under the checked option right to left", () => {
+      const element = mount(
+        segmented('dir="rtl"').replace(
+          'value="ship" appearance',
+          'value="pickup" appearance',
+        ),
+      );
+      const [ship, pickup] = options(element);
+      expect(box(ship as Element).left).toBeGreaterThan(
+        box(pickup as Element).left,
+      );
+      expect(near(box(marker(element)), box(pickup as Element))).toBe(true);
+    });
+
+    it("brings the circles, hints and details back when the group leaves segmented", () => {
+      const element = mount(segmented());
+      const [ship] = options(element);
+      element.removeAttribute("appearance");
+      expect(style(ship as Element, "indicator").display).not.toBe("none");
+      expect(style(ship as Element, "hint").display).not.toBe("none");
+      expect(style(ship as Element, "details").display).not.toBe("none");
+      expect(getComputedStyle(track(element)).backgroundColor).toBe(
+        "rgba(0, 0, 0, 0)",
+      );
+      expect(getComputedStyle(marker(element)).display).toBe("none");
+    });
+
+    it("draws the marker's ring in the control border, at 3:1", () => {
+      const element = mount(segmented());
+      expect(getComputedStyle(marker(element)).boxShadow).toContain(
+        color("--swell-control-color-border"),
+      );
+    });
+
+    it("slides the marker to a new choice", async () => {
+      const element = mount(segmented());
+      await userEvent.click(part(options(element)[1] as Element, "row"));
+      expect(marker(element).getAnimations().length).toBeGreaterThan(0);
+    });
+
+    it("hides the marker while nothing is checked", () => {
+      const element = mount(segmented().replace('value="ship" ', ""));
+      expect(getComputedStyle(marker(element)).display).toBe("none");
+    });
+
+    it("keeps the marker inside the track with a right-to-left CSS direction", () => {
+      const element = mount(
+        segmented()
+          .replace('value="ship" appearance', 'value="pickup" appearance')
+          .replace("<swell-radio ", '<swell-radio style="direction: rtl" '),
+      );
+      expect(
+        near(box(marker(element)), box(options(element)[1] as Element)),
+      ).toBe(true);
+    });
+
+    it("fades the marker under a disabled checked option", () => {
+      const element = mount(
+        segmented()
+          .replace('value="ship" appearance', 'value="pickup" appearance')
+          .replace('value="pickup">', 'value="pickup" disabled>'),
+      );
+      expect(getComputedStyle(marker(element)).opacity).toBe("0.5");
+    });
+
+    it("leaves a hidden option out of the track and the keys", async () => {
+      const element = mount<SwellRadio>(`
+        <swell-radio label="Delivery method" value="ship" appearance="segmented">
+          <swell-radio-option value="ship">Shipping</swell-radio-option>
+          <swell-radio-option value="pickup" hidden>Pickup</swell-radio-option>
+          <swell-radio-option value="locker">Locker</swell-radio-option>
+        </swell-radio>`);
+      const [ship, pickup, locker] = options(element);
+      expect(box(pickup as Element).width).toBe(0);
+      expect(
+        Math.abs(box(ship as Element).width - box(locker as Element).width),
+      ).toBeLessThan(1);
+      expect(near(box(marker(element)), box(ship as Element))).toBe(true);
+      (ship as SwellRadioOption).focus();
+      await userEvent.keyboard("{ArrowRight}");
+      expect(element.value).toBe("locker");
+    });
+
+    it("moves the marker at once with motion off", async () => {
+      configure({
+        motion: { duration: { base: "0ms", fast: "0ms", slow: "0ms" } },
+      });
+      const element = mount(segmented());
+      const [, pickup] = options(element);
+      await userEvent.click(part(pickup as Element, "row"));
+      expect(near(box(marker(element)), box(pickup as Element))).toBe(true);
+    });
   });
 });

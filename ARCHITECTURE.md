@@ -63,7 +63,7 @@ One folder per component, named after its tag without `swell-`: the element, its
 
 **Architecture Invariant:** the `variant`, `appearance`, `size` and `type` attributes change only the element they are set on; an element of the same kind inside it keeps its own values. A component's CSS reads the values of the element without attributes, and the build adds, for each attribute value its group lists, the rule that points the element to that value's tokens.
 
-**Architecture Invariant:** the base element reads the `appearance` attribute, or the appearance setting of the element's variant when it has none, and exposes it as a custom state, such as `:state(outline)`; a radio option reads them from its group; a field component and a select expose their label position the same way, as `:state(floating)`. A component's CSS styles appearances through these states.
+**Architecture Invariant:** the base element reads the `appearance` attribute, or the appearance setting of the element's variant when it has none, and exposes it as a custom state, such as `:state(outline)`; an element's attribute may also take values its setting leaves out, such as the radio's `segmented`; a radio option reads them from its group; a field component and a select expose their label position the same way, as `:state(floating)`. A component's CSS styles appearances through these states.
 
 ### `custom-elements.json`
 

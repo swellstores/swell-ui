@@ -48,6 +48,7 @@ const TEMPLATE = `
     <div class="row">
       <div class="radio" role="radio" aria-checked="false" aria-labelledby="label end">
         <span class="indicator" aria-hidden="true"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <span class="start"><slot name="start"></slot></span>
         <span class="text">
           <span class="label" id="label"><slot></slot></span>
           <span class="hint" id="hint" hidden></span>
@@ -60,9 +61,12 @@ const TEMPLATE = `
 
 /**
  * One option of a radio group. It lives only as a direct child of `<swell-radio>`, which holds the choice.
+ * In a segmented group an option shows its `start` and its label; its hint, `end` and `details` are not drawn.
+ * An option with the `hidden` attribute is left out of its group.
  *
  * @tag swell-radio-option
  * @slot - The label of the option.
+ * @slot start - Content before the label, such as an icon or a logo; decoration, left out of the option's name.
  * @slot end - Content at the end of the row, such as a price or logos.
  * @slot details - Content shown while the option is chosen, such as card fields. While hidden it stays in the page and in the form: render it only while the option is chosen, or disable its fields.
  * @attr {string} value - The value the group takes when the option is chosen; `on` by default.
@@ -70,17 +74,20 @@ const TEMPLATE = `
  * @attr {boolean} disabled - Disables the option.
  * @cssstate plain - The group draws its options plain: the circle and the label.
  * @cssstate outline - The group draws each option in a frame.
+ * @cssstate segmented - The group draws its options as segments of one track.
  * @cssstate start - The circle sits at the start of the row.
  * @cssstate end - The circle sits at the end of the row.
  * @cssstate checked - The option is chosen.
  * @cssstate disabled - The option or its group is disabled.
  * @cssstate invalid - The group is invalid.
+ * @cssstate start-content - The option has content in its `start` slot.
  * @cssstate details - The option has content in its `details` slot.
  * @cssstate focused - The option's radio has the keyboard focus.
  */
 export class SwellRadioOption extends SwellShadowElement {
   static override group = "radio";
   static override appearance = "radio";
+  static override appearances = ["segmented"];
   static override styles = styles;
   static override template = TEMPLATE;
   static override shadowOptions: ShadowRootInit = {
@@ -92,6 +99,7 @@ export class SwellRadioOption extends SwellShadowElement {
     "value",
     "hint",
     "disabled",
+    "hidden",
   ];
 
   static {
@@ -101,6 +109,7 @@ export class SwellRadioOption extends SwellShadowElement {
   #radio: HTMLElement;
   #hint: HTMLElement;
   #details: HTMLSlotElement;
+  #start: HTMLSlotElement;
   /** The link of the group the option last sat in, to tell it when the option leaves. */
   #link: GroupLink | undefined;
   #checked = false;
@@ -116,7 +125,9 @@ export class SwellRadioOption extends SwellShadowElement {
     this.#details = root.querySelector(
       'slot[name="details"]',
     ) as HTMLSlotElement;
-    this.#details.addEventListener("slotchange", () => this.#syncDetails());
+    this.#details.addEventListener("slotchange", () => this.#syncSlots());
+    this.#start = root.querySelector('slot[name="start"]') as HTMLSlotElement;
+    this.#start.addEventListener("slotchange", () => this.#syncSlots());
     this.#radio.addEventListener("focus", () => {
       if (this.#radio.matches(":focus-visible"))
         this.internals.states.add("focused");
@@ -151,7 +162,7 @@ export class SwellRadioOption extends SwellShadowElement {
     upgradeProperty(this, "value");
     upgradeProperty(this, "disabled");
     super.connectedCallback();
-    this.#syncDetails();
+    this.#syncSlots();
     this.#link = this.#currentLink();
     this.#link?.refresh();
   }
@@ -176,15 +187,19 @@ export class SwellRadioOption extends SwellShadowElement {
       this.#hint.hidden = !this.#hint.textContent;
       if (this.#hint.hidden) this.#radio.removeAttribute("aria-describedby");
       else this.#radio.setAttribute("aria-describedby", "hint");
-    } else if (name === "value" || name === "disabled")
+    } else if (name === "value" || name === "disabled" || name === "hidden")
       this.#currentLink()?.refresh();
   }
 
-  /** Marks whether the option has details; on connect too, since `slotchange` comes after the current task. */
-  #syncDetails() {
-    if (this.#details.assignedNodes().length > 0)
-      this.internals.states.add("details");
-    else this.internals.states.delete("details");
+  /** Marks whether the option has `start` and `details` content; on connect too, since `slotchange` comes after the current task. */
+  #syncSlots() {
+    for (const [name, slot] of [
+      ["details", this.#details],
+      ["start-content", this.#start],
+    ] as const) {
+      if (slot.assignedNodes().length > 0) this.internals.states.add(name);
+      else this.internals.states.delete(name);
+    }
   }
 
   /** The link of the group the option sits in now; looked up on use, since the group may be defined after the option connected. */

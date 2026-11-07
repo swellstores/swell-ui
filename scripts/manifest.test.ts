@@ -107,7 +107,7 @@ describe("custom-elements.json", () => {
       expect.arrayContaining(["value", "hint", "disabled"]),
     );
     expect(names(element("swell-radio-option")?.slots)).toEqual(
-      expect.arrayContaining(["", "end", "details"]),
+      expect.arrayContaining(["", "start", "end", "details"]),
     );
   });
 
