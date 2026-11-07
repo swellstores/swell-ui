@@ -1,5 +1,7 @@
 :host {
   display: inline-flex;
+  position: relative;
+  isolation: isolate;
   align-items: center;
   justify-content: center;
   gap: calc(var(--swell-button-font-size) - 6px);
@@ -25,6 +27,54 @@
     color var(--swell-motion-duration-fast) var(--swell-motion-easing),
     box-shadow var(--swell-motion-duration-base) var(--swell-motion-easing),
     transform var(--swell-motion-duration-base) var(--swell-motion-easing);
+}
+
+:host slot[name="start"]::slotted(:is(svg, img)),
+:host slot[name="end"]::slotted(:is(svg, img)) {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+:host slot[name="end"]::slotted(*) {
+  transition: transform var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
+}
+
+:host .spinner {
+  display: none;
+  box-sizing: border-box;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentcolor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+
+/* A fill that sweeps across a loading button once, under its content. */
+:host .sweep {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, currentcolor 22%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+:host(:dir(rtl)) .sweep {
+  transform-origin: right;
+}
+
+/* The fill covers the border too, as the button's own fill does. */
+:host(:state(filled)) .sweep {
+  inset: -1px;
+}
+
+:host(:state(outline)) .sweep {
+  inset: -1.5px;
 }
 
 :host(:state(outline)) {
@@ -59,6 +109,47 @@
 
 :host(:active) {
   transform: scale(0.98);
+}
+
+:host(:hover) slot[name="end"]::slotted(*) {
+  transform: translateX(4px);
+}
+
+:host(:dir(rtl):hover) slot[name="end"]::slotted(*) {
+  transform: translateX(-4px);
+}
+
+/* The spinner turns and the fill sweeps at linear speed: an eased turn would pulse. */
+:host([loading]) {
+  cursor: progress;
+  transform: none;
+}
+
+:host([loading]) .spinner {
+  display: block;
+  animation: swell-button-spin calc(var(--swell-motion-duration-slow) * 2)
+    linear infinite;
+}
+
+:host([loading]) .sweep {
+  animation: swell-button-sweep calc(var(--swell-motion-duration-slow) * 3)
+    linear forwards;
+}
+
+:host([loading]) :is(slot[name="start"], slot[name="end"]) {
+  display: none;
+}
+
+@keyframes swell-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes swell-button-sweep {
+  to {
+    transform: scaleX(1);
+  }
 }
 
 :host(:focus-visible) {
