@@ -43,6 +43,17 @@
   align-items: center;
 }
 
+:host .start {
+  display: none;
+  flex: none;
+  align-items: center;
+  align-self: center;
+}
+
+:host(:state(start-content)) .start {
+  display: flex;
+}
+
 :host .text {
   display: grid;
   flex: 1;

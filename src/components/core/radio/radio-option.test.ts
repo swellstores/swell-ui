@@ -7,6 +7,8 @@ import type { SwellRadioOption } from "./radio-option.ts";
 import "./radio.ts";
 
 const ACCENT = "rgb(58, 102, 245)";
+const FLAG =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='14'><rect width='20' height='14' fill='%233a66f5'/></svg>";
 const WHITE = "rgb(255, 255, 255)";
 
 const group = (attributes = "") => `
@@ -107,6 +109,39 @@ describe("swell-radio-option", () => {
     expect(style(express as Element, "frame").borderTopColor).toBe(
       color("--swell-color-danger"),
     );
+  });
+
+  it("puts the start content between the circle and the label", () => {
+    for (const appearance of ["plain", "outline"]) {
+      for (const position of ["start", "end"] as const) {
+        document.body.replaceChildren();
+        configure({ components: { radio: { indicator: { position } } } });
+        const [card] = options(
+          mount(`
+            <swell-radio label="Payment" value="card" appearance="${appearance}">
+              <swell-radio-option value="card"><img slot="start" src="${FLAG}" alt="" width="20" height="14">Card</swell-radio-option>
+            </swell-radio>`),
+        );
+        const box = (element: Element) => element.getBoundingClientRect();
+        const image = box((card as Element).querySelector("img") as Element);
+        const label = box(part(card as Element, "label"));
+        const circle = box(part(card as Element, "indicator"));
+        const where = `${appearance} ${position}`;
+        expect(image.width, where).toBe(20);
+        expect(image.right, where).toBeLessThanOrEqual(label.left);
+        if (position === "start")
+          expect(circle.right, where).toBeLessThanOrEqual(image.left);
+        else expect(circle.left, where).toBeGreaterThanOrEqual(label.right);
+      }
+    }
+  });
+
+  it("keeps no room for an empty start", () => {
+    const [, express] = options(mount(group()));
+    const gap =
+      part(express as Element, "label").getBoundingClientRect().left -
+      part(express as Element, "indicator").getBoundingClientRect().right;
+    expect(gap).toBe(8);
   });
 
   it("takes the segmented appearance from the group and the setting", () => {
