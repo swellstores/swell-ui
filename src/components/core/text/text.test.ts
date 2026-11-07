@@ -58,7 +58,7 @@ describe("swell-text", () => {
     const heading = getComputedStyle(
       mount('<swell-text type="heading">Heading</swell-text>'),
     );
-    expect([heading.fontSize, heading.fontWeight]).toEqual(["20px", "600"]);
+    expect([heading.fontSize, heading.fontWeight]).toEqual(["20px", "650"]);
     expect(
       getComputedStyle(mount('<swell-text type="caption">Caption</swell-text>'))
         .fontSize,

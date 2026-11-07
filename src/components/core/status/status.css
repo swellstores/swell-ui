@@ -4,10 +4,10 @@
 
 :host [part="message"] {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: flex-start;
   box-sizing: border-box;
-  padding: var(--swell-status-padding);
+  padding: var(--swell-status-padding) calc(var(--swell-status-padding) + 4px);
   border: 1px solid var(--swell-status-color-accent);
   border-radius: var(--swell-status-border-radius);
   font: var(--swell-font-weight) var(--swell-font-size) / 1.4

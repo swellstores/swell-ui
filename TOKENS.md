@@ -128,7 +128,7 @@ Concrete defaults belong to:
 - other global values that no token expresses: `focus.width`, `motion.easing`;
 - values that only one component has: `text.heading.font.size`, `status.padding`, `status.success.color.accent`.
 
-A derived color defaults to a share of `color.foreground` mixed into `color.background`, so it follows the background and the text in both themes: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `control.color.border`.
+A derived color defaults to a share of `color.foreground` mixed into `color.background`, so it follows the background and the text in both themes: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `control.color.border`, `control.field.label.color.foreground`.
 
 ## Contract files
 

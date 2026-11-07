@@ -21,7 +21,7 @@ describe("defaults", () => {
       "#3a66f5",
     );
     expect(root().getPropertyValue("--swell-control-height").trim()).toBe(
-      "44px",
+      "48px",
     );
   });
 });

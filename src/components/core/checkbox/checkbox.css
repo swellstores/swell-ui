@@ -54,16 +54,40 @@ swell-checkbox .swell-checkbox-box svg {
   display: block;
   width: 100%;
   height: 100%;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--swell-motion-duration-fast) var(--swell-motion-easing),
+    transform var(--swell-motion-duration-slow) var(--swell-motion-easing);
 }
 
 swell-checkbox[invalid] .swell-checkbox-box {
   border-color: var(--swell-color-danger);
 }
 
+swell-checkbox .swell-checkbox-error svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+swell-checkbox .swell-checkbox-control:hover + .swell-checkbox-box {
+  border-color: color-mix(
+    in srgb,
+    var(--swell-control-color-border) 60%,
+    var(--swell-text-color-foreground)
+  );
+}
+
 swell-checkbox .swell-checkbox-control:checked + .swell-checkbox-box {
   border-color: var(--swell-color-accent);
   background: var(--swell-color-accent);
   color: var(--swell-color-background);
+}
+
+swell-checkbox .swell-checkbox-control:checked + .swell-checkbox-box svg {
+  opacity: 1;
+  transform: none;
 }
 
 swell-checkbox .swell-checkbox-control:focus-visible + .swell-checkbox-box {
@@ -97,7 +121,11 @@ swell-checkbox .swell-checkbox-error {
   color: var(--swell-color-secondary-foreground);
 }
 
-swell-checkbox .swell-checkbox-error {
+swell-checkbox .swell-checkbox-error:not([hidden]) {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
   color: var(--swell-color-danger);
 }
 

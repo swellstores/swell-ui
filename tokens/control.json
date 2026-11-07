@@ -11,7 +11,7 @@
     "height": {
       "$type": "dimension",
       "$value": {
-        "value": 44,
+        "value": 48,
         "unit": "px"
       },
       "$description": "Height of medium buttons, inputs and selects."
@@ -27,7 +27,7 @@
       "height": {
         "$type": "dimension",
         "$value": {
-          "value": 32,
+          "value": 40,
           "unit": "px"
         },
         "$description": "Height of small controls."
@@ -36,7 +36,7 @@
         "size": {
           "$type": "dimension",
           "$value": {
-            "value": 13,
+            "value": 14,
             "unit": "px"
           },
           "$description": "Font size of small controls."
@@ -152,12 +152,15 @@
           },
           "size": {
             "$type": "dimension",
-            "$value": "{font.size}",
+            "$value": {
+              "value": 13,
+              "unit": "px"
+            },
             "$description": "Font size of field labels."
           },
           "weight": {
             "$type": "fontWeight",
-            "$value": 500,
+            "$value": 600,
             "$description": "Font weight of field labels."
           },
           "tracking": {
@@ -174,8 +177,27 @@
         "color": {
           "foreground": {
             "$type": "color",
-            "$value": "{color.foreground}",
-            "$description": "Color of field labels."
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.2824, 0.2902, 0.3098],
+              "hex": "#484a4f"
+            },
+            "$description": "Color of field labels.",
+            "$extensions": {
+              "is.swell.ui": {
+                "mix": {
+                  "of": "color.foreground",
+                  "amount": 0.76,
+                  "into": "color.background"
+                },
+                "contrast": [
+                  {
+                    "token": "color.background",
+                    "ratio": 4.5
+                  }
+                ]
+              }
+            }
           }
         }
       }

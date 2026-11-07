@@ -120,7 +120,7 @@ describe("swell-input", () => {
     expect(getComputedStyle(control(inside)).borderTopColor).toBe(
       getComputedStyle(control(outside)).borderTopColor,
     );
-    expect(getComputedStyle(control(inside)).height).toBe("44px");
+    expect(getComputedStyle(control(inside)).height).toBe("48px");
   });
 
   it("passes its attributes to the native input and its focus", async () => {
@@ -210,6 +210,37 @@ describe("swell-input", () => {
   });
 
   describe("appearance and size", () => {
+    it("styles the label from the field label tokens", () => {
+      const label = part(
+        mount('<swell-input label="Email"></swell-input>'),
+        "label",
+      );
+      const style = getComputedStyle(label);
+      expect([style.fontSize, style.fontWeight]).toEqual(["13px", "600"]);
+      expect(style.color).toBe(
+        probe("var(--swell-control-field-label-color-foreground)", "color"),
+      );
+    });
+
+    it("draws the border in the focus color while focused", () => {
+      const input = control(mount('<swell-input label="Email"></swell-input>'));
+      input.focus();
+      for (const animation of input.getAnimations()) animation.finish();
+      expect(getComputedStyle(input).borderTopColor).toBe(
+        probe("var(--swell-focus-color)", "border-top-color"),
+      );
+    });
+
+    it("rings an invalid field and puts an icon in its error", () => {
+      const el = mount(
+        '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
+      );
+      for (const animation of control(el).getAnimations()) animation.finish();
+      expect(getComputedStyle(control(el)).boxShadow).not.toBe("none");
+      expect(part(el, "error").querySelector("svg")).not.toBeNull();
+      expect(part(el, "error").textContent).toBe("Enter an email");
+    });
+
     it("draws an outline field with four borders", () => {
       const input = control(mount('<swell-input label="A"></swell-input>'));
       const style = getComputedStyle(input);

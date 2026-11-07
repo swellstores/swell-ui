@@ -156,6 +156,17 @@ describe("swell-button", () => {
   });
 
   describe("look", () => {
+    it("gives a filled button a shadow and an outline one none", () => {
+      expect(
+        getComputedStyle(mount("<swell-button>Pay</swell-button>")).boxShadow,
+      ).not.toBe("none");
+      expect(
+        getComputedStyle(
+          mount('<swell-button appearance="outline">Edit</swell-button>'),
+        ).boxShadow,
+      ).toBe("none");
+    });
+
     it("fills a primary button with the accent", () => {
       const el = mount("<swell-button>Pay</swell-button>");
       expect(el.matches(":state(filled)")).toBe(true);
@@ -192,12 +203,12 @@ describe("swell-button", () => {
 
     it("takes the height of the control of its size", () => {
       const el = mount('<swell-button size="small">Apply</swell-button>');
-      expect(getComputedStyle(el).height).toBe("32px");
+      expect(getComputedStyle(el).height).toBe("40px");
       configure({ control: { size: { small: { height: "36px" } } } });
       expect(getComputedStyle(el).height).toBe("36px");
       expect(
         getComputedStyle(mount("<swell-button>Pay</swell-button>")).height,
-      ).toBe("44px");
+      ).toBe("48px");
     });
 
     it("shows the focus outline from the focus tokens", async () => {

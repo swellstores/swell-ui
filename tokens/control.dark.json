@@ -10,6 +10,20 @@
           "hex": "#7a7c82"
         }
       }
+    },
+    "field": {
+      "label": {
+        "color": {
+          "foreground": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [0.7098, 0.7176, 0.7412],
+              "hex": "#b5b7bd"
+            }
+          }
+        }
+      }
     }
   }
 }
