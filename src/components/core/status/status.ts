@@ -4,17 +4,17 @@ import { ATTRIBUTES } from "../../../runtime/tokens.generated.ts";
 import styles from "./status.css?inline";
 
 const svg = (body: string) =>
-  `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
 const ICONS: Record<string, string> = {
   danger: svg(
-    '<circle cx="10" cy="10" r="7.5"/><path d="M10 6.5v4"/><path d="M10 13.5h.01"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/>',
   ),
   success: svg(
-    '<circle cx="10" cy="10" r="7.5"/><path d="m6.75 10.25 2.25 2.25 4.25-4.5"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="m8.1 12.3 2.7 2.7 5.1-5.4"/>',
   ),
   warning: svg(
-    '<path d="M10 3.25 17.5 16.5h-15z"/><path d="M10 8.5v3.5"/><path d="M10 14.25h.01"/>',
+    '<path d="M12 3.9 21 19.8H3z"/><path d="M12 10.2v4.2"/><path d="M12 17.1h.01"/>',
   ),
 };
 
@@ -36,6 +36,7 @@ const CLEAR_MS = 7000;
  * @cssstate filled - The message has its background, border and icon.
  * @cssstate outline - The message has its border and icon.
  * @cssstate plain - The message has its icon only.
+ * @cssstate typed - The message has a known type: a filled message tints its background and border with the type's color.
  */
 export class SwellStatus extends SwellShadowElement {
   static override group = "status";
@@ -110,6 +111,8 @@ export class SwellStatus extends SwellShadowElement {
       icon.hidden = !known;
       icon.innerHTML = known ? (ICONS[type] ?? "") : "";
     }
+    if (known) this.internals.states.add("typed");
+    else this.internals.states.delete("typed");
   }
 }
 
