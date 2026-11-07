@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe } from "../../../testing/probe.ts";
+import { mount, probe, tabFromField } from "../../../testing/probe.ts";
 import "../button/button.ts";
 import { SwellInput } from "./input.ts";
 
@@ -124,6 +124,7 @@ describe("swell-input", () => {
   });
 
   it("passes its attributes to the native input and its focus", async () => {
+    tabFromField();
     const el = mount<SwellInput>(
       '<swell-input label="Email" type="email" autocomplete="email" required></swell-input>',
     );
