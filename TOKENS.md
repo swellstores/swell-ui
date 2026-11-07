@@ -62,7 +62,7 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `outline` | transparent | `border` | `accent` |
 | `plain` | transparent | — | `accent` |
 
-| Text field | Background | Border |
+| Text field and select | Background | Border |
 |---|---|---|
 | `outline` | transparent | `control.color.border`, all sides |
 | `filled` | `control.field.color.background` | `control.color.border`, bottom |
@@ -78,6 +78,8 @@ A status message: `filled` has its background, border and icon; `outline` its bo
 An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance.
 
 The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state.
+
+The list of a select takes `select.color.background`, `select.color.border` and `select.border.radius`; the option under the pointer or the focus takes `color.secondary.background`, and the chosen option shows a check in `color.accent`.
 
 ### Size
 

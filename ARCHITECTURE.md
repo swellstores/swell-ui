@@ -52,8 +52,8 @@ One folder per component, named after its tag without `swell-`: the element, its
 
 **Architecture Invariant:** every component is a custom element named `swell-<name>`. A component whose options are elements of their own adds `swell-<name>-option`, in the same folder and with the same token group: `swell-radio` and `swell-radio-option`.
 
-- A field component (input, select, textarea, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML.
-- Every other component renders into shadow DOM and shows its content through slots. A button and a radio group take part in their form through `ElementInternals`.
+- A field component (input, textarea, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML.
+- Every other component renders into shadow DOM and shows its content through slots. A button, a radio group and a select take part in their form through `ElementInternals`.
 
 **Architecture Invariant:** a component leaves its children as they are. A shadow DOM component shows them through slots; a field component builds its own markup from its attributes and has no children.
 
@@ -63,7 +63,7 @@ One folder per component, named after its tag without `swell-`: the element, its
 
 **Architecture Invariant:** the `variant`, `appearance`, `size` and `type` attributes change only the element they are set on; an element of the same kind inside it keeps its own values. A component's CSS reads the values of the element without attributes, and the build adds, for each attribute value its group lists, the rule that points the element to that value's tokens.
 
-**Architecture Invariant:** the base element reads the `appearance` attribute, or the appearance setting of the element's variant when it has none, and exposes it as a custom state, such as `:state(outline)`; a radio option reads them from its group; a field component exposes its label position the same way, as `:state(floating)`. A component's CSS styles appearances through these states.
+**Architecture Invariant:** the base element reads the `appearance` attribute, or the appearance setting of the element's variant when it has none, and exposes it as a custom state, such as `:state(outline)`; a radio option reads them from its group; a field component and a select expose their label position the same way, as `:state(floating)`. A component's CSS styles appearances through these states.
 
 ### `custom-elements.json`
 
@@ -124,8 +124,8 @@ Every component works in both themes. By default the kit follows the page's `col
 
 Every component meets WCAG 2.2 at level AA:
 
-- Everything works from the keyboard: Tab moves between components, Enter and Space activate them, the arrow keys move between the options of a radio group and choose them, Escape closes what is above the page.
-- Focus is always visible: buttons, links, checkboxes and radio options show an outline from the `focus` tokens on keyboard focus, and text fields draw their border in `focus.color` with a soft ring. The indicator has a contrast of at least 3:1 against the background.
+- Everything works from the keyboard: Tab moves between components, Enter and Space activate them, the arrow keys move between the options of a radio group and choose them, and through the open list of a select, Escape closes what is above the page.
+- Focus is always visible: buttons, links, checkboxes, radio options and the options of a select show an outline from the `focus` tokens on keyboard focus, and text fields and selects draw their border in `focus.color` with a soft ring. The indicator has a contrast of at least 3:1 against the background.
 - Screen readers get roles and states: `aria-invalid`, `aria-describedby` for hints and errors, `alert` and `status` for status messages, `heading` for headings.
 - Screen readers announce a status message when it is added after the page loads and when its text or type changes. A message that is on the page while it loads is read with the rest of the page.
 - Text has a contrast of at least 4.5:1, interface parts at least 3:1. For the kit's defaults, axe checks every story in both themes and the token tests check the interface parts; the checkout editor checks the merchant's values.

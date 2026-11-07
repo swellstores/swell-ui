@@ -1,0 +1,103 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { configure } from "../../../runtime/config.ts";
+import { mount, probe } from "../../../testing/probe.ts";
+import type { SwellSelect } from "./select.ts";
+import type { SwellSelectOption } from "./select-option.ts";
+import "./select.ts";
+
+const ACCENT = "rgb(58, 102, 245)";
+const FLAG =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='14'><rect width='20' height='14' fill='%233a66f5'/></svg>";
+
+const COUNTRY = `
+  <swell-select label="Country" value="US">
+    <swell-select-option value="US"><img slot="start" src="${FLAG}" alt="">United States</swell-select-option>
+    <swell-select-option value="CA" hint="Duties included">Canada</swell-select-option>
+    <swell-select-option value="MX" disabled>Mexico</swell-select-option>
+  </swell-select>`;
+
+const options = (select: Element) => [
+  ...select.querySelectorAll<SwellSelectOption>("swell-select-option"),
+];
+const part = (element: Element, name: string) =>
+  element.shadowRoot?.querySelector(`.${name}`) as HTMLElement;
+const settle = (element: Element) => {
+  for (const node of [
+    element,
+    ...(element.shadowRoot?.querySelectorAll("*") ?? []),
+  ])
+    for (const animation of node.getAnimations()) animation.finish();
+};
+
+/** Mounts the select and opens its list. */
+async function open(): Promise<SwellSelectOption[]> {
+  const select = mount<SwellSelect>(COUNTRY);
+  await userEvent.click(page.getByRole("combobox", { name: "Country" }));
+  return options(select);
+}
+
+afterEach(() => {
+  document.body.replaceChildren();
+  configure({});
+});
+
+describe("swell-select-option", () => {
+  it("is at least 40px high", async () => {
+    for (const option of await open())
+      expect(option.getBoundingClientRect().height).toBeGreaterThanOrEqual(40);
+  });
+
+  it("fills the option under the pointer with the quiet background", async () => {
+    const [, canada] = await open();
+    await userEvent.hover(canada as Element);
+    settle(canada as Element);
+    expect(getComputedStyle(canada as Element).backgroundColor).toBe(
+      probe("var(--swell-color-secondary-background)"),
+    );
+  });
+
+  it("outlines and fills the option with the keyboard focus", async () => {
+    const [, canada] = await open();
+    await userEvent.keyboard("{ArrowDown}");
+    settle(canada as Element);
+    const style = getComputedStyle(canada as Element);
+    expect(style.backgroundColor).toBe(
+      probe("var(--swell-color-secondary-background)"),
+    );
+    expect(style.outlineStyle).toBe("solid");
+    expect(style.outlineColor).toBe(
+      probe("var(--swell-focus-color)", "outline-color"),
+    );
+  });
+
+  it("marks the chosen option with a check in the accent", async () => {
+    const [united, canada] = await open();
+    const check = (option: Element) => getComputedStyle(part(option, "check"));
+    expect(check(united as Element).visibility).toBe("visible");
+    expect(check(united as Element).color).toBe(ACCENT);
+    expect(check(canada as Element).visibility).toBe("hidden");
+  });
+
+  it("shows the hint as a caption from text", async () => {
+    const [, canada] = await open();
+    const hint = getComputedStyle(part(canada as Element, "hint"));
+    expect(hint.fontSize).toBe("13px");
+    expect(hint.color).toBe(
+      probe("var(--swell-color-secondary-foreground)", "color"),
+    );
+  });
+
+  it("fades a disabled option", async () => {
+    const [, , mexico] = await open();
+    expect(getComputedStyle(mexico as Element).opacity).toBe("0.5");
+  });
+
+  it("puts the start content before the label", async () => {
+    const [united] = await open();
+    const image = (united as Element).querySelector("img") as HTMLImageElement;
+    expect(image.getBoundingClientRect().right).toBeLessThanOrEqual(
+      part(united as Element, "label").getBoundingClientRect().left,
+    );
+  });
+});

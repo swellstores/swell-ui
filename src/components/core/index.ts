@@ -4,6 +4,8 @@ import "./input/input.ts";
 import "./link/link.ts";
 import "./radio/radio-option.ts";
 import "./radio/radio.ts";
+import "./select/select-option.ts";
+import "./select/select.ts";
 import "./status/status.ts";
 import "./text/text.ts";
 

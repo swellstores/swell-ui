@@ -59,6 +59,22 @@ describe("configure", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it("applies the select tokens", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    configure({
+      components: {
+        select: { color: { background: "#fafafa" }, border: { radius: "4px" } },
+      },
+    });
+    expect(
+      root().getPropertyValue("--swell-select-color-background"),
+    ).toContain("#fafafa");
+    expect(root().getPropertyValue("--swell-select-border-radius").trim()).toBe(
+      "4px",
+    );
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it("reports an unknown key once and keeps the rest", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     configure({

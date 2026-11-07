@@ -204,6 +204,15 @@ export interface Config {
         position?: "start" | "end";
       };
     };
+    select?: {
+      border?: {
+        radius?: string;
+      };
+      color?: {
+        background?: Color;
+        border?: Color;
+      };
+    };
     status?: {
       padding?: string;
       border?: {
@@ -250,6 +259,7 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "button": "components",
   "checkbox": "components",
   "radio": "components",
+  "select": "components",
   "status": "components"
 };
 
@@ -480,6 +490,15 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "radio.color.border": {
     "type": "color"
   },
+  "select.border.radius": {
+    "type": "dimension"
+  },
+  "select.color.background": {
+    "type": "color"
+  },
+  "select.color.border": {
+    "type": "color"
+  },
   "status.padding": {
     "type": "dimension"
   },
@@ -604,6 +623,7 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
   },
   "checkbox": {},
   "radio": {},
+  "select": {},
   "status": {
     "type": [
       "danger",
