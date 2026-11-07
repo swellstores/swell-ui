@@ -16,3 +16,32 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+.sb-page {
+  display: grid;
+  gap: 40px;
+}
+
+.sb-section {
+  display: grid;
+  gap: 12px;
+}
+
+.sb-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 32px;
+  align-items: flex-start;
+}
+
+.sb-example {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.sb-caption {
+  font: 13px / 1.4 var(--swell-font-family);
+  color: var(--swell-color-secondary-foreground);
+}
