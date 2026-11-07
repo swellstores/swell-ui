@@ -66,7 +66,10 @@ export class SwellInput extends SwellTextFieldElement {
     );
   }
 
-  protected override syncControl(name: string, control: HTMLInputElement): void {
+  protected override syncControl(
+    name: string,
+    control: HTMLInputElement,
+  ): void {
     if (name !== "type") return;
     const value = this.getAttribute("type");
     control.type = value && TYPES.includes(value) ? value : "text";
