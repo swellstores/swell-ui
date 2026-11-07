@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe } from "../../../testing/probe.ts";
+import { mount, probe, tabFromField } from "../../../testing/probe.ts";
 import "../button/button.ts";
 import "./status.ts";
 
@@ -93,6 +93,7 @@ describe("swell-status", () => {
   });
 
   it("isn't focusable, and Tab reaches the controls inside it", async () => {
+    tabFromField();
     const el = mount(
       '<swell-status type="danger">Declined <swell-button>Retry</swell-button></swell-status>',
     );
