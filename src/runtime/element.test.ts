@@ -30,7 +30,15 @@ class TestOption extends SwellShadowElement {
   }
 }
 
+/** An element whose attribute takes an appearance the setting doesn't offer. */
+class TestExtra extends SwellShadowElement {
+  static override group = "button";
+  static override appearance = "button";
+  static override appearances = ["segmented"];
+}
+
 defineElement("swell-test-shadow", TestShadow);
+defineElement("swell-test-extra", TestExtra);
 defineElement("swell-test-option", TestOption);
 defineElement("swell-test-field", TestField);
 
@@ -67,6 +75,19 @@ describe("appearance state", () => {
     parent.setAttribute("appearance", "plain");
     configure({});
     expect(el.matches(":state(plain)")).toBe(true);
+  });
+
+  it("accepts an attribute-only appearance in the attribute alone", () => {
+    expect(
+      mount(
+        '<swell-test-extra appearance="segmented"></swell-test-extra>',
+      ).matches(":state(segmented)"),
+    ).toBe(true);
+    expect(
+      mount(
+        '<swell-test-shadow appearance="segmented"></swell-test-shadow>',
+      ).matches(":state(filled)"),
+    ).toBe(true);
   });
 
   it("follows the appearance attribute", () => {

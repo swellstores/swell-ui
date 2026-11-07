@@ -62,6 +62,7 @@ const TEMPLATE = `
 /**
  * One option of a radio group. It lives only as a direct child of `<swell-radio>`, which holds the choice.
  * In a segmented group an option shows its `start` and its label; its hint, `end` and `details` are not drawn.
+ * An option with the `hidden` attribute is left out of its group.
  *
  * @tag swell-radio-option
  * @slot - The label of the option.
@@ -86,6 +87,7 @@ const TEMPLATE = `
 export class SwellRadioOption extends SwellShadowElement {
   static override group = "radio";
   static override appearance = "radio";
+  static override appearances = ["segmented"];
   static override styles = styles;
   static override template = TEMPLATE;
   static override shadowOptions: ShadowRootInit = {
@@ -97,6 +99,7 @@ export class SwellRadioOption extends SwellShadowElement {
     "value",
     "hint",
     "disabled",
+    "hidden",
   ];
 
   static {
@@ -184,7 +187,7 @@ export class SwellRadioOption extends SwellShadowElement {
       this.#hint.hidden = !this.#hint.textContent;
       if (this.#hint.hidden) this.#radio.removeAttribute("aria-describedby");
       else this.#radio.setAttribute("aria-describedby", "hint");
-    } else if (name === "value" || name === "disabled")
+    } else if (name === "value" || name === "disabled" || name === "hidden")
       this.#currentLink()?.refresh();
   }
 

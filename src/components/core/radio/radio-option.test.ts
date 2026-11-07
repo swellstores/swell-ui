@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, probe, tabFromField } from "../../../testing/probe.ts";
@@ -144,15 +144,18 @@ describe("swell-radio-option", () => {
     expect(gap).toBe(8);
   });
 
-  it("takes the segmented appearance from the group and the setting", () => {
+  it("takes the segmented appearance from the group's attribute only", () => {
     const element = mount<SwellRadio>(group('appearance="segmented"'));
     expect(element.matches(":state(segmented)")).toBe(true);
     expect(options(element)[0]?.matches(":state(segmented)")).toBe(true);
     document.body.replaceChildren();
-    configure({ components: { radio: { appearance: "segmented" } } });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    configure({ components: { radio: { appearance: "segmented" } } as never });
     const configured = mount<SwellRadio>(group());
-    expect(configured.matches(":state(segmented)")).toBe(true);
-    expect(options(configured)[1]?.matches(":state(segmented)")).toBe(true);
+    expect(configured.matches(":state(plain)")).toBe(true);
+    expect(options(configured)[1]?.matches(":state(plain)")).toBe(true);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it("follows the setting and a later configuration", () => {
@@ -509,14 +512,73 @@ describe("swell-radio-option", () => {
       expect(near(box(marker(element)), box(pickup as Element))).toBe(true);
     });
 
-    it("brings the circles back when the configuration leaves segmented", () => {
-      configure({ components: { radio: { appearance: "segmented" } } });
-      const element = mount(segmented().replace('appearance="segmented"', ""));
+    it("brings the circles, hints and details back when the group leaves segmented", () => {
+      const element = mount(segmented());
       const [ship] = options(element);
-      expect(style(ship as Element, "indicator").display).toBe("none");
-      configure({});
+      element.removeAttribute("appearance");
       expect(style(ship as Element, "indicator").display).not.toBe("none");
+      expect(style(ship as Element, "hint").display).not.toBe("none");
+      expect(style(ship as Element, "details").display).not.toBe("none");
+      expect(getComputedStyle(track(element)).backgroundColor).toBe(
+        "rgba(0, 0, 0, 0)",
+      );
       expect(getComputedStyle(marker(element)).display).toBe("none");
+    });
+
+    it("draws the marker's ring in the control border, at 3:1", () => {
+      const element = mount(segmented());
+      expect(getComputedStyle(marker(element)).boxShadow).toContain(
+        color("--swell-control-color-border"),
+      );
+    });
+
+    it("slides the marker to a new choice", async () => {
+      const element = mount(segmented());
+      await userEvent.click(part(options(element)[1] as Element, "row"));
+      expect(marker(element).getAnimations().length).toBeGreaterThan(0);
+    });
+
+    it("hides the marker while nothing is checked", () => {
+      const element = mount(segmented().replace('value="ship" ', ""));
+      expect(getComputedStyle(marker(element)).display).toBe("none");
+    });
+
+    it("keeps the marker inside the track with a right-to-left CSS direction", () => {
+      const element = mount(
+        segmented()
+          .replace('value="ship" appearance', 'value="pickup" appearance')
+          .replace("<swell-radio ", '<swell-radio style="direction: rtl" '),
+      );
+      expect(
+        near(box(marker(element)), box(options(element)[1] as Element)),
+      ).toBe(true);
+    });
+
+    it("fades the marker under a disabled checked option", () => {
+      const element = mount(
+        segmented()
+          .replace('value="ship" appearance', 'value="pickup" appearance')
+          .replace('value="pickup">', 'value="pickup" disabled>'),
+      );
+      expect(getComputedStyle(marker(element)).opacity).toBe("0.5");
+    });
+
+    it("leaves a hidden option out of the track and the keys", async () => {
+      const element = mount<SwellRadio>(`
+        <swell-radio label="Delivery method" value="ship" appearance="segmented">
+          <swell-radio-option value="ship">Shipping</swell-radio-option>
+          <swell-radio-option value="pickup" hidden>Pickup</swell-radio-option>
+          <swell-radio-option value="locker">Locker</swell-radio-option>
+        </swell-radio>`);
+      const [ship, pickup, locker] = options(element);
+      expect(box(pickup as Element).width).toBe(0);
+      expect(
+        Math.abs(box(ship as Element).width - box(locker as Element).width),
+      ).toBeLessThan(1);
+      expect(near(box(marker(element)), box(ship as Element))).toBe(true);
+      (ship as SwellRadioOption).focus();
+      await userEvent.keyboard("{ArrowRight}");
+      expect(element.value).toBe("locker");
     });
 
     it("moves the marker at once with motion off", async () => {

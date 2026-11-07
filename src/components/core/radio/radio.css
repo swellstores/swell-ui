@@ -70,25 +70,24 @@
   display: block;
   position: absolute;
   inset-block: 4px;
-  inset-inline-start: 4px;
+  inset-inline-start: calc(
+    4px + var(--marker-index) * (100% - 8px) / var(--marker-count)
+  );
   box-sizing: border-box;
   width: calc((100% - 8px) / var(--marker-count));
   border-radius: var(--swell-radio-border-radius);
   background: var(--swell-radio-color-background);
   box-shadow:
     0 1px 3px rgb(0 0 0 / 10%),
-    0 0 0 1px var(--swell-radio-color-border);
-  transform: translateX(calc(var(--marker-index) * 100%));
-  transition: transform var(--swell-motion-duration-slow)
-    var(--swell-motion-easing);
+    0 0 0 1px var(--swell-control-color-border);
+  transition:
+    left var(--swell-motion-duration-slow) var(--swell-motion-easing),
+    right var(--swell-motion-duration-slow) var(--swell-motion-easing);
 }
 
-:host(:state(segmented):disabled) .marker {
+:host(:state(segmented):disabled) .marker,
+:host(:state(segmented)) .marker.faded {
   opacity: 0.5;
-}
-
-:host(:state(segmented):dir(rtl)) .marker:not([hidden]) {
-  transform: translateX(calc(var(--marker-index) * -100%));
 }
 
 :host(:state(segmented)) ::slotted(swell-radio-option) {

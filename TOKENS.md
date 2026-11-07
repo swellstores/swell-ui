@@ -72,11 +72,11 @@ The component defines each appearance: which roles of its palette it uses for wh
 |---|---|---|
 | `plain` | none | `control.color.border`; chosen: filled with `color.accent` |
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
-| `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `radio.color.border` | none |
+| `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `control.color.border`, which marks the choice at 3:1 | none |
 
 A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
 
-An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance.
+An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` from its `appearance` attribute only: the setting leaves it out, so a configuration doesn't turn every group into a switch.
 
 The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state.
 
@@ -180,7 +180,7 @@ Settings hold the choices of a component that no value expresses:
 | `status.appearance` | `filled`, `outline`, `plain` | `filled` |
 | `control.field.appearance` | `outline`, `filled`, `underline` | `outline` |
 | `control.field.label.position` | `above`, `floating` | `above` |
-| `radio.appearance` | `plain`, `outline`, `segmented` | `plain` |
+| `radio.appearance` | `plain`, `outline` | `plain` |
 | `radio.indicator.position` | `start`, `end` | `start` |
 
 ## Configuration

@@ -19,6 +19,8 @@ export abstract class SwellElement extends HTMLElement {
   static group: string | null = null;
   /** The settings node of the element's appearance, such as `button` or `control.field`. */
   static appearance: string | null = null;
+  /** Appearances the element takes from its `appearance` attribute only, beyond the values of its setting, such as the radio's `segmented`. */
+  static appearances: string[] = [];
   /** The component's CSS, imported with `?inline`. */
   static styles = "";
   static observedAttributes = ["variant", "appearance", "size", "type"];
@@ -85,7 +87,10 @@ export abstract class SwellElement extends HTMLElement {
   #appearance(): string | undefined {
     const { appearance: node, group } = this.definition;
     if (!node) return undefined;
-    const values = SETTINGS[`${node}.appearance`]?.values ?? [];
+    const values = [
+      ...(SETTINGS[`${node}.appearance`]?.values ?? []),
+      ...this.definition.appearances,
+    ];
     const source = this.appearanceSource();
     const attribute = source.getAttribute("appearance");
     if (attribute && values.includes(attribute)) return attribute;
