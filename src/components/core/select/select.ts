@@ -22,6 +22,14 @@ const TEMPLATE = `
   </div>
   <div class="list" id="list" role="listbox" popover="auto"><slot></slot></div>`;
 
+/** The gap between the field and its list, and the room the list keeps from the window's edge, in px. */
+const GAP = 6;
+const EDGE = 8;
+/** The tallest the list grows before it scrolls, in px. */
+const TALLEST = 320;
+/** How long typed letters keep adding to one search, in ms. */
+const SEARCH_TIME = 500;
+
 let message: string | undefined;
 
 /** The browser's own message for a required select without a choice, in the browser's language. */
@@ -96,6 +104,10 @@ export class SwellSelect extends SwellShadowElement {
   #chosen: string | undefined;
   #empty = true;
   #open = false;
+  /** Whether the list was open when the pointer went down on the field; its light dismiss closes it before the click. */
+  #openOnPress = false;
+  #search = "";
+  #searchTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     super();
@@ -113,10 +125,15 @@ export class SwellSelect extends SwellShadowElement {
     this.#description = createDescription("swell-select", "field");
     find("box").after(this.#description.hint, this.#description.error);
     this.#slot.addEventListener("slotchange", () => this.#sync());
+    this.#field.addEventListener("pointerdown", () => {
+      this.#openOnPress = this.#open;
+    });
     this.#field.addEventListener("click", () => this.#toggle());
-    this.#list.addEventListener("toggle", (event) =>
+    this.#list.addEventListener("beforetoggle", (event) =>
       this.#syncOpen(event.newState === "open"),
     );
+    this.addEventListener("keydown", this.#onKeyDown);
+    this.addEventListener("focusout", this.#onFocusOut);
     linkSelect(this, {
       choose: (option) => this.#choose(option),
       refresh: () => this.#sync(),
@@ -246,21 +263,154 @@ export class SwellSelect extends SwellShadowElement {
       );
   }
 
+  #enabled(): SwellSelectOption[] {
+    return this.#options().filter((option) => !option.disabled);
+  }
+
+  #chosenOption(): SwellSelectOption | undefined {
+    return this.#enabled().find((option) => option.selected);
+  }
+
   #toggle() {
+    const wasOpen = this.#openOnPress || this.#open;
+    this.#openOnPress = false;
+    if (wasOpen) this.#hide(true);
+    else this.#show(this.#chosenOption() ?? this.#enabled()[0]);
+  }
+
+  /** Opens the list and moves the focus to `option`. */
+  #show(option: SwellSelectOption | undefined) {
+    if (this.#inactive) return;
+    if (!this.#open) this.#list.showPopover();
+    this.#place();
+    option?.focus();
+  }
+
+  /** Closes the list; `focusField` returns the focus to the field. */
+  #hide(focusField: boolean) {
     if (this.#open) this.#list.hidePopover();
-    else if (!this.#inactive) this.#list.showPopover();
+    if (focusField) this.#field.focus();
   }
 
   #syncOpen(open: boolean) {
+    if (open === this.#open) return;
     this.#open = open;
     this.#field.setAttribute("aria-expanded", String(open));
+    if (open) {
+      addEventListener("scroll", this.#place, { capture: true, passive: true });
+      addEventListener("resize", this.#place);
+    } else {
+      removeEventListener("scroll", this.#place, { capture: true });
+      removeEventListener("resize", this.#place);
+    }
     this.updateStates();
   }
 
+  /** Places the list under the field, or above it when there is more room there, at least as wide as the field. */
+  #place = () => {
+    const field = this.#field.getBoundingClientRect();
+    const list = this.#list.style;
+    const below = innerHeight - field.bottom - GAP - EDGE;
+    const above = field.top - GAP - EDGE;
+    const tall = Math.min(this.#list.scrollHeight, TALLEST);
+    const down = below >= tall || below >= above;
+    list.minWidth = `${field.width}px`;
+    list.maxHeight = `${Math.max(0, Math.min(TALLEST, down ? below : above))}px`;
+    if (getComputedStyle(this).direction === "rtl") {
+      list.left = "auto";
+      list.right = `${innerWidth - field.right}px`;
+    } else {
+      list.right = "auto";
+      list.left = `${field.left}px`;
+    }
+    list.top = down ? `${field.bottom + GAP}px` : "auto";
+    list.bottom = down ? "auto" : `${innerHeight - field.top + GAP}px`;
+  };
+
+  /** The option that `letter` leads to: typed letters within a moment form one search, from the focused option on. */
+  #match(letter: string, from: SwellSelectOption | undefined) {
+    clearTimeout(this.#searchTimer);
+    this.#search += letter.toLowerCase();
+    this.#searchTimer = setTimeout(() => (this.#search = ""), SEARCH_TIME);
+    const enabled = this.#enabled();
+    const index = from ? enabled.indexOf(from) : -1;
+    const start = this.#search.length === 1 ? index + 1 : Math.max(index, 0);
+    return [...enabled.slice(start), ...enabled.slice(0, start)].find(
+      (option) => option.label.toLowerCase().startsWith(this.#search),
+    );
+  }
+
+  #onKeyDown = (event: KeyboardEvent) => {
+    if (this.#inactive || event.defaultPrevented) return;
+    const target = event.target;
+    if (target === this) this.#onFieldKey(event);
+    else if (
+      target instanceof SwellSelectOption &&
+      target.parentElement === this
+    )
+      this.#onOptionKey(event, target);
+  };
+
+  #onFieldKey(event: KeyboardEvent) {
+    const enabled = this.#enabled();
+    const chosen = this.#chosenOption() ?? enabled[0];
+    const { key } = event;
+    let option: SwellSelectOption | undefined;
+    if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(key)) option = chosen;
+    else if (key === "Home") option = enabled[0];
+    else if (key === "End") option = enabled.at(-1);
+    else if (this.#letter(event))
+      option = this.#match(key, this.#chosenOption()) ?? chosen;
+    else return;
+    event.preventDefault();
+    this.#show(option);
+  }
+
+  #onOptionKey(event: KeyboardEvent, option: SwellSelectOption) {
+    const enabled = this.#enabled();
+    const index = enabled.indexOf(option);
+    const { key } = event;
+    let next: SwellSelectOption | undefined;
+    if (key === "ArrowDown")
+      next = enabled[Math.min(index + 1, enabled.length - 1)];
+    else if (key === "ArrowUp") next = enabled[Math.max(index - 1, 0)];
+    else if (key === "Home") next = enabled[0];
+    else if (key === "End") next = enabled.at(-1);
+    else if (key === "Enter" || key === " ") {
+      event.preventDefault();
+      this.#choose(option);
+      return;
+    } else if (key === "Escape") {
+      event.preventDefault();
+      this.#hide(true);
+      return;
+    } else if (this.#letter(event)) next = this.#match(key, option);
+    else return;
+    event.preventDefault();
+    next?.focus();
+  }
+
+  /** Whether a key types a letter for the search. */
+  #letter(event: KeyboardEvent): boolean {
+    return (
+      event.key.length === 1 &&
+      event.key !== " " &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey
+    );
+  }
+
+  /** Closes the list when the focus leaves both the field and the options. */
+  #onFocusOut = (event: FocusEvent) => {
+    const next = event.relatedTarget;
+    if (next instanceof Node && this.contains(next)) return;
+    this.#hide(false);
+  };
+
   #choose(option: SwellSelectOption) {
     if (this.#inactive || option.disabled) return;
-    if (this.#open) this.#list.hidePopover();
-    this.#field.focus();
+    this.#hide(true);
     if (option.value === this.#choice) return;
     this.#chosen = option.value;
     this.#sync();

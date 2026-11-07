@@ -45,6 +45,10 @@
 }
 
 :host .list {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
   margin: 0;
   padding: 4px;
+  overflow: auto;
 }

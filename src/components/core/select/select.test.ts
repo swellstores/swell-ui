@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount } from "../../../testing/probe.ts";
+import { mount, tabFromField } from "../../../testing/probe.ts";
 import { SwellSelect } from "./select.ts";
 import type { SwellSelectOption } from "./select-option.ts";
 
@@ -269,5 +269,172 @@ describe("swell-select", () => {
       </swell-select>`);
     expect(options(select)[1]?.value).toBe("Large");
     expect(part(select, "text").textContent).toBe("Large");
+  });
+
+  describe("keyboard", () => {
+    const after = () => mount<HTMLInputElement>('<input aria-label="After">');
+    const wait = (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, ms));
+
+    it("opens on Enter, Space, the arrows and Alt+ArrowDown, on the chosen option", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      select.value = "CA";
+      for (const key of [
+        "{Enter}",
+        " ",
+        "{ArrowDown}",
+        "{ArrowUp}",
+        "{Alt>}{ArrowDown}{/Alt}",
+      ]) {
+        select.focus();
+        await userEvent.keyboard(key);
+        expect(isOpen(select), key).toBe(true);
+        expect(document.activeElement, key).toBe(options(select)[1]);
+        await userEvent.keyboard("{Escape}");
+        expect(isOpen(select), key).toBe(false);
+        expect(document.activeElement, key).toBe(select);
+      }
+    });
+
+    it("opens on Home and End on the first and the last enabled option", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      select.focus();
+      await userEvent.keyboard("{End}");
+      expect(document.activeElement).toBe(options(select)[1]);
+      await userEvent.keyboard("{Escape}{Home}");
+      expect(document.activeElement).toBe(options(select)[0]);
+    });
+
+    it("moves through the open list without wrapping, past disabled options", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      const [united, canada] = options(select);
+      select.focus();
+      await userEvent.keyboard("{Enter}");
+      const moves: [string, Element | undefined][] = [
+        ["{ArrowDown}", canada],
+        ["{ArrowDown}", canada],
+        ["{ArrowUp}", united],
+        ["{ArrowUp}", united],
+      ];
+      for (const [key, focused] of moves) {
+        await userEvent.keyboard(key);
+        expect(document.activeElement, key).toBe(focused);
+      }
+      expect(select.value).toBe("US");
+    });
+
+    it("chooses with Enter and Space, then focuses the field", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      const events = record(select);
+      select.focus();
+      await userEvent.keyboard("{Enter}{ArrowDown}{Enter}");
+      expect(select.value).toBe("CA");
+      expect(isOpen(select)).toBe(false);
+      expect(document.activeElement).toBe(select);
+      await userEvent.keyboard(" {ArrowUp} ");
+      expect(select.value).toBe("US");
+      expect(document.activeElement).toBe(select);
+      expect(events).toEqual(["input", "change", "input", "change"]);
+    });
+
+    it("jumps to the option whose label starts with the letters typed", async () => {
+      const select = mount<SwellSelect>(`
+        <swell-select label="Country">
+          <swell-select-option>Cameroon</swell-select-option>
+          <swell-select-option>Canada</swell-select-option>
+          <swell-select-option>Chile</swell-select-option>
+        </swell-select>`);
+      const [cameroon, canada, chile] = options(select);
+      select.focus();
+      await userEvent.keyboard("can");
+      expect(isOpen(select)).toBe(true);
+      expect(document.activeElement).toBe(canada);
+      await wait(600);
+      await userEvent.keyboard("ch");
+      expect(document.activeElement).toBe(chile);
+      await wait(600);
+      await userEvent.keyboard("c");
+      expect(document.activeElement).toBe(cameroon);
+      expect(select.value).toBe("");
+    });
+
+    it("closes on Escape and on a click outside without a change", async () => {
+      const outside = mount<HTMLInputElement>('<input aria-label="Before">');
+      const select = mount<SwellSelect>(COUNTRY);
+      const events = record(select);
+      await userEvent.click(combobox());
+      await userEvent.keyboard("{ArrowDown}{Escape}");
+      expect(isOpen(select)).toBe(false);
+      await userEvent.click(combobox());
+      expect(isOpen(select)).toBe(true);
+      await userEvent.click(outside);
+      expect(isOpen(select)).toBe(false);
+      expect(select.value).toBe("US");
+      expect(events).toEqual([]);
+    });
+
+    it("closes on Tab without a change and moves on", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      const next = after();
+      select.focus();
+      await userEvent.keyboard("{Enter}{ArrowDown}");
+      await userEvent.tab();
+      expect(isOpen(select)).toBe(false);
+      expect(select.value).toBe("US");
+      expect(document.activeElement).toBe(next);
+    });
+
+    it("is one Tab stop and skips its options", async () => {
+      tabFromField();
+      const select = mount<SwellSelect>(COUNTRY);
+      const next = after();
+      await userEvent.tab();
+      expect(document.activeElement).toBe(select);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(next);
+    });
+  });
+
+  describe("list", () => {
+    it("closes on a click on its field while open", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      await userEvent.click(combobox());
+      expect(isOpen(select)).toBe(true);
+      await userEvent.click(part(select, "field"));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(isOpen(select)).toBe(false);
+    });
+
+    it("shows its list above a container that clips", async () => {
+      const box = mount(
+        `<div style="overflow: hidden; height: 60px">${COUNTRY}</div>`,
+      );
+      const select = box.querySelector("swell-select") as SwellSelect;
+      await userEvent.click(combobox());
+      expect(isOpen(select)).toBe(true);
+      const list = part(select, "list").getBoundingClientRect();
+      expect(list.bottom).toBeGreaterThan(box.getBoundingClientRect().bottom);
+      expect(
+        document.elementFromPoint(list.left + 20, list.bottom - 20),
+      ).not.toBe(box);
+    });
+
+    it("opens below the field, or above it near the bottom of the window", async () => {
+      const top = mount<SwellSelect>(COUNTRY);
+      await userEvent.click(combobox());
+      const field = part(top, "field").getBoundingClientRect();
+      const below = part(top, "list").getBoundingClientRect();
+      expect(below.top).toBeGreaterThanOrEqual(field.bottom);
+      expect(below.width).toBeGreaterThanOrEqual(field.width - 0.5);
+      await userEvent.keyboard("{Escape}");
+      document.body.replaceChildren();
+      const low = mount(
+        `<div style="position: fixed; bottom: 40px; left: 0; right: 0">${COUNTRY}</div>`,
+      ).querySelector("swell-select") as SwellSelect;
+      await userEvent.click(combobox());
+      const lowField = part(low, "field").getBoundingClientRect();
+      const above = part(low, "list").getBoundingClientRect();
+      expect(above.bottom).toBeLessThanOrEqual(lowField.top);
+    });
   });
 });
