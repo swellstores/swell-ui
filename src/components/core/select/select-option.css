@@ -1,12 +1,43 @@
 :host {
   display: flex;
+  box-sizing: border-box;
   gap: 10px;
   align-items: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: max(0px, calc(var(--swell-select-border-radius) - 4px));
   cursor: pointer;
+  transition: background-color var(--swell-motion-duration-fast)
+    var(--swell-motion-easing);
+}
+
+:host(:hover),
+:host(:focus-visible) {
+  background: var(--swell-color-secondary-background);
+}
+
+:host(:focus-visible) {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: calc(var(--swell-focus-width) * -1);
+}
+
+:host(:state(disabled)) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+:host(:state(disabled):hover) {
+  background: transparent;
 }
 
 :host [hidden] {
   display: none;
+}
+
+:host .start {
+  display: flex;
+  flex: none;
+  align-items: center;
 }
 
 :host .text {
@@ -15,14 +46,34 @@
   min-width: 0;
 }
 
+:host .hint {
+  font: var(--swell-text-font-weight) var(--swell-text-caption-font-size) /
+    var(--swell-text-font-leading) var(--swell-text-font-family);
+  letter-spacing: var(--swell-text-font-tracking);
+  color: var(--swell-text-secondary-color-foreground);
+}
+
 :host .check {
   display: grid;
   flex: none;
   width: 16px;
   height: 16px;
+  color: var(--swell-color-accent);
   visibility: hidden;
+}
+
+:host .check svg {
+  width: 100%;
+  height: 100%;
 }
 
 :host(:state(selected)) .check {
   visibility: visible;
+}
+
+@media (forced-colors: active) {
+  :host(:focus-visible) {
+    background: Highlight;
+    color: HighlightText;
+  }
 }

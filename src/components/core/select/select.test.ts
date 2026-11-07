@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, tabFromField } from "../../../testing/probe.ts";
+import { mount, probe, tabFromField } from "../../../testing/probe.ts";
 import { SwellSelect } from "./select.ts";
 import type { SwellSelectOption } from "./select-option.ts";
 
@@ -435,6 +435,226 @@ describe("swell-select", () => {
       const lowField = part(low, "field").getBoundingClientRect();
       const above = part(low, "list").getBoundingClientRect();
       expect(above.bottom).toBeLessThanOrEqual(lowField.top);
+    });
+  });
+
+  describe("look", () => {
+    const TRANSPARENT = "rgba(0, 0, 0, 0)";
+    const field = (select: Element) => part(select, "field");
+    const style = (select: Element, name: string) =>
+      getComputedStyle(part(select, name));
+    /** Finishes every transition inside the select, so its styles show their end values. */
+    const settle = (select: Element) => {
+      for (const node of select.shadowRoot?.querySelectorAll("*") ?? [])
+        for (const animation of node.getAnimations()) animation.finish();
+    };
+    const floating = () =>
+      configure({ control: { field: { label: { position: "floating" } } } });
+
+    it("styles the label from the field label tokens", () => {
+      const label = style(mount(COUNTRY), "label");
+      expect([label.fontSize, label.fontWeight]).toEqual(["13px", "600"]);
+      expect(label.color).toBe(
+        probe("var(--swell-control-field-label-color-foreground)", "color"),
+      );
+    });
+
+    it("draws an outline field with four borders", () => {
+      const box = getComputedStyle(field(mount(COUNTRY)));
+      expect([
+        box.borderTopWidth,
+        box.borderLeftWidth,
+        box.borderBottomWidth,
+      ]).toEqual(["1px", "1px", "1px"]);
+      expect(box.borderTopColor).toBe(
+        probe("var(--swell-control-color-border)", "border-top-color"),
+      );
+      expect(box.backgroundColor).toBe(TRANSPARENT);
+    });
+
+    it("draws a filled field with a fill and a bottom border", () => {
+      const box = getComputedStyle(
+        field(
+          mount(
+            COUNTRY.replace(
+              "<swell-select ",
+              '<swell-select appearance="filled" ',
+            ),
+          ),
+        ),
+      );
+      expect(box.backgroundColor).toBe(
+        probe("var(--swell-control-field-color-background)"),
+      );
+      expect([box.borderTopWidth, box.borderBottomWidth]).toEqual([
+        "0px",
+        "1px",
+      ]);
+    });
+
+    it("draws an underline field with a bottom border only", () => {
+      const box = getComputedStyle(
+        field(
+          mount(
+            COUNTRY.replace(
+              "<swell-select ",
+              '<swell-select appearance="underline" ',
+            ),
+          ),
+        ),
+      );
+      expect(box.backgroundColor).toBe(TRANSPARENT);
+      expect([box.borderTopWidth, box.borderBottomWidth]).toEqual([
+        "0px",
+        "1px",
+      ]);
+      expect(box.paddingLeft).toBe("0px");
+    });
+
+    it("takes the height of the control of its size", () => {
+      for (const [size, height] of [
+        ["small", "40px"],
+        ["medium", "48px"],
+        ["large", "52px"],
+      ]) {
+        document.body.replaceChildren();
+        const select = mount(
+          COUNTRY.replace("<swell-select ", `<swell-select size="${size}" `),
+        );
+        expect(getComputedStyle(field(select)).height, size).toBe(height);
+      }
+    });
+
+    it("draws the border in the focus color with a ring while focused or open", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      const focus = probe("var(--swell-focus-color)", "border-top-color");
+      select.focus();
+      settle(select);
+      const box = getComputedStyle(field(select));
+      expect(box.borderTopColor).toBe(focus);
+      expect(box.boxShadow).not.toBe("none");
+      expect(box.outlineStyle).toBe("none");
+      await userEvent.click(combobox());
+      settle(select);
+      expect(document.activeElement).not.toBe(select);
+      expect(getComputedStyle(field(select)).borderTopColor).toBe(focus);
+    });
+
+    it("rings an invalid field and puts an icon in its error", () => {
+      const select = mount(
+        COUNTRY.replace(
+          'label="Country"',
+          'label="Country" error="Choose a country" invalid',
+        ),
+      );
+      settle(select);
+      const box = getComputedStyle(field(select));
+      expect(box.borderTopColor).toBe(
+        probe("var(--swell-color-danger)", "border-top-color"),
+      );
+      expect(box.boxShadow).not.toBe("none");
+      const error = part(select, "swell-select-error");
+      expect(error.querySelector("svg")).not.toBeNull();
+      expect(error.textContent).toBe("Choose a country");
+    });
+
+    it("fades a disabled field", () => {
+      const select = mount(
+        COUNTRY.replace("<swell-select ", "<swell-select disabled "),
+      );
+      expect(getComputedStyle(field(select)).opacity).toBe("0.5");
+    });
+
+    it("draws the hint and the error from the text tokens", () => {
+      configure({
+        components: {
+          text: {
+            font: {
+              family: "Georgia",
+              weight: 300,
+              tracking: 0.05,
+              leading: 2,
+            },
+            variant: { secondary: { color: { foreground: "#008000" } } },
+          },
+        },
+      });
+      const select = mount(
+        COUNTRY.replace(
+          'label="Country"',
+          'label="Country" hint="Where we ship" error="Required" invalid',
+        ),
+      );
+      const hint = style(select, "swell-select-hint");
+      expect(hint.fontFamily).toContain("Georgia");
+      expect(hint.fontWeight).toBe("300");
+      expect(hint.letterSpacing).toBe("0.65px");
+      expect(hint.lineHeight).toBe("26px");
+      expect(hint.color).toBe("rgb(0, 128, 0)");
+      expect(style(select, "swell-select-error").fontWeight).toBe("600");
+    });
+
+    it("shows the placeholder in the quiet color", () => {
+      const select = mount(COUNTRY.replace(' value="US"', ""));
+      expect(style(select, "placeholder").color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+    });
+
+    it("floats its label in an empty field and raises it for a value or an open list", async () => {
+      floating();
+      const select = mount<SwellSelect>(COUNTRY.replace(' value="US"', ""));
+      const center = (element: Element) => {
+        const rect = element.getBoundingClientRect();
+        return (rect.top + rect.bottom) / 2;
+      };
+      settle(select);
+      expect(
+        Math.abs(center(part(select, "label")) - center(field(select))),
+      ).toBeLessThan(2);
+      expect(style(select, "placeholder").color).toBe(TRANSPARENT);
+      await userEvent.click(combobox());
+      settle(select);
+      expect(center(part(select, "label"))).toBeLessThan(
+        center(field(select)) - 4,
+      );
+      await userEvent.keyboard("{Enter}");
+      settle(select);
+      expect(
+        part(select, "label").getBoundingClientRect().bottom,
+      ).toBeLessThanOrEqual(
+        part(select, "text").getBoundingClientRect().top + 1,
+      );
+    });
+
+    it("turns the chevron over while open", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      expect(style(select, "chevron").transform).toBe("none");
+      configure({
+        motion: { duration: { base: "0ms", fast: "0ms", slow: "0ms" } },
+      });
+      await userEvent.click(combobox());
+      expect(style(select, "chevron").transform).not.toBe("none");
+    });
+
+    it("draws its list from the select tokens", async () => {
+      configure({
+        components: {
+          select: {
+            color: { background: "#fafafa", border: "#00ff00" },
+            border: { radius: "4px" },
+          },
+        },
+      });
+      const select = mount<SwellSelect>(COUNTRY);
+      await userEvent.click(combobox());
+      settle(select);
+      const list = style(select, "list");
+      expect(list.backgroundColor).toBe("rgb(250, 250, 250)");
+      expect(list.borderTopColor).toBe("rgb(0, 255, 0)");
+      expect(list.borderTopWidth).toBe("1px");
+      expect(list.borderTopLeftRadius).toBe("4px");
+      expect(parseFloat(list.maxHeight)).toBeLessThanOrEqual(320);
     });
   });
 });
