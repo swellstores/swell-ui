@@ -14,6 +14,7 @@ async function warnings(code: string, codeFilename: string) {
 
 const input = "src/components/core/input/input.css";
 const button = "src/components/core/button/button.css";
+const option = "src/components/core/radio/radio-option.css";
 
 describe("swell/selector-root", () => {
   it("accepts field selectors that start with the tag", async () => {
@@ -39,6 +40,13 @@ describe("swell/selector-root", () => {
 
   it("rejects a file that mixes :host and the tag", async () => {
     expect(await warnings(":host {}\nswell-button {}", button)).toHaveLength(1);
+  });
+
+  it("takes the tag of an option stylesheet from its file name", async () => {
+    expect(await warnings("swell-radio-option .row {}", option)).toEqual([]);
+    const result = await warnings("swell-radio .row {}", option);
+    expect(result).toHaveLength(1);
+    expect(result[0]?.text).toContain("swell-radio-option");
   });
 
   it("ignores keyframe selectors", async () => {

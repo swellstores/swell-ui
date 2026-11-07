@@ -190,6 +190,20 @@ export interface Config {
         radius?: string;
       };
     };
+    radio?: {
+      padding?: string;
+      border?: {
+        radius?: string;
+      };
+      color?: {
+        background?: Color;
+        border?: Color;
+      };
+      appearance?: "plain" | "outline";
+      indicator?: {
+        position?: "start" | "end";
+      };
+    };
     status?: {
       padding?: string;
       border?: {
@@ -235,6 +249,7 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "link": "components",
   "button": "components",
   "checkbox": "components",
+  "radio": "components",
   "status": "components"
 };
 
@@ -453,6 +468,18 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "checkbox.border.radius": {
     "type": "dimension"
   },
+  "radio.padding": {
+    "type": "dimension"
+  },
+  "radio.border.radius": {
+    "type": "dimension"
+  },
+  "radio.color.background": {
+    "type": "color"
+  },
+  "radio.color.border": {
+    "type": "color"
+  },
   "status.padding": {
     "type": "dimension"
   },
@@ -511,6 +538,20 @@ export const SETTINGS: Readonly<Record<string, { readonly values: readonly strin
     ],
     "default": "outline"
   },
+  "radio.appearance": {
+    "values": [
+      "plain",
+      "outline"
+    ],
+    "default": "plain"
+  },
+  "radio.indicator.position": {
+    "values": [
+      "start",
+      "end"
+    ],
+    "default": "start"
+  },
   "status.appearance": {
     "values": [
       "filled",
@@ -562,6 +603,7 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
     ]
   },
   "checkbox": {},
+  "radio": {},
   "status": {
     "type": [
       "danger",

@@ -19,10 +19,10 @@ export function createDescription(prefix: string, id: string): Description {
   return { hint, error };
 }
 
-/** Shows the field's `hint`, and its `error` while it is `invalid`, and points the control to them. */
+/** Shows the field's `hint`, and its `error` while it is `invalid`, and points the control (a native input or a radio group) to them. */
 export function describe(
   field: HTMLElement,
-  control: HTMLInputElement,
+  control: HTMLElement,
   { hint, error }: Description,
 ): void {
   const invalid = field.hasAttribute("invalid");

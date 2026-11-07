@@ -12,7 +12,8 @@ export interface SwellTokensOptions {
   root?: string;
 }
 
-const COMPONENT_CSS = /src\/components\/[^/]+\/([^/]+)\/\1\.css$/;
+/** A component stylesheet: `<name>.css`, or `<name>-option.css` for the component's option element. */
+const COMPONENT_CSS = /src\/components\/[^/]+\/([^/]+)\/\1(?:-option)?\.css$/;
 const TOKEN_USE = /var\(\s*(--swell-[A-Za-z0-9-]+)\s*([,)])/g;
 
 /** Loads and validates the contract; throws with every problem. */
@@ -74,7 +75,7 @@ export function transformComponentCss(
   }
 
   const shadow = /:host\b/.test(code);
-  const tag = `swell-${component}`;
+  const tag = `swell-${path.basename(file, ".css")}`;
   const element = (attribute?: string) =>
     shadow
       ? attribute

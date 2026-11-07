@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+:host [hidden] {
+  display: none;
+}
+
+:host .group {
+  display: grid;
+  gap: 8px;
+}
+
+:host .label {
+  font: var(--swell-control-field-label-font-weight)
+    var(--swell-control-field-label-font-size) / var(--swell-font-leading)
+    var(--swell-control-field-label-font-family);
+  letter-spacing: var(--swell-control-field-label-font-tracking);
+  color: var(--swell-control-field-label-color-foreground);
+}
+
+:host .options {
+  display: grid;
+  gap: 8px;
+}
+
+:host .swell-radio-hint,
+:host .swell-radio-error {
+  font: var(--swell-text-font-weight) var(--swell-text-caption-font-size) /
+    var(--swell-text-font-leading) var(--swell-text-font-family);
+  letter-spacing: var(--swell-text-font-tracking);
+  color: var(--swell-text-secondary-color-foreground);
+}
+
+:host .swell-radio-error:not([hidden]) {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--swell-color-danger);
+}
+
+:host .swell-radio-error svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}

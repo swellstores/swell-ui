@@ -26,7 +26,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 ## Project structure
 
 - A basic building block of any interface goes into the `core` module, `src/components/core/`. A specialized component goes into a module named after its subject, such as `src/components/payment/`.
-- Inside a module, each component gets a folder named after its tag without `swell-`: `src/components/core/button/`.
+- Inside a module, each component gets a folder named after its tag without `swell-`: `src/components/core/button/`. Its option element sits in the same folder as `<name>-option.ts`, with `<name>-option.css`: `src/components/core/radio/radio-option.ts`.
 
 ## Code style
 

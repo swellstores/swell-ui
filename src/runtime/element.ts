@@ -59,6 +59,11 @@ export abstract class SwellElement extends HTMLElement {
   /** Called when an observed attribute changes. */
   protected update(_name: string): void {}
 
+  /** The element whose `appearance` and `variant` attributes set this element's appearance: the element itself, or a radio option's group. */
+  protected appearanceSource(): Element {
+    return this;
+  }
+
   /** States beyond the appearance, such as the label position of a field. */
   protected extraStates(): string[] {
     return [];
@@ -81,9 +86,10 @@ export abstract class SwellElement extends HTMLElement {
     const { appearance: node, group } = this.definition;
     if (!node) return undefined;
     const values = SETTINGS[`${node}.appearance`]?.values ?? [];
-    const attribute = this.getAttribute("appearance");
+    const source = this.appearanceSource();
+    const attribute = source.getAttribute("appearance");
     if (attribute && values.includes(attribute)) return attribute;
-    const variant = this.getAttribute("variant");
+    const variant = source.getAttribute("variant");
     if (variant && group && ATTRIBUTES[group]?.variant?.includes(variant)) {
       const own = resolveSetting(`${node}.${variant}`, "appearance");
       if (own) return own;
