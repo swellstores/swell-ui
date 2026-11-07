@@ -222,6 +222,32 @@ export const Overview: Story = {
           ${logo("PayPal", "#ffc439", "#0b2a6b")}PayPal
         </swell-radio-option>
       </swell-radio>
+    </div>
+  `,
+};
+
+export const IndicatorAtTheEnd: Story = {
+  parameters: {
+    swellConfig: {
+      components: { radio: { indicator: { position: "end" } } },
+    },
+  },
+  render: () => html`
+    <div style="display: grid; gap: 32px; max-width: 420px">
+      <swell-radio label="Delivery" value="standard" appearance="outline">
+        ${rates()}
+      </swell-radio>
+      <swell-radio label="Payment" value="card" appearance="outline">
+        ${payments()}
+      </swell-radio>
+      <swell-radio label="Delivery" value="standard">${rates()}</swell-radio>
+    </div>
+  `,
+};
+
+export const Segmented: Story = {
+  render: () => html`
+    <div style="display: grid; gap: 32px; max-width: 420px">
       <swell-radio label="Delivery method" value="ship" appearance="segmented">
         ${fulfillment()}
       </swell-radio>
@@ -254,25 +280,6 @@ export const Overview: Story = {
       >
         ${fulfillment()}
       </swell-radio>
-    </div>
-  `,
-};
-
-export const IndicatorAtTheEnd: Story = {
-  parameters: {
-    swellConfig: {
-      components: { radio: { indicator: { position: "end" } } },
-    },
-  },
-  render: () => html`
-    <div style="display: grid; gap: 32px; max-width: 420px">
-      <swell-radio label="Delivery" value="standard" appearance="outline">
-        ${rates()}
-      </swell-radio>
-      <swell-radio label="Payment" value="card" appearance="outline">
-        ${payments()}
-      </swell-radio>
-      <swell-radio label="Delivery" value="standard">${rates()}</swell-radio>
     </div>
   `,
 };
