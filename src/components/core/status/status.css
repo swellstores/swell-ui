@@ -26,20 +26,6 @@
   }
 }
 
-/* A filled message with a type takes its background and border as shares of the type's color. */
-:host(:state(filled):state(typed)) [part="message"] {
-  border-color: color-mix(
-    in srgb,
-    var(--swell-status-color-accent) 35%,
-    transparent
-  );
-  background: color-mix(
-    in srgb,
-    var(--swell-status-color-accent) 9%,
-    transparent
-  );
-}
-
 :host .announcement {
   position: absolute;
   width: 1px;
@@ -57,6 +43,20 @@
   padding: 0;
   border: none;
   background: transparent;
+}
+
+/* A filled message with a type takes its background and border as shares of the type's color. */
+:host(:state(filled):state(typed)) [part="message"] {
+  border-color: color-mix(
+    in srgb,
+    var(--swell-status-color-accent) 35%,
+    transparent
+  );
+  background: color-mix(
+    in srgb,
+    var(--swell-status-color-accent) 9%,
+    transparent
+  );
 }
 
 :host .icon {
