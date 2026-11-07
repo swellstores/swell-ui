@@ -12,8 +12,8 @@ export interface OptionState {
 export interface SelectLink {
   /** The user chose the option. */
   choose(option: SwellSelectOption): void;
-  /** The options, their values or their content changed. */
-  refresh(): void;
+  /** `option` joined or left the select, or its value, state or content changed. */
+  refresh(option: SwellSelectOption): void;
 }
 
 const links = new WeakMap<Element, SelectLink>();
@@ -80,7 +80,7 @@ export class SwellSelectOption extends SwellShadowElement {
   /** The link of the select the option last sat in, to tell it when the option leaves. */
   #link: SelectLink | undefined;
   #selected = false;
-  #observer = new MutationObserver(() => this.#currentLink()?.refresh());
+  #observer = new MutationObserver(() => this.#currentLink()?.refresh(this));
 
   constructor() {
     super();
@@ -133,13 +133,13 @@ export class SwellSelectOption extends SwellShadowElement {
       subtree: true,
     });
     this.#link = this.#currentLink();
-    this.#link?.refresh();
+    this.#link?.refresh(this);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.#observer.disconnect();
-    this.#link?.refresh();
+    this.#link?.refresh(this);
     this.#link = undefined;
   }
 
@@ -148,7 +148,7 @@ export class SwellSelectOption extends SwellShadowElement {
       this.#hint.textContent = this.getAttribute("hint") ?? "";
       this.#hint.hidden = !this.#hint.textContent;
     } else if (name === "value" || name === "disabled")
-      this.#currentLink()?.refresh();
+      this.#currentLink()?.refresh(this);
   }
 
   /** The link of the select the option sits in now; looked up on use, since the select may be defined after the option connected. */

@@ -255,10 +255,34 @@ describe("swell-select", () => {
 
   it("follows the text of the chosen option", async () => {
     const select = mount<SwellSelect>(COUNTRY);
+    await new Promise((resolve) => setTimeout(resolve));
     select.value = "CA";
     (options(select)[1] as SwellSelectOption).textContent = "Kanada";
     await new Promise((resolve) => setTimeout(resolve));
     expect(part(select, "text").textContent).toBe("Kanada");
+  });
+
+  it("rebuilds the closed field once, not once per option, when many options arrive", async () => {
+    const select = mount<SwellSelect>(
+      '<swell-select label="Country" value="C0"></swell-select>',
+    );
+    let rebuilt = 0;
+    new MutationObserver((records) => (rebuilt += records.length)).observe(
+      part(select, "start"),
+      { childList: true },
+    );
+    select.insertAdjacentHTML(
+      "beforeend",
+      Array.from(
+        { length: 300 },
+        (_, index) =>
+          `<swell-select-option value="C${index}"><img slot="start" src="${FLAG}" alt="">Country ${index}</swell-select-option>`,
+      ).join(""),
+    );
+    expect(part(select, "text").textContent).toBe("Country 0");
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(rebuilt).toBeLessThanOrEqual(3);
+    expect(options(select)[299]?.getAttribute("aria-selected")).toBe("false");
   });
 
   it("takes the label of an option without a value as its value", () => {
@@ -373,6 +397,16 @@ describe("swell-select", () => {
       expect(events).toEqual([]);
     });
 
+    it("closes on Shift+Tab and moves back past its field", async () => {
+      const before = mount<HTMLInputElement>('<input aria-label="Before">');
+      const select = mount<SwellSelect>(COUNTRY);
+      select.focus();
+      await userEvent.keyboard("{Enter}{ArrowDown}");
+      await userEvent.tab({ shift: true });
+      expect(isOpen(select)).toBe(false);
+      expect(document.activeElement).toBe(before);
+    });
+
     it("closes on Tab without a change and moves on", async () => {
       const select = mount<SwellSelect>(COUNTRY);
       const next = after();
@@ -396,6 +430,18 @@ describe("swell-select", () => {
   });
 
   describe("list", () => {
+    it("closes when it leaves the page while open, and opens again when it comes back", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      await userEvent.click(combobox());
+      const parent = select.parentElement as HTMLElement;
+      select.remove();
+      parent.append(select);
+      expect(part(select, "field").getAttribute("aria-expanded")).toBe("false");
+      expect(select.matches(":state(open)")).toBe(false);
+      await userEvent.click(combobox());
+      expect(isOpen(select)).toBe(true);
+    });
+
     it("closes on a click on its field while open", async () => {
       const select = mount<SwellSelect>(COUNTRY);
       await userEvent.click(combobox());

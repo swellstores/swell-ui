@@ -104,6 +104,8 @@ export class SwellSelect extends SwellShadowElement {
   #chosen: string | undefined;
   #empty = true;
   #open = false;
+  /** The chosen option as of the last full pass. */
+  #current: SwellSelectOption | undefined;
   /** Whether the list was open when the pointer went down on the field; its light dismiss closes it before the click. */
   #openOnPress = false;
   #search = "";
@@ -136,7 +138,7 @@ export class SwellSelect extends SwellShadowElement {
     this.addEventListener("focusout", this.#onFocusOut);
     linkSelect(this, {
       choose: (option) => this.#choose(option),
-      refresh: () => this.#sync(),
+      refresh: (option) => this.#refresh(option),
     });
   }
 
@@ -215,6 +217,12 @@ export class SwellSelect extends SwellShadowElement {
       upgradeProperty(this, name);
     super.connectedCallback();
     this.#sync();
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    // A popover that leaves the page closes without `beforetoggle` in Firefox and WebKit.
+    this.#syncOpen(false);
   }
 
   formResetCallback(): void {
@@ -384,6 +392,11 @@ export class SwellSelect extends SwellShadowElement {
       event.preventDefault();
       this.#hide(true);
       return;
+    } else if (key === "Tab") {
+      this.#hide(false);
+      // The field comes just before the options: step onto it, so Shift+Tab goes on past the select.
+      if (event.shiftKey) this.#field.focus();
+      return;
     } else if (this.#letter(event)) next = this.#match(key, option);
     else return;
     event.preventDefault();
@@ -418,6 +431,21 @@ export class SwellSelect extends SwellShadowElement {
     this.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
+  /**
+   * Applies a change of one option. An option that neither is nor becomes the chosen one changes only itself,
+   * so adding many options costs one pass, not one pass per option.
+   */
+  #refresh(option: SwellSelectOption) {
+    const choice = this.#choice;
+    if (
+      option === this.#current ||
+      (choice !== null && option.value === choice)
+    )
+      this.#sync();
+    else if (option.parentElement === this)
+      syncOption(option, { selected: false, disabled: option.disabled });
+  }
+
   #sync() {
     const options = this.#options();
     const choice = this.#choice;
@@ -426,6 +454,7 @@ export class SwellSelect extends SwellShadowElement {
       choice === null
         ? undefined
         : options.find((option) => option.value === choice);
+    this.#current = chosen;
     for (const option of options)
       syncOption(option, {
         selected: option === chosen,
