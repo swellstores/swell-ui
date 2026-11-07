@@ -7,9 +7,10 @@ swell-checkbox [hidden] {
   display: none;
 }
 
+/* The box is 16px in a 24px target, so a 4px gap puts the label 8px from the box. */
 swell-checkbox .swell-checkbox-row {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   align-items: flex-start;
 }
 
@@ -36,8 +37,8 @@ swell-checkbox .swell-checkbox-box {
   display: grid;
   box-sizing: border-box;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   padding: 2px;
   border: 1px solid var(--swell-control-color-border);
   border-radius: var(--swell-checkbox-border-radius);
@@ -109,7 +110,7 @@ swell-checkbox[disabled] .swell-checkbox-label {
 
 swell-checkbox .swell-checkbox-hint,
 swell-checkbox .swell-checkbox-error {
-  padding-left: 30px;
+  padding-inline-start: 28px;
   font: var(--swell-text-font-weight) var(--swell-text-caption-font-size) /
     var(--swell-text-font-leading) var(--swell-text-font-family);
   letter-spacing: var(--swell-text-font-tracking);
