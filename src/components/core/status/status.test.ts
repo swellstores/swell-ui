@@ -13,7 +13,10 @@ const message = (el: Element) =>
 const icon = (el: Element) =>
   el.shadowRoot?.querySelector(".icon") as HTMLElement;
 
-const slot = (el: Element) => message(el).querySelector("slot");
+const regions = (el: Element) =>
+  [
+    ...(el.shadowRoot?.querySelectorAll(".announcement") ?? []),
+  ] as HTMLElement[];
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -25,7 +28,9 @@ afterEach(() => {
 describe("swell-status", () => {
   it("announces a danger message as an alert", async () => {
     mount('<swell-status type="danger">Card declined</swell-status>');
-    await expect.element(page.getByRole("alert")).toBeInTheDocument();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Card declined");
     await expect.element(page.getByRole("status")).not.toBeInTheDocument();
   });
 
@@ -33,16 +38,15 @@ describe("swell-status", () => {
     "announces %s as a status",
     async (type) => {
       mount(`<swell-status ${type}>Saved</swell-status>`);
-      await expect.element(page.getByRole("status")).toBeInTheDocument();
+      await expect.element(page.getByRole("status")).toHaveTextContent("Saved");
       await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     },
   );
 
-  it("updates the role and the icon when the type changes", () => {
+  it("changes the icon when the type changes", () => {
     const el = mount('<swell-status type="success">Saved</swell-status>');
     const success = icon(el).innerHTML;
     el.setAttribute("type", "danger");
-    expect(message(el).getAttribute("role")).toBe("alert");
     expect(icon(el).innerHTML).not.toBe(success);
   });
 
@@ -98,64 +102,110 @@ describe("swell-status", () => {
   });
 
   describe("announcement", () => {
-    it("fills the region of a status added after the page loaded a moment later", () => {
+    const later = (ms = 100) => vi.advanceTimersByTimeAsync(ms);
+
+    it("announces a status added after the page loaded", async () => {
       vi.useFakeTimers();
       const el = mount('<swell-status type="success">Saved</swell-status>');
-      expect(slot(el)).toBeNull();
-      expect(getComputedStyle(message(el)).opacity).toBe("0");
-      vi.advanceTimersByTime(100);
-      expect(
-        slot(el)
-          ?.assignedNodes()
-          .map((node) => node.textContent),
-      ).toEqual(["Saved"]);
-      expect(message(el).getAttribute("role")).toBe("status");
+      expect(regions(el).map((region) => region.textContent)).toEqual([""]);
+      await later();
+      expect(regions(el)).toHaveLength(1);
+      expect(regions(el)[0]?.getAttribute("role")).toBe("status");
+      expect(regions(el)[0]?.textContent).toBe("Saved");
+      expect(message(el).hasAttribute("role")).toBe(false);
     });
 
-    it("shows a danger status at once", () => {
+    it("announces a danger status as an alert", async () => {
       vi.useFakeTimers();
       const el = mount('<swell-status type="danger">Declined</swell-status>');
-      expect(slot(el)).not.toBeNull();
-      expect(vi.getTimerCount()).toBe(0);
+      await later();
+      expect(regions(el)[0]?.getAttribute("role")).toBe("alert");
     });
 
-    it("shows a status that was on the page while it loaded at once", () => {
-      vi.useFakeTimers();
-      vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
-      const el = mount('<swell-status type="success">Saved</swell-status>');
-      expect(slot(el)).not.toBeNull();
-    });
-
-    it("doesn't wait again when the status moves", () => {
+    it("announces a new text in a fresh region", async () => {
       vi.useFakeTimers();
       const el = mount("<swell-status>Saved</swell-status>");
-      vi.advanceTimersByTime(100);
-      mount("<div></div>").append(el);
-      expect(slot(el)).not.toBeNull();
-      expect(vi.getTimerCount()).toBe(0);
+      await later();
+      const first = regions(el)[0];
+      el.textContent = "Shipping changed to   Express.";
+      await later(0);
+      await later();
+      expect(regions(el)).toHaveLength(1);
+      expect(regions(el)[0]).not.toBe(first);
+      expect(regions(el)[0]?.textContent).toBe("Shipping changed to Express.");
     });
 
-    it("stops waiting when the status is removed", () => {
+    it("announces only the latest of quick changes", async () => {
       vi.useFakeTimers();
-      mount('<swell-status type="success">Saved</swell-status>').remove();
-      expect(vi.getTimerCount()).toBe(0);
+      const el = mount("<swell-status>One</swell-status>");
+      await later();
+      el.textContent = "Two";
+      await later(0);
+      el.textContent = "Three";
+      await later(0);
+      await later();
+      expect(regions(el).map((region) => region.textContent)).toEqual([
+        "Three",
+      ]);
     });
 
-    it("shows the message of a status put back while it waited", () => {
+    it("announces a type change", async () => {
       vi.useFakeTimers();
-      const el = mount('<swell-status type="success">Saved</swell-status>');
-      el.remove();
-      document.body.append(el);
-      vi.advanceTimersByTime(100);
-      expect(slot(el)).not.toBeNull();
-    });
-
-    it("shows the message at once when the type becomes danger", () => {
-      vi.useFakeTimers();
-      const el = mount('<swell-status type="success">Saved</swell-status>');
+      const el = mount('<swell-status type="success">Checked</swell-status>');
+      await later();
       el.setAttribute("type", "danger");
-      expect(slot(el)).not.toBeNull();
+      await later();
+      expect(regions(el)[0]?.getAttribute("role")).toBe("alert");
+      expect(regions(el)[0]?.textContent).toBe("Checked");
+    });
+
+    it("clears the announcement after 7 seconds", async () => {
+      vi.useFakeTimers();
+      const el = mount("<swell-status>Saved</swell-status>");
+      await later();
+      await later(7000);
+      expect(regions(el)).toHaveLength(0);
       expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("stays silent on connect while the page loads, and announces later changes", async () => {
+      vi.useFakeTimers();
+      const readyState = vi
+        .spyOn(document, "readyState", "get")
+        .mockReturnValue("loading");
+      const el = mount("<swell-status>Delivery in 3 days</swell-status>");
+      await later();
+      expect(regions(el)).toHaveLength(0);
+      readyState.mockRestore();
+      el.textContent = "Delivery in 2 days";
+      await later(0);
+      await later();
+      expect(regions(el)[0]?.textContent).toBe("Delivery in 2 days");
+    });
+
+    it("isn't announced again when it moves", async () => {
+      vi.useFakeTimers();
+      const el = mount("<swell-status>Saved</swell-status>");
+      await later();
+      await later(7000);
+      mount("<div></div>").append(el);
+      await later();
+      expect(regions(el)).toHaveLength(0);
+    });
+
+    it("stops when removed", () => {
+      vi.useFakeTimers();
+      const el = mount("<swell-status>Saved</swell-status>");
+      el.remove();
+      expect(vi.getTimerCount()).toBe(0);
+      expect(regions(el)).toHaveLength(0);
+    });
+
+    it("announces nothing when empty", async () => {
+      vi.useFakeTimers();
+      const el = mount("<swell-status></swell-status>");
+      await later();
+      expect(regions(el)).toHaveLength(0);
     });
   });
 });

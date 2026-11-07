@@ -15,12 +15,15 @@
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-status-color-background);
   color: var(--swell-status-color-foreground);
-  transition: opacity var(--swell-motion-duration-base)
-    var(--swell-motion-easing);
 }
 
-:host [part="message"].waiting {
-  opacity: 0;
+:host .announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 :host(:state(outline)) [part="message"] {

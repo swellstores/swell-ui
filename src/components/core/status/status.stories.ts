@@ -132,24 +132,30 @@ export const Live: Story = {
     const light = canvasElement.querySelector("[data-live]") as HTMLElement;
     const canvas = within(light);
     const added = light.querySelector("[data-added]") as HTMLElement;
-    const region = (status: Element | null) =>
-      status?.shadowRoot?.querySelector('[part="message"]');
-    const role = (status: Element | null) =>
-      region(status)?.getAttribute("role");
+    /** Waits until `status` announces `text` with `role`. */
+    const announced = (status: Element | null, role: string, text: string) =>
+      waitFor(async () => {
+        const region = status?.shadowRoot?.querySelector(".announcement");
+        await expect(region?.getAttribute("role")).toBe(role);
+        await expect(region?.textContent).toBe(text);
+      });
     await userEvent.click(canvas.getByText("Change the message"));
-    const kept = light.querySelector("[data-kept]");
-    await expect(kept).toHaveTextContent(UPDATES[0] as string);
-    await expect(role(kept)).toBe("status");
+    await announced(
+      light.querySelector("[data-kept]"),
+      "status",
+      UPDATES[0] as string,
+    );
     await userEvent.click(canvas.getByText("Show an error"));
-    await expect(added).toHaveTextContent("Your card was declined.");
-    await expect(role(added.firstElementChild)).toBe("alert");
+    await announced(
+      added.firstElementChild,
+      "alert",
+      "Your card was declined.",
+    );
     await userEvent.click(canvas.getByText("Show a confirmation"));
-    await expect(added).toHaveTextContent("Your order was placed.");
-    await expect(role(added.firstElementChild)).toBe("status");
-    await waitFor(() =>
-      expect(
-        region(added.firstElementChild)?.querySelector("slot"),
-      ).toBeTruthy(),
+    await announced(
+      added.firstElementChild,
+      "status",
+      "Your order was placed.",
     );
     await userEvent.click(canvas.getByText("Clear"));
     await expect(added.childElementCount).toBe(0);
