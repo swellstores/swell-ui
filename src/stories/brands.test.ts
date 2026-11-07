@@ -56,10 +56,8 @@ describe("kindred", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     configure(kindred);
     expect(warn).not.toHaveBeenCalled();
-    const { theme: _theme, ...applied } = getConfig() as Record<
-      string,
-      unknown
-    >;
+    const applied: Record<string, unknown> = { ...getConfig() };
+    delete applied.theme;
     expect(applied).toEqual(kindred);
     expect(Object.keys(kindred)).not.toHaveLength(0);
   });
