@@ -135,6 +135,15 @@ describe("swell-textarea", () => {
     expect(control(clone).id).not.toBe(control(el).id);
   });
 
+  it("draws its placeholder at full strength, for 4.5:1", () => {
+    const textarea = control(
+      mount(
+        '<swell-textarea placeholder="Leave at the door"></swell-textarea>',
+      ),
+    );
+    expect(getComputedStyle(textarea, "::placeholder").opacity).toBe("1");
+  });
+
   it("resizes vertically only", () => {
     const el = mount('<swell-textarea label="Note"></swell-textarea>');
     expect(getComputedStyle(control(el)).resize).toBe("vertical");

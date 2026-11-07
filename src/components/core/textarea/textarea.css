@@ -56,7 +56,7 @@ swell-textarea .swell-textarea-control:hover {
 
 swell-textarea .swell-textarea-control::placeholder {
   color: var(--swell-color-secondary-foreground);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 swell-textarea:state(filled) .swell-textarea-control {
