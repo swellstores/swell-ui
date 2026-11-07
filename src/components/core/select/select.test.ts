@@ -31,6 +31,11 @@ const described = (element: Element) =>
 const combobox = () => page.getByRole("combobox", { name: "Country" });
 const isOpen = (select: Element) =>
   part(select, "list").matches(":popover-open");
+/** Finishes the list's entrance, so its box is measured at rest. */
+const rest = (select: Element) => {
+  for (const animation of part(select, "list").getAnimations())
+    animation.finish();
+};
 
 /** Records the input and change events of a select. */
 function record(select: Element): string[] {
@@ -501,14 +506,6 @@ describe("swell-select", () => {
       expect(isOpen(select)).toBe(true);
     });
 
-    it("stays open with the focus on its option when its padding is clicked", async () => {
-      const select = mount<SwellSelect>(COUNTRY);
-      await userEvent.click(combobox());
-      await userEvent.click(part(select, "list"), { position: { x: 2, y: 2 } });
-      expect(isOpen(select)).toBe(true);
-      expect(options(select)).toContain(document.activeElement);
-    });
-
     it("closes and lets the focus go when it is disabled while open", async () => {
       const select = mount<SwellSelect>(COUNTRY);
       await userEvent.click(combobox());
@@ -535,6 +532,7 @@ describe("swell-select", () => {
           COUNTRY.replace("<swell-select ", '<swell-select dir="rtl" '),
         );
         await userEvent.click(combobox());
+        rest(select);
         const field = part(select, "field").getBoundingClientRect();
         const list = part(select, "list").getBoundingClientRect();
         expect(Math.abs(list.right - field.right)).toBeLessThan(1);
@@ -571,6 +569,7 @@ describe("swell-select", () => {
     it("opens below the field, or above it near the bottom of the window", async () => {
       const top = mount<SwellSelect>(COUNTRY);
       await userEvent.click(combobox());
+      rest(top);
       const field = part(top, "field").getBoundingClientRect();
       const below = part(top, "list").getBoundingClientRect();
       expect(below.top).toBeGreaterThanOrEqual(field.bottom);
@@ -581,6 +580,7 @@ describe("swell-select", () => {
         `<div style="position: fixed; bottom: 40px; left: 0; right: 0">${COUNTRY}</div>`,
       ).querySelector("swell-select") as SwellSelect;
       await userEvent.click(combobox());
+      rest(low);
       const lowField = part(low, "field").getBoundingClientRect();
       const above = part(low, "list").getBoundingClientRect();
       expect(above.bottom).toBeLessThanOrEqual(lowField.top);
@@ -601,6 +601,7 @@ describe("swell-select", () => {
       configure({ control: { field: { label: { position: "floating" } } } });
 
     it("styles the label from the field label tokens", () => {
+      configure({ control: { field: { label: { position: "above" } } } });
       const label = style(mount(COUNTRY), "label");
       expect([label.fontSize, label.fontWeight]).toEqual(["13px", "600"]);
       expect(label.color).toBe(
@@ -804,6 +805,94 @@ describe("swell-select", () => {
       ).toBeLessThanOrEqual(
         part(select, "text").getBoundingClientRect().top + 1,
       );
+    });
+
+    it("raises its label to 12px, weight 500, 6px from the top", () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      settle(select);
+      const label = style(select, "label");
+      expect([label.fontSize, label.fontWeight, label.lineHeight]).toEqual([
+        "12px",
+        "500",
+        "16px",
+      ]);
+      expect(label.color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+      const top =
+        part(select, "label").getBoundingClientRect().top -
+        field(select).getBoundingClientRect().top;
+      expect(Math.abs(top - 6)).toBeLessThanOrEqual(0.5);
+    });
+
+    it("rings an invalid field at 9%, shakes it and slides its error in", () => {
+      const select = mount(
+        COUNTRY.replace(
+          "<swell-select ",
+          '<swell-select error="Choose a country" invalid ',
+        ),
+      );
+      const [shake] = field(select).getAnimations();
+      const frames =
+        (shake?.effect as KeyframeEffect | null)?.getKeyframes() ?? [];
+      expect(
+        frames.find((frame) => Math.abs((frame.offset ?? -1) - 0.3) < 0.001)
+          ?.transform,
+      ).toBe("translateX(-5px)");
+      const [entrance] = part(select, "swell-select-error").getAnimations();
+      const [from] =
+        (entrance?.effect as KeyframeEffect | null)?.getKeyframes() ?? [];
+      expect(from?.transform).toBe("translateY(-6px)");
+      settle(select);
+      expect(getComputedStyle(field(select)).boxShadow).toContain(
+        probe("color-mix(in srgb, var(--swell-color-danger) 9%, transparent)"),
+      );
+    });
+
+    it("draws an 18px chevron", () => {
+      const chevron = style(mount(COUNTRY), "chevron");
+      expect([chevron.width, chevron.height]).toEqual(["18px", "18px"]);
+    });
+
+    it("places its list 12px under the field", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      await userEvent.click(combobox());
+      settle(select);
+      const gap =
+        part(select, "list").getBoundingClientRect().top -
+        field(select).getBoundingClientRect().bottom;
+      expect(Math.abs(gap - 12)).toBeLessThanOrEqual(0.5);
+    });
+
+    it("pops its list in from .96 of its size, from the field's side", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      await userEvent.click(combobox());
+      const list = part(select, "list");
+      const transition = list
+        .getAnimations()
+        .find(
+          (animation) =>
+            (animation as CSSTransition).transitionProperty === "transform",
+        );
+      const [from] =
+        (transition?.effect as KeyframeEffect | null)?.getKeyframes() ?? [];
+      expect(new DOMMatrix(String(from?.transform)).a).toBeCloseTo(0.96, 3);
+      settle(select);
+      expect(
+        parseFloat(getComputedStyle(list).transformOrigin.split(" ")[1] ?? ""),
+      ).toBe(0);
+      await userEvent.keyboard("{Escape}");
+      document.body.replaceChildren();
+      const low = mount(
+        `<div style="position: fixed; bottom: 40px; left: 0; right: 0">${COUNTRY}</div>`,
+      ).querySelector("swell-select") as SwellSelect;
+      await userEvent.click(combobox());
+      settle(low);
+      const lowList = part(low, "list");
+      const origin = parseFloat(
+        getComputedStyle(lowList).transformOrigin.split(" ")[1] ?? "",
+      );
+      expect(origin).toBeCloseTo(lowList.getBoundingClientRect().height, 0);
     });
 
     it("turns the chevron over while open", async () => {

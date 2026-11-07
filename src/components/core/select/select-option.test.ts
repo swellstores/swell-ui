@@ -44,9 +44,39 @@ afterEach(() => {
 });
 
 describe("swell-select-option", () => {
-  it("is at least 40px high", async () => {
-    for (const option of await open())
-      expect(option.getBoundingClientRect().height).toBeGreaterThanOrEqual(40);
+  it("lays options out like the prototype", async () => {
+    const [first, second] = await open();
+    const style = getComputedStyle(first as Element);
+    expect([
+      style.paddingTop,
+      style.paddingInlineStart,
+      style.columnGap,
+      style.borderTopLeftRadius,
+    ]).toEqual(["12px", "16px", "12px", "0px"]);
+    expect((first as Element).getBoundingClientRect().height).toBeCloseTo(
+      45,
+      0,
+    );
+    expect(getComputedStyle(first as Element).borderTopWidth).toBe("0px");
+    expect(getComputedStyle(second as Element).borderTopWidth).toBe("1px");
+    expect(getComputedStyle(second as Element).borderTopColor).toBe(
+      probe("var(--swell-color-border)", "border-top-color"),
+    );
+  });
+
+  it("aligns its start and its check with the first line", async () => {
+    const [, canada] = await open();
+    const root = (canada as Element).shadowRoot as ShadowRoot;
+    const center = (selector: string) => {
+      const rect = (
+        root.querySelector(selector) as Element
+      ).getBoundingClientRect();
+      return (rect.top + rect.bottom) / 2;
+    };
+    const top = (canada as Element).getBoundingClientRect().top;
+    expect(Math.abs(center(".check") - (top + 12 + 10.5))).toBeLessThanOrEqual(
+      1,
+    );
   });
 
   it("fills the option under the pointer with the quiet background", async () => {

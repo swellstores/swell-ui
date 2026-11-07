@@ -9,7 +9,7 @@ import { SwellShadowElement } from "../../../runtime/element.ts";
 import { linkSelect, SwellSelectOption, syncOption } from "./select-option.ts";
 import styles from "./select.css?inline";
 
-const CHEVRON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+const CHEVRON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
 
 const TEMPLATE = `
   <div class="box">
@@ -23,7 +23,7 @@ const TEMPLATE = `
   <div class="list" id="list" role="listbox" popover="auto"><slot></slot></div>`;
 
 /** The gap between the field and its list, and the room the list keeps from the window's edge, in px. */
-const GAP = 6;
+const GAP = 12;
 const EDGE = 8;
 /** The tallest the list grows before it scrolls, in px. */
 const TALLEST = 320;
@@ -342,6 +342,7 @@ export class SwellSelect extends SwellShadowElement {
       list.right = "auto";
       list.left = `${field.left}px`;
     }
+    this.#list.classList.toggle("above", !down);
     list.top = down ? `${field.bottom + GAP}px` : "auto";
     list.bottom = down ? "auto" : `${innerHeight - field.top + GAP}px`;
   };
