@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { chain, defaultsCss } from "./compile.ts";
@@ -46,5 +48,22 @@ describe("defaultsCss", () => {
   it("declares only global tokens, on :root", () => {
     expect(css.startsWith(":root {")).toBe(true);
     expect(css).not.toContain("--swell-button-");
+  });
+});
+
+describe("CSS naming", () => {
+  it("defines cssVar and familyName once, in src/runtime/css.ts, for the token tool and the runtime", () => {
+    const root = fileURLToPath(new URL("../../", import.meta.url));
+    const defining = ["scripts/tokens", "src/runtime"]
+      .flatMap((folder) =>
+        readdirSync(path.join(root, folder)).map((file) => `${folder}/${file}`),
+      )
+      .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
+      .filter((file) =>
+        /\b(?:const|function)\s+(?:cssVar|familyName)\b/.test(
+          readFileSync(path.join(root, file), "utf8"),
+        ),
+      );
+    expect(defining).toEqual(["src/runtime/css.ts"]);
   });
 });

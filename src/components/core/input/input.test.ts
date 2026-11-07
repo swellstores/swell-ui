@@ -163,6 +163,24 @@ describe("swell-input", () => {
     expect(input.hasAttribute("aria-invalid")).toBe(false);
   });
 
+  it("keeps the typed value in a deep clone", async () => {
+    const el = mount<SwellInput>('<swell-input label="Email"></swell-input>');
+    await userEvent.fill(page.getByLabelText("Email"), "typed");
+    const clone = el.cloneNode(true) as SwellInput;
+    document.body.append(clone);
+    expect(clone.value).toBe("typed");
+    expect(control(clone).id).not.toBe(control(el).id);
+    expect(clone.querySelectorAll("input")).toHaveLength(1);
+  });
+
+  it("lets a clone of an untouched field follow its value attribute", () => {
+    const el = mount<SwellInput>('<swell-input value="a"></swell-input>');
+    const clone = el.cloneNode(true) as SwellInput;
+    document.body.append(clone);
+    clone.setAttribute("value", "b");
+    expect(clone.value).toBe("b");
+  });
+
   it("keeps a disabled state set before it was defined", () => {
     const el = document.createElement("swell-input-late") as SwellInput;
     el.disabled = true;
@@ -320,6 +338,43 @@ describe("swell-input", () => {
       );
       expect(getComputedStyle(hint).fontSize).toBe("13px");
     });
+
+    it("draws the hint and the error from the text tokens", () => {
+      configure({
+        components: {
+          text: {
+            font: {
+              family: "Georgia",
+              weight: 300,
+              tracking: 0.05,
+              leading: 2,
+            },
+            variant: { secondary: { color: { foreground: "#008000" } } },
+          },
+        },
+      });
+      const el = mount(
+        '<swell-input label="A" hint="Optional" error="Required" invalid></swell-input>',
+      );
+      const hint = getComputedStyle(part(el, "hint"));
+      expect(hint.fontFamily).toContain("Georgia");
+      expect(hint.fontWeight).toBe("300");
+      expect(hint.letterSpacing).toBe("0.65px");
+      expect(hint.lineHeight).toBe("26px");
+      expect(hint.color).toBe("rgb(0, 128, 0)");
+      const error = getComputedStyle(part(el, "error"));
+      expect(error.fontFamily).toContain("Georgia");
+      expect(error.fontWeight).toBe("600");
+    });
+
+    it("takes the hint font from text, not from the base font", () => {
+      configure({
+        font: { family: "Georgia" },
+        components: { text: { font: { family: "Courier" } } },
+      });
+      const el = mount('<swell-input label="A" hint="Optional"></swell-input>');
+      expect(getComputedStyle(part(el, "hint")).fontFamily).toBe("Courier");
+    });
   });
 
   describe("floating label", () => {
@@ -372,6 +427,42 @@ describe("swell-input", () => {
           .paddingTop,
       ).toBe("0px");
     });
+
+    it.each(
+      ["small", "medium", "large"].flatMap((size) =>
+        ["outline", "filled", "underline"].map((appearance) => ({
+          size,
+          appearance,
+        })),
+      ),
+    )(
+      "centers the raised label and the text as one block: $size $appearance",
+      ({ size, appearance }) => {
+        floating();
+        const el = mount(
+          `<swell-input label="Email" value="anna@example.com" size="${size}" appearance="${appearance}"></swell-input>`,
+        );
+        const input = control(el);
+        const style = getComputedStyle(input);
+        const box = input.getBoundingClientRect();
+        const label = part(el, "label").getBoundingClientRect();
+        const contentTop =
+          box.top +
+          parseFloat(style.borderTopWidth) +
+          parseFloat(style.paddingTop);
+        const contentBottom =
+          box.bottom -
+          parseFloat(style.borderBottomWidth) -
+          parseFloat(style.paddingBottom);
+        const line = parseFloat(style.lineHeight);
+        const textTop = contentTop + (contentBottom - contentTop - line) / 2;
+        const textBottom = textTop + line;
+        expect(label.bottom).toBeLessThanOrEqual(textTop + 0.5);
+        expect(
+          Math.abs(label.top - box.top - (box.bottom - textBottom)),
+        ).toBeLessThanOrEqual(1.5);
+      },
+    );
 
     it("raises the label when the field has a value", async () => {
       configure({ control: { field: { label: { position: "floating" } } } });

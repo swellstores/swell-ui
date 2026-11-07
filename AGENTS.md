@@ -21,6 +21,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 - Each component's story shows every option, variant and state in both themes.
 - axe-core checks every story, and every component has keyboard tests.
 - The visual check of the storybook passes before a release.
+- Before a release, VoiceOver in Chrome and Safari announces every message of the `Core/Status/Live` story.
 
 ## Project structure
 

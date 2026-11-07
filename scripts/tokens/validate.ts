@@ -1,5 +1,5 @@
 import { channelDistance, mixSrgb } from "./color.ts";
-import { cssVar } from "./compile.ts";
+import { cssVar } from "../../src/runtime/css.ts";
 import {
   hexOf,
   referenceOf,

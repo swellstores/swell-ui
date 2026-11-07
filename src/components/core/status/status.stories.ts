@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import "../button/button.ts";
 import "./status.ts";
 
 interface Args {
@@ -57,4 +59,105 @@ export const Overview: Story = {
       )}
     </div>
   `,
+};
+
+const UPDATES = [
+  "Your promo code was applied.",
+  "Shipping changed to Express.",
+  "Your address was saved.",
+];
+
+/** The pane of the story that holds the pressed button. */
+const pane = (event: Event) =>
+  (event.currentTarget as HTMLElement).closest("[data-live]") as HTMLElement;
+
+function changeMessage(event: Event) {
+  const status = pane(event).querySelector("[data-kept]") as HTMLElement;
+  const next = (Number(status.dataset.step ?? -1) + 1) % UPDATES.length;
+  status.dataset.step = String(next);
+  status.textContent = UPDATES[next] ?? "";
+}
+
+const show =
+  (type: "danger" | "success", message: string) => (event: Event) => {
+    const status = document.createElement("swell-status");
+    status.setAttribute("type", type);
+    status.textContent = message;
+    (pane(event).querySelector("[data-added]") as HTMLElement).replaceChildren(
+      status,
+    );
+  };
+
+function clear(event: Event) {
+  (pane(event).querySelector("[data-added]") as HTMLElement).replaceChildren();
+}
+
+/**
+ * Checks that screen readers announce status messages:
+ * a message that stays on the page and changes its text, and messages added with their text.
+ */
+export const Live: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => html`
+    <div data-live style="display: grid; gap: 16px">
+      <swell-status data-kept>Delivery takes 3–5 business days.</swell-status>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <swell-button variant="secondary" type="button" @click=${changeMessage}
+          >Change the message</swell-button
+        >
+        <swell-button
+          variant="secondary"
+          type="button"
+          @click=${show("danger", "Your card was declined.")}
+          >Show an error</swell-button
+        >
+        <swell-button
+          variant="secondary"
+          type="button"
+          @click=${show("success", "Your order was placed.")}
+          >Show a confirmation</swell-button
+        >
+        <swell-button
+          variant="secondary"
+          appearance="plain"
+          type="button"
+          @click=${clear}
+          >Clear</swell-button
+        >
+      </div>
+      <div data-added style="display: grid; gap: 8px"></div>
+    </div>
+  `,
+  play: async ({ canvasElement }) => {
+    const light = canvasElement.querySelector("[data-live]") as HTMLElement;
+    const canvas = within(light);
+    const added = light.querySelector("[data-added]") as HTMLElement;
+    /** Waits until `status` announces `text` with `role`. */
+    const announced = (status: Element | null, role: string, text: string) =>
+      waitFor(async () => {
+        const region = status?.shadowRoot?.querySelector(".announcement");
+        await expect(region?.getAttribute("role")).toBe(role);
+        await expect(region?.textContent).toBe(text);
+      });
+    await userEvent.click(canvas.getByText("Change the message"));
+    await announced(
+      light.querySelector("[data-kept]"),
+      "status",
+      UPDATES[0] as string,
+    );
+    await userEvent.click(canvas.getByText("Show an error"));
+    await announced(
+      added.firstElementChild,
+      "alert",
+      "Your card was declined.",
+    );
+    await userEvent.click(canvas.getByText("Show a confirmation"));
+    await announced(
+      added.firstElementChild,
+      "status",
+      "Your order was placed.",
+    );
+    await userEvent.click(canvas.getByText("Clear"));
+    await expect(added.childElementCount).toBe(0);
+  },
 };

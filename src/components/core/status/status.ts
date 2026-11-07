@@ -18,12 +18,19 @@ const ICONS: Record<string, string> = {
   ),
 };
 
+/** How long a fresh region stays empty, so screen readers register it before its message; as in React Aria. */
+const REGISTER_MS = 100;
+/** How long an announcement stays in the accessibility tree after it is made; as in React Aria. */
+const CLEAR_MS = 7000;
+
 /**
  * A status message: an error, a success or a warning.
+ * Screen readers announce it when it is added after the page has loaded and when its text or type changes:
+ * each message goes into a fresh visually hidden region, an alert for danger and a status otherwise.
  *
  * @tag swell-status
  * @slot - The message.
- * @attr {"danger" | "success" | "warning"} type - What the message means: its color, icon and role.
+ * @attr {"danger" | "success" | "warning"} type - What the message means: its color, icon and how it is announced.
  * @attr {"filled" | "outline" | "plain"} appearance - How the message is drawn; the configured setting by default.
  * @csspart message - The message box.
  * @cssstate filled - The message has its background, border and icon.
@@ -34,24 +41,71 @@ export class SwellStatus extends SwellShadowElement {
   static override group = "status";
   static override appearance = "status";
   static override styles = styles;
-  static override template = `<div part="message" role="status"><span class="icon" aria-hidden="true" hidden></span><slot></slot></div>`;
+  static override template = `<div part="message"><span class="icon" aria-hidden="true" hidden></span><slot></slot></div>`;
+
+  #observer = new MutationObserver(() => this.#announce());
+  #region: HTMLElement | undefined;
+  #timers: ReturnType<typeof setTimeout>[] = [];
+  #connectedBefore = false;
 
   override connectedCallback(): void {
     this.#render();
+    this.#observer.observe(this, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+    if (!this.#connectedBefore && document.readyState === "complete")
+      this.#announce();
+    this.#connectedBefore = true;
     super.connectedCallback();
   }
 
+  override disconnectedCallback(): void {
+    this.#observer.disconnect();
+    this.#clear();
+    super.disconnectedCallback();
+  }
+
   protected override update(name: string): void {
-    if (name === "type") this.#render();
+    if (name !== "type") return;
+    this.#render();
+    if (this.isConnected) this.#announce();
+  }
+
+  /** Replaces the region with a fresh one and puts the message into it a moment later. */
+  #announce() {
+    this.#clear();
+    const message = (this.textContent ?? "").replace(/\s+/g, " ").trim();
+    if (!message || !this.shadowRoot) return;
+    const region = document.createElement("div");
+    region.className = "announcement";
+    region.setAttribute(
+      "role",
+      this.getAttribute("type") === "danger" ? "alert" : "status",
+    );
+    this.shadowRoot.append(region);
+    this.#region = region;
+    this.#timers = [
+      setTimeout(() => {
+        region.textContent = message;
+      }, REGISTER_MS),
+      setTimeout(() => this.#clear(), REGISTER_MS + CLEAR_MS),
+    ];
+  }
+
+  #clear() {
+    for (const timer of this.#timers) clearTimeout(timer);
+    this.#timers = [];
+    this.#region?.remove();
+    this.#region = undefined;
   }
 
   #render() {
     const type = this.getAttribute("type");
     const known =
       type !== null && (ATTRIBUTES.status?.type ?? []).includes(type);
-    const message = this.shadowRoot?.querySelector('[part="message"]');
     const icon = this.shadowRoot?.querySelector<HTMLElement>(".icon");
-    message?.setAttribute("role", type === "danger" ? "alert" : "status");
     if (icon) {
       icon.hidden = !known;
       icon.innerHTML = known ? (ICONS[type] ?? "") : "";

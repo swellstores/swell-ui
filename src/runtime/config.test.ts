@@ -58,6 +58,33 @@ describe("configure", () => {
   });
 });
 
+describe("configure with no configuration", () => {
+  it.each([undefined, null])("restores the defaults with %s", (value) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    configure({ color: { accent: "#0a7c4a" } });
+    configure(value);
+    expect(warn).not.toHaveBeenCalled();
+    expect(root().getPropertyValue("--swell-color-accent")).toContain(
+      "#3a66f5",
+    );
+    expect(getConfig()).toEqual({ theme: "light" });
+  });
+
+  it.each(["dark", 1, ["#0a7c4a"]])(
+    "warns about %j and restores the defaults",
+    (value) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      configure({ color: { accent: "#0a7c4a" } });
+      configure(value as never);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain("not an object");
+      expect(root().getPropertyValue("--swell-color-accent")).toContain(
+        "#3a66f5",
+      );
+    },
+  );
+});
+
 describe("theme", () => {
   it("leaves color-scheme to the page by default", () => {
     expect(root().colorScheme).toBe("normal");
@@ -89,6 +116,25 @@ describe("getConfig", () => {
     expect(copy).toEqual(config);
     (copy.color as { accent: string }).accent = "#000000";
     expect(getConfig()).toEqual(config);
+  });
+
+  it("returns only the values it applied", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    configure({
+      color: {
+        accent: () => "#0a7c4a",
+        danger: "#cc0000",
+        background: { light: "#ffffff", dark: "#000000", note: () => 1 },
+      },
+      components: { button: { colour: {} } },
+    } as never);
+    expect(getConfig()).toEqual({
+      color: {
+        danger: "#cc0000",
+        background: { light: "#ffffff", dark: "#000000" },
+      },
+      theme: "light",
+    });
   });
 
   it("reports the page's theme when the host set none", () => {

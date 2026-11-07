@@ -1,3 +1,4 @@
+import { configure } from "./config.ts";
 import type { Config } from "./tokens.generated.ts";
 
 export const fromTokens: Config = {
@@ -75,4 +76,9 @@ export const unknownVariant: Config = {
 export const topLevelComponent: Config = {
   // @ts-expect-error: a component outside `components`
   button: {},
+};
+
+export const restoresTheDefaults = () => {
+  configure();
+  configure(null);
 };
