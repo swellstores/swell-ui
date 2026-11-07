@@ -44,6 +44,7 @@ function requiredMessage(): string {
  * @attr {string} value - The value of the option chosen by default.
  * @attr {boolean} required - The form can't be sent until an option is chosen.
  * @attr {boolean} disabled - Disables every option.
+ * @attr {"start" | "end"} indicator-position - Where the circle sits in the row of each option; the `radio.indicator.position` setting gives the default. A segmented group draws no circle.
  * @attr {"plain" | "outline" | "segmented"} appearance - How the options are drawn: the circle and the label, each option in a frame, or the options sharing a track like a switch. `segmented` is set with this attribute only and suits two or three short options; the `radio.appearance` setting gives the default.
  * @fires input - The user chose another option.
  * @fires change - The user chose another option, after `input`. Events of fields in the options' details bubble through the group too: the group's own have it as their `target`.
@@ -69,6 +70,7 @@ export class SwellRadio extends SwellShadowElement {
     "required",
     "disabled",
     "aria-label",
+    "indicator-position",
   ];
 
   #group: HTMLElement;

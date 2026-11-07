@@ -183,6 +183,8 @@ Settings hold the choices of a component that no value expresses:
 | `radio.appearance` | `plain`, `outline` | `plain` |
 | `radio.indicator.position` | `start`, `end` | `start` |
 
+An element's attribute for a setting is named after the setting's path inside its group, and overrides the setting on that element: `appearance` for `button.appearance`, `indicator-position` on a radio group for `radio.indicator.position`.
+
 ## Configuration
 
 A host configures the kit from JavaScript, before the components render:
