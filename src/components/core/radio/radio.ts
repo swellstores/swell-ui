@@ -36,7 +36,7 @@ function requiredMessage(): string {
  *
  * @tag swell-radio
  * @slot - The options, `<swell-radio-option>` elements.
- * @attr {string} label - The question.
+ * @attr {string} label - The question. Without it, the group takes its name from its own `aria-label`.
  * @attr {string} hint - Help text under the options.
  * @attr {string} error - The error shown while the group is invalid.
  * @attr {boolean} invalid - Marks the group invalid and shows the error.
@@ -66,14 +66,15 @@ export class SwellRadio extends SwellShadowElement {
     "value",
     "required",
     "disabled",
+    "aria-label",
   ];
 
   #group: HTMLElement;
   #label: HTMLElement;
   #slot: HTMLSlotElement;
   #description: Description;
-  /** The choice made since the last reset; the `value` attribute while there is none. */
-  #value: string | null = null;
+  /** The choice made since the last reset, or `undefined` to follow the `value` attribute. */
+  #chosen: string | undefined;
   /** The option Space was pressed on; it is chosen when Space is released. */
   #pressed: SwellRadioOption | undefined;
 
@@ -96,11 +97,11 @@ export class SwellRadio extends SwellShadowElement {
 
   /** The value of the chosen option. */
   get value(): string {
-    return this.#value ?? this.getAttribute("value") ?? "";
+    return this.#choice ?? "";
   }
 
   set value(value: string) {
-    this.#value = String(value);
+    this.#chosen = String(value);
     this.#sync();
   }
 
@@ -168,7 +169,7 @@ export class SwellRadio extends SwellShadowElement {
   }
 
   formResetCallback(): void {
-    this.#value = null;
+    this.#chosen = undefined;
     this.#sync();
   }
 
@@ -178,12 +179,17 @@ export class SwellRadio extends SwellShadowElement {
 
   formStateRestoreCallback(state: unknown): void {
     if (typeof state !== "string") return;
-    this.#value = state;
+    this.#chosen = state;
     this.#sync();
   }
 
   protected override update(): void {
     this.#sync();
+  }
+
+  /** The chosen value, or `null` when nothing is chosen; an option whose value is empty is a choice of its own. */
+  get #choice(): string | null {
+    return this.#chosen ?? this.getAttribute("value");
   }
 
   get #inactive(): boolean {
@@ -245,9 +251,9 @@ export class SwellRadio extends SwellShadowElement {
   };
 
   #choose(option: SwellRadioOption) {
-    if (this.#inactive || option.disabled || option.value === this.value)
+    if (this.#inactive || option.disabled || option.value === this.#choice)
       return;
-    this.#value = option.value;
+    this.#chosen = option.value;
     this.#sync();
     this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     this.dispatchEvent(new Event("change", { bubbles: true }));
@@ -255,10 +261,13 @@ export class SwellRadio extends SwellShadowElement {
 
   #sync() {
     const options = this.#options();
-    const value = this.value;
+    const choice = this.#choice;
     const inactive = this.#inactive;
     const invalid = this.invalid;
-    const chosen = options.find((option) => option.value === value);
+    const chosen =
+      choice === null
+        ? undefined
+        : options.find((option) => option.value === choice);
     const sent = chosen && !chosen.disabled && !inactive ? chosen : undefined;
     const stop = inactive
       ? undefined
@@ -273,7 +282,7 @@ export class SwellRadio extends SwellShadowElement {
         size: options.length,
       }),
     );
-    this.internals.setFormValue(sent ? value : null, value);
+    this.internals.setFormValue(sent ? choice : null, choice);
     if (this.required && !sent)
       this.internals.setValidity(
         { valueMissing: true },
@@ -288,8 +297,11 @@ export class SwellRadio extends SwellShadowElement {
     const label = this.getAttribute("label") ?? "";
     this.#label.textContent = label;
     this.#label.hidden = !label;
+    const name = this.getAttribute("aria-label");
     if (label) this.#group.setAttribute("aria-labelledby", "label");
     else this.#group.removeAttribute("aria-labelledby");
+    if (!label && name) this.#group.setAttribute("aria-label", name);
+    else this.#group.removeAttribute("aria-label");
     if (this.required) this.#group.setAttribute("aria-required", "true");
     else this.#group.removeAttribute("aria-required");
     if (inactive) this.#group.setAttribute("aria-disabled", "true");

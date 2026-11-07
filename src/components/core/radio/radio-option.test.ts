@@ -132,6 +132,14 @@ describe("swell-radio-option", () => {
     expect(express?.matches(":state(outline)")).toBe(true);
   });
 
+  it("moves the circle of mounted options when the setting changes", () => {
+    const [, express] = options(mount(group()));
+    expect(express?.matches(":state(start)")).toBe(true);
+    configure({ components: { radio: { indicator: { position: "end" } } } });
+    expect(express?.matches(":state(end)")).toBe(true);
+    expect(express?.matches(":state(start)")).toBe(false);
+  });
+
   it("puts the circle at the end with the setting", () => {
     configure({ components: { radio: { indicator: { position: "end" } } } });
     const [, express] = options(mount(group('appearance="outline"')));

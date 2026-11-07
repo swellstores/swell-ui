@@ -70,6 +70,48 @@ describe("swell-radio", () => {
       .toHaveAttribute("aria-disabled", "true");
   });
 
+  it("takes its name from aria-label without a label", async () => {
+    mount(`
+      <swell-radio aria-label="Ship to" value="home">
+        <swell-radio-option value="home">Home</swell-radio-option>
+      </swell-radio>`);
+    await expect
+      .element(page.getByRole("radiogroup", { name: "Ship to" }))
+      .toBeInTheDocument();
+  });
+
+  it("chooses on click when its options were defined before it", async () => {
+    const group = mount<SwellRadio>(`
+      <swell-radio-early label="Delivery" value="standard">
+        <swell-radio-option value="standard">Standard</swell-radio-option>
+        <swell-radio-option value="express">Express</swell-radio-option>
+      </swell-radio-early>`);
+    customElements.define("swell-radio-early", class extends SwellRadio {});
+    await userEvent.click(page.getByRole("radio", { name: "Express" }));
+    expect(group.value).toBe("express");
+    const [standard] = options(group);
+    (standard as SwellRadioOption).disabled = true;
+    expect(radio(standard as Element).getAttribute("aria-disabled")).toBe(
+      "true",
+    );
+  });
+
+  it("chooses nothing for an option with an empty value until the user does", async () => {
+    const form = mount<HTMLFormElement>(`
+      <form><swell-radio label="Preference" name="pref" required>
+        <swell-radio-option value="">No preference</swell-radio-option>
+        <swell-radio-option value="fast">Fastest</swell-radio-option>
+      </swell-radio></form>`);
+    const group = form.querySelector("swell-radio") as SwellRadio;
+    expect(options(group)[0]?.checked).toBe(false);
+    expect(new FormData(form).has("pref")).toBe(false);
+    expect(group.validity.valueMissing).toBe(true);
+    await userEvent.click(page.getByRole("radio", { name: "No preference" }));
+    expect(options(group)[0]?.checked).toBe(true);
+    expect(new FormData(form).get("pref")).toBe("");
+    expect(group.validity.valueMissing).toBe(false);
+  });
+
   it("chooses an option on click, firing input then change once", async () => {
     const group = mount<SwellRadio>(DELIVERY);
     const [standard, express] = options(group);
@@ -380,6 +422,7 @@ describe("swell-radio", () => {
             </swell-radio>
           </swell-radio-option>
           <swell-radio-option value="paypal">PayPal</swell-radio-option>
+          <swell-radio-option value="bank">Bank transfer</swell-radio-option>
         </swell-radio>`);
       const inner = group.querySelector(
         "swell-radio swell-radio",
@@ -387,6 +430,10 @@ describe("swell-radio", () => {
       options(inner)[0]?.focus();
       await userEvent.keyboard("{ArrowDown}");
       expect(inner.value).toBe("yearly");
+      expect(group.value).toBe("card");
+      expect(document.activeElement).toBe(options(inner)[1]);
+      await userEvent.keyboard("{ArrowUp}");
+      expect(inner.value).toBe("monthly");
       expect(group.value).toBe("card");
       await userEvent.click(page.getByRole("radio", { name: "Monthly" }));
       expect(inner.value).toBe("monthly");

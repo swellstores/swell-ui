@@ -101,6 +101,7 @@ export class SwellRadioOption extends SwellShadowElement {
   #radio: HTMLElement;
   #hint: HTMLElement;
   #details: HTMLSlotElement;
+  /** The link of the group the option last sat in, to tell it when the option leaves. */
   #link: GroupLink | undefined;
   #checked = false;
 
@@ -111,7 +112,7 @@ export class SwellRadioOption extends SwellShadowElement {
     this.#hint = root.querySelector(".hint") as HTMLElement;
     root
       .querySelector(".row")
-      ?.addEventListener("click", () => this.#link?.choose(this));
+      ?.addEventListener("click", () => this.#currentLink()?.choose(this));
     this.#details = root.querySelector(
       'slot[name="details"]',
     ) as HTMLSlotElement;
@@ -151,8 +152,7 @@ export class SwellRadioOption extends SwellShadowElement {
     upgradeProperty(this, "disabled");
     super.connectedCallback();
     this.#syncDetails();
-    const group = groupOf(this);
-    this.#link = group ? links.get(group) : undefined;
+    this.#link = this.#currentLink();
     this.#link?.refresh();
   }
 
@@ -176,7 +176,8 @@ export class SwellRadioOption extends SwellShadowElement {
       this.#hint.hidden = !this.#hint.textContent;
       if (this.#hint.hidden) this.#radio.removeAttribute("aria-describedby");
       else this.#radio.setAttribute("aria-describedby", "hint");
-    } else if (name === "value" || name === "disabled") this.#link?.refresh();
+    } else if (name === "value" || name === "disabled")
+      this.#currentLink()?.refresh();
   }
 
   /** Marks whether the option has details; on connect too, since `slotchange` comes after the current task. */
@@ -186,7 +187,14 @@ export class SwellRadioOption extends SwellShadowElement {
     else this.internals.states.delete("details");
   }
 
+  /** The link of the group the option sits in now; looked up on use, since the group may be defined after the option connected. */
+  #currentLink(): GroupLink | undefined {
+    const group = groupOf(this);
+    return group ? links.get(group) : undefined;
+  }
+
   #apply(state: OptionState) {
+    this.#link = this.#currentLink() ?? this.#link;
     this.#checked = state.checked;
     this.updateStates();
     const radio = this.#radio;
