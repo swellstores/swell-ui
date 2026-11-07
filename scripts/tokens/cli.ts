@@ -1,11 +1,12 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadContract } from "./contract.ts";
 import { tokenFilesOnDisk } from "./files.ts";
-import { GENERATED_MODULE, generateRuntimeModule } from "./generate.ts";
+import {
+  GENERATED_MODULE,
+  isRuntimeModuleCurrent,
+  writeRuntimeModule,
+} from "./generate.ts";
 import { validateContract } from "./validate.ts";
-import { writeRuntimeModule } from "./vite-plugin.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const check = process.argv.includes("--check");
@@ -19,13 +20,7 @@ if (problems.length > 0) {
 }
 
 if (check) {
-  let current = "";
-  try {
-    current = readFileSync(path.join(root, GENERATED_MODULE), "utf8");
-  } catch {
-    // reported below
-  }
-  if (current !== generateRuntimeModule(contract)) {
+  if (!isRuntimeModuleCurrent(root, contract)) {
     console.error(`${GENERATED_MODULE} is stale; run npm run tokens`);
     process.exit(1);
   }

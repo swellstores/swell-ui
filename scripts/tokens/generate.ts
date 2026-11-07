@@ -1,3 +1,5 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { defaultsCss } from "./compile.ts";
 import {
   ATTRIBUTES,
@@ -125,4 +127,30 @@ export function generateRuntimeModule(contract: Contract): string {
     `export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, readonly string[]>>>> = ${json(attributes)};`,
     "",
   ].join("\n");
+}
+
+function readModule(root: string): string {
+  try {
+    return readFileSync(path.join(root, GENERATED_MODULE), "utf8");
+  } catch {
+    return "";
+  }
+}
+
+/** Whether `src/runtime/tokens.generated.ts` matches the token files. */
+export function isRuntimeModuleCurrent(
+  root: string,
+  contract: Contract,
+): boolean {
+  return readModule(root) === generateRuntimeModule(contract);
+}
+
+/** Writes `src/runtime/tokens.generated.ts` when it is stale; `npm run tokens` is its only writer. */
+export function writeRuntimeModule(root: string, contract: Contract): boolean {
+  if (isRuntimeModuleCurrent(root, contract)) return false;
+  writeFileSync(
+    path.join(root, GENERATED_MODULE),
+    generateRuntimeModule(contract),
+  );
+  return true;
 }
