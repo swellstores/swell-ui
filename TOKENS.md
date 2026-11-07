@@ -39,7 +39,7 @@ Each attribute of an element answers one question:
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
-| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline` | the default, as a setting |
+| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented` | the default, as a setting |
 | `size` | how large it is | `small`, `medium`, `large` | the size tokens |
 | `type` | what it is | `text`: `body`, `heading`, `subheading`, `caption`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
 
@@ -72,6 +72,7 @@ The component defines each appearance: which roles of its palette it uses for wh
 |---|---|---|
 | `plain` | none | `control.color.border`; chosen: filled with `color.accent` |
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
+| `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `radio.color.border` | none |
 
 A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames.
 
@@ -179,7 +180,7 @@ Settings hold the choices of a component that no value expresses:
 | `status.appearance` | `filled`, `outline`, `plain` | `filled` |
 | `control.field.appearance` | `outline`, `filled`, `underline` | `outline` |
 | `control.field.label.position` | `above`, `floating` | `above` |
-| `radio.appearance` | `plain`, `outline` | `plain` |
+| `radio.appearance` | `plain`, `outline`, `segmented` | `plain` |
 | `radio.indicator.position` | `start`, `end` | `start` |
 
 ## Configuration

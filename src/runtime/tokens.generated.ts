@@ -199,7 +199,7 @@ export interface Config {
         background?: Color;
         border?: Color;
       };
-      appearance?: "plain" | "outline";
+      appearance?: "plain" | "outline" | "segmented";
       indicator?: {
         position?: "start" | "end";
       };
@@ -560,7 +560,8 @@ export const SETTINGS: Readonly<Record<string, { readonly values: readonly strin
   "radio.appearance": {
     "values": [
       "plain",
-      "outline"
+      "outline",
+      "segmented"
     ],
     "default": "plain"
   },

@@ -109,6 +109,17 @@ describe("swell-radio-option", () => {
     );
   });
 
+  it("takes the segmented appearance from the group and the setting", () => {
+    const element = mount<SwellRadio>(group('appearance="segmented"'));
+    expect(element.matches(":state(segmented)")).toBe(true);
+    expect(options(element)[0]?.matches(":state(segmented)")).toBe(true);
+    document.body.replaceChildren();
+    configure({ components: { radio: { appearance: "segmented" } } });
+    const configured = mount<SwellRadio>(group());
+    expect(configured.matches(":state(segmented)")).toBe(true);
+    expect(options(configured)[1]?.matches(":state(segmented)")).toBe(true);
+  });
+
   it("follows the setting and a later configuration", () => {
     const element = mount<SwellRadio>(group());
     const [, express] = options(element);

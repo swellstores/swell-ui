@@ -70,6 +70,7 @@ const TEMPLATE = `
  * @attr {boolean} disabled - Disables the option.
  * @cssstate plain - The group draws its options plain: the circle and the label.
  * @cssstate outline - The group draws each option in a frame.
+ * @cssstate segmented - The group draws its options as segments of one track.
  * @cssstate start - The circle sits at the start of the row.
  * @cssstate end - The circle sits at the end of the row.
  * @cssstate checked - The option is chosen.
