@@ -44,8 +44,11 @@ function requiredMessage(): string {
  * @attr {string} value - The value of the option chosen by default.
  * @attr {boolean} required - The form can't be sent until an option is chosen.
  * @attr {boolean} disabled - Disables every option.
+ * @attr {"plain" | "outline"} appearance - How the options are drawn: the circle and the label, or each option in a frame; the `radio.appearance` setting by default.
  * @fires input - The user chose another option.
  * @fires change - The user chose another option, after `input`.
+ * @cssstate plain - The options are drawn plain.
+ * @cssstate outline - Each option is drawn in a frame.
  */
 export class SwellRadio extends SwellShadowElement {
   static override group = "radio";

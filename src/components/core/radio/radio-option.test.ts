@@ -215,7 +215,11 @@ describe("swell-radio-option", () => {
 
   it("fades a disabled option and keeps a 24px target", () => {
     const [standard, , overnight] = options(mount(group()));
-    expect(style(overnight as Element, "row").opacity).toBe("0.5");
+    expect(style(overnight as Element, "frame").opacity).toBe("0.5");
+    const [, framed] = options(
+      mount(group('value="express" appearance="outline" disabled')),
+    );
+    expect(style(framed as Element, "frame").opacity).toBe("0.5");
     for (const option of [standard, overnight])
       expect(
         part(option as Element, "row").getBoundingClientRect().height,

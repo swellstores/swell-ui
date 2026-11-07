@@ -9,6 +9,7 @@ interface Declaration {
   tagName?: string;
   attributes?: { name: string }[];
   events?: { name: string }[];
+  slots?: { name: string }[];
 }
 
 let declarations: Declaration[] = [];
@@ -82,6 +83,31 @@ describe("custom-elements.json", () => {
     );
     expect(names(element("swell-checkbox")?.events)).toEqual(
       expect.arrayContaining(["change"]),
+    );
+  });
+
+  it("lists the attributes, slots and events of swell-radio and swell-radio-option", () => {
+    expect(names(element("swell-radio")?.attributes)).toEqual(
+      expect.arrayContaining([
+        "label",
+        "hint",
+        "error",
+        "invalid",
+        "name",
+        "value",
+        "required",
+        "disabled",
+        "appearance",
+      ]),
+    );
+    expect(names(element("swell-radio")?.events)).toEqual(
+      expect.arrayContaining(["input", "change"]),
+    );
+    expect(names(element("swell-radio-option")?.attributes)).toEqual(
+      expect.arrayContaining(["value", "hint", "disabled"]),
+    );
+    expect(names(element("swell-radio-option")?.slots)).toEqual(
+      expect.arrayContaining(["", "end", "details"]),
     );
   });
 });

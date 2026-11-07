@@ -18,6 +18,10 @@
     var(--swell-motion-easing);
 }
 
+:host(:state(disabled)) .frame {
+  opacity: 0.5;
+}
+
 :host .row {
   cursor: pointer;
 }
@@ -177,7 +181,6 @@
 
 :host(:state(disabled)) .row {
   cursor: not-allowed;
-  opacity: 0.5;
 }
 
 :host .details {
