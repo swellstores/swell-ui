@@ -4,6 +4,10 @@
   min-height: 100vh;
 }
 
+.themes.in-docs {
+  min-height: 0;
+}
+
 .theme {
   padding: 24px;
   background: var(--swell-color-background);
