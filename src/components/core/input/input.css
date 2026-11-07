@@ -141,7 +141,7 @@ swell-input:state(floating) .swell-input-label {
   left: 15px;
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
-  line-height: 1;
+  line-height: 1.2;
   color: var(--swell-color-secondary-foreground);
   pointer-events: none;
   transform: translateY(-50%);
@@ -153,9 +153,20 @@ swell-input:state(underline):state(floating) .swell-input-label {
   left: 0;
 }
 
+/* The raised label and the text form one block, centered in the field. */
 swell-input:state(floating):has(.swell-input-label:not([hidden]))
   .swell-input-control {
-  padding-top: 14px;
+  padding-top: calc(var(--swell-text-caption-font-size) * 1.2);
+  padding-bottom: 0;
+  line-height: 1.2;
+}
+
+/* A field without a top border takes its width as padding, so the text sits where it does in an outline field. */
+swell-input:is(:state(filled), :state(underline)):state(floating):has(
+    .swell-input-label:not([hidden])
+  )
+  .swell-input-control {
+  padding-top: calc(var(--swell-text-caption-font-size) * 1.2 + 1px);
 }
 
 swell-input:state(floating):has(.swell-input-label:not([hidden]))
@@ -171,12 +182,22 @@ swell-input:state(floating):has(
   font-size: var(--swell-text-caption-font-size);
   font-weight: var(--swell-control-field-label-font-weight);
   color: var(--swell-control-field-label-color-foreground);
-  transform: translateY(calc(-50% - 9px));
+  transform: translateY(calc(-50% - var(--swell-control-font-size) * 0.6));
 }
 
 @media (pointer: coarse) {
   swell-input .swell-input-control {
     font-size: max(16px, var(--swell-control-font-size));
+  }
+
+  swell-input:state(floating):has(
+      .swell-input-control:focus,
+      .swell-input-control:not(:placeholder-shown)
+    )
+    .swell-input-label {
+    transform: translateY(
+      calc(-50% - max(16px, var(--swell-control-font-size)) * 0.6)
+    );
   }
 }
 

@@ -373,6 +373,42 @@ describe("swell-input", () => {
       ).toBe("0px");
     });
 
+    it.each(
+      ["small", "medium", "large"].flatMap((size) =>
+        ["outline", "filled", "underline"].map((appearance) => ({
+          size,
+          appearance,
+        })),
+      ),
+    )(
+      "centers the raised label and the text as one block: $size $appearance",
+      ({ size, appearance }) => {
+        floating();
+        const el = mount(
+          `<swell-input label="Email" value="anna@example.com" size="${size}" appearance="${appearance}"></swell-input>`,
+        );
+        const input = control(el);
+        const style = getComputedStyle(input);
+        const box = input.getBoundingClientRect();
+        const label = part(el, "label").getBoundingClientRect();
+        const contentTop =
+          box.top +
+          parseFloat(style.borderTopWidth) +
+          parseFloat(style.paddingTop);
+        const contentBottom =
+          box.bottom -
+          parseFloat(style.borderBottomWidth) -
+          parseFloat(style.paddingBottom);
+        const line = parseFloat(style.lineHeight);
+        const textTop = contentTop + (contentBottom - contentTop - line) / 2;
+        const textBottom = textTop + line;
+        expect(label.bottom).toBeLessThanOrEqual(textTop + 0.5);
+        expect(
+          Math.abs(label.top - box.top - (box.bottom - textBottom)),
+        ).toBeLessThanOrEqual(1.5);
+      },
+    );
+
     it("raises the label when the field has a value", async () => {
       configure({ control: { field: { label: { position: "floating" } } } });
       const el = mount('<swell-input label="City"></swell-input>');
