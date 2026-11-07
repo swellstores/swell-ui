@@ -109,7 +109,7 @@ describe("swell-checkbox", () => {
     expect(getComputedStyle(box(el)).borderTopColor).toBe(
       probe("var(--swell-control-color-border)", "border-top-color"),
     );
-    expect(getComputedStyle(box(el)).borderTopLeftRadius).toBe("4px");
+    expect(getComputedStyle(box(el)).borderTopLeftRadius).toBe("3px");
     el.checked = true;
     for (const animation of box(el).getAnimations()) animation.finish();
     expect(getComputedStyle(box(el)).backgroundColor).toBe(ACCENT);
@@ -135,6 +135,35 @@ describe("swell-checkbox", () => {
     document.body.append(clone);
     clone.removeAttribute("checked");
     expect(clone.checked).toBe(false);
+  });
+
+  it("draws a 16px box rounded 3px in its 24px target", () => {
+    const el = mount('<swell-checkbox label="Subscribe"></swell-checkbox>');
+    const style = getComputedStyle(box(el));
+    expect([style.width, style.height, style.borderTopLeftRadius]).toEqual([
+      "16px",
+      "16px",
+      "3px",
+    ]);
+  });
+
+  it("puts its label 8px from the box", () => {
+    const el = mount('<swell-checkbox label="Subscribe"></swell-checkbox>');
+    const gap =
+      part(el, "label").getBoundingClientRect().left -
+      box(el).getBoundingClientRect().right;
+    expect(gap).toBeCloseTo(8, 1);
+  });
+
+  it("lines its hint up with its label", () => {
+    const el = mount(
+      '<swell-checkbox label="Subscribe" hint="Once a month"></swell-checkbox>',
+    );
+    const hint = part(el, "hint");
+    expect(
+      hint.getBoundingClientRect().left +
+        parseFloat(getComputedStyle(hint).paddingInlineStart),
+    ).toBeCloseTo(part(el, "label").getBoundingClientRect().left, 1);
   });
 
   it("gives the native control a 24px target", () => {
