@@ -122,6 +122,7 @@ export interface Config {
           font?: {
             size?: string;
             weight?: number | string;
+            tracking?: number;
             leading?: number;
           };
         };
@@ -419,6 +420,10 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "text.subheading.font.weight": {
     "type": "fontWeight"
+  },
+  "text.subheading.font.tracking": {
+    "type": "number",
+    "unit": "em"
   },
   "text.subheading.font.leading": {
     "type": "number"

@@ -81,11 +81,18 @@ describe("swell-text", () => {
     expect(
       getComputedStyle(mount('<swell-text type="heading">Heading</swell-text>'))
         .lineHeight,
-    ).toBe("25px");
+    ).toBe("28px");
     expect(
       getComputedStyle(mount('<swell-text type="subheading">Sub</swell-text>'))
         .lineHeight,
-    ).toBe("20px");
+    ).toBe("24px");
+  });
+
+  it("tracks subheadings at -0.01em", () => {
+    const sub = getComputedStyle(
+      mount('<swell-text type="subheading">Order summary</swell-text>'),
+    );
+    expect(parseFloat(sub.letterSpacing)).toBeCloseTo(-0.16, 2);
   });
 
   it("follows the configured line height", () => {
