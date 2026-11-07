@@ -2,10 +2,8 @@ import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
-import { tokensMarkdown } from "../../../stories/tokens.ts";
 import "../button/button.ts";
 import "./status.ts";
-import tokens from "./tokens.json";
 
 interface Args {
   message: string;
@@ -16,13 +14,6 @@ interface Args {
 const meta: Meta<Args> = {
   title: "Core/Status",
   component: "swell-status",
-  parameters: {
-    docs: {
-      description: {
-        component: `A status message: an error, a success or a warning. Screen readers announce it when it is added after the page has loaded and when its text or type changes: each message goes into a fresh visually hidden region, an alert for danger and a status otherwise.\n\n${tokensMarkdown(tokens)}`,
-      },
-    },
-  },
 };
 
 export default meta;

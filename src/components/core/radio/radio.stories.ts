@@ -1,12 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg } from "lit";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
-import { tokensMarkdown } from "../../../stories/tokens.ts";
 import "../input/input.ts";
 import "../text/text.ts";
 import "./radio-option.ts";
 import "./radio.ts";
-import tokens from "./tokens.json";
 
 interface Args {
   appearance: "plain" | "outline" | "segmented";
@@ -119,13 +117,6 @@ const payments = () => html`
 const meta: Meta<Args> = {
   title: "Core/Radio",
   component: "swell-radio",
-  parameters: {
-    docs: {
-      description: {
-        component: `A radio group: a question with one answer, chosen from its \`<swell-radio-option>\` children. It holds the choice and takes part in its form.\n\n${tokensMarkdown(tokens)}`,
-      },
-    },
-  },
 };
 
 export default meta;
@@ -294,6 +285,7 @@ export const Overview: Story = {
 export const IndicatorAtTheEnd: Story = {
   parameters: {
     controls: { disable: true },
+    docs: { story: { inline: false, iframeHeight: 420 } },
     swellConfig: {
       components: { radio: { indicator: { position: "end" } } },
     },

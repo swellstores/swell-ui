@@ -1,9 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
-import { tokensMarkdown } from "../../../stories/tokens.ts";
 import "./checkbox.ts";
-import tokens from "./tokens.json";
 
 interface Args {
   label: string;
@@ -17,13 +15,6 @@ interface Args {
 const meta: Meta<Args> = {
   title: "Core/Checkbox",
   component: "swell-checkbox",
-  parameters: {
-    docs: {
-      description: {
-        component: `A checkbox: a native checkbox with its label, hint and error, rendered into light DOM.\n\n${tokensMarkdown(tokens)}`,
-      },
-    },
-  },
 };
 
 export default meta;

@@ -1,9 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
-import { tokensMarkdown } from "../../../stories/tokens.ts";
 import "./button.ts";
-import tokens from "./tokens.json";
 
 interface Args {
   label: string;
@@ -16,13 +14,6 @@ interface Args {
 const meta: Meta<Args> = {
   title: "Core/Button",
   component: "swell-button",
-  parameters: {
-    docs: {
-      description: {
-        component: `A button. It submits or resets the form it belongs to, like a native button.\n\n${tokensMarkdown(tokens)}`,
-      },
-    },
-  },
 };
 
 export default meta;

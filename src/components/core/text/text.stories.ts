@@ -1,9 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
-import { tokensMarkdown } from "../../../stories/tokens.ts";
 import "./text.ts";
-import tokens from "./tokens.json";
 
 interface Args {
   text: string;
@@ -14,13 +12,6 @@ interface Args {
 const meta: Meta<Args> = {
   title: "Core/Text",
   component: "swell-text",
-  parameters: {
-    docs: {
-      description: {
-        component: `Text: body text, a heading, a subheading or a caption.\n\n${tokensMarkdown(tokens)}`,
-      },
-    },
-  },
 };
 
 export default meta;

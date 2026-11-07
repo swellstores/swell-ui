@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
+import { frameSettings } from "../../../stories/frame.ts";
 import { html, nothing } from "lit";
 import { configure } from "../../../runtime/config.ts";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
-import { tokensMarkdown } from "../../../stories/tokens.ts";
 import "./input.ts";
 
 interface Args {
@@ -19,13 +19,6 @@ interface Args {
 const meta: Meta<Args> = {
   title: "Core/Input",
   component: "swell-input",
-  parameters: {
-    docs: {
-      description: {
-        component: `A text field: a native input with its label, hint and error, rendered into light DOM.\n\n${tokensMarkdown(undefined)}`,
-      },
-    },
-  },
 };
 
 export default meta;
@@ -57,11 +50,16 @@ export const Playground: Story = {
       options: ["above", "floating"],
     },
   },
+  parameters: { docs: { story: { inline: false, iframeHeight: 360 } } },
   decorators: [
-    (story, { args }) => {
-      configure({
-        control: { field: { label: { position: args.labelPosition } } },
-      });
+    (story, { args, globals }) => {
+      configure(
+        frameSettings(globals, {
+          swellConfig: {
+            control: { field: { label: { position: args.labelPosition } } },
+          },
+        }).config,
+      );
       return story();
     },
   ],
@@ -200,6 +198,7 @@ const states = (appearance: string) => html`
 export const FloatingLabel: Story = {
   parameters: {
     controls: { disable: true },
+    docs: { story: { inline: false, iframeHeight: 420 } },
     swellConfig: { control: { field: { label: { position: "floating" } } } },
   },
   render: () => html`

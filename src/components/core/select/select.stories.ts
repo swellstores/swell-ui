@@ -1,10 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
-import { tokensMarkdown } from "../../../stories/tokens.ts";
 import "./select-option.ts";
 import "./select.ts";
-import tokens from "./tokens.json";
 
 interface Args {
   appearance: "outline" | "filled" | "underline";
@@ -55,13 +53,6 @@ const flagged = () => html`
 const meta: Meta<Args> = {
   title: "Core/Select",
   component: "swell-select",
-  parameters: {
-    docs: {
-      description: {
-        component: `A select: a field that opens a list of its \`<swell-select-option>\` children and shows the chosen one. It holds the choice and takes part in its form.\n\n${tokensMarkdown(tokens)}`,
-      },
-    },
-  },
 };
 
 export default meta;
@@ -237,7 +228,8 @@ const openList = () => html`
 const openIn =
   (theme: number) =>
   ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const select = canvasElement.querySelectorAll("swell-select")[theme];
+    const selects = canvasElement.querySelectorAll("swell-select");
+    const select = selects[Math.min(theme, selects.length - 1)];
     (select?.shadowRoot?.querySelector(".field") as HTMLElement).click();
   };
 
@@ -256,6 +248,7 @@ export const OpenDark: Story = {
 export const FloatingLabel: Story = {
   parameters: {
     controls: { disable: true },
+    docs: { story: { inline: false, iframeHeight: 420 } },
     swellConfig: { control: { field: { label: { position: "floating" } } } },
   },
   render: () => html`

@@ -18,7 +18,9 @@
     "analyze": "cem analyze --config custom-elements-manifest.config.js",
     "storybook": "npm run analyze && storybook dev -p 6006",
     "build-storybook": "npm run analyze && storybook build",
-    "check": "npm run tokens -- --check && npm run typecheck && npm run lint && npm run analyze && npm test && npm run build"
+    "check": "npm run tokens -- --check && npm run typecheck && npm run lint && npm test && npm run build",
+    "pretypecheck": "npm run analyze",
+    "pretest": "npm run analyze"
   },
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "0.11.0",

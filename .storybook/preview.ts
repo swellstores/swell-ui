@@ -7,11 +7,18 @@ import { html } from "lit";
 import manifest from "../custom-elements.json";
 import { configure } from "../src/components/core/index.ts";
 import { BRANDS } from "../src/stories/brands.ts";
+import { componentDocs } from "../src/stories/docs.ts";
 import { frameSettings } from "../src/stories/frame.ts";
 import { publicManifest } from "../src/stories/manifest.ts";
 import "./preview.css";
 
 setCustomElementsManifest(publicManifest(manifest));
+
+/** Every component's token file, by path, for the tokens table of its Docs page. */
+const TOKEN_FILES = import.meta.glob<object>(
+  "../src/components/*/*/tokens.json",
+  { eager: true, import: "default" },
+);
 
 /** Applies the toolbar's theme, brand and direction and the story's own configuration on every render, so nothing leaks into the next story. */
 const withFrame: Decorator = (story, context) => {
@@ -77,6 +84,12 @@ const preview: Preview = {
   initialGlobals: { theme: "both", brand: "default", direction: "ltr" },
   parameters: {
     layout: "fullscreen",
+    docs: {
+      extractComponentDescription: (component: unknown) =>
+        typeof component === "string"
+          ? componentDocs(component, manifest, TOKEN_FILES)
+          : null,
+    },
     a11y: { test: "error" },
     options: {
       storySort: {
