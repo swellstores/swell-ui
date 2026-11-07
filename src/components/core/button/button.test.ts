@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import {
+  mount,
+  mountZoomed,
+  probe,
+  snapsBorders,
+  tabFromField,
+} from "../../../testing/probe.ts";
 import { SwellButton } from "./button.ts";
 
 const ACCENT = "rgb(58, 102, 245)";
@@ -209,6 +215,79 @@ describe("swell-button", () => {
       expect(
         getComputedStyle(mount("<swell-button>Pay</swell-button>")).height,
       ).toBe("48px");
+    });
+
+    it.each([
+      ["small", "16px", "8px"],
+      ["medium", "20px", "8px"],
+      ["large", "22px", "10px"],
+    ])("takes its padding and gap from its size: %s", (size, padding, gap) => {
+      const style = getComputedStyle(
+        mount(`<swell-button size="${size}">Pay</swell-button>`),
+      );
+      expect([style.paddingInlineStart, style.paddingInlineEnd]).toEqual([
+        padding,
+        padding,
+      ]);
+      expect(style.columnGap).toBe(gap);
+    });
+
+    it("tracks large labels tighter", () => {
+      const spacing = (size: string) =>
+        parseFloat(
+          getComputedStyle(
+            mount(`<swell-button size="${size}">Pay</swell-button>`),
+          ).letterSpacing,
+        ) || 0;
+      expect(spacing("small")).toBe(0);
+      expect(spacing("medium")).toBe(0);
+      expect(spacing("large")).toBeCloseTo(-0.16, 2);
+    });
+
+    it("follows a configured button tracking", () => {
+      configure({ components: { button: { font: { tracking: 0.02 } } } });
+      const el = mount("<swell-button>Pay</swell-button>");
+      expect(parseFloat(getComputedStyle(el).letterSpacing)).toBeCloseTo(
+        0.28,
+        2,
+      );
+    });
+
+    it.skipIf(snapsBorders)("draws the outline border 1.5px wide", () => {
+      const el = mountZoomed(
+        '<swell-button appearance="outline">Edit</swell-button>',
+      );
+      expect(getComputedStyle(el).borderTopWidth).toBe("1.5px");
+    });
+
+    it("doesn't tint an outline button on hover", async () => {
+      const el = mount(
+        '<swell-button appearance="outline">Edit</swell-button>',
+      );
+      await userEvent.hover(el);
+      expect(getComputedStyle(el).backgroundImage).toBe("none");
+    });
+
+    it("keeps the tint of a plain button on hover", async () => {
+      const el = mount('<swell-button appearance="plain">Edit</swell-button>');
+      await userEvent.hover(el);
+      expect(getComputedStyle(el).backgroundImage).not.toBe("none");
+    });
+
+    it("rests and lifts with the prototype's shadows", async () => {
+      const el = mount("<swell-button>Pay</swell-button>");
+      const finish = () => {
+        for (const animation of el.getAnimations()) animation.finish();
+      };
+      const offsets = () =>
+        (getComputedStyle(el).boxShadow.match(/-?\d+(\.\d+)?px/g) ?? []).map(
+          parseFloat,
+        );
+      expect(offsets()).toEqual([0, 12, 24, -16]);
+      await userEvent.hover(el);
+      finish();
+      expect(offsets()).toEqual([0, 16, 30, -16]);
+      expect(getComputedStyle(el).transform).toBe("matrix(1, 0, 0, 1, 0, -1)");
     });
 
     it("shows the focus outline from the focus tokens", async () => {

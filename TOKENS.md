@@ -84,7 +84,7 @@ The list of a select takes `select.color.background`, `select.color.border` and 
 
 ### Size
 
-`size` picks the size tokens: `control.small.height`, `button.large.font.size`. A button of each size takes the height and font size of the control of the same size, so a button next to a field has its height.
+`size` picks the size tokens: `control.small.height`, `button.large.font.size`. A button of each size takes the height and font size of the control of the same size, so a button next to a field has its height. Its side padding is half its height less 4px, and the gap between its icon and label is its font size less 6px.
 
 ### Type
 
