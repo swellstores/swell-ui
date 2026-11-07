@@ -11,7 +11,7 @@ import styles from "./radio.css?inline";
 const TEMPLATE = `
   <div class="group" role="radiogroup">
     <div class="label" id="label" hidden></div>
-    <div class="options"><slot></slot></div>
+    <div class="options"><span class="marker" aria-hidden="true" hidden></span><slot></slot></div>
   </div>`;
 
 let message: string | undefined;
@@ -73,6 +73,7 @@ export class SwellRadio extends SwellShadowElement {
   #group: HTMLElement;
   #label: HTMLElement;
   #slot: HTMLSlotElement;
+  #marker: HTMLElement;
   #description: Description;
   /** The choice made since the last reset, or `undefined` to follow the `value` attribute. */
   #chosen: string | undefined;
@@ -85,6 +86,7 @@ export class SwellRadio extends SwellShadowElement {
     this.#group = root.querySelector(".group") as HTMLElement;
     this.#label = root.querySelector(".label") as HTMLElement;
     this.#slot = root.querySelector("slot") as HTMLSlotElement;
+    this.#marker = root.querySelector(".marker") as HTMLElement;
     this.#description = createDescription("swell-radio", "group");
     this.#group.append(this.#description.hint, this.#description.error);
     this.#slot.addEventListener("slotchange", () => this.#sync());
@@ -292,6 +294,25 @@ export class SwellRadio extends SwellShadowElement {
       );
     else this.internals.setValidity({});
     this.#syncLabel(inactive);
+    this.#place();
+  }
+
+  /**
+   * Tells the marker of a segmented group which of its equal segments is checked; CSS places it from that,
+   * so it follows every resize without measuring. It stays hidden while nothing is checked.
+   */
+  #place() {
+    const options = this.#options();
+    const index = options.findIndex((option) => option.checked);
+    this.#marker.hidden = index < 0;
+    this.#marker.style.setProperty(
+      "--marker-index",
+      String(Math.max(index, 0)),
+    );
+    this.#marker.style.setProperty(
+      "--marker-count",
+      String(Math.max(options.length, 1)),
+    );
   }
 
   #syncLabel(inactive: boolean) {

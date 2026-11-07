@@ -414,6 +414,25 @@ describe("swell-radio", () => {
       expect(document.activeElement).toBe(field);
     });
 
+    it("keeps the radio group's keys in the segmented appearance", async () => {
+      tabFromField();
+      const group = mount<SwellRadio>(
+        DELIVERY.replace(
+          "<swell-radio ",
+          '<swell-radio appearance="segmented" ',
+        ),
+      );
+      const next = after();
+      const [standard, express] = options(group);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(standard);
+      await userEvent.keyboard("{ArrowRight}");
+      expect(group.value).toBe("express");
+      expect(document.activeElement).toBe(express);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(next);
+    });
+
     it("skips a disabled group", async () => {
       tabFromField();
       mount(DELIVERY.replace("<swell-radio ", "<swell-radio disabled "));
