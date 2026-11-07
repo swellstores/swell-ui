@@ -151,6 +151,9 @@ export class SwellInput extends SwellFieldElement {
   }
 
   protected override render(): void {
+    const cloned = this.querySelector<HTMLInputElement>(".swell-input-control");
+    if (cloned && cloned.value !== cloned.defaultValue)
+      this.#pending ??= cloned.value;
     const id = `swell-input-${++count}`;
     const box = document.createElement("div");
     box.className = "swell-input-box";

@@ -127,7 +127,10 @@ export abstract class SwellFieldElement extends SwellElement {
     super.connectedCallback();
   }
 
-  /** Builds the element's markup with `replaceChildren()`; runs once, on the first connect. */
+  /**
+   * Builds the element's markup with `replaceChildren()`; runs once, on the first connect.
+   * Children found here are the markup of a deep clone's original: keep the user's state of its native control.
+   */
   protected abstract render(): void;
 
   protected override extraStates(): string[] {

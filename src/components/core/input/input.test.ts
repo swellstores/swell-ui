@@ -163,6 +163,24 @@ describe("swell-input", () => {
     expect(input.hasAttribute("aria-invalid")).toBe(false);
   });
 
+  it("keeps the typed value in a deep clone", async () => {
+    const el = mount<SwellInput>('<swell-input label="Email"></swell-input>');
+    await userEvent.fill(page.getByLabelText("Email"), "typed");
+    const clone = el.cloneNode(true) as SwellInput;
+    document.body.append(clone);
+    expect(clone.value).toBe("typed");
+    expect(control(clone).id).not.toBe(control(el).id);
+    expect(clone.querySelectorAll("input")).toHaveLength(1);
+  });
+
+  it("lets a clone of an untouched field follow its value attribute", () => {
+    const el = mount<SwellInput>('<swell-input value="a"></swell-input>');
+    const clone = el.cloneNode(true) as SwellInput;
+    document.body.append(clone);
+    clone.setAttribute("value", "b");
+    expect(clone.value).toBe("b");
+  });
+
   it("keeps a disabled state set before it was defined", () => {
     const el = document.createElement("swell-input-late") as SwellInput;
     el.disabled = true;

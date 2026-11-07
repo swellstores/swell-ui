@@ -115,6 +115,28 @@ describe("swell-checkbox", () => {
     expect(getComputedStyle(box(el)).backgroundColor).toBe(ACCENT);
   });
 
+  it("keeps the checked state in a deep clone", async () => {
+    const el = mount<SwellCheckbox>(
+      '<swell-checkbox label="News"></swell-checkbox>',
+    );
+    await userEvent.click(page.getByRole("checkbox", { name: "News" }));
+    const clone = el.cloneNode(true) as SwellCheckbox;
+    document.body.append(clone);
+    expect(clone.checked).toBe(true);
+    expect(control(clone).id).not.toBe(control(el).id);
+    expect(clone.querySelectorAll("input")).toHaveLength(1);
+  });
+
+  it("lets a clone of an untouched checkbox follow its checked attribute", () => {
+    const el = mount<SwellCheckbox>(
+      "<swell-checkbox checked></swell-checkbox>",
+    );
+    const clone = el.cloneNode(true) as SwellCheckbox;
+    document.body.append(clone);
+    clone.removeAttribute("checked");
+    expect(clone.checked).toBe(false);
+  });
+
   it("gives the native control a 24px target", () => {
     const rect = control(
       mount('<swell-checkbox label="News"></swell-checkbox>'),

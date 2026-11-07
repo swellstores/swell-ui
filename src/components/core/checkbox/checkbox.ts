@@ -116,6 +116,11 @@ export class SwellCheckbox extends SwellFieldElement {
   }
 
   protected override render(): void {
+    const cloned = this.querySelector<HTMLInputElement>(
+      ".swell-checkbox-control",
+    );
+    if (cloned && cloned.checked !== cloned.defaultChecked)
+      this.#pending ??= cloned.checked;
     const id = `swell-checkbox-${++count}`;
     const row = document.createElement("div");
     row.className = "swell-checkbox-row";
