@@ -140,12 +140,12 @@
               "value": 13,
               "unit": "px"
             },
-            "$description": "Font size of labels above fields; a floating label is 14px at rest and 12px raised."
+            "$description": "Font size of labels above fields; a floating label takes the field's font size at rest and is 12px raised."
           },
           "weight": {
             "$type": "fontWeight",
             "$value": 600,
-            "$description": "Font weight of labels above fields; a floating label is 400 at rest and 500 raised."
+            "$description": "Font weight of labels above fields; a floating label takes the base font weight at rest and is 500 raised."
           },
           "tracking": {
             "$type": "number",

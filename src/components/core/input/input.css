@@ -54,7 +54,7 @@ swell-input .swell-input-control:hover {
 
 swell-input .swell-input-control::placeholder {
   color: var(--swell-color-secondary-foreground);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 swell-input:state(filled) .swell-input-control {

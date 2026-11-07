@@ -310,11 +310,15 @@ describe("swell-input", () => {
       ]);
     });
 
-    it("fades its placeholder to .85", () => {
+    it("draws its placeholder in the quiet color at full strength, for 4.5:1", () => {
       const input = control(
         mount('<swell-input placeholder="Search products"></swell-input>'),
       );
-      expect(getComputedStyle(input, "::placeholder").opacity).toBe("0.85");
+      const placeholder = getComputedStyle(input, "::placeholder");
+      expect(placeholder.color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+      expect(placeholder.opacity).toBe("1");
     });
 
     it("draws an outline field with four borders", () => {
