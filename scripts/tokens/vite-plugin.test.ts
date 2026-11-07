@@ -1,9 +1,21 @@
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { loadContract } from "./contract.ts";
+import { tokenFilesOnDisk } from "./files.ts";
+import { GENERATED_MODULE, generateRuntimeModule } from "./generate.ts";
 import { swellTokens } from "./vite-plugin.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const plugin = swellTokens({ root, generate: false });
+const plugin = swellTokens({ root });
 const transform = (code: string, file: string) => {
   const hook = plugin.transform as (
     code: string,
@@ -72,5 +84,60 @@ describe("swellTokens transform", () => {
     expect(() =>
       transform(":host { color: var(--swell-color-accent, red); }", BUTTON),
     ).toThrow(/write tokens without a fallback/);
+  });
+});
+
+describe("swellTokens and the generated module", () => {
+  /** A copy of the token contract in a temporary folder, with `module` as its generated module. */
+  function copy(module: string) {
+    const dir = mkdtempSync(path.join(tmpdir(), "swell-tokens-"));
+    for (const file of ["resolver.json", ...tokenFilesOnDisk(root)]) {
+      mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      cpSync(path.join(root, file), path.join(dir, file));
+    }
+    mkdirSync(path.join(dir, "src/runtime"), { recursive: true });
+    writeFileSync(path.join(dir, GENERATED_MODULE), module);
+    return dir;
+  }
+
+  function start(dir: string, command: "build" | "serve") {
+    const instance = swellTokens({ root: dir });
+    const warn = vi.fn();
+    (instance.configResolved as (config: { command: string }) => void)({
+      command,
+    });
+    const run = () =>
+      (
+        instance.buildStart as unknown as (this: { warn: typeof warn }) => void
+      ).call({
+        warn,
+      });
+    return { run, warn };
+  }
+
+  const read = (dir: string) =>
+    readFileSync(path.join(dir, GENERATED_MODULE), "utf8");
+
+  it("stops a build when the module is stale and leaves the file alone", () => {
+    const dir = copy("// stale\n");
+    expect(start(dir, "build").run).toThrow(/stale.*npm run tokens/);
+    expect(read(dir)).toBe("// stale\n");
+  });
+
+  it("warns on the dev server when the module is stale and leaves the file alone", () => {
+    const dir = copy("// stale\n");
+    const { run, warn } = start(dir, "serve");
+    run();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringMatching(/stale.*npm run tokens/),
+    );
+    expect(read(dir)).toBe("// stale\n");
+  });
+
+  it("stays quiet when the module is current", () => {
+    const dir = copy(generateRuntimeModule(loadContract(root)));
+    const { run, warn } = start(dir, "build");
+    expect(run).not.toThrow();
+    expect(warn).not.toHaveBeenCalled();
   });
 });

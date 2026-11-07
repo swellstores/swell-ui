@@ -16,3 +16,10 @@ export function probe(value: string, property = "background-color"): string {
   element.remove();
   return result;
 }
+
+/** Mounts a field and focuses it, so the next Tab starts from a known place whatever has the window's focus. */
+export function tabFromField(): HTMLInputElement {
+  const field = mount<HTMLInputElement>('<input aria-label="Start">');
+  field.focus();
+  return field;
+}

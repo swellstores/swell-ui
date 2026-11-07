@@ -1,17 +1,14 @@
-import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
 import { chain, cssVar } from "./compile.ts";
 import { loadContract, type Contract, type Token } from "./contract.ts";
 import { tokenFilesOnDisk } from "./files.ts";
-import { GENERATED_MODULE, generateRuntimeModule } from "./generate.ts";
+import { GENERATED_MODULE, isRuntimeModuleCurrent } from "./generate.ts";
 import { validateContract } from "./validate.ts";
 
 export interface SwellTokensOptions {
   /** The repository root; defaults to the current directory. */
   root?: string;
-  /** Write `src/runtime/tokens.generated.ts` when it is stale; defaults to true. */
-  generate?: boolean;
 }
 
 const COMPONENT_CSS = /src\/components\/[^/]+\/([^/]+)\/\1\.css$/;
@@ -24,21 +21,6 @@ export function validContract(root: string): Contract {
   if (problems.length > 0)
     throw new Error(`The token contract has problems:\n${problems.join("\n")}`);
   return contract;
-}
-
-/** Writes the generated runtime module when its content changed. */
-export function writeRuntimeModule(root: string, contract: Contract): boolean {
-  const file = path.join(root, GENERATED_MODULE);
-  const source = generateRuntimeModule(contract);
-  let current = "";
-  try {
-    current = readFileSync(file, "utf8");
-  } catch {
-    // written below
-  }
-  if (current === source) return false;
-  writeFileSync(file, source);
-  return true;
 }
 
 const alias = (name: string) => cssVar(name).replace("--swell-", "--_swell-");
@@ -132,33 +114,44 @@ export function transformComponentCss(
   return `${rules.join("\n")}\n${rewritten}`;
 }
 
-/** Vite plugin: validates the token contract, keeps the generated module fresh, rewrites component CSS. */
+const STALE = `${GENERATED_MODULE} is stale; run npm run tokens`;
+const TOKEN_FILE =
+  /tokens(\.dark)?\.json$|\/tokens\/[^/]+\.json$|resolver\.json$/;
+
+/**
+ * Vite plugin: validates the token contract and rewrites component CSS.
+ * It never writes the generated module: a build stops when the module is stale, and the dev server warns.
+ */
 export function swellTokens(options: SwellTokensOptions = {}): Plugin {
   const root = options.root ?? process.cwd();
-  const generate = options.generate ?? true;
+  let command: "build" | "serve" = "serve";
   let contract: Contract | undefined;
   const current = () => (contract ??= validContract(root));
-  const reload = () => {
-    contract = validContract(root);
-    if (generate) writeRuntimeModule(root, contract);
-  };
 
   return {
     name: "swell-tokens",
     enforce: "pre",
+    configResolved(config) {
+      command = config.command;
+    },
     buildStart() {
-      reload();
+      contract = validContract(root);
+      if (isRuntimeModuleCurrent(root, contract)) return;
+      if (command === "build") throw new Error(STALE);
+      this.warn(STALE);
     },
     configureServer(server) {
       server.watcher.add(path.join(root, "tokens"));
       server.watcher.on("change", (file) => {
-        if (
-          !/tokens(\.dark)?\.json$|\/tokens\/[^/]+\.json$|resolver\.json$/.test(
-            file,
-          )
-        )
+        if (!TOKEN_FILE.test(file)) return;
+        try {
+          contract = validContract(root);
+          if (!isRuntimeModuleCurrent(root, contract))
+            server.config.logger.warn(STALE);
+        } catch (error) {
+          server.config.logger.error((error as Error).message);
           return;
-        reload();
+        }
         server.ws.send({ type: "full-reload" });
       });
     },

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page, server, userEvent } from "vitest/browser";
-import { mount } from "../../../testing/probe.ts";
+import { mount, tabFromField } from "../../../testing/probe.ts";
 import "./link.ts";
 
 const ACCENT = "rgb(58, 102, 245)";
@@ -25,6 +25,7 @@ describe("swell-link", () => {
   });
 
   it.skipIf(!tabReachesLinks)("takes focus with Tab", async () => {
+    tabFromField();
     const el = mount('<swell-link href="/cart">Edit</swell-link>');
     await userEvent.tab();
     expect(el.shadowRoot?.activeElement).toBe(anchor(el));
@@ -60,6 +61,7 @@ describe("swell-link", () => {
   it.skipIf(!tabReachesLinks)(
     "shows the focus outline from the focus tokens",
     async () => {
+      tabFromField();
       const el = mount('<swell-link href="/a">A</swell-link>');
       await userEvent.tab();
       expect(getComputedStyle(anchor(el)).outlineWidth).toBe("2px");
