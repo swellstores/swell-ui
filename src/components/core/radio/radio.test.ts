@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount } from "../../../testing/probe.ts";
+import { mount, tabFromField } from "../../../testing/probe.ts";
+import "../input/input.ts";
 import { SwellRadio } from "./radio.ts";
 import type { SwellRadioOption } from "./radio-option.ts";
 
@@ -245,5 +246,151 @@ describe("swell-radio", () => {
       radio(first as Element).tabIndex,
       radio(second as Element).tabIndex,
     ]).toEqual([0, -1]);
+  });
+
+  describe("keyboard", () => {
+    const after = () => mount<HTMLInputElement>('<input aria-label="After">');
+    const PAYMENT = `
+      <swell-radio label="Payment" name="payment" value="card">
+        <swell-radio-option value="card">Card<div slot="details"><swell-input label="Card number"></swell-input></div></swell-radio-option>
+        <swell-radio-option value="paypal">PayPal</swell-radio-option>
+      </swell-radio>`;
+
+    it("is one Tab stop, on the chosen option", async () => {
+      tabFromField();
+      const group = mount<SwellRadio>(DELIVERY);
+      const next = after();
+      group.value = "express";
+      await userEvent.tab();
+      expect(document.activeElement).toBe(options(group)[1]);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(next);
+    });
+
+    it("stops on the first enabled option when nothing is chosen", async () => {
+      tabFromField();
+      const group = mount<SwellRadio>(`
+        <swell-radio label="Delivery">
+          <swell-radio-option value="a" disabled>A</swell-radio-option>
+          <swell-radio-option value="b">B</swell-radio-option>
+        </swell-radio>`);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(options(group)[1]);
+    });
+
+    it("moves with the arrows, choosing and wrapping, past disabled options", async () => {
+      tabFromField();
+      const group = mount<SwellRadio>(DELIVERY);
+      const [standard, express] = options(group);
+      const events = record(group);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(standard);
+      const moves: [string, string, Element | undefined][] = [
+        ["{ArrowDown}", "express", express],
+        ["{ArrowRight}", "standard", standard],
+        ["{ArrowUp}", "express", express],
+        ["{ArrowLeft}", "standard", standard],
+      ];
+      for (const [key, value, focused] of moves) {
+        await userEvent.keyboard(key);
+        expect(group.value).toBe(value);
+        expect(document.activeElement).toBe(focused);
+      }
+      expect(events).toEqual(
+        Array.from({ length: 4 }, () => ["input", "change"]).flat(),
+      );
+    });
+
+    it("swaps left and right in a right-to-left group", async () => {
+      tabFromField();
+      const group = mount<SwellRadio>(
+        DELIVERY.replace("<swell-radio ", '<swell-radio dir="rtl" '),
+      );
+      await userEvent.tab();
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(group.value).toBe("express");
+      await userEvent.keyboard("{ArrowRight}");
+      expect(group.value).toBe("standard");
+    });
+
+    it("chooses the focused option with Space", async () => {
+      tabFromField();
+      const group = mount<SwellRadio>(
+        DELIVERY.replace(' value="standard">', ">"),
+      );
+      const events = record(group);
+      await userEvent.tab();
+      expect(group.value).toBe("");
+      await userEvent.keyboard(" ");
+      expect(group.value).toBe("standard");
+      expect(events).toEqual(["input", "change"]);
+    });
+
+    it("leaves arrows with a modifier to the browser", async () => {
+      tabFromField();
+      const group = mount<SwellRadio>(DELIVERY);
+      await userEvent.tab();
+      await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+      expect(group.value).toBe("standard");
+    });
+
+    it("goes from the chosen option into its details and on out of the group", async () => {
+      tabFromField();
+      const group = mount<SwellRadio>(PAYMENT);
+      const next = after();
+      const card = options(group)[0];
+      const field = group.querySelector("input") as HTMLInputElement;
+      await userEvent.tab();
+      expect(document.activeElement).toBe(card);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(field);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(next);
+      await userEvent.tab({ shift: true });
+      expect(document.activeElement).toBe(field);
+      await userEvent.tab({ shift: true });
+      expect(document.activeElement).toBe(card);
+    });
+
+    it("keeps arrows typed in a field of the details in the field", async () => {
+      const group = mount<SwellRadio>(PAYMENT);
+      const field = group.querySelector("input") as HTMLInputElement;
+      field.focus();
+      await userEvent.keyboard("4242{ArrowLeft}{ArrowDown}");
+      expect(group.value).toBe("card");
+      expect(field.value).toBe("4242");
+      expect(document.activeElement).toBe(field);
+    });
+
+    it("skips a disabled group", async () => {
+      tabFromField();
+      mount(DELIVERY.replace("<swell-radio ", "<swell-radio disabled "));
+      const next = after();
+      await userEvent.tab();
+      expect(document.activeElement).toBe(next);
+    });
+
+    it("keeps the outer choice when a group inside the details changes", async () => {
+      const group = mount<SwellRadio>(`
+        <swell-radio label="Payment" value="card">
+          <swell-radio-option value="card">Card
+            <swell-radio slot="details" label="Plan" value="monthly">
+              <swell-radio-option value="monthly">Monthly</swell-radio-option>
+              <swell-radio-option value="yearly">Yearly</swell-radio-option>
+            </swell-radio>
+          </swell-radio-option>
+          <swell-radio-option value="paypal">PayPal</swell-radio-option>
+        </swell-radio>`);
+      const inner = group.querySelector(
+        "swell-radio swell-radio",
+      ) as SwellRadio;
+      options(inner)[0]?.focus();
+      await userEvent.keyboard("{ArrowDown}");
+      expect(inner.value).toBe("yearly");
+      expect(group.value).toBe("card");
+      await userEvent.click(page.getByRole("radio", { name: "Monthly" }));
+      expect(inner.value).toBe("monthly");
+      expect(group.value).toBe("card");
+    });
   });
 });

@@ -124,7 +124,7 @@ Every component works in both themes. By default the kit follows the page's `col
 
 Every component meets WCAG 2.2 at level AA:
 
-- Everything works from the keyboard: Tab moves between components, Enter and Space activate them, Escape closes what is above the page.
+- Everything works from the keyboard: Tab moves between components, Enter and Space activate them, the arrow keys move between the options of a radio group and choose them, Escape closes what is above the page.
 - Focus is always visible: buttons, links and checkboxes show an outline from the `focus` tokens on keyboard focus, and text fields draw their border in `focus.color` with a soft ring. The indicator has a contrast of at least 3:1 against the background.
 - Screen readers get roles and states: `aria-invalid`, `aria-describedby` for hints and errors, `alert` and `status` for status messages, `heading` for headings.
 - Screen readers announce a status message when it is added after the page loads and when its text or type changes. A message that is on the page while it loads is read with the rest of the page.

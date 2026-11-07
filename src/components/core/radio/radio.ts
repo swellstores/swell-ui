@@ -71,6 +71,8 @@ export class SwellRadio extends SwellShadowElement {
   #description: Description;
   /** The choice made since the last reset; the `value` attribute while there is none. */
   #value: string | null = null;
+  /** The option Space was pressed on; it is chosen when Space is released. */
+  #pressed: SwellRadioOption | undefined;
 
   constructor() {
     super();
@@ -85,6 +87,8 @@ export class SwellRadio extends SwellShadowElement {
       choose: (option) => this.#choose(option),
       refresh: () => this.#sync(),
     });
+    this.addEventListener("keydown", this.#onKeyDown);
+    this.addEventListener("keyup", this.#onKeyUp);
   }
 
   /** The value of the chosen option. */
@@ -191,6 +195,51 @@ export class SwellRadio extends SwellShadowElement {
           element instanceof SwellRadioOption,
       );
   }
+
+  /** The option a key event came from, when it is one of this group's own options; keys from its details have their own targets. */
+  #own(event: KeyboardEvent): SwellRadioOption | undefined {
+    const option = event.target;
+    return option instanceof SwellRadioOption && option.parentElement === this
+      ? option
+      : undefined;
+  }
+
+  /** How far an arrow key moves through the options; left and right follow the text direction. */
+  #step(key: string): number {
+    const forward = getComputedStyle(this).direction === "rtl" ? -1 : 1;
+    if (key === "ArrowDown") return 1;
+    if (key === "ArrowUp") return -1;
+    if (key === "ArrowRight") return forward;
+    if (key === "ArrowLeft") return -forward;
+    return 0;
+  }
+
+  #onKeyDown = (event: KeyboardEvent) => {
+    const option = this.#own(event);
+    if (!option) return;
+    if (event.key === " ") {
+      event.preventDefault();
+      this.#pressed = option;
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const step = this.#step(event.key);
+    if (!step) return;
+    event.preventDefault();
+    const enabled = this.#options().filter((each) => !each.disabled);
+    const index = enabled.indexOf(option);
+    const next = enabled[(index + step + enabled.length) % enabled.length];
+    if (!next) return;
+    this.#choose(next);
+    next.focus();
+  };
+
+  #onKeyUp = (event: KeyboardEvent) => {
+    if (event.key !== " " || !this.#pressed) return;
+    const option = this.#pressed;
+    this.#pressed = undefined;
+    if (this.#own(event) === option) this.#choose(option);
+  };
 
   #choose(option: SwellRadioOption) {
     if (this.#inactive || option.disabled || option.value === this.value)
