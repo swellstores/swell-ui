@@ -9,4 +9,6 @@
   background: var(--swell-color-background);
   color: var(--swell-color-foreground);
   font: var(--swell-font-size) / 1.5 var(--swell-font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
