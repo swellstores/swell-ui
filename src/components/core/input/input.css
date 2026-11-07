@@ -15,7 +15,7 @@ swell-input .swell-input-box {
 
 swell-input .swell-input-label {
   font: var(--swell-control-field-label-font-weight)
-    var(--swell-control-field-label-font-size) / 1.5
+    var(--swell-control-field-label-font-size) / var(--swell-font-leading)
     var(--swell-control-field-label-font-family);
   letter-spacing: var(--swell-control-field-label-font-tracking);
   color: var(--swell-control-field-label-color-foreground);
@@ -112,8 +112,8 @@ swell-input:state(underline) .swell-input-control:focus {
 
 swell-input .swell-input-hint,
 swell-input .swell-input-error {
-  font: var(--swell-font-weight) var(--swell-text-caption-font-size) / 1.5
-    var(--swell-font-family);
+  font: var(--swell-font-weight) var(--swell-text-caption-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
   color: var(--swell-color-secondary-foreground);
 }
 

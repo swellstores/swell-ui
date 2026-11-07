@@ -26,7 +26,7 @@ export const withServiceKeys: Config = {
     variant: { secondary: { foreground: "#667085" } },
   },
   control: { size: { small: { height: "36px" } } },
-  font: { family: ["Inter", "sans-serif"], tracking: -0.01 },
+  font: { family: ["Inter", "sans-serif"], tracking: -0.01, leading: 1.6 },
 };
 
 export const unknownToken: Config = {

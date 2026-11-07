@@ -97,8 +97,8 @@ swell-checkbox .swell-checkbox-control:focus-visible + .swell-checkbox-box {
 
 swell-checkbox .swell-checkbox-label {
   padding-top: 2px;
-  font: var(--swell-text-font-weight) var(--swell-text-font-size) / 1.5
-    var(--swell-text-font-family);
+  font: var(--swell-text-font-weight) var(--swell-text-font-size) /
+    var(--swell-text-font-leading) var(--swell-text-font-family);
   letter-spacing: var(--swell-text-font-tracking);
   color: var(--swell-text-color-foreground);
   cursor: pointer;
@@ -116,8 +116,8 @@ swell-checkbox[disabled] .swell-checkbox-label {
 swell-checkbox .swell-checkbox-hint,
 swell-checkbox .swell-checkbox-error {
   padding-left: 30px;
-  font: var(--swell-font-weight) var(--swell-text-caption-font-size) / 1.5
-    var(--swell-font-family);
+  font: var(--swell-font-weight) var(--swell-text-caption-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
   color: var(--swell-color-secondary-foreground);
 }
 

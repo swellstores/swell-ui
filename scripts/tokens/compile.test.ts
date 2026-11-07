@@ -38,6 +38,7 @@ describe("defaultsCss", () => {
     "--swell-control-small-height: 40px;",
     "--swell-focus-color: var(--swell-color-accent);",
     "--swell-font-tracking: 0em;",
+    "--swell-font-leading: 1.5;",
   ])("declares %s", (declaration) => {
     expect(css).toContain(declaration);
   });

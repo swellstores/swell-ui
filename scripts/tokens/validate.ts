@@ -23,6 +23,7 @@ const PART_AND_PROPERTY_WORDS = new Set([
   "size",
   "weight",
   "tracking",
+  "leading",
   "padding",
   "position",
   "width",

@@ -96,7 +96,7 @@ A token's name is its path from the general to the specific, and the last part i
 - **group**: a global group or a component: `color`, `control`, `button`;
 - **attribute value**: a value of `variant`, `size` or `type` other than the default: `secondary`, `small`, `heading`;
 - **part**: `color`, `border`, `font`, `field` (in `control`), `label` (in `control.field`);
-- **property**: `radius`, `height`, `family`, `size`, `weight`, `tracking`, `padding`, `position`, and, in a `color` part, a role.
+- **property**: `radius`, `height`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, and, in a `color` part, a role.
 
 Examples: `border.radius`, `control.small.height`, `button.secondary.color.background`, `text.heading.font.size`, `control.field.label.position`.
 
@@ -111,6 +111,7 @@ In CSS, each token is available as `--swell-` followed by its name, with dots re
 | `fontFamily` | a font family list |
 | `fontWeight` | a number |
 | `number` with the unit `em` (see [Extensions](#extensions)) | an `em` length; used by `tracking` |
+| `number` without a unit | a plain number; used by `leading`, the line height as a multiple of the font size |
 | `duration` | a time in `ms` |
 | `cubicBezier` | a `cubic-bezier()` function |
 

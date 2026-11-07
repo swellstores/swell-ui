@@ -65,6 +65,26 @@ describe("swell-text", () => {
     ).toBe("13px");
   });
 
+  it("takes the line height of its type", () => {
+    expect(
+      getComputedStyle(mount("<swell-text>Body</swell-text>")).lineHeight,
+    ).toBe("21px");
+    expect(
+      getComputedStyle(mount('<swell-text type="heading">Heading</swell-text>'))
+        .lineHeight,
+    ).toBe("25px");
+    expect(
+      getComputedStyle(mount('<swell-text type="subheading">Sub</swell-text>'))
+        .lineHeight,
+    ).toBe("20px");
+  });
+
+  it("follows the configured line height", () => {
+    const el = mount("<swell-text>Body</swell-text>");
+    configure({ font: { leading: 1.6 } });
+    expect(getComputedStyle(el).lineHeight).toBe("22.4px");
+  });
+
   it("draws the secondary variant in the quiet color", () => {
     const el = mount(
       '<swell-text variant="secondary">Arrives in 3–5 days</swell-text>',

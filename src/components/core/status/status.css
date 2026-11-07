@@ -10,8 +10,8 @@
   padding: var(--swell-status-padding) calc(var(--swell-status-padding) + 4px);
   border: 1px solid var(--swell-status-color-accent);
   border-radius: var(--swell-status-border-radius);
-  font: var(--swell-font-weight) var(--swell-font-size) / 1.5
-    var(--swell-font-family);
+  font: var(--swell-font-weight) var(--swell-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-status-color-background);
   color: var(--swell-status-color-foreground);
