@@ -30,10 +30,11 @@ const settle = (element: Element) => {
     for (const animation of node.getAnimations()) animation.finish();
 };
 
-/** Mounts the select and opens its list. */
+/** Mounts the select and opens its list, with its entrance finished, so boxes are measured at rest. */
 async function open(): Promise<SwellSelectOption[]> {
   const select = mount<SwellSelect>(COUNTRY);
   await userEvent.click(page.getByRole("combobox", { name: "Country" }));
+  settle(select);
   return options(select);
 }
 
