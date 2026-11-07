@@ -72,7 +72,7 @@ The component defines each appearance: which roles of its palette it uses for wh
 |---|---|---|
 | `plain` | none | `control.color.border`; chosen: filled with `color.accent` |
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
-| `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `control.color.border`, which marks the choice at 3:1 | none |
+| `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `control.color.border`, which marks the choice at 3:1; the marker takes `control.border.radius`, the track 4px more | none |
 
 A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
 

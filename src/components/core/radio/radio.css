@@ -49,7 +49,7 @@
   gap: 0;
   height: var(--swell-control-height);
   padding: 4px;
-  border-radius: calc(var(--swell-radio-border-radius) + 4px);
+  border-radius: calc(var(--swell-control-border-radius) + 4px);
   background: var(--swell-color-secondary-background);
 }
 
@@ -66,7 +66,7 @@
   );
   box-sizing: border-box;
   width: calc((100% - 8px) / var(--marker-count));
-  border-radius: var(--swell-radio-border-radius);
+  border-radius: var(--swell-control-border-radius);
   background: var(--swell-radio-color-background);
   box-shadow:
     0 1px 3px rgb(0 0 0 / 10%),
