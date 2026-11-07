@@ -47,9 +47,9 @@ function walk(
 }
 
 /** Every token of a token file, with its CSS variable and default. */
-export function tokenRows(file: Node): TokenRow[] {
+export function tokenRows(file: object): TokenRow[] {
   const rows: TokenRow[] = [];
-  walk(file, [], (node, trail) => {
+  walk(file as Node, [], (node, trail) => {
     if (!("$value" in node)) return;
     const name = trail.join(".");
     rows.push({
@@ -63,9 +63,9 @@ export function tokenRows(file: Node): TokenRow[] {
 }
 
 /** Every setting of a token file. */
-export function settingRows(file: Node): SettingRow[] {
+export function settingRows(file: object): SettingRow[] {
   const rows: SettingRow[] = [];
-  walk(file, [], (node, trail) => {
+  walk(file as Node, [], (node, trail) => {
     const extensions = node.$extensions;
     const own = isNode(extensions) ? extensions["is.swell.ui"] : undefined;
     const settings = isNode(own) ? own.settings : undefined;
@@ -84,7 +84,7 @@ export function settingRows(file: Node): SettingRow[] {
 }
 
 /** The token and setting tables of a component's Docs page, in markdown. */
-export function tokensMarkdown(file: Node | undefined): string {
+export function tokensMarkdown(file: object | undefined): string {
   if (!file) return "This component reads only global tokens; see Foundations.";
   const tokens = tokenRows(file)
     .map(

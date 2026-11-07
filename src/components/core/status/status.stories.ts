@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { example, grid, section, sections } from "../../../stories/sections.ts";
+import { tokensMarkdown } from "../../../stories/tokens.ts";
 import "../button/button.ts";
 import "./status.ts";
+import tokens from "./tokens.json";
 
 interface Args {
   message: string;
@@ -13,6 +16,20 @@ interface Args {
 const meta: Meta<Args> = {
   title: "Core/Status",
   component: "swell-status",
+  parameters: {
+    docs: {
+      description: {
+        component: `A status message: an error, a success or a warning. Screen readers announce it when it is added after the page has loaded and when its text or type changes: each message goes into a fresh visually hidden region, an alert for danger and a status otherwise.\n\n${tokensMarkdown(tokens)}`,
+      },
+    },
+  },
+};
+
+export default meta;
+
+type Story = StoryObj<Args>;
+
+export const Playground: Story = {
   args: { message: "Your card was declined.", type: "danger", appearance: "" },
   argTypes: {
     type: {
@@ -24,13 +41,6 @@ const meta: Meta<Args> = {
       options: ["", "filled", "outline", "plain"],
     },
   },
-};
-
-export default meta;
-
-type Story = StoryObj<Args>;
-
-export const Playground: Story = {
   render: ({ message, type, appearance }) => html`
     <swell-status type=${type || nothing} appearance=${appearance || nothing}
       >${message}</swell-status
@@ -45,20 +55,41 @@ const MESSAGES = {
   "": "Delivery takes 3–5 business days.",
 } as const;
 
+const TYPES = {
+  danger: "Danger",
+  success: "Success",
+  warning: "Warning",
+  "": "Without a type",
+} as const;
+
 export const Overview: Story = {
-  render: () => html`
-    <div style="display: grid; gap: 12px">
-      ${(["filled", "outline", "plain"] as const).map((appearance) =>
-        (["danger", "success", "warning", ""] as const).map(
-          (type) => html`
-            <swell-status type=${type || nothing} appearance=${appearance}
-              >${MESSAGES[type]}</swell-status
-            >
-          `,
+  parameters: { controls: { disable: true } },
+  render: () =>
+    sections(
+      ...(
+        [
+          ["filled", "Filled"],
+          ["outline", "Outline"],
+          ["plain", "Plain"],
+        ] as const
+      ).map(([appearance, title]) =>
+        section(
+          title,
+          grid(
+            ...(["danger", "success", "warning", ""] as const).map((type) =>
+              example(
+                TYPES[type],
+                html`<swell-status
+                  type=${type || nothing}
+                  appearance=${appearance}
+                  >${MESSAGES[type]}</swell-status
+                >`,
+              ),
+            ),
+          ),
         ),
-      )}
-    </div>
-  `,
+      ),
+    ),
 };
 
 const UPDATES = [
