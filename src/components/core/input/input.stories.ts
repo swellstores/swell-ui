@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
+import { configure } from "../../../runtime/config.ts";
 import "./input.ts";
 
 interface Args {
@@ -10,6 +11,7 @@ interface Args {
   disabled: boolean;
   appearance: "" | "outline" | "filled" | "underline";
   size: "small" | "medium" | "large";
+  labelPosition: "above" | "floating";
 }
 
 const meta: Meta<Args> = {
@@ -23,6 +25,7 @@ const meta: Meta<Args> = {
     disabled: false,
     appearance: "",
     size: "medium",
+    labelPosition: "above",
   },
   argTypes: {
     appearance: {
@@ -30,6 +33,13 @@ const meta: Meta<Args> = {
       options: ["", "outline", "filled", "underline"],
     },
     size: { control: "inline-radio", options: ["small", "medium", "large"] },
+    labelPosition: {
+      name: "label position",
+      description:
+        "The `control.field.label.position` setting; it applies to every field on the page.",
+      control: "inline-radio",
+      options: ["above", "floating"],
+    },
   },
 };
 
@@ -38,6 +48,14 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Playground: Story = {
+  decorators: [
+    (story, { args }) => {
+      configure({
+        control: { field: { label: { position: args.labelPosition } } },
+      });
+      return story();
+    },
+  ],
   render: ({ label, hint, error, invalid, disabled, appearance, size }) => html`
     <swell-input
       label=${label}
