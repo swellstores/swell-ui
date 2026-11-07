@@ -21,7 +21,17 @@ class TestField extends SwellFieldElement {
   }
 }
 
+/** An element that takes its appearance from its parent, as a radio option does from its group. */
+class TestOption extends SwellShadowElement {
+  static override group = "button";
+  static override appearance = "button";
+  protected override appearanceSource(): Element {
+    return this.parentElement ?? this;
+  }
+}
+
 defineElement("swell-test-shadow", TestShadow);
+defineElement("swell-test-option", TestOption);
 defineElement("swell-test-field", TestField);
 
 const ACCENT = "rgb(58, 102, 245)";
@@ -46,6 +56,17 @@ describe("appearance state", () => {
         ":state(filled)",
       ),
     ).toBe(true);
+  });
+
+  it("takes the appearance from its appearance source", () => {
+    const parent = mount(
+      '<div appearance="outline"><swell-test-option></swell-test-option></div>',
+    );
+    const el = parent.firstElementChild as Element;
+    expect(el.matches(":state(outline)")).toBe(true);
+    parent.setAttribute("appearance", "plain");
+    configure({});
+    expect(el.matches(":state(plain)")).toBe(true);
   });
 
   it("follows the appearance attribute", () => {

@@ -1,3 +1,4 @@
+import { resolveSetting } from "../../../runtime/config.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
 import styles from "./radio-option.css?inline";
@@ -46,7 +47,7 @@ const TEMPLATE = `
   <div class="frame">
     <div class="row">
       <div class="radio" role="radio" aria-checked="false" aria-labelledby="label end">
-        <span class="indicator" aria-hidden="true"></span>
+        <span class="indicator" aria-hidden="true"><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
         <span class="text">
           <span class="label" id="label"><slot></slot></span>
           <span class="hint" id="hint" hidden></span>
@@ -54,7 +55,7 @@ const TEMPLATE = `
         <span class="end" id="end"><slot name="end"></slot></span>
       </div>
     </div>
-    <div class="details"><div><slot name="details"></slot></div></div>
+    <div class="details"><div><div class="content"><slot name="details"></slot></div></div></div>
   </div>`;
 
 /**
@@ -67,9 +68,19 @@ const TEMPLATE = `
  * @attr {string} value - The value the group takes when the option is chosen; `on` by default.
  * @attr {string} hint - Help text under the label.
  * @attr {boolean} disabled - Disables the option.
+ * @cssstate plain - The group draws its options plain: the circle and the label.
+ * @cssstate outline - The group draws each option in a frame.
+ * @cssstate start - The circle sits at the start of the row.
+ * @cssstate end - The circle sits at the end of the row.
+ * @cssstate checked - The option is chosen.
+ * @cssstate disabled - The option or its group is disabled.
+ * @cssstate invalid - The group is invalid.
+ * @cssstate details - The option has content in its `details` slot.
+ * @cssstate focused - The option's radio has the keyboard focus.
  */
 export class SwellRadioOption extends SwellShadowElement {
   static override group = "radio";
+  static override appearance = "radio";
   static override styles = styles;
   static override template = TEMPLATE;
   static override shadowOptions: ShadowRootInit = {
@@ -89,6 +100,7 @@ export class SwellRadioOption extends SwellShadowElement {
 
   #radio: HTMLElement;
   #hint: HTMLElement;
+  #details: HTMLSlotElement;
   #link: GroupLink | undefined;
   #checked = false;
 
@@ -100,6 +112,17 @@ export class SwellRadioOption extends SwellShadowElement {
     root
       .querySelector(".row")
       ?.addEventListener("click", () => this.#link?.choose(this));
+    this.#details = root.querySelector(
+      'slot[name="details"]',
+    ) as HTMLSlotElement;
+    this.#details.addEventListener("slotchange", () => this.#syncDetails());
+    this.#radio.addEventListener("focus", () => {
+      if (this.#radio.matches(":focus-visible"))
+        this.internals.states.add("focused");
+    });
+    this.#radio.addEventListener("blur", () =>
+      this.internals.states.delete("focused"),
+    );
   }
 
   /** Whether the option is chosen; the group sets it. */
@@ -127,6 +150,7 @@ export class SwellRadioOption extends SwellShadowElement {
     upgradeProperty(this, "value");
     upgradeProperty(this, "disabled");
     super.connectedCallback();
+    this.#syncDetails();
     const group = groupOf(this);
     this.#link = group ? links.get(group) : undefined;
     this.#link?.refresh();
@@ -138,6 +162,14 @@ export class SwellRadioOption extends SwellShadowElement {
     this.#link = undefined;
   }
 
+  protected override appearanceSource(): Element {
+    return groupOf(this) ?? this;
+  }
+
+  protected override extraStates(): string[] {
+    return [resolveSetting("radio.indicator", "position") ?? "start"];
+  }
+
   protected override update(name: string): void {
     if (name === "hint") {
       this.#hint.textContent = this.getAttribute("hint") ?? "";
@@ -147,8 +179,16 @@ export class SwellRadioOption extends SwellShadowElement {
     } else if (name === "value" || name === "disabled") this.#link?.refresh();
   }
 
+  /** Marks whether the option has details; on connect too, since `slotchange` comes after the current task. */
+  #syncDetails() {
+    if (this.#details.assignedNodes().length > 0)
+      this.internals.states.add("details");
+    else this.internals.states.delete("details");
+  }
+
   #apply(state: OptionState) {
     this.#checked = state.checked;
+    this.updateStates();
     const radio = this.#radio;
     radio.setAttribute("aria-checked", String(state.checked));
     radio.setAttribute("aria-posinset", String(state.position));

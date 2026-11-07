@@ -1,23 +1,246 @@
 :host {
   display: block;
+  font: var(--swell-text-font-weight) var(--swell-text-font-size) /
+    var(--swell-text-font-leading) var(--swell-text-font-family);
+  letter-spacing: var(--swell-text-font-tracking);
+  color: var(--swell-text-color-foreground);
 }
 
 :host [hidden] {
   display: none;
 }
 
+:host(:state(outline)) .frame {
+  border: 1.5px solid var(--swell-radio-color-border);
+  border-radius: var(--swell-radio-border-radius);
+  background: var(--swell-radio-color-background);
+  transition: border-color var(--swell-motion-duration-fast)
+    var(--swell-motion-easing);
+}
+
 :host .row {
   cursor: pointer;
+}
+
+:host(:state(outline)) .row {
+  padding: 12px var(--swell-radio-padding);
 }
 
 :host .radio {
   display: flex;
   gap: 6px;
   align-items: flex-start;
+  min-height: 24px;
+  outline: none;
+}
+
+:host(:state(outline)) .radio {
+  gap: 12px;
+  align-items: center;
 }
 
 :host .text {
   display: grid;
   flex: 1;
   min-width: 0;
+  padding-top: 2px;
+}
+
+:host(:state(outline)) .text {
+  padding-top: 0;
+}
+
+:host(:state(outline)) .label {
+  font-weight: 600;
+}
+
+:host .hint {
+  font: var(--swell-text-font-weight) var(--swell-text-caption-font-size) /
+    var(--swell-text-font-leading) var(--swell-text-font-family);
+  letter-spacing: var(--swell-text-font-tracking);
+  color: var(--swell-text-secondary-color-foreground);
+}
+
+:host .end {
+  flex: none;
+  padding-top: 2px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+:host(:state(outline)) .end {
+  padding-top: 0;
+}
+
+:host .indicator {
+  display: grid;
+  box-sizing: border-box;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 2px;
+  border: 1.5px solid var(--swell-control-color-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--swell-color-background);
+  transition:
+    background-color var(--swell-motion-duration-base)
+      var(--swell-motion-easing),
+    border-color var(--swell-motion-duration-base) var(--swell-motion-easing);
+}
+
+:host(:state(outline)) .indicator {
+  margin: 0;
+}
+
+:host(:state(end)) .indicator {
+  order: 1;
+}
+
+:host .indicator::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentcolor;
+  content: "";
+  transform: scale(0);
+  transition: transform var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
+}
+
+:host(:state(outline)) .indicator::after {
+  display: none;
+}
+
+:host .check {
+  display: none;
+  width: 12px;
+  height: 12px;
+}
+
+:host(:state(outline)) .check {
+  display: block;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--swell-motion-duration-fast) var(--swell-motion-easing),
+    transform var(--swell-motion-duration-slow) var(--swell-motion-easing);
+}
+
+:host(:state(checked)) .indicator {
+  border-color: var(--swell-color-accent);
+  background: var(--swell-color-accent);
+}
+
+:host(:state(checked)) .indicator::after,
+:host(:state(outline):state(checked)) .check {
+  opacity: 1;
+  transform: none;
+}
+
+:host(:state(outline):state(checked)) .frame {
+  border-color: var(--swell-color-accent);
+}
+
+:host(:state(plain):state(focused)) .indicator,
+:host(:state(outline):state(focused)) .frame {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: var(--swell-focus-offset);
+}
+
+:host(:state(invalid):not(:state(checked))) .indicator,
+:host(:state(outline):state(invalid):not(:state(checked))) .frame {
+  border-color: var(--swell-color-danger);
+}
+
+:host(:not(:state(checked), :state(disabled), :state(invalid)))
+  .row:hover
+  .indicator {
+  border-color: color-mix(
+    in srgb,
+    var(--swell-control-color-border) 60%,
+    var(--swell-text-color-foreground)
+  );
+}
+
+:host(
+    :state(outline):not(
+        :state(checked),
+        :state(disabled),
+        :state(invalid)
+      ):hover
+  )
+  .frame {
+  border-color: var(--swell-control-color-border);
+}
+
+:host(:state(disabled)) .row {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+:host .details {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--swell-motion-duration-base)
+      var(--swell-motion-easing),
+    visibility 0s linear var(--swell-motion-duration-base);
+}
+
+:host(:not(:state(details))) .details {
+  display: none;
+}
+
+:host(:state(checked)) .details {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--swell-motion-duration-base)
+      var(--swell-motion-easing),
+    visibility 0s;
+}
+
+/* The negative margin keeps room for the focus rings of the fields inside while the details are clipped. */
+:host .details > div {
+  min-height: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow: hidden;
+}
+
+:host .content {
+  padding: 8px 0 0 30px;
+}
+
+:host(:state(end)) .content {
+  padding-left: 0;
+}
+
+:host(:state(outline)) .content {
+  padding: 0 var(--swell-radio-padding) 16px
+    calc(var(--swell-radio-padding) + 32px);
+}
+
+:host(:state(outline):state(end)) .content {
+  padding-left: var(--swell-radio-padding);
+}
+
+@media (forced-colors: active) {
+  :host .indicator,
+  :host(:state(outline)) .frame {
+    border-color: CanvasText;
+  }
+
+  :host(:state(checked)) .indicator {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  :host(:state(outline):state(checked)) .frame {
+    border-color: Highlight;
+  }
 }
