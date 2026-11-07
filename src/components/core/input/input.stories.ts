@@ -34,7 +34,7 @@ export const Playground: Story = {
     disabled: false,
     appearance: "",
     size: "medium",
-    labelPosition: "above",
+    labelPosition: "floating",
   },
   argTypes: {
     appearance: {
@@ -195,11 +195,11 @@ const states = (appearance: string) => html`
   <swell-input appearance=${appearance} label="Company" disabled></swell-input>
 `;
 
-export const FloatingLabel: Story = {
+export const LabelAbove: Story = {
   parameters: {
     controls: { disable: true },
     docs: { story: { inline: false, iframeHeight: 420 } },
-    swellConfig: { control: { field: { label: { position: "floating" } } } },
+    swellConfig: { control: { field: { label: { position: "above" } } } },
   },
   render: () => html`
     <div style=${column}>

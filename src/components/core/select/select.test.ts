@@ -296,6 +296,7 @@ describe("swell-select", () => {
   });
 
   it("focuses its field when its label is clicked", async () => {
+    configure({ control: { field: { label: { position: "above" } } } });
     const select = mount<SwellSelect>(COUNTRY);
     await userEvent.click(part(select, "label"));
     expect(document.activeElement).toBe(select);
@@ -772,6 +773,7 @@ describe("swell-select", () => {
     });
 
     it("shows the placeholder in the quiet color", () => {
+      configure({ control: { field: { label: { position: "above" } } } });
       const select = mount(COUNTRY.replace(' value="US"', ""));
       expect(style(select, "placeholder").color).toBe(
         probe("var(--swell-color-secondary-foreground)", "color"),

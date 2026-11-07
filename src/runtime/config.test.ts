@@ -24,6 +24,27 @@ describe("defaults", () => {
       "48px",
     );
   });
+
+  it("takes the prototype's durations", () => {
+    const duration = (name: string) =>
+      root().getPropertyValue(`--swell-motion-duration-${name}`).trim();
+    expect([duration("fast"), duration("base"), duration("slow")]).toEqual([
+      "200ms",
+      "250ms",
+      "450ms",
+    ]);
+  });
+
+  it("lists Inter right after the system fonts of Apple devices", () => {
+    const families = root()
+      .getPropertyValue("--swell-font-family")
+      .split(",")
+      .map((family) => family.trim().replace(/"/g, ""));
+    expect(families.indexOf("Inter")).toBe(
+      families.indexOf("BlinkMacSystemFont") + 1,
+    );
+    expect(families).not.toContain("Helvetica Neue");
+  });
 });
 
 describe("configure", () => {
@@ -183,7 +204,7 @@ describe("resolveSetting", () => {
   it("returns the kit's default for each node", () => {
     expect(resolveSetting("button", "appearance")).toBe("filled");
     expect(resolveSetting("button.secondary", "appearance")).toBe("outline");
-    expect(resolveSetting("control.field.label", "position")).toBe("above");
+    expect(resolveSetting("control.field.label", "position")).toBe("floating");
   });
 
   it("returns the host's value, per node", () => {

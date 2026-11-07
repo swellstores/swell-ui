@@ -230,6 +230,7 @@ describe("swell-input", () => {
 
   describe("appearance and size", () => {
     it("styles the label from the field label tokens", () => {
+      configure({ control: { field: { label: { position: "above" } } } });
       const label = part(
         mount('<swell-input label="Email"></swell-input>'),
         "label",
@@ -381,6 +382,20 @@ describe("swell-input", () => {
   describe("floating label", () => {
     const floating = () =>
       configure({ control: { field: { label: { position: "floating" } } } });
+
+    it("floats its label without a configuration", () => {
+      const el = mount('<swell-input label="City"></swell-input>');
+      expect(el.matches(":state(floating)")).toBe(true);
+    });
+
+    it("shows the placeholder of a field without a label", () => {
+      const input = control(
+        mount('<swell-input placeholder="Search products"></swell-input>'),
+      );
+      expect(getComputedStyle(input, "::placeholder").color).not.toBe(
+        TRANSPARENT,
+      );
+    });
 
     it("hides a placeholder while the label rests on it", () => {
       floating();
