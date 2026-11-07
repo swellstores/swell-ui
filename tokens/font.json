@@ -6,9 +6,9 @@
       "$value": [
         "-apple-system",
         "BlinkMacSystemFont",
+        "Inter",
         "Segoe UI",
         "Roboto",
-        "Helvetica Neue",
         "Helvetica",
         "Arial",
         "sans-serif"

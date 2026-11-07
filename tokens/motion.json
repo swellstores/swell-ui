@@ -5,26 +5,26 @@
       "fast": {
         "$type": "duration",
         "$value": {
-          "value": 100,
+          "value": 200,
           "unit": "ms"
         },
-        "$description": "Hover, focus and press."
+        "$description": "Color changes on hover and focus."
       },
       "base": {
         "$type": "duration",
         "$value": {
-          "value": 200,
+          "value": 250,
           "unit": "ms"
         },
-        "$description": "Switches, checkboxes, expanding content."
+        "$description": "Presses, small moves and pops: a check, a rising label, a list or an error appearing."
       },
       "slow": {
         "$type": "duration",
         "$value": {
-          "value": 300,
+          "value": 450,
           "unit": "ms"
         },
-        "$description": "Menus, dropdowns and modals appearing."
+        "$description": "Large moves: a sliding marker, expanding content, a message appearing, a shake."
       }
     },
     "easing": {

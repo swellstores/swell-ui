@@ -179,7 +179,7 @@ Settings hold the choices of a component that no value expresses:
 | `button.secondary.appearance` | `filled`, `outline`, `plain` | `outline` |
 | `status.appearance` | `filled`, `outline`, `plain` | `filled` |
 | `control.field.appearance` | `outline`, `filled`, `underline` | `outline` |
-| `control.field.label.position` | `above`, `floating` | `above` |
+| `control.field.label.position` | `above`, `floating` | `floating` |
 | `radio.appearance` | `plain`, `outline` | `plain` |
 | `radio.indicator.position` | `start`, `end` | `start` |
 
@@ -197,7 +197,7 @@ SwellUI.configure({
   font: { family: "Inter", size: "15px" },
   control: {
     height: "40px",
-    field: { appearance: "filled", label: { position: "floating" } },
+    field: { appearance: "filled", label: { position: "above" } },
   },
   components: {
     button: {

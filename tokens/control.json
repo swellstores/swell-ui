@@ -123,7 +123,7 @@
               "position": {
                 "description": "Where the label of a text field sits: above it, or floating inside it.",
                 "values": ["above", "floating"],
-                "default": "above"
+                "default": "floating"
               }
             }
           }

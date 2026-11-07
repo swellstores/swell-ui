@@ -134,10 +134,10 @@ describe("appearance state", () => {
 describe("label position state", () => {
   it("follows the configuration", () => {
     const el = mount("<swell-test-field></swell-test-field>");
-    expect(el.matches(":state(above)")).toBe(true);
-    configure({ control: { field: { label: { position: "floating" } } } });
     expect(el.matches(":state(floating)")).toBe(true);
-    expect(el.matches(":state(above)")).toBe(false);
+    configure({ control: { field: { label: { position: "above" } } } });
+    expect(el.matches(":state(above)")).toBe(true);
+    expect(el.matches(":state(floating)")).toBe(false);
   });
 });
 
