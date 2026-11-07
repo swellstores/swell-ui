@@ -12,6 +12,15 @@ const box = (el: Element) =>
 const part = (el: Element, name: string) =>
   el.querySelector(`.swell-checkbox-${name}`) as HTMLElement;
 
+/** The timing function of the transition of `property` in a computed style. */
+function timingOf(style: CSSStyleDeclaration, property: string): string {
+  const properties = style.transitionProperty.split(", ");
+  const timings = style.transitionTimingFunction.split(/,\s*(?![^(]*\))/);
+  return timings[properties.indexOf(property)] ?? "";
+}
+
+const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
+
 afterEach(() => {
   document.body.replaceChildren();
   configure({});
@@ -164,6 +173,19 @@ describe("swell-checkbox", () => {
       hint.getBoundingClientRect().left +
         parseFloat(getComputedStyle(hint).paddingInlineStart),
     ).toBeCloseTo(part(el, "label").getBoundingClientRect().left, 1);
+  });
+
+  it("pops the check with the spring", () => {
+    const el = mount('<swell-checkbox label="News"></swell-checkbox>');
+    const check = getComputedStyle(box(el).querySelector("svg") as Element);
+    expect(timingOf(check, "transform")).toBe(SPRING);
+  });
+
+  it("follows a configured spring", () => {
+    configure({ motion: { spring: "cubic-bezier(0, 0, 1, 1)" } });
+    const el = mount('<swell-checkbox label="News"></swell-checkbox>');
+    const check = getComputedStyle(box(el).querySelector("svg") as Element);
+    expect(timingOf(check, "transform")).toBe("cubic-bezier(0, 0, 1, 1)");
   });
 
   it("gives the native control a 24px target", () => {

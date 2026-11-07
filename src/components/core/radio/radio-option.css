@@ -127,7 +127,7 @@
   content: "";
   transform: scale(0);
   transition: transform var(--swell-motion-duration-base)
-    var(--swell-motion-easing);
+    var(--swell-motion-spring);
 }
 
 :host(:state(outline)) .indicator::after {
@@ -146,7 +146,7 @@
   transform: scale(0.4);
   transition:
     opacity var(--swell-motion-duration-fast) var(--swell-motion-easing),
-    transform var(--swell-motion-duration-base) var(--swell-motion-easing);
+    transform var(--swell-motion-duration-base) var(--swell-motion-spring);
 }
 
 :host(:state(checked)) .indicator {
