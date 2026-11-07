@@ -52,8 +52,8 @@ One folder per component, named after its tag without `swell-`: the element, its
 
 **Architecture Invariant:** every component is a custom element named `swell-<name>`. A component whose options are elements of their own adds `swell-<name>-option`, in the same folder and with the same token group: `swell-radio` and `swell-radio-option`.
 
-- A field component (input, select, textarea, checkbox, radio, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML.
-- Every other component renders into shadow DOM and shows its content through slots. A button submits its form through `ElementInternals`.
+- A field component (input, select, textarea, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML.
+- Every other component renders into shadow DOM and shows its content through slots. A button and a radio group take part in their form through `ElementInternals`.
 
 **Architecture Invariant:** a component leaves its children as they are. A shadow DOM component shows them through slots; a field component builds its own markup from its attributes and has no children.
 

@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+:host [hidden] {
+  display: none;
+}
+
+:host .row {
+  cursor: pointer;
+}
+
+:host .radio {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+:host .text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}

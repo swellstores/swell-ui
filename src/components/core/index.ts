@@ -2,6 +2,8 @@ import "./button/button.ts";
 import "./checkbox/checkbox.ts";
 import "./input/input.ts";
 import "./link/link.ts";
+import "./radio/radio-option.ts";
+import "./radio/radio.ts";
 import "./status/status.ts";
 import "./text/text.ts";
 

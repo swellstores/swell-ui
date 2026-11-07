@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+:host .group {
+  display: grid;
+  gap: 8px;
+}
+
+:host [hidden] {
+  display: none;
+}
+
+:host .options {
+  display: grid;
+  gap: 8px;
+}
