@@ -80,7 +80,15 @@ export class SwellSelectOption extends SwellShadowElement {
   /** The link of the select the option last sat in, to tell it when the option leaves. */
   #link: SelectLink | undefined;
   #selected = false;
-  #observer = new MutationObserver(() => this.#currentLink()?.refresh(this));
+  /** Watches the option's content; its own attributes are the select's to set. */
+  #observer = new MutationObserver((records) => {
+    if (
+      records.some(
+        (record) => record.type !== "attributes" || record.target !== this,
+      )
+    )
+      this.#currentLink()?.refresh(this);
+  });
 
   constructor() {
     super();
@@ -130,6 +138,7 @@ export class SwellSelectOption extends SwellShadowElement {
     this.#observer.observe(this, {
       childList: true,
       characterData: true,
+      attributes: true,
       subtree: true,
     });
     this.#link = this.#currentLink();

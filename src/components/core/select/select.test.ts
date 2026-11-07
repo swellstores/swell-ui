@@ -285,6 +285,23 @@ describe("swell-select", () => {
     expect(options(select)[299]?.getAttribute("aria-selected")).toBe("false");
   });
 
+  it("follows a change inside the chosen option's start content", async () => {
+    const select = mount<SwellSelect>(COUNTRY);
+    await new Promise((resolve) => setTimeout(resolve));
+    options(select)[0]?.querySelector("img")?.setAttribute("alt", "Flag");
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(
+      part(select, "start").querySelector("img")?.getAttribute("alt"),
+    ).toBe("Flag");
+  });
+
+  it("focuses its field when its label is clicked", async () => {
+    const select = mount<SwellSelect>(COUNTRY);
+    await userEvent.click(part(select, "label"));
+    expect(document.activeElement).toBe(select);
+    expect(isOpen(select)).toBe(false);
+  });
+
   it("takes the label of an option without a value as its value", () => {
     const select = mount<SwellSelect>(`
       <swell-select label="Size" value="Large">
@@ -382,6 +399,47 @@ describe("swell-select", () => {
       expect(select.value).toBe("");
     });
 
+    it("cycles through the options that start with a letter typed again", async () => {
+      const select = mount<SwellSelect>(`
+        <swell-select label="Country">
+          <swell-select-option>Cameroon</swell-select-option>
+          <swell-select-option>Canada</swell-select-option>
+          <swell-select-option>Chile</swell-select-option>
+        </swell-select>`);
+      const [cameroon, canada, chile] = options(select);
+      select.focus();
+      for (const option of [cameroon, canada, chile]) {
+        await userEvent.keyboard("c");
+        expect(document.activeElement).toBe(option);
+      }
+    });
+
+    it("moves ten options with PageDown and PageUp and chooses with Alt+ArrowUp", async () => {
+      const select = mount<SwellSelect>(
+        `<swell-select label="Country">${Array.from(
+          { length: 25 },
+          (_, index) =>
+            `<swell-select-option>Country ${index}</swell-select-option>`,
+        ).join("")}</swell-select>`,
+      );
+      const all = options(select);
+      select.focus();
+      await userEvent.keyboard("{Enter}");
+      for (const [key, index] of [
+        ["{PageDown}", 10],
+        ["{PageDown}", 20],
+        ["{PageDown}", 24],
+        ["{PageUp}", 14],
+      ] as const) {
+        await userEvent.keyboard(key);
+        expect(document.activeElement, key).toBe(all[index]);
+      }
+      await userEvent.keyboard("{Alt>}{ArrowUp}{/Alt}");
+      expect(select.value).toBe("Country 14");
+      expect(isOpen(select)).toBe(false);
+      expect(document.activeElement).toBe(select);
+    });
+
     it("closes on Escape and on a click outside without a change", async () => {
       const outside = mount<HTMLInputElement>('<input aria-label="Before">');
       const select = mount<SwellSelect>(COUNTRY);
@@ -442,6 +500,48 @@ describe("swell-select", () => {
       expect(isOpen(select)).toBe(true);
     });
 
+    it("stays open with the focus on its option when its padding is clicked", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      await userEvent.click(combobox());
+      await userEvent.click(part(select, "list"), { position: { x: 2, y: 2 } });
+      expect(isOpen(select)).toBe(true);
+      expect(options(select)).toContain(document.activeElement);
+    });
+
+    it("closes and lets the focus go when it is disabled while open", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      await userEvent.click(combobox());
+      select.disabled = true;
+      expect(isOpen(select)).toBe(false);
+      expect(options(select)).not.toContain(document.activeElement);
+    });
+
+    it("opens on a click after a press on its open field was released elsewhere", async () => {
+      const outside = mount<HTMLInputElement>('<input aria-label="Before">');
+      const select = mount<SwellSelect>(COUNTRY);
+      await userEvent.click(combobox());
+      await userEvent.dragAndDrop(part(select, "field"), outside);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(isOpen(select)).toBe(false);
+      part(select, "field").click();
+      expect(isOpen(select)).toBe(true);
+    });
+
+    it("lines its list up with the field's right edge in a right-to-left select on a scrolling page", async () => {
+      document.body.style.height = "3000px";
+      try {
+        const select = mount<SwellSelect>(
+          COUNTRY.replace("<swell-select ", '<swell-select dir="rtl" '),
+        );
+        await userEvent.click(combobox());
+        const field = part(select, "field").getBoundingClientRect();
+        const list = part(select, "list").getBoundingClientRect();
+        expect(Math.abs(list.right - field.right)).toBeLessThan(1);
+      } finally {
+        document.body.style.height = "";
+      }
+    });
+
     it("closes on a click on its field while open", async () => {
       const select = mount<SwellSelect>(COUNTRY);
       await userEvent.click(combobox());
@@ -461,8 +561,10 @@ describe("swell-select", () => {
       const list = part(select, "list").getBoundingClientRect();
       expect(list.bottom).toBeGreaterThan(box.getBoundingClientRect().bottom);
       expect(
-        document.elementFromPoint(list.left + 20, list.bottom - 20),
-      ).not.toBe(box);
+        document
+          .elementFromPoint(list.left + 20, list.bottom - 20)
+          ?.closest("swell-select-option"),
+      ).not.toBeNull();
     });
 
     it("opens below the field, or above it near the bottom of the window", async () => {

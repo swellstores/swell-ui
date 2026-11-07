@@ -29,6 +29,8 @@ const EDGE = 8;
 const TALLEST = 320;
 /** How long typed letters keep adding to one search, in ms. */
 const SEARCH_TIME = 500;
+/** How many options PageUp and PageDown move. */
+const PAGE = 10;
 
 let message: string | undefined;
 
@@ -129,8 +131,17 @@ export class SwellSelect extends SwellShadowElement {
     this.#slot.addEventListener("slotchange", () => this.#sync());
     this.#field.addEventListener("pointerdown", () => {
       this.#openOnPress = this.#open;
+      addEventListener("pointerup", this.#release, { capture: true });
+      addEventListener("pointercancel", this.#release, { capture: true });
     });
     this.#field.addEventListener("click", () => this.#toggle());
+    this.#label.addEventListener("click", () => {
+      if (!this.#inactive) this.#field.focus();
+    });
+    // A press on the list's padding or border keeps the focus on the option.
+    this.#list.addEventListener("mousedown", (event) => {
+      if (event.target === this.#list) event.preventDefault();
+    });
     this.#list.addEventListener("beforetoggle", (event) =>
       this.#syncOpen(event.newState === "open"),
     );
@@ -326,7 +337,7 @@ export class SwellSelect extends SwellShadowElement {
     list.maxHeight = `${Math.max(0, Math.min(TALLEST, down ? below : above))}px`;
     if (getComputedStyle(this).direction === "rtl") {
       list.left = "auto";
-      list.right = `${innerWidth - field.right}px`;
+      list.right = `${document.documentElement.clientWidth - field.right}px`;
     } else {
       list.right = "auto";
       list.left = `${field.left}px`;
@@ -335,16 +346,30 @@ export class SwellSelect extends SwellShadowElement {
     list.bottom = down ? "auto" : `${innerHeight - field.top + GAP}px`;
   };
 
-  /** The option that `letter` leads to: typed letters within a moment form one search, from the focused option on. */
+  /** Forgets the press on the field once its click, if any, has run. */
+  #release = () => {
+    removeEventListener("pointerup", this.#release, { capture: true });
+    removeEventListener("pointercancel", this.#release, { capture: true });
+    setTimeout(() => (this.#openOnPress = false));
+  };
+
+  /**
+   * The option that `letter` leads to: typed letters within a moment form one search, from the focused option on.
+   * One letter typed again cycles through the options that start with it, as a native select does.
+   */
   #match(letter: string, from: SwellSelectOption | undefined) {
     clearTimeout(this.#searchTimer);
     this.#search += letter.toLowerCase();
     this.#searchTimer = setTimeout(() => (this.#search = ""), SEARCH_TIME);
+    const search = this.#search;
+    const term = [...search].every((each) => each === search[0])
+      ? search.charAt(0)
+      : search;
     const enabled = this.#enabled();
     const index = from ? enabled.indexOf(from) : -1;
-    const start = this.#search.length === 1 ? index + 1 : Math.max(index, 0);
+    const start = term.length === 1 ? index + 1 : Math.max(index, 0);
     return [...enabled.slice(start), ...enabled.slice(0, start)].find(
-      (option) => option.label.toLowerCase().startsWith(this.#search),
+      (option) => option.label.toLowerCase().startsWith(term),
     );
   }
 
@@ -379,9 +404,16 @@ export class SwellSelect extends SwellShadowElement {
     const index = enabled.indexOf(option);
     const { key } = event;
     let next: SwellSelectOption | undefined;
-    if (key === "ArrowDown")
+    if (key === "ArrowUp" && event.altKey) {
+      event.preventDefault();
+      this.#choose(option);
+      return;
+    } else if (key === "ArrowDown")
       next = enabled[Math.min(index + 1, enabled.length - 1)];
     else if (key === "ArrowUp") next = enabled[Math.max(index - 1, 0)];
+    else if (key === "PageDown")
+      next = enabled[Math.min(index + PAGE, enabled.length - 1)];
+    else if (key === "PageUp") next = enabled[Math.max(index - PAGE, 0)];
     else if (key === "Home") next = enabled[0];
     else if (key === "End") next = enabled.at(-1);
     else if (key === "Enter" || key === " ") {
@@ -501,6 +533,12 @@ export class SwellSelect extends SwellShadowElement {
     if (inactive) {
       this.#field.setAttribute("aria-disabled", "true");
       this.#field.removeAttribute("tabindex");
+      const focused = document.activeElement;
+      if (
+        focused instanceof SwellSelectOption &&
+        focused.parentElement === this
+      )
+        focused.blur();
       if (this.#open) this.#list.hidePopover();
     } else {
       this.#field.removeAttribute("aria-disabled");

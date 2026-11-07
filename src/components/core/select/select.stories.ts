@@ -153,17 +153,23 @@ export const Overview: Story = {
   `,
 };
 
-export const Open: Story = {
-  render: () => html`
-    <div style="max-width: 360px; min-height: 320px">
-      <swell-select label="Ship to" value="CA">${flagged()}</swell-select>
-    </div>
-  `,
-  play: ({ canvasElement }) => {
-    const select = canvasElement.querySelector("swell-select");
+const openList = () => html`
+  <div style="max-width: 360px; min-height: 320px">
+    <swell-select label="Ship to" value="CA">${flagged()}</swell-select>
+  </div>
+`;
+
+/** Opens the select of one theme: the decorator shows both, and one open list closes the other. */
+const openIn =
+  (theme: number) =>
+  ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const select = canvasElement.querySelectorAll("swell-select")[theme];
     (select?.shadowRoot?.querySelector(".field") as HTMLElement).click();
-  },
-};
+  };
+
+export const Open: Story = { render: openList, play: openIn(0) };
+
+export const OpenDark: Story = { render: openList, play: openIn(1) };
 
 export const FloatingLabel: Story = {
   parameters: {
