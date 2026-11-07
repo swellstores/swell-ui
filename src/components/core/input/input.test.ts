@@ -231,6 +231,25 @@ describe("swell-input", () => {
       );
     });
 
+    it("shows focus with its border and a ring, without an outline", () => {
+      const input = control(mount('<swell-input label="Email"></swell-input>'));
+      input.focus();
+      for (const animation of input.getAnimations()) animation.finish();
+      expect(getComputedStyle(input).outlineStyle).toBe("none");
+      expect(getComputedStyle(input).boxShadow).not.toBe("none");
+    });
+
+    it("keeps the focus visible on an invalid field", () => {
+      const el = mount(
+        '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
+      );
+      control(el).focus();
+      for (const animation of control(el).getAnimations()) animation.finish();
+      expect(getComputedStyle(control(el)).borderTopColor).toBe(
+        probe("var(--swell-focus-color)", "border-top-color"),
+      );
+    });
+
     it("rings an invalid field and puts an icon in its error", () => {
       const el = mount(
         '<swell-input label="Email" error="Enter an email" invalid></swell-input>',

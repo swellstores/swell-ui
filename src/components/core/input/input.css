@@ -39,6 +39,11 @@ swell-input .swell-input-control {
     box-shadow var(--swell-motion-duration-base) var(--swell-motion-easing);
 }
 
+swell-input[disabled] .swell-input-control {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 swell-input .swell-input-control:hover {
   border-color: color-mix(
     in srgb,
@@ -47,18 +52,9 @@ swell-input .swell-input-control:hover {
   );
 }
 
-swell-input .swell-input-control:focus {
-  border-color: var(--swell-focus-color);
-}
-
 swell-input .swell-input-control::placeholder {
   color: var(--swell-color-secondary-foreground);
   opacity: 1;
-}
-
-swell-input .swell-input-control:focus-visible {
-  outline: var(--swell-focus-width) solid var(--swell-focus-color);
-  outline-offset: var(--swell-focus-offset);
 }
 
 swell-input:state(filled) .swell-input-control {
@@ -80,6 +76,26 @@ swell-input[invalid] .swell-input-control {
     var(--swell-motion-easing);
 }
 
+swell-input .swell-input-control:focus {
+  border-color: var(--swell-focus-color);
+  outline: none;
+}
+
+swell-input:state(outline)[invalid] .swell-input-control {
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--swell-color-danger) 12%, transparent);
+}
+
+swell-input:state(outline) .swell-input-control:focus {
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--swell-focus-color) 16%, transparent);
+}
+
+swell-input:state(filled) .swell-input-control:focus,
+swell-input:state(underline) .swell-input-control:focus {
+  box-shadow: inset 0 -1px 0 var(--swell-focus-color);
+}
+
 @keyframes swell-input-shake {
   25% {
     transform: translateX(-4px);
@@ -92,16 +108,6 @@ swell-input[invalid] .swell-input-control {
   75% {
     transform: translateX(-2px);
   }
-}
-
-swell-input[disabled] .swell-input-control {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-swell-input:state(outline)[invalid] .swell-input-control {
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--swell-color-danger) 12%, transparent);
 }
 
 swell-input .swell-input-hint,
@@ -178,5 +184,9 @@ swell-input:state(floating):has(
   swell-input .swell-input-control {
     border-color: FieldText;
     box-shadow: none;
+  }
+
+  swell-input .swell-input-control:focus {
+    outline: 2px solid Highlight;
   }
 }
