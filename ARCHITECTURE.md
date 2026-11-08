@@ -11,7 +11,7 @@ Swell UI is one set of UI components for every Swell surface:
 - app components inside the checkout and the dashboard;
 - merchants' custom storefronts.
 
-A host loads the kit from a CDN, configures it from JavaScript, and uses the components as HTML elements. The host owns the page and its layout; the kit provides the controls, text and status messages inside it. Every value that can differ between hosts comes from a token, and every token has a default, so the kit looks finished with no configuration and one component looks native in every host.
+A host loads the kit from a CDN, configures it from JavaScript, and uses the components as HTML elements. The host owns the page and its layout; the kit provides the controls, text, badges and status messages inside it. Every value that can differ between hosts comes from a token, and every token has a default, so the kit looks finished with no configuration and one component looks native in every host.
 
 ## Code Map
 
@@ -56,6 +56,7 @@ One folder per component, named after its tag without `swell-`: the element, its
 
 - A field component (input, textarea, lookup, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML. A text field also has a shadow root that only lays them out: the label above the field, the frame that draws the field around the native control, and the hint and error under it. A lookup is an input with a list of suggestions: it extends the input and takes the input's stylesheet with its own tag.
 - Every other component renders into shadow DOM and shows its content through slots. A button, a radio group and a select take part in their form through `ElementInternals`.
+- The `hidden` attribute hides every component, as it hides a native element, whatever display the component's own styles give it.
 
 **Architecture Invariant:** a component leaves its children as they are. A shadow DOM component shows them through slots; a field component builds its own markup from its attributes, and a text field keeps the host's `start` and `end` children next to its own markup and shows them through slots. A lookup keeps its list and its action the same way, and gives the list the id and the name its input refers to.
 
@@ -127,7 +128,7 @@ Every component works in both themes. By default the kit follows the page's `col
 Every component meets WCAG 2.2 at level AA:
 
 - Everything works from the keyboard: Tab moves between components, Enter and Space activate them, the arrow keys move between the options of a radio group and choose them, through the open list of a select, and through the suggestions of a lookup while the focus stays in its input, where Enter chooses one; Escape closes what is above the page.
-- Focus is always visible: buttons, links, checkboxes, radio options, the options of a select and the suggestion a lookup points at show an outline from the `focus` tokens on keyboard focus, and text fields and selects draw their border in `focus.color` with a soft ring. The indicator has a contrast of at least 3:1 against the background.
+- Focus is always visible: buttons, links, checkboxes, radio options, the options of a select, the suggestion a lookup points at and the remove button of a chip show an outline from the `focus` tokens on keyboard focus, and text fields and selects draw their border in `focus.color` with a soft ring. The indicator has a contrast of at least 3:1 against the background.
 - Screen readers get roles and states: `aria-invalid`, `aria-describedby` for hints and errors, `alert` and `status` for status messages, `heading` for headings.
 - Screen readers announce a status message when it is added after the page loads and when its text or type changes. A message that is on the page while it loads is read with the rest of the page.
 - Text has a contrast of at least 4.5:1, interface parts at least 3:1. An inactive control is exempt, as WCAG 2.2 allows: a disabled button, and a successful one, which ignores clicks while the page moves on. For the kit's defaults, axe checks every story in both themes and the token tests check the interface parts; the checkout editor checks the merchant's values.

@@ -34,6 +34,16 @@ export const BRANDS: Record<string, Config> = {
           },
         },
       },
+      badge: {
+        variant: {
+          secondary: {
+            color: {
+              background: { light: "#e4e7ec", dark: "#1c1f25" },
+              foreground: { light: "#0e1117", dark: "#979a9f" },
+            },
+          },
+        },
+      },
       status: {
         color: {
           background: { light: "#f2f5ff", dark: "#1c1f25" },

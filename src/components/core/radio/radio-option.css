@@ -6,10 +6,6 @@
   color: var(--swell-text-color-foreground);
 }
 
-:host([hidden]) {
-  display: none;
-}
-
 :host [hidden] {
   display: none;
 }

@@ -1,0 +1,44 @@
+/* The height is also the least width, so a one-digit count is a circle; the sides are half the height less 4px, as on a button. */
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  height: var(--swell-badge-height);
+  min-width: var(--swell-badge-height);
+  padding: 0 calc(var(--swell-badge-height) / 2 - 4px);
+  border: 1px solid var(--swell-badge-color-border);
+  border-radius: var(--swell-badge-border-radius);
+  font: var(--swell-badge-font-weight) var(--swell-badge-font-size) / 1
+    var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  white-space: nowrap;
+  background: transparent;
+  color: var(--swell-badge-color-accent);
+}
+
+:host(:state(filled)) {
+  border: none;
+  background: var(--swell-badge-color-background);
+  color: var(--swell-badge-color-foreground);
+}
+
+:host slot[name="start"]::slotted(svg) {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+/* The browser hides only HTML elements with `hidden`, so a hidden svg icon is hidden here. */
+:host slot[name="start"]::slotted([hidden]) {
+  display: none;
+}
+
+/* Forced colors drop the fill, so every badge keeps a border there. */
+@media (forced-colors: active) {
+  :host,
+  :host(:state(filled)) {
+    border: 1px solid CanvasText;
+  }
+}

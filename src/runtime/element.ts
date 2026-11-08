@@ -13,6 +13,17 @@ function sheetOf(element: typeof SwellElement): CSSStyleSheet {
   return sheet;
 }
 
+let hidden: CSSStyleSheet | undefined;
+
+/** The browser's `[hidden]` rule loses to a component's own `display`, so every shadow root brings it back. */
+function hiddenSheet(): CSSStyleSheet {
+  if (!hidden) {
+    hidden = new CSSStyleSheet();
+    hidden.replaceSync(":host([hidden]) { display: none !important; }");
+  }
+  return hidden;
+}
+
 /** The base of every Swell UI element: it turns the appearance into a custom state. */
 export abstract class SwellElement extends HTMLElement {
   /** The token group whose attribute values the element supports, such as `button`. */
@@ -112,7 +123,7 @@ export abstract class SwellShadowElement extends SwellElement {
     super();
     const definition = this.definition as typeof SwellShadowElement;
     const root = this.attachShadow(definition.shadowOptions);
-    root.adoptedStyleSheets = [this.stylesheet()];
+    root.adoptedStyleSheets = [hiddenSheet(), this.stylesheet()];
     root.innerHTML = definition.template;
   }
 }

@@ -16,6 +16,14 @@ const COLORS: [string, string][] = [
   ["--swell-status-color-accent", "var(--swell-color-border)"],
   ["--swell-status-color-foreground", "var(--swell-color-foreground)"],
   [
+    "--swell-badge-secondary-color-background",
+    "var(--swell-color-secondary-background)",
+  ],
+  [
+    "--swell-badge-secondary-color-foreground",
+    "var(--swell-color-secondary-foreground)",
+  ],
+  [
     "--swell-color-secondary-background",
     "color-mix(in srgb, var(--swell-color-foreground) 4%, var(--swell-color-background))",
   ],

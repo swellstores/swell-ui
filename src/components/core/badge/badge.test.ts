@@ -1,0 +1,171 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
+import { configure } from "../../../runtime/config.ts";
+import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import "./badge.ts";
+
+const ICON =
+  '<svg slot="start" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 12h14"/></svg>';
+const TRANSPARENT = "rgba(0, 0, 0, 0)";
+
+afterEach(() => {
+  document.body.replaceChildren();
+  configure({});
+});
+
+describe("swell-badge", () => {
+  it("is plain text: no role and no tab stop", async () => {
+    tabFromField();
+    const el = mount("<swell-badge>Every 2 weeks</swell-badge>");
+    const after = mount<HTMLInputElement>('<input aria-label="After">');
+    expect(el.hasAttribute("role")).toBe(false);
+    expect(el.tabIndex).toBe(-1);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(after);
+  });
+
+  it("is 24px high with 8px sides and a 12px/600 label", () => {
+    const style = getComputedStyle(
+      mount("<swell-badge>Every 2 weeks</swell-badge>"),
+    );
+    expect(style.height).toBe("24px");
+    expect([style.paddingInlineStart, style.paddingInlineEnd]).toEqual([
+      "8px",
+      "8px",
+    ]);
+    expect([style.fontSize, style.fontWeight]).toEqual(["12px", "600"]);
+  });
+
+  it("is 20px high with 6px sides and a 12px/700 label when small", () => {
+    const style = getComputedStyle(
+      mount('<swell-badge size="small">25% off</swell-badge>'),
+    );
+    expect(style.height).toBe("20px");
+    expect(style.paddingInlineStart).toBe("6px");
+    expect([style.fontSize, style.fontWeight]).toEqual(["12px", "700"]);
+  });
+
+  it("makes a circle of a one-digit count", () => {
+    const box = mount(
+      '<swell-badge appearance="filled" size="small">2</swell-badge>',
+    ).getBoundingClientRect();
+    expect([box.width, box.height]).toEqual([20, 20]);
+    expect(
+      getComputedStyle(document.querySelector("swell-badge") as Element)
+        .borderTopLeftRadius,
+    ).toBe("999px");
+  });
+
+  it("is an outline by default: transparent, with a border and the foreground text", () => {
+    const el = mount("<swell-badge>Every 2 weeks</swell-badge>");
+    expect(el.matches(":state(outline)")).toBe(true);
+    const style = getComputedStyle(el);
+    expect(style.backgroundColor).toBe(TRANSPARENT);
+    expect(style.borderTopWidth).toBe("1px");
+    expect(style.borderTopColor).toBe(
+      probe("var(--swell-color-border)", "border-top-color"),
+    );
+    expect(style.color).toBe(probe("var(--swell-color-foreground)", "color"));
+  });
+
+  it("fills a primary badge with the foreground, without a border", () => {
+    const style = getComputedStyle(
+      mount('<swell-badge appearance="filled">2</swell-badge>'),
+    );
+    expect(style.backgroundColor).toBe(probe("var(--swell-color-foreground)"));
+    expect(style.borderTopWidth).toBe("0px");
+    expect(style.color).toBe(probe("var(--swell-color-background)", "color"));
+  });
+
+  it("fills a secondary badge from the quiet palette", () => {
+    const style = getComputedStyle(
+      mount(
+        '<swell-badge variant="secondary" appearance="filled">25% off</swell-badge>',
+      ),
+    );
+    expect(style.backgroundColor).toBe(
+      probe("var(--swell-color-secondary-background)"),
+    );
+    expect(style.color).toBe(
+      probe("var(--swell-color-secondary-foreground)", "color"),
+    );
+  });
+
+  it("follows the configured appearance", () => {
+    const el = mount("<swell-badge>New</swell-badge>");
+    configure({ components: { badge: { appearance: "filled" } } });
+    expect(el.matches(":state(filled)")).toBe(true);
+  });
+
+  it("draws each look from its own color token", () => {
+    configure({
+      components: {
+        badge: {
+          color: {
+            background: "#101010",
+            foreground: "#202020",
+            border: "#303030",
+            accent: "#404040",
+          },
+          variant: {
+            secondary: { color: { border: "#505050", accent: "#606060" } },
+          },
+        },
+      },
+    });
+    const filled = getComputedStyle(
+      mount('<swell-badge appearance="filled">2</swell-badge>'),
+    );
+    expect([filled.backgroundColor, filled.color]).toEqual([
+      "rgb(16, 16, 16)",
+      "rgb(32, 32, 32)",
+    ]);
+    const outline = getComputedStyle(mount("<swell-badge>New</swell-badge>"));
+    expect([outline.borderTopColor, outline.color]).toEqual([
+      "rgb(48, 48, 48)",
+      "rgb(64, 64, 64)",
+    ]);
+    const secondary = getComputedStyle(
+      mount('<swell-badge variant="secondary">New</swell-badge>'),
+    );
+    expect([secondary.borderTopColor, secondary.color]).toEqual([
+      "rgb(80, 80, 80)",
+      "rgb(96, 96, 96)",
+    ]);
+  });
+
+  it("keeps the kit's tracking inside a tracked parent", () => {
+    const el = mount(
+      '<div style="letter-spacing: 3px"><swell-badge>New</swell-badge></div>',
+    ).querySelector("swell-badge") as Element;
+    expect(parseFloat(getComputedStyle(el).letterSpacing) || 0).toBe(0);
+  });
+
+  it("follows configured colors", () => {
+    configure({
+      components: {
+        badge: {
+          variant: {
+            secondary: {
+              color: { background: "#e4e7ec", foreground: "#0e1117" },
+            },
+          },
+        },
+      },
+    });
+    const style = getComputedStyle(
+      mount(
+        '<swell-badge variant="secondary" appearance="filled">25% off</swell-badge>',
+      ),
+    );
+    expect(style.backgroundColor).toBe("rgb(228, 231, 236)");
+    expect(style.color).toBe("rgb(14, 17, 23)");
+  });
+
+  it("draws a start icon at 13px, 5px from the text", () => {
+    const el = mount(`<swell-badge>${ICON}Every 2 weeks</swell-badge>`);
+    const box = (el.querySelector("svg") as SVGElement).getBoundingClientRect();
+    expect([box.width, box.height]).toEqual([13, 13]);
+    expect(getComputedStyle(el).columnGap).toBe("5px");
+  });
+});

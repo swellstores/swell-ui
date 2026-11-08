@@ -11,7 +11,7 @@ Tokens are the design values of the components. The kit has a default for each t
 
 - `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, and the quieter `secondary` palette.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
-- `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check.
+- `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
 - `control` holds what every control shares: the heights and font sizes of buttons and fields, their corner radius, and the boundary of fields. `control.field` holds what text fields share: the fill, the text, the appearance and the label.
 - `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border and corner radius.
 
@@ -40,8 +40,8 @@ Each attribute of an element answers one question:
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
-| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain`; `status` also `quiet` | the default, as a setting |
-| `size` | how large it is | `small`, `medium`, `large`; `button` also `xsmall` | the size tokens |
+| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline` | the default, as a setting |
+| `size` | how large it is | `small`, `medium`, `large`; `button` also `xsmall`; `badge`: `small`, `medium` | the size tokens |
 | `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
@@ -75,11 +75,15 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
 | `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `control.color.border`, which marks the choice at 3:1; the marker takes `control.border.radius`, the track 4px more | none |
 
+A badge: `filled` takes `background` and `foreground` and has no border; `outline`, the default, takes `border` and `accent` on a transparent background.
+
+A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
+
 A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes `link.font.size` and `link.font.weight` and is at least 24px high.
 
 A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon and the font of a field error, with the text of a danger message in `status.danger.color.accent`; `quiet`, a note, the background `color.secondary.background`, the text `color.secondary.foreground`, no border and no type's icon. A filled message with a type takes its background and border as 9% and 35% of its type's color. An action in the `end` slot centers the message on it. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
 
-An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` from its `appearance` attribute only: the setting leaves it out, so a configuration doesn't turn every group into a switch. A link takes `plain` from its `appearance` attribute only and has no setting, so a link in text keeps the underline that marks it. A status message takes `quiet` from its attribute only, so a configuration doesn't strip errors of their icon and border.
+An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` from its `appearance` attribute only: the setting leaves it out, so a configuration doesn't turn every group into a switch. A link takes `plain` from its `appearance` attribute only and has no setting, so a link in text keeps the underline that marks it. A status message takes `quiet` from its attribute only, so a configuration doesn't strip errors of their icon and border. A secondary badge has no setting of its own and takes `badge.appearance`.
 
 The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state.
 
@@ -181,6 +185,7 @@ Settings hold the choices of a component that no value expresses:
 | `button.appearance` | `filled`, `outline`, `plain` | `filled` |
 | `button.secondary.appearance` | `filled`, `outline`, `plain` | `outline` |
 | `status.appearance` | `filled`, `outline`, `plain` | `filled` |
+| `badge.appearance` | `filled`, `outline` | `outline` |
 | `control.field.appearance` | `outline`, `filled`, `underline` | `outline` |
 | `control.field.label.position` | `above`, `floating` | `floating` |
 | `radio.appearance` | `plain`, `outline` | `plain` |

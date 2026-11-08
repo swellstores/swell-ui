@@ -3,6 +3,11 @@ swell-checkbox {
   gap: 4px;
 }
 
+/* The browser's `[hidden]` rule loses to the field's own `display`, so the field brings it back. */
+swell-checkbox[hidden] {
+  display: none !important;
+}
+
 swell-checkbox [hidden] {
   display: none;
 }

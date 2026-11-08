@@ -49,6 +49,12 @@
         },
         {
           "$ref": "src/components/core/status/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/badge/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/chip/tokens.json"
         }
       ]
     }

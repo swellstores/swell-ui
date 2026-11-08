@@ -3,6 +3,11 @@ swell-input {
   gap: 6px;
 }
 
+/* The browser's `[hidden]` rule loses to the field's own `display`, so the field brings it back. */
+swell-input[hidden] {
+  display: none !important;
+}
+
 swell-input [hidden] {
   display: none;
 }
