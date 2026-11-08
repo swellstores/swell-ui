@@ -9,8 +9,9 @@ const control = (el: Element) =>
   el.querySelector("textarea") as HTMLTextAreaElement;
 const part = (el: Element, name: string) =>
   el.querySelector(`.swell-textarea-${name}`) as HTMLElement;
-/** The visible field: the frame around the native textarea. */
-const frame = (el: Element) => part(el, "frame");
+/** The visible field: the frame in the shadow root around the native textarea. */
+const frame = (el: Element) =>
+  el.shadowRoot?.querySelector('[part="frame"]') as HTMLElement;
 
 afterEach(() => {
   document.body.replaceChildren();

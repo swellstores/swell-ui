@@ -7,12 +7,6 @@ swell-input [hidden] {
   display: none;
 }
 
-swell-input .swell-input-box {
-  display: grid;
-  gap: 6px;
-  position: relative;
-}
-
 swell-input .swell-input-label {
   font: var(--swell-control-field-label-font-weight)
     var(--swell-control-field-label-font-size) / var(--swell-font-leading)
@@ -21,30 +15,48 @@ swell-input .swell-input-label {
   color: var(--swell-control-field-label-color-foreground);
 }
 
-swell-input .swell-input-control {
+/* The frame in the shadow root draws the field; the native input and a floating label share its cell. It clips an autofill background to its corners. */
+swell-input::part(frame) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: center;
   box-sizing: border-box;
-  width: 100%;
   height: var(--swell-control-height);
-  margin: 0;
-  padding: 0 14px;
+  overflow: clip;
   border: 1px solid var(--swell-control-color-border);
   border-radius: var(--swell-control-border-radius);
-  font: var(--swell-font-weight) var(--swell-control-font-size) / normal
-    var(--swell-font-family);
-  letter-spacing: var(--swell-font-tracking);
   background: transparent;
-  color: var(--swell-control-field-color-foreground);
   transition:
     border-color var(--swell-motion-duration-fast) var(--swell-motion-easing),
     box-shadow var(--swell-motion-duration-base) var(--swell-motion-easing);
 }
 
-swell-input[disabled] .swell-input-control {
-  cursor: not-allowed;
+swell-input .swell-input-control {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  font: var(--swell-font-weight) var(--swell-control-font-size) / normal
+    var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  background: transparent;
+  color: var(--swell-control-field-color-foreground);
+}
+
+swell-input[disabled]::part(frame) {
   opacity: 0.5;
 }
 
-swell-input .swell-input-control:hover {
+swell-input[disabled] .swell-input-control {
+  cursor: not-allowed;
+}
+
+swell-input::part(frame):hover {
   border-color: color-mix(
     in srgb,
     var(--swell-control-color-border) 60%,
@@ -57,42 +69,45 @@ swell-input .swell-input-control::placeholder {
   opacity: 1;
 }
 
-swell-input:state(filled) .swell-input-control {
+swell-input:state(filled)::part(frame) {
   border-width: 0 0 1px;
   border-radius: var(--swell-control-border-radius)
     var(--swell-control-border-radius) 0 0;
   background: var(--swell-control-field-color-background);
 }
 
-swell-input:state(underline) .swell-input-control {
-  padding-inline: 0;
+swell-input:state(underline)::part(frame) {
   border-width: 0 0 1px;
   border-radius: 0;
 }
 
-swell-input[invalid] .swell-input-control {
+swell-input:state(underline) .swell-input-control {
+  padding-inline: 0;
+}
+
+swell-input[invalid]::part(frame) {
   border-color: var(--swell-color-danger);
   animation: swell-input-shake var(--swell-motion-duration-slow)
     var(--swell-motion-easing);
 }
 
-swell-input .swell-input-control:focus {
+swell-input:has(.swell-input-control:focus)::part(frame) {
   border-color: var(--swell-focus-color);
-  outline: none;
 }
 
-swell-input:state(outline)[invalid] .swell-input-control {
+swell-input:state(outline)[invalid]::part(frame) {
   box-shadow: 0 0 0 3px
     color-mix(in srgb, var(--swell-color-danger) 9%, transparent);
 }
 
-swell-input:state(outline) .swell-input-control:focus {
+swell-input:state(outline):has(.swell-input-control:focus)::part(frame) {
   box-shadow: 0 0 0 3px
     color-mix(in srgb, var(--swell-focus-color) 16%, transparent);
 }
 
-swell-input:state(filled) .swell-input-control:focus,
-swell-input:state(underline) .swell-input-control:focus {
+swell-input:is(:state(filled), :state(underline)):has(
+    .swell-input-control:focus
+  )::part(frame) {
   box-shadow: inset 0 -1px 0 var(--swell-focus-color);
 }
 
@@ -141,21 +156,22 @@ swell-input .swell-input-error:not([hidden]) {
   }
 }
 
-swell-input:state(floating) .swell-input-box {
-  display: block;
-}
-
-/* The label rests in the middle of the field; raised, it moves 10px above the middle, so in a 48px field its top is 6px from the field's top. */
+/* The label rests in the middle of the frame, where the text starts; raised, it moves 10px up, so in a 48px field its top is 6px from the field's top. */
 swell-input:state(floating) .swell-input-label {
-  position: absolute;
-  inset-inline-start: 15px;
-  top: calc(var(--swell-control-height) / 2);
+  grid-area: 1 / 1;
+  z-index: 1;
+  justify-self: start;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding-inline: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
   line-height: 20px;
   color: var(--swell-color-secondary-foreground);
   pointer-events: none;
-  transform: translateY(-50%);
   transition:
     transform var(--swell-motion-duration-base) var(--swell-motion-easing),
     font-size var(--swell-motion-duration-base) var(--swell-motion-easing),
@@ -163,7 +179,13 @@ swell-input:state(floating) .swell-input-label {
 }
 
 swell-input:state(underline):state(floating) .swell-input-label {
-  inset-inline-start: 0;
+  padding-inline: 0;
+}
+
+/* Without a top border the frame's cell sits 0.5px higher, so the label moves back to the middle of the field. */
+swell-input:is(:state(filled), :state(underline)):state(floating)
+  .swell-input-label {
+  margin-block-start: 1px;
 }
 
 /* The text sits under the raised label: in a 48px field its middle is 32px from the field's top. */
@@ -195,7 +217,7 @@ swell-input:state(floating):has(
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
-  transform: translateY(calc(-50% - 10px));
+  transform: translateY(-10px);
 }
 
 @media (pointer: coarse) {
@@ -205,12 +227,12 @@ swell-input:state(floating):has(
 }
 
 @media (forced-colors: active) {
-  swell-input .swell-input-control {
+  swell-input::part(frame) {
     border-color: FieldText;
     box-shadow: none;
   }
 
-  swell-input .swell-input-control:focus {
+  swell-input:has(.swell-input-control:focus)::part(frame) {
     outline: 2px solid Highlight;
   }
 }
