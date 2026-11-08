@@ -44,6 +44,14 @@
   height: 1.5em;
 }
 
+/* An svg in the start is an icon: 15px in the quiet color, in the middle of the first line. */
+:host ::slotted(svg[slot="start"]) {
+  display: block;
+  width: 15px;
+  height: 15px;
+  color: var(--swell-color-secondary-foreground);
+}
+
 :host .text {
   display: grid;
   flex: 1;
