@@ -224,12 +224,14 @@
     visibility 0s;
 }
 
-/* The negative margin keeps room for the focus rings of the fields inside while the details are clipped. */
+/* The negative margin keeps room for the focus outlines and rings of the fields inside while the details are clipped; the clip doesn't scroll when a field takes the focus. */
 :host .details > div {
   min-height: 0;
-  margin: -4px;
-  padding: 4px;
-  overflow: hidden;
+  margin: calc(
+    -1 * max(3px, var(--swell-focus-width) + var(--swell-focus-offset))
+  );
+  padding: max(3px, var(--swell-focus-width) + var(--swell-focus-offset));
+  overflow: clip;
 }
 
 :host .content {

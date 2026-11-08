@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, tabFromField } from "../../../testing/probe.ts";
+import "../chip/chip.ts";
 import "../input/input.ts";
 import "../link/link.ts";
 import "../select/select-option.ts";
@@ -82,6 +83,101 @@ describe("swell-disclosure", () => {
     const el = disclosure(html);
     await userEvent.click(triggerButton());
     expect(document.activeElement).toBe(el.querySelector(selector));
+  });
+
+  it.each([
+    [
+      "a hidden field",
+      '<swell-input label="State" hidden></swell-input><swell-input label="City"></swell-input>',
+      "swell-input:not([hidden]) input",
+    ],
+    [
+      "a disabled select",
+      '<swell-select label="Country" disabled><swell-select-option value="US">United States</swell-select-option></swell-select><swell-input label="City"></swell-input>',
+      "input",
+    ],
+    [
+      "a closed disclosure's field",
+      '<swell-disclosure><swell-link slot="trigger" appearance="plain">Add a note</swell-link><swell-input label="Note"></swell-input></swell-disclosure>',
+      ":scope > swell-disclosure > swell-link",
+    ],
+  ])("skips %s it can't focus", async (_, html, selector) => {
+    const el = disclosure(html);
+    await userEvent.click(triggerButton());
+    expect(document.activeElement).toBe(el.querySelector(selector));
+  });
+
+  it.each([
+    [
+      "a link",
+      '<swell-link href="#terms">Terms</swell-link>',
+      "swell-link[href]",
+    ],
+    [
+      "a chip",
+      '<swell-chip remove-label="Remove WELCOME10">WELCOME10</swell-chip>',
+      "swell-chip",
+    ],
+  ])("focuses %s", async (_, html, selector) => {
+    const el = disclosure(html);
+    await userEvent.click(triggerButton());
+    expect(document.activeElement).toBe(el.querySelector(selector));
+  });
+
+  it("doesn't scroll its content while it expands to the focused field", async () => {
+    configure({ motion: { duration: { slow: "20s" } } });
+    const el = disclosure();
+    await userEvent.click(triggerButton());
+    expect(
+      (el.shadowRoot?.querySelector(".clip") as HTMLElement).scrollTop,
+    ).toBe(0);
+  });
+
+  it("stays closed when the host cancels the press", async () => {
+    const el = disclosure();
+    trigger(el).addEventListener("click", (event) => event.preventDefault());
+    await userEvent.click(triggerButton());
+    expect(el.open).toBe(false);
+  });
+
+  it("leaves the focus alone when the host closes it with the focus outside", async () => {
+    const el = disclosure();
+    await userEvent.click(triggerButton());
+    const outside = mount<HTMLInputElement>('<input aria-label="Outside">');
+    outside.focus();
+    el.open = false;
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("closes with the transition and keeps its closing content out of the Tab order", async () => {
+    configure({ motion: { duration: { slow: "20s" } } });
+    const el = disclosure(FIELD, "open");
+    const after = mount<HTMLInputElement>('<input aria-label="After">');
+    input(el).focus();
+    // WebKit transitions only from a style it has computed, and getAnimations() doesn't compute one.
+    void getComputedStyle(content(el)).gridTemplateRows;
+    el.open = false;
+    void getComputedStyle(content(el)).gridTemplateRows;
+    expect(rows(el)).toHaveLength(1);
+    expect(getComputedStyle(input(el)).visibility).toBe("visible");
+    expect(document.activeElement).toBe(trigger(el));
+    await userEvent.tab();
+    expect(document.activeElement).toBe(after);
+  });
+
+  it("leaves the focus alone when its text is clicked", async () => {
+    const el = disclosure("<p>Your order ships in a gift box.</p>", "open");
+    await userEvent.click(page.getByText("Your order ships in a gift box."));
+    expect(el.shadowRoot?.activeElement ?? null).toBeNull();
+  });
+
+  it("keeps room for the focus outline the tokens draw", () => {
+    configure({ focus: { width: "3px", offset: "3px" } });
+    const el = disclosure(FIELD, "open");
+    const clip = getComputedStyle(
+      el.shadowRoot?.querySelector(".clip") as HTMLElement,
+    );
+    expect([clip.paddingTop, clip.marginTop]).toEqual(["6px", "-6px"]);
   });
 
   it("focuses its content when nothing in it takes the focus", async () => {
