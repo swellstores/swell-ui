@@ -17,7 +17,6 @@ const TEMPLATE = `<slot name="start"></slot><slot></slot><button type="button" p
  * @csspart remove - The remove button.
  */
 export class SwellChip extends SwellShadowElement {
-  static override group = "chip";
   static override styles = styles;
   static override template = TEMPLATE;
   static override observedAttributes = [
@@ -27,9 +26,11 @@ export class SwellChip extends SwellShadowElement {
 
   constructor() {
     super();
-    this.#button.addEventListener("click", () =>
-      this.dispatchEvent(new Event("remove", { bubbles: true })),
-    );
+    // The second click of a double click (`detail` 2) would remove the value twice.
+    this.#button.addEventListener("click", (event) => {
+      if (event.detail <= 1)
+        this.dispatchEvent(new Event("remove", { bubbles: true }));
+    });
   }
 
   /** Focuses the remove button, the chip's only stop, so a host can hand the focus to a chip; a click on the text leaves the focus alone. */
@@ -41,11 +42,6 @@ export class SwellChip extends SwellShadowElement {
     return this.shadowRoot?.querySelector(
       '[part="remove"]',
     ) as HTMLButtonElement;
-  }
-
-  override connectedCallback(): void {
-    this.#syncLabel();
-    super.connectedCallback();
   }
 
   protected override update(name: string): void {

@@ -46,6 +46,16 @@ describe("swell-chip", () => {
     expect(el.isConnected).toBe(true);
   });
 
+  it("fires one remove on a double click", async () => {
+    const el = settled(CHIP);
+    const removed = vi.fn();
+    el.addEventListener("remove", removed);
+    await userEvent.dblClick(
+      page.getByRole("button", { name: "Remove WELCOME10" }),
+    );
+    expect(removed).toHaveBeenCalledTimes(1);
+  });
+
   it("fires remove on Enter and on Space", async () => {
     const el = mount(CHIP);
     const removed = vi.fn();
