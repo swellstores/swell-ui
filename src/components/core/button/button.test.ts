@@ -380,6 +380,24 @@ describe("swell-button", () => {
       expect(submit).not.toHaveBeenCalled();
     });
 
+    it("leaves the tab order when a clone is disabled", () => {
+      const clone = mount("<swell-button>Pay</swell-button>").cloneNode(
+        true,
+      ) as SwellButton;
+      document.body.append(clone);
+      clone.disabled = true;
+      expect(clone.hasAttribute("tabindex")).toBe(false);
+    });
+
+    it("keeps the host's own tabindex across disable and enable", () => {
+      const el = mount<SwellButton>(
+        '<swell-button tabindex="-1">Pay</swell-button>',
+      );
+      el.disabled = true;
+      el.disabled = false;
+      expect(el.getAttribute("tabindex")).toBe("-1");
+    });
+
     it("keeps a property set before the element was defined", () => {
       const el = document.createElement("swell-button-later") as SwellButton;
       el.disabled = true;

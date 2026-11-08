@@ -1,6 +1,6 @@
 import { milliseconds } from "../../../runtime/css.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
-import { SwellShadowElement } from "../../../runtime/element.ts";
+import { SwellShadowElement, syncTabStop } from "../../../runtime/element.ts";
 import styles from "./button.css?inline";
 
 type ButtonType = "submit" | "reset" | "button";
@@ -55,7 +55,6 @@ export class SwellButton extends SwellShadowElement {
   ];
 
   #formDisabled = false;
-  #ownTabindex = false;
   #spacePressed = false;
   #shake: Animation | undefined;
 
@@ -153,13 +152,7 @@ export class SwellButton extends SwellShadowElement {
     if (this.#inactive || this.success)
       this.setAttribute("aria-disabled", "true");
     else this.removeAttribute("aria-disabled");
-    if (this.#inactive) {
-      if (this.#ownTabindex) this.removeAttribute("tabindex");
-      this.#ownTabindex = false;
-    } else if (!this.hasAttribute("tabindex")) {
-      this.setAttribute("tabindex", "0");
-      this.#ownTabindex = true;
-    }
+    syncTabStop(this, !this.#inactive);
   }
 
   /** Stops a click on an inactive, loading or successful button before any other listener sees it. */

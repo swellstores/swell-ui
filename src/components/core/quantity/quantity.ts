@@ -1,5 +1,5 @@
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
-import { SwellShadowElement } from "../../../runtime/element.ts";
+import { SwellShadowElement, syncTabStop } from "../../../runtime/element.ts";
 import styles from "./quantity.css?inline";
 
 const icon = (paths: string) =>
@@ -203,18 +203,11 @@ export class SwellQuantity extends SwellShadowElement {
     this.#syncInactive();
   }
 
-  /**
-   * An inactive quantity leaves the tab order. `tabindex="0"` counts as the kit's, also on a clone; any other value is the host's and stays.
-   */
+  /** An inactive quantity leaves the tab order. */
   #syncInactive() {
-    if (this.#inactive) {
-      this.setAttribute("aria-disabled", "true");
-      if (this.getAttribute("tabindex") === "0")
-        this.removeAttribute("tabindex");
-    } else {
-      this.removeAttribute("aria-disabled");
-      if (!this.hasAttribute("tabindex")) this.setAttribute("tabindex", "0");
-    }
+    if (this.#inactive) this.setAttribute("aria-disabled", "true");
+    else this.removeAttribute("aria-disabled");
+    syncTabStop(this, !this.#inactive);
   }
 }
 
