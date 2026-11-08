@@ -86,7 +86,9 @@ export class SwellStatus extends SwellShadowElement {
   #announce() {
     this.#clear();
     const message = [...this.childNodes]
-      .filter((node) => !(node instanceof Element && node.slot))
+      .filter((node) =>
+        node instanceof Element ? !node.slot : node instanceof Text,
+      )
       .map((node) => node.textContent)
       .join("")
       .replace(/\s+/g, " ")

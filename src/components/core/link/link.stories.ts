@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html } from "lit";
+import { arrowLeft, arrowRight, plus } from "../../../stories/icons.ts";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
 import "../text/text.ts";
 import "./link.ts";
@@ -59,6 +60,36 @@ export const Overview: Story = {
             </swell-text>`,
           ),
         ),
+      ),
+      section(
+        "Icons",
+        grid(
+          example(
+            "Start",
+            html`<swell-text
+              ><swell-link href="#"
+                >${plus("start")}Add apartment, suite, etc.</swell-link
+              ></swell-text
+            >`,
+          ),
+          example(
+            "Start · secondary",
+            html`<swell-text
+              ><swell-link href="#" variant="secondary"
+                >${arrowLeft("start")}Back</swell-link
+              ></swell-text
+            >`,
+          ),
+          example(
+            "End",
+            html`<swell-text
+              ><swell-link href="#"
+                >Next${arrowRight("end")}</swell-link
+              ></swell-text
+            >`,
+          ),
+        ),
+        "An svg in the start or end slot takes 15px, 6px from the text; a link with an icon keeps its text on one line.",
       ),
     ),
 };

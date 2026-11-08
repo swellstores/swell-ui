@@ -287,6 +287,15 @@ describe("swell-status", () => {
       expect(start(el).getBoundingClientRect().width).toBe(18);
     });
 
+    it("leaves comments a framework puts in out of the announcement", async () => {
+      vi.useFakeTimers();
+      const el = mount(
+        "<swell-status><!--v-if-->Saved<!--?lit$1$--></swell-status>",
+      );
+      await vi.advanceTimersByTimeAsync(100);
+      expect(regions(el)[0]?.textContent).toBe("Saved");
+    });
+
     it("leaves the start icon out of the announcement", async () => {
       vi.useFakeTimers();
       const el = mount(`<swell-status>${PERSON}Signed in</swell-status>`);

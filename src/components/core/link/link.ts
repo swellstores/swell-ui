@@ -9,16 +9,20 @@ const PASSED = ["href", "target", "rel"];
  *
  * @tag swell-link
  * @slot - The text of the link.
+ * @slot start - An icon before the text, drawn at 15px, 6px from it.
+ * @slot end - An icon after the text, drawn at 15px, 6px from it.
  * @attr {string} href - Where the link goes; without it the element is plain text.
  * @attr {string} target - Where to open the link.
  * @attr {string} rel - How the target relates to the page.
  * @attr {"primary" | "secondary"} variant - Which color the link takes; `secondary` is the text color.
  * @csspart link - The anchor.
+ * @cssstate start-content - The link has content in its `start` slot.
+ * @cssstate end-content - The link has content in its `end` slot.
  */
 export class SwellLink extends SwellShadowElement {
   static override group = "link";
   static override styles = styles;
-  static override template = `<a part="link"><slot></slot></a>`;
+  static override template = `<a part="link"><slot name="start"></slot><slot></slot><slot name="end"></slot></a>`;
   static override shadowOptions: ShadowRootInit = {
     mode: "open",
     delegatesFocus: true,
@@ -28,13 +32,31 @@ export class SwellLink extends SwellShadowElement {
     ...PASSED,
   ];
 
+  constructor() {
+    super();
+    for (const slot of this.shadowRoot?.querySelectorAll("slot[name]") ?? [])
+      slot.addEventListener("slotchange", () => this.#syncSlots());
+  }
+
   override connectedCallback(): void {
+    this.#syncSlots();
     for (const name of PASSED) this.#sync(name);
     super.connectedCallback();
   }
 
   protected override update(name: string): void {
     if (PASSED.includes(name)) this.#sync(name);
+  }
+
+  /** Marks whether the link has `start` and `end` content; on connect too, since `slotchange` comes after the current task. */
+  #syncSlots() {
+    for (const slot of this.shadowRoot?.querySelectorAll<HTMLSlotElement>(
+      "slot[name]",
+    ) ?? []) {
+      const state = `${slot.name}-content`;
+      if (slot.assignedNodes().length > 0) this.internals.states.add(state);
+      else this.internals.states.delete(state);
+    }
   }
 
   #sync(name: string) {
