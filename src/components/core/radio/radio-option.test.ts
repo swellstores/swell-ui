@@ -678,4 +678,136 @@ describe("swell-radio-option", () => {
       expect(near(box(marker(element)), box(pickup as Element))).toBe(true);
     });
   });
+
+  describe("button", () => {
+    const ICON = `<svg slot="start" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" fill="currentColor"/></svg>`;
+    const buttons = (attributes = "", width = 288) => `
+      <div style="width: ${width}px">
+        <swell-radio aria-label="Language" value="en" appearance="button" ${attributes}>
+          <swell-radio-option value="en" hint="Default">English<span slot="end">EN</span><div slot="details">Details</div></swell-radio-option>
+          <swell-radio-option value="de">${ICON}Deutsch</swell-radio-option>
+          <swell-radio-option value="ru">Русский</swell-radio-option>
+        </swell-radio>
+      </div>`;
+    const sizes = (count: number) => `
+      <div style="width: 288px">
+        <swell-radio aria-label="Size" value="1" appearance="button">
+          ${Array.from({ length: count }, (_, i) => `<swell-radio-option value="${i + 1}">${i + 1}</swell-radio-option>`).join("")}
+        </swell-radio>
+      </div>`;
+    const groupOf = (html: string) =>
+      mount(html).querySelector("swell-radio") as SwellRadio;
+    const box = (element: Element) => element.getBoundingClientRect();
+
+    it("takes the button appearance from the group's attribute only", () => {
+      const element = groupOf(buttons());
+      expect(element.matches(":state(button)")).toBe(true);
+      expect(options(element)[0]?.matches(":state(button)")).toBe(true);
+      document.body.replaceChildren();
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      configure({ components: { radio: { appearance: "button" } } as never });
+      const configured = mount<SwellRadio>(group());
+      expect(configured.matches(":state(plain)")).toBe(true);
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it("splits the row into equal columns 6px apart, and wraps many options", () => {
+      const [en, de, ru] = options(groupOf(buttons()));
+      const [a, b, c] = [en, de, ru].map((option) => box(option as Element));
+      expect([a?.width, b?.width, c?.width]).toEqual([92, 92, 92]);
+      expect((b?.left ?? 0) - (a?.right ?? 0)).toBe(6);
+      expect(a?.height).toBe(36);
+      const many = options(groupOf(sizes(7)));
+      const tops = new Set(many.map((option) => box(option).top));
+      expect(tops.size).toBe(2);
+      for (const option of many)
+        expect(box(option).width).toBeGreaterThanOrEqual(64);
+    });
+
+    it("draws each option as a button: a 1px frame, the control's corners, a centered 13px label", () => {
+      configure({
+        control: { border: { radius: "6px" } },
+        components: { radio: { color: { background: "#fafafa" } } },
+      });
+      const [, de] = options(groupOf(buttons()));
+      const frame = style(de as Element, "frame");
+      expect(frame.borderTopWidth).toBe("1px");
+      expect(frame.borderTopColor).toBe(color("--swell-color-border"));
+      expect(frame.borderTopLeftRadius).toBe("6px");
+      expect(frame.backgroundColor).toBe("rgb(250, 250, 250)");
+      const label = style(de as Element, "label");
+      expect([label.fontSize, label.fontWeight]).toEqual(["13px", "500"]);
+      const text = box(part(de as Element, "radio"));
+      const option = box(de as Element);
+      expect(
+        Math.abs(
+          (text.left + text.right) / 2 - (option.left + option.right) / 2,
+        ),
+      ).toBeLessThan(1);
+    });
+
+    it("shows its start and hides the circle, hint, end and details", () => {
+      const [en, de] = options(groupOf(buttons()));
+      for (const name of ["indicator", "hint", "end", "details"])
+        expect(style(en as Element, name).display, name).toBe("none");
+      expect(style(de as Element, "start").display).toBe("flex");
+    });
+
+    it("marks the chosen option with an accent border and ring, a 7% accent fill and weight 700", () => {
+      const [en, de] = options(groupOf(buttons()));
+      settle(en as Element);
+      const frame = style(en as Element, "frame");
+      expect(frame.borderTopColor).toBe(ACCENT);
+      expect(frame.boxShadow).toContain(ACCENT);
+      expect(frame.boxShadow).toContain("inset");
+      expect(frame.backgroundColor).toBe(
+        probe(
+          "color-mix(in srgb, var(--swell-color-accent) 7%, var(--swell-color-background))",
+        ),
+      );
+      expect(style(en as Element, "label").fontWeight).toBe("700");
+      expect(style(de as Element, "frame").boxShadow).toBe("none");
+    });
+
+    it("moves the choice with the arrows from one tab stop", async () => {
+      tabFromField();
+      const element = groupOf(buttons());
+      const next = mount<HTMLInputElement>('<input aria-label="After">');
+      const [en, de] = options(element);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(en);
+      expect(style(en as Element, "frame").outlineStyle).toBe("solid");
+      await userEvent.keyboard("{ArrowRight}");
+      expect(element.value).toBe("de");
+      expect(document.activeElement).toBe(de);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(next);
+    });
+
+    it("darkens the frame under the pointer, as an outline option", async () => {
+      const [, de] = options(groupOf(buttons()));
+      await userEvent.hover(part(de as Element, "row"));
+      settle(de as Element);
+      expect(style(de as Element, "frame").borderTopColor).toBe(
+        color("--swell-control-color-border"),
+      );
+    });
+
+    it("draws an invalid group's frames in danger and fades a disabled option", () => {
+      const [, de] = options(groupOf(buttons("invalid")));
+      expect(style(de as Element, "frame").borderTopColor).toBe(
+        color("--swell-color-danger"),
+      );
+      const [, , ru] = options(
+        groupOf(buttons().replace('value="ru"', 'value="ru" disabled')),
+      );
+      expect(style(ru as Element, "frame").opacity).toBe("0.5");
+    });
+
+    it("runs from the end in RTL", () => {
+      const [en, de] = options(groupOf(buttons('dir="rtl"')));
+      expect(box(en as Element).left).toBeGreaterThan(box(de as Element).left);
+    });
+  });
 });

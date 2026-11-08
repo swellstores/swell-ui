@@ -45,17 +45,18 @@ function requiredMessage(): string {
  * @attr {boolean} required - The form can't be sent until an option is chosen.
  * @attr {boolean} disabled - Disables every option.
  * @attr {"start" | "end"} indicator-position - Where the circle sits in the row of each option; the `radio.indicator.position` setting gives the default. A segmented group draws no circle.
- * @attr {"plain" | "outline" | "segmented"} appearance - How the options are drawn: the circle and the label, each option in a frame, or the options sharing a track like a switch. `segmented` is set with this attribute only and suits two or three short options; the `radio.appearance` setting gives the default.
+ * @attr {"plain" | "outline" | "segmented" | "button"} appearance - How the options are drawn: the circle and the label, each option in a frame, the options sharing a track like a switch, or each option as a button in equal columns. `segmented` suits two or three short options, `button` short options such as languages or sizes; both are set with this attribute only. The `radio.appearance` setting gives the default.
  * @fires input - The user chose another option.
  * @fires change - The user chose another option, after `input`. Events of fields in the options' details bubble through the group too: the group's own have it as their `target`.
  * @cssstate plain - The options are drawn plain.
  * @cssstate outline - Each option is drawn in a frame.
  * @cssstate segmented - The options share a track.
+ * @cssstate button - Each option is drawn as a button.
  */
 export class SwellRadio extends SwellShadowElement {
   static override group = "radio";
   static override appearance = "radio";
-  static override appearances = ["segmented"];
+  static override appearances = ["segmented", "button"];
   static override styles = styles;
   static override template = TEMPLATE;
   static formAssociated = true;

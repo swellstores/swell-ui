@@ -65,7 +65,7 @@ const TEMPLATE = `
 
 /**
  * One option of a radio group. It lives only as a direct child of `<swell-radio>`, which holds the choice.
- * In a segmented group an option shows its `start` and its label; its hint, `end` and `details` are not drawn.
+ * In a segmented group and as a button an option shows its `start` and its label; its hint, `end` and `details` are not drawn.
  * An option with the `hidden` attribute is left out of its group.
  *
  * @tag swell-radio-option
@@ -79,6 +79,7 @@ const TEMPLATE = `
  * @cssstate plain - The group draws its options plain: the circle and the label.
  * @cssstate outline - The group draws each option in a frame.
  * @cssstate segmented - The group draws its options as segments of one track.
+ * @cssstate button - The group draws each option as a button.
  * @cssstate start - The circle sits at the start of the row.
  * @cssstate end - The circle sits at the end of the row.
  * @cssstate checked - The option is chosen.
@@ -91,7 +92,7 @@ const TEMPLATE = `
 export class SwellRadioOption extends SwellShadowElement {
   static override group = "radio";
   static override appearance = "radio";
-  static override appearances = ["segmented"];
+  static override appearances = ["segmented", "button"];
   static override styles = styles;
   static override template = TEMPLATE;
   static override shadowOptions: ShadowRootInit = {

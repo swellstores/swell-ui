@@ -41,6 +41,12 @@
   display: none;
 }
 
+/* Three options split the row; more wrap into rows of equal columns. */
+:host(:state(button)) .options {
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 6px;
+}
+
 :host(:state(segmented)) .options {
   position: relative;
   box-sizing: border-box;
