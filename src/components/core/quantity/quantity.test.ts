@@ -1,0 +1,369 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { configure } from "../../../runtime/config.ts";
+import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import type { SwellQuantity } from "./quantity.ts";
+import "./quantity.ts";
+
+const QUANTITY =
+  '<swell-quantity aria-label="Quantity, House Blend" name="quantity" value="2" max="9"></swell-quantity>';
+
+const quantity = (attributes = 'value="2" max="9"') =>
+  mount<SwellQuantity>(
+    `<swell-quantity aria-label="Quantity" ${attributes}></swell-quantity>`,
+  );
+
+/** − and + in the shadow root. */
+const steps = (el: Element) =>
+  [...(el.shadowRoot?.querySelectorAll<HTMLElement>(".step") ?? [])] as [
+    HTMLElement,
+    HTMLElement,
+  ];
+
+const count = (el: Element) =>
+  el.shadowRoot?.querySelector(".count") as HTMLElement;
+
+/** The events the quantity fires, in order. */
+function record(el: Element): string[] {
+  const events: string[] = [];
+  for (const type of ["input", "change"])
+    el.addEventListener(type, () => events.push(type));
+  return events;
+}
+
+function finishTransitions(el: Element) {
+  for (const node of el.shadowRoot?.querySelectorAll("*") ?? [])
+    for (const animation of node.getAnimations()) animation.finish();
+}
+
+afterEach(() => {
+  document.body.replaceChildren();
+  configure({});
+});
+
+describe("swell-quantity", () => {
+  describe("roles", () => {
+    it("is a spinbutton named by its aria-label, with its count and limits", async () => {
+      const el = mount(QUANTITY);
+      await expect
+        .element(
+          page.getByRole("spinbutton", { name: "Quantity, House Blend" }),
+        )
+        .toBeInTheDocument();
+      expect(el.getAttribute("aria-valuenow")).toBe("2");
+      expect(el.getAttribute("aria-valuemin")).toBe("1");
+      expect(el.getAttribute("aria-valuemax")).toBe("9");
+      expect(count(el).textContent).toBe("2");
+    });
+
+    it("takes its name from an element in the page", async () => {
+      mount(
+        '<div><span id="item-name">House Blend</span><swell-quantity aria-labelledby="item-name"></swell-quantity></div>',
+      );
+      await expect
+        .element(page.getByRole("spinbutton", { name: "House Blend" }))
+        .toBeInTheDocument();
+    });
+
+    it("leaves out aria-valuemax without max", () => {
+      expect(quantity("").hasAttribute("aria-valuemax")).toBe(false);
+    });
+
+    it("keeps the host's own role and tabindex", () => {
+      const el = quantity('role="slider" tabindex="-1"');
+      expect([el.getAttribute("role"), el.getAttribute("tabindex")]).toEqual([
+        "slider",
+        "-1",
+      ]);
+    });
+
+    it("hides − and + and the count from screen readers", () => {
+      const el = mount(QUANTITY);
+      for (const node of [...steps(el), count(el)])
+        expect(node.getAttribute("aria-hidden")).toBe("true");
+      expect(page.getByRole("button").elements()).toHaveLength(0);
+    });
+  });
+
+  describe("keyboard", () => {
+    it("takes one tab stop", async () => {
+      tabFromField();
+      const el = mount(QUANTITY);
+      const after = mount<HTMLInputElement>('<input aria-label="After">');
+      await userEvent.tab();
+      expect(document.activeElement).toBe(el);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(after);
+    });
+
+    it("steps with the up and down arrows by its step", async () => {
+      const el = quantity('value="3" max="9" step="2"');
+      const events = record(el);
+      el.focus();
+      await userEvent.keyboard("{ArrowUp}");
+      expect(el.value).toBe(5);
+      await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+      expect(el.value).toBe(1);
+      expect(el.getAttribute("aria-valuenow")).toBe("1");
+      expect(events).toEqual([
+        "input",
+        "change",
+        "input",
+        "change",
+        "input",
+        "change",
+      ]);
+    });
+
+    it("jumps to its limits with Home and End", async () => {
+      const el = quantity();
+      el.focus();
+      await userEvent.keyboard("{End}");
+      expect(el.value).toBe(9);
+      await userEvent.keyboard("{Home}");
+      expect(el.value).toBe(1);
+    });
+
+    it("stays put on End without max", async () => {
+      const el = quantity('value="2"');
+      const events = record(el);
+      el.focus();
+      await userEvent.keyboard("{End}");
+      expect(el.value).toBe(2);
+      expect(events).toEqual([]);
+    });
+
+    it("fires nothing at a limit", async () => {
+      const el = quantity('value="9" max="9"');
+      const events = record(el);
+      el.focus();
+      await userEvent.keyboard("{ArrowUp}{End}");
+      expect(el.value).toBe(9);
+      expect(events).toEqual([]);
+    });
+
+    it("keeps the arrow keys from scrolling the page", async () => {
+      const el = quantity();
+      const prevented: boolean[] = [];
+      const listen = (event: KeyboardEvent) =>
+        prevented.push(event.defaultPrevented);
+      addEventListener("keydown", listen);
+      el.focus();
+      await userEvent.keyboard("{ArrowUp}{ArrowDown}");
+      removeEventListener("keydown", listen);
+      expect(prevented).toEqual([true, true]);
+    });
+  });
+
+  describe("pointer", () => {
+    it("steps with + and − and focuses the quantity", async () => {
+      const el = quantity();
+      const events = record(el);
+      const [minus, plus] = steps(el);
+      await userEvent.click(plus);
+      expect(el.value).toBe(3);
+      expect(document.activeElement).toBe(el);
+      await userEvent.click(minus);
+      expect(el.value).toBe(2);
+      expect(events).toEqual(["input", "change", "input", "change"]);
+    });
+
+    it("takes two steps on a double click", async () => {
+      const el = quantity();
+      await userEvent.dblClick(steps(el)[1]);
+      expect(el.value).toBe(4);
+    });
+
+    it("fades the button at a limit, which fires nothing", async () => {
+      const el = quantity('value="1" max="9"');
+      const events = record(el);
+      const [minus, plus] = steps(el);
+      expect(getComputedStyle(minus).opacity).toBe("0.4");
+      expect(getComputedStyle(minus).cursor).toBe("default");
+      expect(getComputedStyle(plus).opacity).toBe("1");
+      expect(getComputedStyle(plus).cursor).toBe("pointer");
+      await userEvent.click(minus);
+      expect(el.value).toBe(1);
+      expect(events).toEqual([]);
+    });
+  });
+
+  describe("limits", () => {
+    it.each([
+      ['value="12" max="9"', 9, "1", "9"],
+      ['value="0"', 1, "1", null],
+      ['min="3"', 3, "3", null],
+      ['min="5" max="2"', 5, "5", "5"],
+      ['value="2.5"', 1, "1", null],
+      ['value="4" min="many"', 4, "1", null],
+      ['value="-3" min="-5"', -3, "-5", null],
+    ])("with %s, counts %s from %s to %s", (attributes, value, min, max) => {
+      const el = quantity(attributes);
+      expect(el.value).toBe(value);
+      expect(el.getAttribute("aria-valuenow")).toBe(String(value));
+      expect(el.getAttribute("aria-valuemin")).toBe(min);
+      expect(el.getAttribute("aria-valuemax")).toBe(max);
+    });
+
+    it.each(['step="0"', 'step="1.5"', 'step="-2"', 'step="many"'])(
+      "steps by 1 with %s",
+      async (attribute) => {
+        const el = quantity(`value="2" ${attribute}`);
+        el.focus();
+        await userEvent.keyboard("{ArrowUp}");
+        expect(el.value).toBe(3);
+      },
+    );
+
+    it("clamps its count into the limits in effect as they change", () => {
+      const el = quantity('value="5" max="9"');
+      el.setAttribute("max", "3");
+      expect([el.value, count(el).textContent]).toEqual([3, "3"]);
+      el.setAttribute("min", "4");
+      expect([el.value, el.getAttribute("aria-valuemax")]).toEqual([4, "4"]);
+      el.setAttribute("min", "1");
+      el.setAttribute("max", "9");
+      expect(el.value).toBe(5);
+    });
+  });
+
+  describe("script", () => {
+    it("takes a count from script, clamped, without events", () => {
+      const el = quantity();
+      const events = record(el);
+      el.value = 7;
+      expect([el.value, el.getAttribute("aria-valuenow")]).toEqual([7, "7"]);
+      expect(count(el).textContent).toBe("7");
+      el.value = 20;
+      expect(el.value).toBe(9);
+      el.value = Number.NaN;
+      expect(el.value).toBe(9);
+      expect(events).toEqual([]);
+    });
+  });
+
+  describe("form", () => {
+    it("takes part in its form", async () => {
+      const form = mount<HTMLFormElement>(`<form>${QUANTITY}</form>`);
+      const el = form.querySelector("swell-quantity") as SwellQuantity;
+      expect(el.form).toBe(form);
+      expect(new FormData(form).get("quantity")).toBe("2");
+      el.focus();
+      await userEvent.keyboard("{ArrowUp}");
+      expect(new FormData(form).get("quantity")).toBe("3");
+      form.reset();
+      expect(el.value).toBe(2);
+      expect(new FormData(form).get("quantity")).toBe("2");
+    });
+
+    it("restores its state from the browser", () => {
+      const el = mount<SwellQuantity>(QUANTITY);
+      el.formStateRestoreCallback("4");
+      expect(el.value).toBe(4);
+      expect(count(el).textContent).toBe("4");
+    });
+
+    it("is disabled by a disabled fieldset", async () => {
+      const form = mount<HTMLFormElement>(
+        `<form><fieldset disabled>${QUANTITY}</fieldset></form>`,
+      );
+      const el = form.querySelector("swell-quantity") as SwellQuantity;
+      expect(el.getAttribute("aria-disabled")).toBe("true");
+      expect(el.hasAttribute("tabindex")).toBe(false);
+      await userEvent.click(steps(el)[1], { force: true });
+      expect(el.value).toBe(2);
+      expect(new FormData(form).has("quantity")).toBe(false);
+    });
+
+    it("is disabled by its own attribute, and enabled again", async () => {
+      const el = mount<SwellQuantity>(QUANTITY);
+      const events = record(el);
+      el.disabled = true;
+      expect(el.getAttribute("aria-disabled")).toBe("true");
+      expect(el.hasAttribute("tabindex")).toBe(false);
+      expect(getComputedStyle(el).opacity).toBe("0.5");
+      el.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }),
+      );
+      await userEvent.click(steps(el)[1], { force: true });
+      expect(el.value).toBe(2);
+      expect(events).toEqual([]);
+      el.disabled = false;
+      expect(el.hasAttribute("aria-disabled")).toBe(false);
+      expect(el.tabIndex).toBe(0);
+    });
+  });
+
+  describe("look", () => {
+    it("is a 28px pill in the palette's colors whatever the radius configuration", () => {
+      configure({
+        border: { radius: "0px" },
+        control: { border: { radius: "0px" } },
+      });
+      const style = getComputedStyle(mount(QUANTITY));
+      expect(style.height).toBe("28px");
+      expect(style.borderTopWidth).toBe("1px");
+      expect(style.borderTopLeftRadius).toBe("999px");
+      expect(style.borderTopColor).toBe(
+        probe("var(--swell-color-border)", "color"),
+      );
+      expect(style.backgroundColor).toBe(
+        probe("var(--swell-color-background)"),
+      );
+      expect(style.color).toBe(probe("var(--swell-color-foreground)", "color"));
+    });
+
+    it("draws − and + as 28×26 targets with 15px icons", () => {
+      for (const step of steps(mount(QUANTITY))) {
+        const box = step.getBoundingClientRect();
+        expect([box.width, box.height]).toEqual([28, 26]);
+        const icon = step.querySelector("svg")?.getBoundingClientRect();
+        expect([icon?.width, icon?.height]).toEqual([15, 15]);
+      }
+    });
+
+    it("draws the count at weight 700 in tabular figures, from font.caption.size", () => {
+      const style = getComputedStyle(count(mount(QUANTITY)));
+      expect([style.fontSize, style.fontWeight]).toEqual(["13px", "700"]);
+      expect(style.fontVariantNumeric).toBe("tabular-nums");
+      expect(parseFloat(style.minWidth)).toBe(18);
+      configure({ font: { type: { caption: { size: "15px" } } } });
+      expect(getComputedStyle(count(mount(QUANTITY))).fontSize).toBe("15px");
+    });
+
+    it("fills the step under the pointer", async () => {
+      const el = mount(QUANTITY);
+      const plus = steps(el)[1];
+      expect(getComputedStyle(plus).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      await userEvent.hover(plus);
+      finishTransitions(el);
+      expect(getComputedStyle(plus).backgroundColor).toBe(
+        probe("var(--swell-color-secondary-background)"),
+      );
+    });
+
+    it("shows the focus outline from the focus tokens on keyboard focus", async () => {
+      tabFromField();
+      const el = mount(QUANTITY);
+      await userEvent.tab();
+      const style = getComputedStyle(el);
+      expect(style.outlineStyle).toBe("solid");
+      expect(style.outlineWidth).toBe("2px");
+      expect(style.outlineOffset).toBe("2px");
+      expect(style.outlineColor).toBe(
+        probe("var(--swell-focus-color)", "color"),
+      );
+    });
+
+    it("puts − at the start and + at the end", () => {
+      const left = (el: Element) =>
+        steps(el).map((step) => step.getBoundingClientRect().left);
+      const [ltrMinus = 0, ltrPlus = 0] = left(mount(QUANTITY));
+      expect(ltrMinus).toBeLessThan(ltrPlus);
+      const rtl = mount(`<div dir="rtl">${QUANTITY}</div>`)
+        .firstElementChild as Element;
+      const [rtlMinus = 0, rtlPlus = 0] = left(rtl);
+      expect(rtlMinus).toBeGreaterThan(rtlPlus);
+    });
+  });
+});
