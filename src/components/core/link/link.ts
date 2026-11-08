@@ -7,22 +7,24 @@ const PASSED = ["href", "target", "rel"];
 /**
  * A link. Its anchor lives in the shadow root and takes the focus for the element.
  *
+ * Without `href` the element is a button that looks like the link: it fires `click` and never submits a form.
+ *
  * @tag swell-link
  * @slot - The text of the link.
  * @slot start - An icon before the text, drawn at 15px, 6px from it.
  * @slot end - An icon after the text, drawn at 15px, 6px from it.
- * @attr {string} href - Where the link goes; without it the element is plain text.
+ * @attr {string} href - Where the link goes; without it the element is a button.
  * @attr {string} target - Where to open the link.
  * @attr {string} rel - How the target relates to the page.
  * @attr {"primary" | "secondary"} variant - Which color the link takes; `secondary` is the text color.
- * @csspart link - The anchor.
+ * @csspart link - The anchor, or the button without `href`.
  * @cssstate start-content - The link has content in its `start` slot.
  * @cssstate end-content - The link has content in its `end` slot.
  */
 export class SwellLink extends SwellShadowElement {
   static override group = "link";
   static override styles = styles;
-  static override template = `<a part="link"><slot name="start"></slot><slot></slot><slot name="end"></slot></a>`;
+  static override template = `<button type="button" tabindex="0" part="link"><slot name="start"></slot><slot></slot><slot name="end"></slot></button>`;
   static override shadowOptions: ShadowRootInit = {
     mode: "open",
     delegatesFocus: true,
@@ -45,12 +47,12 @@ export class SwellLink extends SwellShadowElement {
 
   override connectedCallback(): void {
     this.#syncSlots();
-    for (const name of PASSED) this.#sync(name);
+    this.#syncLink();
     super.connectedCallback();
   }
 
   protected override update(name: string): void {
-    if (PASSED.includes(name)) this.#sync(name);
+    if (PASSED.includes(name)) this.#syncLink();
   }
 
   /** Marks whether the link shows `start` and `end` content; on connect too, since `slotchange` comes after the current task. */
@@ -65,12 +67,29 @@ export class SwellLink extends SwellShadowElement {
     }
   }
 
-  #sync(name: string) {
-    const anchor = this.shadowRoot?.querySelector("a");
-    const value = this.getAttribute(name);
-    if (!anchor) return;
-    if (value === null) anchor.removeAttribute(name);
-    else anchor.setAttribute(name, value);
+  /** Renders an anchor with the passed attributes while the element has `href`, and a button without it; the slots move along. */
+  #syncLink() {
+    let link = this.shadowRoot?.querySelector('[part="link"]');
+    if (!link) return;
+    const tag = this.hasAttribute("href") ? "a" : "button";
+    if (link.localName !== tag) {
+      const next = document.createElement(tag);
+      next.setAttribute("part", "link");
+      if (next instanceof HTMLButtonElement) {
+        next.type = "button";
+        // An explicit tabindex keeps the button in WebKit's Tab order, which skips native buttons as Safari does.
+        next.tabIndex = 0;
+      }
+      next.append(...link.childNodes);
+      link.replaceWith(next);
+      link = next;
+    }
+    if (tag === "button") return;
+    for (const name of PASSED) {
+      const value = this.getAttribute(name);
+      if (value === null) link.removeAttribute(name);
+      else link.setAttribute(name, value);
+    }
   }
 }
 
