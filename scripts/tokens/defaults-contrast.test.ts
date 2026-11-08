@@ -27,6 +27,8 @@ const PAIRS: [string, string, number][] = [
   ["badge.secondary.color.foreground", "badge.secondary.color.background", 4.5],
   ["badge.color.accent", "color.background", 4.5],
   ["badge.secondary.color.accent", "color.background", 4.5],
+  ["chip.color.foreground", "chip.color.background", 4.5],
+  ["chip.color.accent", "chip.color.background", 3],
   ["control.color.border", "color.background", 3],
   ["control.color.border", "color.secondary.background", 3],
   ["focus.color", "color.background", 3],

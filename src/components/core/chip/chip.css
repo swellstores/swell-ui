@@ -1,0 +1,77 @@
+/* The remove button's 24px target fills the end of the chip, 2px from its border. */
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: var(--swell-chip-height);
+  padding-inline: 12px 2px;
+  border: 1px solid var(--swell-chip-color-border);
+  border-radius: var(--swell-chip-border-radius);
+  font: var(--swell-chip-font-weight) var(--swell-chip-font-size) / 1
+    var(--swell-font-family);
+  letter-spacing: var(--swell-chip-font-tracking);
+  white-space: nowrap;
+  background: var(--swell-chip-color-background);
+  color: var(--swell-chip-color-foreground);
+  animation: swell-chip-pop var(--swell-motion-duration-slow)
+    var(--swell-motion-spring);
+}
+
+/* A chip pops in each time it is added: it overshoots and settles. */
+@keyframes swell-chip-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+:host slot[name="start"]::slotted(svg) {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+/* The browser hides only HTML elements with `hidden`, so a hidden svg icon is hidden here. */
+:host slot[name="start"]::slotted([hidden]) {
+  display: none;
+}
+
+:host [part="remove"] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--swell-chip-color-accent);
+  cursor: pointer;
+}
+
+:host [part="remove"] svg {
+  width: 15px;
+  height: 15px;
+}
+
+:host [part="remove"]:focus-visible {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: var(--swell-focus-offset);
+}
+
+@media (forced-colors: active) {
+  :host {
+    border-color: CanvasText;
+  }
+
+  :host [part="remove"] {
+    color: ButtonText;
+  }
+}

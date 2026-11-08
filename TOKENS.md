@@ -11,7 +11,7 @@ Tokens are the design values of the components. The kit has a default for each t
 
 - `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, and the quieter `secondary` palette.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
-- `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check.
+- `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
 - `control` holds what every control shares: the heights and font sizes of buttons and fields, their corner radius, and the boundary of fields. `control.field` holds what text fields share: the fill, the text, the appearance and the label.
 - `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border and corner radius.
 
@@ -76,6 +76,8 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `control.color.border`, which marks the choice at 3:1; the marker takes `control.border.radius`, the track 4px more | none |
 
 A badge: `filled` takes `background` and `foreground` and has no border; `outline`, the default, takes `border` and `accent` on a transparent background.
+
+A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 
 A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes `link.font.size` and `link.font.weight` and is at least 24px high.
 

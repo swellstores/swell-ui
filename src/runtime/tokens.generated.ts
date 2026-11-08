@@ -317,6 +317,23 @@ export interface Config {
       };
       appearance?: "filled" | "outline";
     };
+    chip?: {
+      height?: string;
+      font?: {
+        size?: string;
+        weight?: number | string;
+        tracking?: number;
+      };
+      border?: {
+        radius?: string;
+      };
+      color?: {
+        background?: Color;
+        foreground?: Color;
+        border?: Color;
+        accent?: Color;
+      };
+    };
   };
 }
 
@@ -336,7 +353,8 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "checkbox": "components",
   "radio": "components",
   "status": "components",
-  "badge": "components"
+  "badge": "components",
+  "chip": "components"
 };
 
 export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonly unit?: string }>> = {
@@ -699,6 +717,34 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "badge.secondary.color.accent": {
     "type": "color"
+  },
+  "chip.height": {
+    "type": "dimension"
+  },
+  "chip.font.size": {
+    "type": "dimension"
+  },
+  "chip.font.weight": {
+    "type": "fontWeight"
+  },
+  "chip.font.tracking": {
+    "type": "number",
+    "unit": "em"
+  },
+  "chip.border.radius": {
+    "type": "dimension"
+  },
+  "chip.color.background": {
+    "type": "color"
+  },
+  "chip.color.foreground": {
+    "type": "color"
+  },
+  "chip.color.border": {
+    "type": "color"
+  },
+  "chip.color.accent": {
+    "type": "color"
   }
 };
 
@@ -827,5 +873,6 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
     "size": [
       "small"
     ]
-  }
+  },
+  "chip": {}
 };
