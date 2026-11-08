@@ -40,8 +40,8 @@ Each attribute of an element answers one question:
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
-| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain`; `status` also `quiet` | the default, as a setting |
-| `size` | how large it is | `small`, `medium`, `large`; `button` also `xsmall` | the size tokens |
+| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline` | the default, as a setting |
+| `size` | how large it is | `small`, `medium`, `large`; `button` also `xsmall`; `badge`: `small`, `medium` | the size tokens |
 | `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
@@ -74,6 +74,8 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `plain` | none | `control.color.border`; chosen: filled with `color.accent` |
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
 | `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `control.color.border`, which marks the choice at 3:1; the marker takes `control.border.radius`, the track 4px more | none |
+
+A badge: `filled` takes `background` and `foreground` and has no border; `outline`, the default, takes `border` and `accent` on a transparent background.
 
 A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes `link.font.size` and `link.font.weight` and is at least 24px high.
 

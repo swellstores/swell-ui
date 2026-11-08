@@ -282,6 +282,41 @@ export interface Config {
       };
       appearance?: "filled" | "outline" | "plain";
     };
+    badge?: {
+      height?: string;
+      font?: {
+        size?: string;
+        weight?: number | string;
+      };
+      size?: {
+        small?: {
+          height?: string;
+          font?: {
+            weight?: number | string;
+          };
+        };
+      };
+      border?: {
+        radius?: string;
+      };
+      color?: {
+        background?: Color;
+        foreground?: Color;
+        border?: Color;
+        accent?: Color;
+      };
+      variant?: {
+        secondary?: {
+          color?: {
+            background?: Color;
+            foreground?: Color;
+            border?: Color;
+            accent?: Color;
+          };
+        };
+      };
+      appearance?: "filled" | "outline";
+    };
   };
 }
 
@@ -300,7 +335,8 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "button": "components",
   "checkbox": "components",
   "radio": "components",
-  "status": "components"
+  "status": "components",
+  "badge": "components"
 };
 
 export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonly unit?: string }>> = {
@@ -621,6 +657,48 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "status.warning.color.accent": {
     "type": "color"
+  },
+  "badge.height": {
+    "type": "dimension"
+  },
+  "badge.font.size": {
+    "type": "dimension"
+  },
+  "badge.font.weight": {
+    "type": "fontWeight"
+  },
+  "badge.small.height": {
+    "type": "dimension"
+  },
+  "badge.small.font.weight": {
+    "type": "fontWeight"
+  },
+  "badge.border.radius": {
+    "type": "dimension"
+  },
+  "badge.color.background": {
+    "type": "color"
+  },
+  "badge.color.foreground": {
+    "type": "color"
+  },
+  "badge.color.border": {
+    "type": "color"
+  },
+  "badge.color.accent": {
+    "type": "color"
+  },
+  "badge.secondary.color.background": {
+    "type": "color"
+  },
+  "badge.secondary.color.foreground": {
+    "type": "color"
+  },
+  "badge.secondary.color.border": {
+    "type": "color"
+  },
+  "badge.secondary.color.accent": {
+    "type": "color"
   }
 };
 
@@ -677,6 +755,13 @@ export const SETTINGS: Readonly<Record<string, { readonly values: readonly strin
       "plain"
     ],
     "default": "filled"
+  },
+  "badge.appearance": {
+    "values": [
+      "filled",
+      "outline"
+    ],
+    "default": "outline"
   }
 };
 
@@ -733,6 +818,14 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "danger",
       "success",
       "warning"
+    ]
+  },
+  "badge": {
+    "variant": [
+      "secondary"
+    ],
+    "size": [
+      "small"
     ]
   }
 };

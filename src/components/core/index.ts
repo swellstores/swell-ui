@@ -1,3 +1,4 @@
+import "./badge/badge.ts";
 import "./button/button.ts";
 import "./checkbox/checkbox.ts";
 import "./input/input.ts";

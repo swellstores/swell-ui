@@ -11,7 +11,7 @@ Swell UI is one set of UI components for every Swell surface:
 - app components inside the checkout and the dashboard;
 - merchants' custom storefronts.
 
-A host loads the kit from a CDN, configures it from JavaScript, and uses the components as HTML elements. The host owns the page and its layout; the kit provides the controls, text and status messages inside it. Every value that can differ between hosts comes from a token, and every token has a default, so the kit looks finished with no configuration and one component looks native in every host.
+A host loads the kit from a CDN, configures it from JavaScript, and uses the components as HTML elements. The host owns the page and its layout; the kit provides the controls, text, badges and status messages inside it. Every value that can differ between hosts comes from a token, and every token has a default, so the kit looks finished with no configuration and one component looks native in every host.
 
 ## Code Map
 
