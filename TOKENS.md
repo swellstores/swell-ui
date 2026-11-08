@@ -95,7 +95,7 @@ An element's appearance comes from its `appearance` attribute, else its variant'
 
 The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state.
 
-The lists of a select and a lookup take `overlay.color.background`, `overlay.color.border` and `overlay.border.radius`; the option under the pointer or the focus takes `color.secondary.background`, the chosen option of a select shows a check in `color.accent`, and the action at the end of a lookup's list takes `color.accent`.
+The lists of a select and a lookup and the panel of a popover take `overlay.color.background`, `overlay.color.border` and `overlay.border.radius`; the option under the pointer or the focus takes `color.secondary.background`, the chosen option of a select shows a check in `color.accent`, and the action at the end of a lookup's list takes `color.accent`.
 
 ### Size
 

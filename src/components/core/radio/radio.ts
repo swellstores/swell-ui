@@ -203,6 +203,22 @@ export class SwellRadio extends SwellShadowElement {
     return this.matches(":disabled");
   }
 
+  /** The option that holds the group's Tab stop: the chosen one, else the first enabled one; none while the group is disabled. */
+  #stop(options: SwellRadioOption[]): SwellRadioOption | undefined {
+    if (this.#inactive) return undefined;
+    const choice = this.#choice;
+    const chosen =
+      choice === null
+        ? undefined
+        : options.find((option) => option.value === choice && !option.disabled);
+    return chosen ?? options.find((option) => !option.disabled);
+  }
+
+  /** Focuses the group's Tab stop, as a Tab into the group does. */
+  override focus(options?: FocusOptions): void {
+    this.#stop(this.#options())?.focus(options);
+  }
+
   #options(): SwellRadioOption[] {
     return this.#slot
       .assignedElements()
@@ -276,9 +292,7 @@ export class SwellRadio extends SwellShadowElement {
         ? undefined
         : options.find((option) => option.value === choice);
     const sent = chosen && !chosen.disabled && !inactive ? chosen : undefined;
-    const stop = inactive
-      ? undefined
-      : (sent ?? options.find((option) => !option.disabled));
+    const stop = this.#stop(options);
     options.forEach((option, index) =>
       syncOption(option, {
         checked: option === chosen,

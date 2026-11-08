@@ -1,10 +1,7 @@
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
+import { focusFirst } from "../../../runtime/focus.ts";
 import styles from "./disclosure.css?inline";
-
-/** What the disclosure tries to focus when its trigger opens it, in the order of its content. */
-const CONTROL =
-  'input:not([type="hidden"]), select, textarea, button, a[href], [tabindex]:not([tabindex="-1"]), swell-select, swell-link, swell-chip';
 
 /**
  * A disclosure: content that stays hidden until the shopper presses its trigger, such as "Add apartment, suite, etc." and the field it reveals.
@@ -33,7 +30,7 @@ export class SwellDisclosure extends SwellShadowElement {
       ?.addEventListener("click", (event) => {
         if (this.open || event.defaultPrevented) return;
         this.open = true;
-        this.#focusContent();
+        focusFirst(this, this.#content);
       });
   }
 
@@ -60,27 +57,6 @@ export class SwellDisclosure extends SwellShadowElement {
 
   get #content(): HTMLElement {
     return this.shadowRoot?.querySelector('[part="content"]') as HTMLElement;
-  }
-
-  /** Focuses the first control that takes the focus (a hidden or disabled one doesn't), else the content itself for as long as it holds the focus. */
-  #focusContent() {
-    const controls = this.querySelectorAll<HTMLElement>(
-      `:scope > :not([slot="trigger"]):is(${CONTROL}), :scope > :not([slot="trigger"]) :is(${CONTROL})`,
-    );
-    for (const control of controls) {
-      control.focus();
-      if (control.matches(":focus-within")) return;
-    }
-    const content = this.#content;
-    content.tabIndex = -1;
-    content.addEventListener(
-      "blur",
-      () => content.removeAttribute("tabindex"),
-      {
-        once: true,
-      },
-    );
-    content.focus();
   }
 }
 

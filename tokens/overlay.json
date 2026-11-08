@@ -1,6 +1,6 @@
 {
   "overlay": {
-    "$description": "Surfaces that float above the page: the lists of a select and a lookup.",
+    "$description": "Surfaces that float above the page: the lists of a select and a lookup, and the panel of a popover.",
     "border": {
       "radius": {
         "$type": "dimension",
