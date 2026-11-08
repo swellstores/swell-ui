@@ -25,7 +25,7 @@ const POPUP = `<div part="list" popover="manual"><slot></slot><slot name="action
  *
  * @tag swell-lookup
  * @slot - The list of suggestions, a `<swell-lookup-list>`; while it is there, the input is a combobox.
- * @slot action - A row at the end of the list, such as a button that opens a manual form.
+ * @slot action - A row at the end of the list, such as a `<button type="button">` that opens a manual form; the list opens for it alone, and a click on it closes the list.
  * @csspart list - The popup that holds the list and the action.
  */
 export class SwellLookup extends SwellInput {
@@ -56,9 +56,8 @@ export class SwellLookup extends SwellInput {
     const root = this.shadowRoot as ShadowRoot;
     this.#frame = root.querySelector('[part="frame"]') as HTMLElement;
     this.#popup = root.querySelector('[part="list"]') as HTMLElement;
-    this.#popup
-      .querySelector("slot:not([name])")
-      ?.addEventListener("slotchange", () => this.#schedule());
+    for (const slot of this.#popup.querySelectorAll("slot"))
+      slot.addEventListener("slotchange", () => this.#schedule());
     // A press anywhere in the popup keeps the focus, and the caret, in the input.
     this.#popup.addEventListener("mousedown", (event) =>
       event.preventDefault(),
@@ -115,9 +114,14 @@ export class SwellLookup extends SwellInput {
     );
   }
 
-  /** Whether the list has anything to show: a suggestion, even a disabled one that says nothing was found. */
+  /** The host's action, while it isn't hidden. */
+  #action(): HTMLElement | null {
+    return this.querySelector(':scope > [slot="action"]:not([hidden])');
+  }
+
+  /** Whether the list has anything to show: a suggestion, even a disabled one that says nothing was found, or the action. */
   #filled(): boolean {
-    return this.#options().length > 0;
+    return this.#options().length > 0 || this.#action() !== null;
   }
 
   /** Syncs once after a burst of changes, such as a framework replacing every option. */
@@ -289,7 +293,15 @@ export class SwellLookup extends SwellInput {
   }
 
   #onClick = (event: MouseEvent) => {
-    const option = (event.target as Element).closest?.("swell-lookup-option");
+    const target = event.target as Element;
+    const action = target.closest?.('[slot="action"]');
+    if (action?.parentElement === this) {
+      // The action is done with the list. Its focus goes back to the input, unless the host moved it.
+      if (action.contains(document.activeElement)) this.#control?.focus();
+      this.#close();
+      return;
+    }
+    const option = target.closest?.("swell-lookup-option");
     if (
       !(option instanceof SwellLookupOption) ||
       option.parentElement !== this.#list() ||

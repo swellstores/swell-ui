@@ -24,3 +24,44 @@ swell-lookup::part(list) {
     box-shadow: none;
   }
 }
+
+/* The action is the last row of the list: the host's button takes its full width and the look of a suggestion, in the accent color. */
+swell-lookup > [slot="action"]:not([hidden]) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: inherit;
+  text-align: start;
+  background: transparent;
+  color: var(--swell-color-accent);
+  cursor: pointer;
+  transition: background-color var(--swell-motion-duration-fast)
+    var(--swell-motion-easing);
+}
+
+swell-lookup > [slot="action"]:hover {
+  background: var(--swell-color-secondary-background);
+}
+
+swell-lookup > [slot="action"]:focus-visible {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: calc(var(--swell-focus-width) * -1);
+}
+
+/* A divider sets the action apart from the suggestions above it. */
+swell-lookup:has(> swell-lookup-list > swell-lookup-option)
+  > [slot="action"]:not([hidden]) {
+  border-top: 1px solid var(--swell-overlay-color-border);
+}
+
+@media (forced-colors: active) {
+  swell-lookup > [slot="action"]:focus-visible {
+    outline-color: Highlight;
+  }
+}

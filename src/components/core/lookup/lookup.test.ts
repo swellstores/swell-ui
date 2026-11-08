@@ -14,6 +14,7 @@ const ADDRESSES = `
   </swell-lookup-list>`;
 
 const LOOKUP = `<swell-lookup label="Address">${ADDRESSES}</swell-lookup>`;
+const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
 const control = (el: Element) => el.querySelector("input") as HTMLInputElement;
 const list = (el: Element) =>
@@ -757,6 +758,130 @@ describe("swell-lookup keyboard", () => {
     expect(isOpen(el)).toBe(true);
     await userEvent.tab({ shift: true });
     expect(document.activeElement).toBe(before);
+    expect(isOpen(el)).toBe(false);
+  });
+});
+
+describe("swell-lookup action", () => {
+  const MANUAL =
+    '<button slot="action" type="button">Enter the address manually</button>';
+  const withAction = (listed = ADDRESSES) =>
+    `<swell-lookup label="Address">${listed}${MANUAL}</swell-lookup>`;
+  const action = (el: Element) =>
+    el.querySelector('[slot="action"]') as HTMLButtonElement;
+  /** WebKit, as Safari by default, leaves native buttons out of the Tab order. */
+  const tabsToButtons = !(
+    /AppleWebKit/.test(navigator.userAgent) &&
+    !/Chrome|Firefox/.test(navigator.userAgent)
+  );
+  /** Moves the focus from the input to the action as Tab does where Tab reaches buttons. */
+  const tabToAction = async (el: Element) => {
+    if (tabsToButtons) await userEvent.tab();
+    else action(el).focus();
+  };
+
+  it("draws the action as a full-width row at the end of the list", async () => {
+    const el = mount(withAction());
+    await userEvent.type(control(el), "1");
+    rest(el);
+    const row = action(el);
+    const style = getComputedStyle(row);
+    const box = row.getBoundingClientRect();
+    const inner = popup(el).getBoundingClientRect();
+    expect(box.width).toBeCloseTo(inner.width - 2, 0);
+    expect(box.bottom).toBeCloseTo(inner.bottom - 1, 0);
+    expect([style.paddingTop, style.paddingLeft]).toEqual(["12px", "16px"]);
+    expect(style.fontWeight).toBe("600");
+    expect(style.fontSize).toBe(getComputedStyle(control(el)).fontSize);
+    expect(style.textAlign).toBe("start");
+    expect(style.color).toBe(probe("var(--swell-color-accent)", "color"));
+    expect(style.backgroundColor).toBe(TRANSPARENT);
+    expect(style.borderTopWidth).toBe("1px");
+    expect(style.borderTopColor).toBe(
+      probe("var(--swell-overlay-color-border)", "border-top-color"),
+    );
+  });
+
+  it("opens with the action alone, without a divider", async () => {
+    const el = mount(withAction("<swell-lookup-list></swell-lookup-list>"));
+    await userEvent.type(control(el), "zz");
+    expect(isOpen(el)).toBe(true);
+    rest(el);
+    expect(getComputedStyle(action(el)).borderTopWidth).toBe("0px");
+  });
+
+  it("keeps no room for a hidden action, and doesn't open for it", async () => {
+    const el = mount(withAction("<swell-lookup-list></swell-lookup-list>"));
+    action(el).hidden = true;
+    await userEvent.type(control(el), "zz");
+    expect(isOpen(el)).toBe(false);
+    const full = mount(withAction());
+    action(full).hidden = true;
+    await userEvent.type(control(full), "1");
+    rest(full);
+    expect(action(full).getBoundingClientRect().height).toBe(0);
+  });
+
+  it("highlights the action under the pointer", async () => {
+    const el = mount(withAction());
+    await userEvent.type(control(el), "1");
+    rest(el);
+    await userEvent.hover(action(el));
+    for (const animation of action(el).getAnimations()) animation.finish();
+    expect(getComputedStyle(action(el)).backgroundColor).toBe(
+      probe("var(--swell-color-secondary-background)"),
+    );
+  });
+
+  it("is reached with Tab, keeps the list open, and shows its focus", async () => {
+    const el = mount(withAction());
+    const after = mount('<input aria-label="City">');
+    await userEvent.type(control(el), "1");
+    await tabToAction(el);
+    expect(document.activeElement).toBe(action(el));
+    expect(isOpen(el)).toBe(true);
+    const style = getComputedStyle(action(el));
+    expect(style.outlineStyle).toBe("solid");
+    expect(style.outlineColor).toBe(probe("var(--swell-focus-color)", "color"));
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(control(el));
+    expect(isOpen(el)).toBe(true);
+    await tabToAction(el);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(after);
+    expect(isOpen(el)).toBe(false);
+  });
+
+  it("closes the list on a click, without writing into the input", async () => {
+    const el = mount(withAction());
+    const clicked = vi.fn();
+    action(el).addEventListener("click", clicked);
+    await userEvent.type(control(el), "16");
+    await userEvent.click(action(el));
+    await tick();
+    expect(clicked).toHaveBeenCalledOnce();
+    expect(control(el).value).toBe("16");
+    expect(isOpen(el)).toBe(false);
+    expect(document.activeElement).toBe(control(el));
+  });
+
+  it("brings the focus back to the input when the action is pressed from the keyboard", async () => {
+    const el = mount(withAction());
+    await userEvent.type(control(el), "16");
+    await tabToAction(el);
+    await userEvent.keyboard("{Enter}");
+    expect(isOpen(el)).toBe(false);
+    expect(document.activeElement).toBe(control(el));
+  });
+
+  it("leaves the focus where the host's handler moves it", async () => {
+    const el = mount(withAction());
+    const form = mount('<input aria-label="Street">');
+    action(el).addEventListener("click", () => form.focus());
+    await userEvent.type(control(el), "16");
+    await tabToAction(el);
+    await userEvent.keyboard("{Enter}");
+    expect(document.activeElement).toBe(form);
     expect(isOpen(el)).toBe(false);
   });
 });
