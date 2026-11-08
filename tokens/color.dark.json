@@ -41,6 +41,14 @@
         "hex": "#f2555a"
       }
     },
+    "success": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.2431, 0.8118, 0.5569],
+        "hex": "#3ecf8e"
+      }
+    },
     "secondary": {
       "background": {
         "$type": "color",

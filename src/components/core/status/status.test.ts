@@ -121,6 +121,20 @@ describe("swell-status", () => {
     },
   );
 
+  it("colors a success message with the global success color", () => {
+    const el = mount('<swell-status type="success">Saved</swell-status>');
+    expect(getComputedStyle(icon(el)).color).toBe("rgb(18, 148, 94)");
+    configure({ color: { success: "#0a7d4a" } });
+    expect(getComputedStyle(icon(el)).color).toBe("rgb(10, 125, 74)");
+    configure({
+      color: { success: "#0a7d4a" },
+      components: {
+        status: { type: { success: { color: { accent: "#123456" } } } },
+      },
+    });
+    expect(getComputedStyle(icon(el)).color).toBe("rgb(18, 52, 86)");
+  });
+
   it("follows the configured appearance", () => {
     const el = mount('<swell-status type="success">Saved</swell-status>');
     configure({ components: { status: { appearance: "outline" } } });

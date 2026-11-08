@@ -9,7 +9,7 @@ Tokens are the design values of the components. The kit has a default for each t
 | Global | values that several components share | `color`, `font`, `border`, `focus`, `motion`, `control`, `overlay` | top level |
 | Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
-- `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, and the quieter `secondary` palette.
+- `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, and the quieter `secondary` palette.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check.
 - `control` holds what every control shares: the heights and font sizes of buttons and fields, their corner radius, and the boundary of fields. `control.field` holds what text fields share: the fill, the text, the appearance and the label.
@@ -29,9 +29,9 @@ A palette names its colors by role:
 | `accent` | the color where there is no fill: links, outlines, icons |
 
 - Every group names its colors with these roles: `color.accent`, `button.color.background`, `status.color.accent`.
-- A color that several components use belongs to the global palette. A color that one component uses belongs to that component: `status.success.color.accent`.
+- A color that several components use belongs to the global palette. A color that one component uses belongs to that component: `status.warning.color.accent`.
 - The global palette has a `secondary` variant with the same roles, the quieter palette. A component's `secondary` variant takes its colors from it by default, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
-- `color.danger` colors errors: invalid fields, error messages and danger status messages.
+- `color.danger` colors errors: invalid fields, error messages and danger status messages. `color.success` colors success messages.
 
 ## Attributes
 
@@ -140,7 +140,7 @@ Concrete defaults belong to:
 
 - the base values, the ones most sites change: `color.background`, `color.foreground`, `color.accent`, `color.danger`, `font.family`, `font.size`, `border.radius`, `control.height`;
 - other global values that no token expresses: `focus.width`, `motion.easing`;
-- values that only one component has: `text.heading.font.size`, `status.padding`, `status.success.color.accent`.
+- values that only one component has: `text.heading.font.size`, `status.padding`, `status.warning.color.accent`.
 
 A derived color defaults to a share of `color.foreground` mixed into `color.background`, so it follows the background and the text in both themes: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `control.color.border`, `control.field.label.color.foreground`.
 

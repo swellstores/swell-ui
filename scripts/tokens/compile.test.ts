@@ -23,8 +23,8 @@ describe("chain", () => {
   });
 
   it("ends a concrete component color in light-dark()", () => {
-    expect(chain(contract, "status.success.color.accent")).toBe(
-      "var(--swell-status-success-color-accent, light-dark(#12945e, #3ecf8e))",
+    expect(chain(contract, "status.warning.color.accent")).toBe(
+      "var(--swell-status-warning-color-accent, light-dark(#b9700a, #f0aa3c))",
     );
   });
 });
