@@ -17,11 +17,12 @@ function whole(text: string | null): number | undefined {
 
 /**
  * A quantity: a count the shopper changes with − and +, such as the quantity of a cart line or of a product before it goes into the cart.
- * It is a spinbutton with one tab stop: the up and down arrows change the count by `step`, and Home and End set `min` and `max`.
+ * It is a spinbutton with one tab stop: the up and down arrows change the count by `step`, and Home and End move it to `min` and `max`.
  * Name it with `aria-label`, such as `Quantity, House Blend`, or with `aria-labelledby`. It holds the count and takes part in its form.
+ * Keep it enabled while the cart updates: a disabled quantity leaves the tab order, so disabling the focused one drops the focus to the page.
  *
  * @tag swell-quantity
- * @attr {number} value - The starting count, a whole number; `min` by default. A count outside the limits is clamped.
+ * @attr {number} value - The starting count, a whole number; `min` by default. A count outside the limits is clamped, and a count the user or a script set stays at the limit that clamped it.
  * @attr {number} min - The least count, a whole number; 1 by default.
  * @attr {number} max - The greatest count, a whole number; no limit by default. A `max` below `min` counts as `min`.
  * @attr {number} step - How much each step changes the count, a whole number above 0; 1 by default.
@@ -46,7 +47,6 @@ export class SwellQuantity extends SwellShadowElement {
   /** The count the user or a script set; without one, the `value` attribute holds it. */
   #count: number | undefined;
   #formDisabled = false;
-  #ownTabindex = false;
 
   constructor() {
     super();
@@ -68,8 +68,8 @@ export class SwellQuantity extends SwellShadowElement {
   }
 
   set value(value: number) {
-    const count = Math.round(Number(value));
-    if (!Number.isFinite(count)) return;
+    const count = whole(String(value));
+    if (count === undefined) return;
     this.#count = count;
     this.#sync();
   }
@@ -146,19 +146,28 @@ export class SwellQuantity extends SwellShadowElement {
   }
 
   #onKeyDown = (event: KeyboardEvent) => {
-    if (event.target !== this || event.altKey || event.ctrlKey || event.metaKey)
+    if (event.target !== this || event.defaultPrevented || this.#inactive)
       return;
-    const max = this.#max;
-    const next: Record<string, number | undefined> = {
-      ArrowUp: this.value + this.#step,
-      ArrowDown: this.value - this.#step,
-      Home: this.#min,
-      End: Number.isFinite(max) ? max : undefined,
-    };
-    if (!(event.key in next)) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    let next: number;
+    switch (event.key) {
+      case "ArrowUp":
+        next = this.value + this.#step;
+        break;
+      case "ArrowDown":
+        next = this.value - this.#step;
+        break;
+      case "Home":
+        next = this.#min;
+        break;
+      case "End":
+        next = this.#max;
+        break;
+      default:
+        return;
+    }
     event.preventDefault();
-    const count = next[event.key];
-    if (count !== undefined) this.#change(count);
+    if (Number.isFinite(next)) this.#change(next);
   };
 
   /** A step by the user: it fires `input` and `change` when the count moves. */
@@ -173,6 +182,8 @@ export class SwellQuantity extends SwellShadowElement {
   }
 
   #sync() {
+    // A count the user or a script set stays at the limit that clamped it, as a native range does.
+    if (this.#count !== undefined) this.#count = this.#clamp(this.#count);
     const value = this.value;
     const min = this.#min;
     const max = this.#max;
@@ -192,18 +203,17 @@ export class SwellQuantity extends SwellShadowElement {
     this.#syncInactive();
   }
 
-  /** An inactive quantity leaves the tab order; the host's own `tabindex` stays. */
+  /**
+   * An inactive quantity leaves the tab order. `tabindex="0"` counts as the kit's, also on a clone; any other value is the host's and stays.
+   */
   #syncInactive() {
     if (this.#inactive) {
       this.setAttribute("aria-disabled", "true");
-      if (this.#ownTabindex) this.removeAttribute("tabindex");
-      this.#ownTabindex = false;
+      if (this.getAttribute("tabindex") === "0")
+        this.removeAttribute("tabindex");
     } else {
       this.removeAttribute("aria-disabled");
-      if (!this.hasAttribute("tabindex")) {
-        this.setAttribute("tabindex", "0");
-        this.#ownTabindex = true;
-      }
+      if (!this.hasAttribute("tabindex")) this.setAttribute("tabindex", "0");
     }
   }
 }

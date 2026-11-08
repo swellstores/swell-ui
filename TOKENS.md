@@ -82,7 +82,7 @@ A skeleton is a bar that shimmers in `color.foreground` at 9% and 3%; `card`, fr
 
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 
-A quantity takes its colors from the palette: `color.border`, `color.background`, `color.foreground`, and `color.secondary.background` under the pointer.
+A quantity takes its colors from the palette: `color.border`, `color.background`, `color.foreground`, and `color.secondary.background` under the pointer. Its border is decorative: − and + and the count mark the control.
 
 Badges, chips and quantities are pills on every host: their corners are fully round, whatever the corner radius of the host's controls.
 

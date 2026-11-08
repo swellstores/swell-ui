@@ -2,8 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, probe, tabFromField } from "../../../testing/probe.ts";
-import type { SwellQuantity } from "./quantity.ts";
-import "./quantity.ts";
+import { SwellQuantity } from "./quantity.ts";
 
 const QUANTITY =
   '<swell-quantity aria-label="Quantity, House Blend" name="quantity" value="2" max="9"></swell-quantity>';
@@ -142,6 +141,40 @@ describe("swell-quantity", () => {
       expect(events).toEqual([]);
     });
 
+    it("leaves the arrows with Ctrl, Alt or Meta to the browser, and steps with Shift", async () => {
+      const el = quantity();
+      el.focus();
+      await userEvent.keyboard(
+        "{Control>}{ArrowUp}{/Control}{Alt>}{ArrowUp}{/Alt}{Meta>}{ArrowUp}{/Meta}",
+      );
+      expect(el.value).toBe(2);
+      await userEvent.keyboard("{Shift>}{ArrowUp}{/Shift}");
+      expect(el.value).toBe(3);
+    });
+
+    it("leaves other keys alone, even one named like an object's property", () => {
+      const el = quantity();
+      const key = new KeyboardEvent("keydown", {
+        key: "constructor",
+        bubbles: true,
+        cancelable: true,
+      });
+      el.dispatchEvent(key);
+      expect([el.value, el.getAttribute("aria-valuenow")]).toEqual([2, "2"]);
+      expect(key.defaultPrevented).toBe(false);
+    });
+
+    it("leaves a key another listener has taken", async () => {
+      const el = quantity();
+      document.addEventListener("keydown", (event) => event.preventDefault(), {
+        capture: true,
+        once: true,
+      });
+      el.focus();
+      await userEvent.keyboard("{ArrowUp}");
+      expect(el.value).toBe(2);
+    });
+
     it("keeps the arrow keys from scrolling the page", async () => {
       const el = quantity();
       const prevented: boolean[] = [];
@@ -224,6 +257,27 @@ describe("swell-quantity", () => {
       el.setAttribute("min", "1");
       el.setAttribute("max", "9");
       expect(el.value).toBe(5);
+      el.removeAttribute("max");
+      expect(el.hasAttribute("aria-valuemax")).toBe(false);
+    });
+
+    it("keeps a count it was given at the limit that clamped it", () => {
+      const el = quantity();
+      el.value = 20;
+      el.setAttribute("max", "30");
+      expect(el.value).toBe(9);
+      el.value = 8;
+      el.setAttribute("max", "3");
+      el.setAttribute("max", "9");
+      expect(el.value).toBe(3);
+    });
+
+    it("keeps the shopper's count when its value attribute changes", async () => {
+      const el = quantity();
+      el.focus();
+      await userEvent.keyboard("{ArrowUp}");
+      el.setAttribute("value", "7");
+      expect(el.value).toBe(3);
     });
   });
 
@@ -237,8 +291,30 @@ describe("swell-quantity", () => {
       el.value = 20;
       expect(el.value).toBe(9);
       el.value = Number.NaN;
+      el.value = 2.5;
+      el.value = null as unknown as number;
       expect(el.value).toBe(9);
+      el.value = "4" as unknown as number;
+      expect(el.value).toBe(4);
       expect(events).toEqual([]);
+    });
+
+    it("keeps properties set before it was defined", () => {
+      const el = document.createElement(
+        "swell-quantity-later",
+      ) as SwellQuantity;
+      el.setAttribute("max", "9");
+      el.value = 5;
+      el.name = "items";
+      el.disabled = true;
+      document.body.append(el);
+      customElements.define(
+        "swell-quantity-later",
+        class extends SwellQuantity {},
+      );
+      expect([el.value, el.getAttribute("aria-valuenow")]).toEqual([5, "5"]);
+      expect(el.getAttribute("name")).toBe("items");
+      expect(el.getAttribute("aria-disabled")).toBe("true");
     });
   });
 
@@ -273,6 +349,9 @@ describe("swell-quantity", () => {
       await userEvent.click(steps(el)[1], { force: true });
       expect(el.value).toBe(2);
       expect(new FormData(form).has("quantity")).toBe(false);
+      (form.querySelector("fieldset") as HTMLFieldSetElement).disabled = false;
+      expect(el.hasAttribute("aria-disabled")).toBe(false);
+      expect(el.getAttribute("tabindex")).toBe("0");
     });
 
     it("is disabled by its own attribute, and enabled again", async () => {
@@ -291,6 +370,24 @@ describe("swell-quantity", () => {
       el.disabled = false;
       expect(el.hasAttribute("aria-disabled")).toBe(false);
       expect(el.tabIndex).toBe(0);
+    });
+
+    it("leaves the tab order when a clone is disabled", () => {
+      const clone = mount(QUANTITY).cloneNode(true) as SwellQuantity;
+      document.body.append(clone);
+      clone.disabled = true;
+      expect(clone.hasAttribute("tabindex")).toBe(false);
+    });
+
+    it("keeps the host's own tabindex across disable and enable", () => {
+      const el = document.createElement("swell-quantity");
+      el.setAttribute("aria-label", "Quantity");
+      el.setAttribute("max", "9");
+      el.tabIndex = -1;
+      document.body.append(el);
+      el.disabled = true;
+      el.disabled = false;
+      expect(el.getAttribute("tabindex")).toBe("-1");
     });
   });
 

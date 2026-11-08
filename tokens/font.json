@@ -57,7 +57,7 @@
           "value": 13,
           "unit": "px"
         },
-        "$description": "Small font size: captions, field labels, plain links and extra small buttons."
+        "$description": "Small font size: captions, field labels, plain links, extra small buttons and the count of a quantity."
       }
     },
     "footnote": {

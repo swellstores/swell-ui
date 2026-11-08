@@ -69,7 +69,8 @@
     color: ButtonText;
   }
 
-  :host .step.limit {
+  :host .step.limit,
+  :host([aria-disabled="true"]) .step {
     color: GrayText;
     opacity: 1;
   }
