@@ -24,13 +24,21 @@ afterEach(() => {
 });
 
 describe("swell-skeleton", () => {
-  it("is a 10px bar as wide as its container, with a gradient", () => {
+  it("is a 10px bar as wide as its container, with a gradient three times its width", () => {
     const el = skeleton();
     const box = el.getBoundingClientRect();
     expect([box.width, box.height]).toEqual([300, 10]);
     const style = getComputedStyle(el);
     expect(style.borderTopLeftRadius).toBe("999px");
     expect(style.backgroundImage).toContain("linear-gradient");
+    expect(style.backgroundSize).toBe("300% 100%");
+  });
+
+  it("fills a flex row too", () => {
+    const el = mount(
+      '<div style="display: flex; width: 300px"><swell-skeleton></swell-skeleton></div>',
+    ).querySelector("swell-skeleton") as HTMLElement;
+    expect(el.getBoundingClientRect().width).toBe(300);
   });
 
   it("takes the width the host gives it", () => {
@@ -47,7 +55,11 @@ describe("swell-skeleton", () => {
     const effect = shimmer?.effect as KeyframeEffect | undefined;
     expect(effect?.getTiming().duration).toBe(60000);
     expect(effect?.getTiming().iterations).toBe(Infinity);
-    expect(effect?.getKeyframes()[0]?.easing).toBe("linear");
+    const [from, to] = effect?.getKeyframes() ?? [];
+    expect(from?.easing).toBe("linear");
+    // Browsers split the animated `background-position` into its X and Y.
+    expect(from?.backgroundPositionX).toBe("100%");
+    expect(parseFloat(String(to?.backgroundPositionX))).toBe(0);
   });
 
   it("shimmers the other way in RTL", () => {
@@ -74,10 +86,11 @@ describe("swell-skeleton", () => {
   });
 
   describe("card", () => {
-    it("is the 48px frame of an option card, without a shimmer", () => {
+    it("is the frame of an option card at the control height, without a shimmer", () => {
+      configure({ control: { height: "52px" } });
       const el = skeleton(CARD);
       expect(el.matches(":state(card)")).toBe(true);
-      expect(el.getBoundingClientRect().height).toBe(48);
+      expect(el.getBoundingClientRect().height).toBe(52);
       const style = getComputedStyle(el);
       expect(style.borderTopColor).toBe(
         probe("var(--swell-color-border)", "border-top-color"),
@@ -96,15 +109,16 @@ describe("swell-skeleton", () => {
       expect(getComputedStyle(skeleton(CARD)).borderTopLeftRadius).toBe("12px");
     });
 
-    it("puts its bars at its ends, 16px inside, centered", () => {
+    it("puts its bars at its ends, inside the option padding, centered", () => {
+      configure({ components: { radio: { padding: "20px" } } });
       const el = skeleton(CARD);
       const box = el.getBoundingClientRect();
       const border = parseFloat(getComputedStyle(el).borderLeftWidth);
       const [first, last] = [...el.querySelectorAll("swell-skeleton")].map(
         (bar) => bar.getBoundingClientRect(),
       ) as [DOMRect, DOMRect];
-      expect(first.left - box.left - border).toBeCloseTo(16, 0);
-      expect(box.right - border - last.right).toBeCloseTo(16, 0);
+      expect(first.left - box.left - border).toBeCloseTo(20, 0);
+      expect(box.right - border - last.right).toBeCloseTo(20, 0);
       expect(first.top + first.height / 2).toBeCloseTo(
         box.top + box.height / 2,
         0,

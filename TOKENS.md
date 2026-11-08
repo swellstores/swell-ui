@@ -77,7 +77,7 @@ The component defines each appearance: which roles of its palette it uses for wh
 
 A badge: `filled` takes `background` and `foreground` and has no border; `outline`, the default, takes `border` and `accent` on a transparent background.
 
-A skeleton is a bar that shimmers in `color.foreground` at 9% and 3%; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border` and `radio.border.radius`, with its bars at its ends.
+A skeleton is a bar that shimmers in `color.foreground` at 9% and 3%; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border`, `radio.border.radius` and `radio.padding`, with its bars at its ends.
 
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 
@@ -85,7 +85,7 @@ A link: `underline`, the default, takes the font of the text around it and draws
 
 A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon and the font of a field error, with the text of a danger message in `status.danger.color.accent`; `quiet`, a note, the background `color.secondary.background`, the text `color.secondary.foreground`, no border and no type's icon. A filled message with a type takes its background and border as 9% and 35% of its type's color. An action in the `end` slot centers the message on it. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
 
-An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` from its `appearance` attribute only: the setting leaves it out, so a configuration doesn't turn every group into a switch. A link takes `plain` from its `appearance` attribute only and has no setting, so a link in text keeps the underline that marks it. A status message takes `quiet` from its attribute only, so a configuration doesn't strip errors of their icon and border. A secondary badge has no setting of its own and takes `badge.appearance`.
+An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` from its `appearance` attribute only: the setting leaves it out, so a configuration doesn't turn every group into a switch. A link takes `plain` from its `appearance` attribute only and has no setting, so a link in text keeps the underline that marks it. A status message takes `quiet` from its attribute only, so a configuration doesn't strip errors of their icon and border. A secondary badge has no setting of its own and takes `badge.appearance`. A skeleton takes `card` from its attribute only and has no setting, so a configuration doesn't turn every bar into a card.
 
 The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state.
 

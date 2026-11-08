@@ -5,6 +5,7 @@ import styles from "./skeleton.css?inline";
 /**
  * A skeleton: a shimmering bar that stands in for content while it loads, such as a delivery option's name and price.
  * The host sets its width through `style` and marks the region it fills with `aria-busy="true"`; the skeleton itself is hidden from screen readers.
+ * Screen readers don't all announce `aria-busy`, so a host can also say what is loading in a polite message, such as a visually hidden `<swell-status>`.
  *
  * @tag swell-skeleton
  * @slot - The bars of a card.

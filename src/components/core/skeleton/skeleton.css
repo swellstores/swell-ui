@@ -29,7 +29,7 @@
   }
 }
 
-/* The empty frame of an outline option card: its bars shimmer at its ends, the frame doesn't. */
+/* The empty frame of an outline option card, from the radio's tokens: its bars shimmer at its ends, the frame doesn't. */
 :host(:state(card)) {
   display: flex;
   align-items: center;
@@ -37,9 +37,21 @@
   gap: 12px;
   box-sizing: border-box;
   height: var(--swell-control-height);
-  padding: 0 16px;
+  padding: 0 var(--swell-radio-padding);
   border: 1.5px solid var(--swell-color-border);
   border-radius: var(--swell-radio-border-radius);
   background: none;
   animation: none;
+}
+
+/* Forced colors drop the gradient, so a bar takes a system color and the card's frame the text color. */
+@media (forced-colors: active) {
+  :host {
+    background: GrayText;
+  }
+
+  :host(:state(card)) {
+    border-color: CanvasText;
+    background: none;
+  }
 }
