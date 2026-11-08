@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
-import { html, nothing } from "lit";
+import { html, nothing, render } from "lit";
 import { configure } from "../../../runtime/config.ts";
 import { frameSettings } from "../../../stories/frame.ts";
 import { pin, search } from "../../../stories/icons.ts";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
+import "../input/input.ts";
+import type { SwellInput } from "../input/input.ts";
+import type { SwellLookup } from "./lookup.ts";
 import "./lookup.ts";
 
 /** Addresses as a place search returns them: the street, and the place under it. */
@@ -191,6 +194,12 @@ const openList = (listed = options()) => html`
   </div>
 `;
 
+/** Ends the list's entrance, so the checks of a story see its final colors. */
+const settle = (lookup: Element | undefined) => {
+  const popup = lookup?.shadowRoot?.querySelector('[part="list"]');
+  for (const animation of popup?.getAnimations() ?? []) animation.finish();
+};
+
 /**
  * Types into the lookup of one theme, and presses `keys` after it: the decorator shows both themes,
  * and the focus can be in one field only.
@@ -199,8 +208,8 @@ const typeIn =
   (theme: number, text = "1", keys: string[] = []) =>
   ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const lookups = canvasElement.querySelectorAll("swell-lookup");
-    const input =
-      lookups[Math.min(theme, lookups.length - 1)]?.querySelector("input");
+    const lookup = lookups[Math.min(theme, lookups.length - 1)];
+    const input = lookup?.querySelector("input");
     if (!input) return;
     input.focus();
     input.value = text;
@@ -209,6 +218,7 @@ const typeIn =
       input.dispatchEvent(
         new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
       );
+    settle(lookup);
   };
 
 export const Open: Story = {
@@ -242,4 +252,147 @@ export const NothingFound: Story = {
       >`,
     ),
   play: typeIn(0, "zzz"),
+};
+
+/** The places a fake place search knows. */
+const PLACES = [
+  {
+    street: "1600 Amphitheatre Pkwy",
+    city: "Mountain View",
+    state: "CA",
+    zip: "94043",
+  },
+  { street: "1 Apple Park Way", city: "Cupertino", state: "CA", zip: "95014" },
+  { street: "410 Terry Ave N", city: "Seattle", state: "WA", zip: "98109" },
+  {
+    street: "1355 Market St",
+    city: "San Francisco",
+    state: "CA",
+    zip: "94103",
+  },
+  { street: "1601 Willow Rd", city: "Menlo Park", state: "CA", zip: "94025" },
+  { street: "1 Microsoft Way", city: "Redmond", state: "WA", zip: "98052" },
+  { street: "11 Times Sq", city: "New York", state: "NY", zip: "10036" },
+];
+
+/**
+ * A checkout's address field. The host looks up places from 3 characters, a moment after the last key,
+ * shows them with the place under the street, and fills the rest of the address from the chosen one.
+ */
+const addressForm = () => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const field = (form: Element, name: string) =>
+    form.querySelector(`[name="${name}"]`) as SwellInput;
+
+  const onInput = (event: InputEvent) => {
+    // The field fires this input when it writes a chosen suggestion: that isn't a new search.
+    if (event.inputType === "insertReplacementText") return;
+    const lookup = event.currentTarget as SwellLookup;
+    const list = lookup.querySelector("swell-lookup-list") as HTMLElement;
+    const manual = lookup.querySelector('[slot="action"]') as HTMLElement;
+    const query = lookup.value.trim().toLowerCase();
+    clearTimeout(timer);
+    if (query.length < 3) {
+      manual.hidden = true;
+      render(nothing, list);
+      return;
+    }
+    timer = setTimeout(() => {
+      const found = PLACES.filter((place) =>
+        `${place.street} ${place.city}`.toLowerCase().includes(query),
+      );
+      manual.hidden = false;
+      render(
+        found.length
+          ? found.map(
+              (place) =>
+                html`<swell-lookup-option
+                  value=${PLACES.indexOf(place)}
+                  hint=${`${place.city}, ${place.state} ${place.zip}`}
+                  >${pin("start")}${place.street}</swell-lookup-option
+                >`,
+            )
+          : html`<swell-lookup-option disabled
+              >No addresses match</swell-lookup-option
+            >`,
+        list,
+      );
+    }, 150);
+  };
+
+  const onClick = (event: MouseEvent) => {
+    const option = (event.target as Element).closest("swell-lookup-option");
+    const place = option && PLACES[Number(option.getAttribute("value"))];
+    if (!place) return;
+    const form = (event.currentTarget as Element).closest("form") as Element;
+    field(form, "city").value = place.city;
+    field(form, "state").value = place.state;
+    field(form, "zip").value = place.zip;
+  };
+
+  const onManual = (event: MouseEvent) =>
+    field(
+      (event.currentTarget as Element).closest("form") as Element,
+      "city",
+    ).focus();
+
+  return html`
+    <form
+      style="display: grid; align-content: start; gap: 16px; max-width: 420px; min-height: 480px"
+    >
+      <swell-lookup
+        label="Address"
+        name="street"
+        autocomplete="off"
+        @input=${onInput}
+        @click=${onClick}
+        >${search("start")}<swell-lookup-list></swell-lookup-list
+        ><button slot="action" type="button" hidden @click=${onManual}>
+          Enter the address manually
+        </button></swell-lookup
+      >
+      <swell-input
+        label="City"
+        name="city"
+        autocomplete="address-level2"
+      ></swell-input>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+        <swell-input
+          label="State"
+          name="state"
+          autocomplete="address-level1"
+        ></swell-input>
+        <swell-input
+          label="ZIP code"
+          name="zip"
+          inputmode="numeric"
+          autocomplete="postal-code"
+        ></swell-input>
+      </div>
+    </form>
+  `;
+};
+
+/** The address field of a checkout, with a fake place search: type "1 " or "san" and choose a place. */
+export const Address: Story = {
+  parameters: {
+    controls: { disable: true },
+    docs: { story: { inline: false, iframeHeight: 520 } },
+  },
+  render: addressForm,
+  play: async ({ canvasElement }) => {
+    const input = canvasElement.querySelector("swell-lookup input");
+    if (!(input instanceof HTMLInputElement)) return;
+    input.focus();
+    input.value = "160";
+    input.dispatchEvent(
+      new InputEvent("input", { bubbles: true, inputType: "insertText" }),
+    );
+    // The fake search answers after 150ms; the list opens with its answer.
+    for (let wait = 0; wait < 40; wait++) {
+      if (input.getAttribute("aria-expanded") === "true") break;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    settle(input.closest("swell-lookup") ?? undefined);
+  },
 };

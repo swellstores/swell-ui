@@ -822,6 +822,24 @@ describe("swell-lookup action", () => {
     expect(action(full).getBoundingClientRect().height).toBe(0);
   });
 
+  it("takes in an action or a suggestion the host hides or shows", async () => {
+    const el = mount(withAction("<swell-lookup-list></swell-lookup-list>"));
+    await userEvent.type(control(el), "zz");
+    expect(isOpen(el)).toBe(true);
+    action(el).hidden = true;
+    await expect.poll(() => isOpen(el)).toBe(false);
+    action(el).hidden = false;
+    expect(isOpen(el)).toBe(false);
+    await userEvent.type(control(el), "z");
+    expect(isOpen(el)).toBe(true);
+    const full = mount(LOOKUP);
+    await userEvent.type(control(full), "1");
+    await userEvent.keyboard("{ArrowDown}");
+    (options(full)[0] as HTMLElement).hidden = true;
+    await tick();
+    expect(control(full).hasAttribute("aria-activedescendant")).toBe(false);
+  });
+
   it("highlights the action under the pointer", async () => {
     const el = mount(withAction());
     await userEvent.type(control(el), "1");

@@ -44,6 +44,20 @@ afterEach(() => {
 });
 
 describe("swell-select-option", () => {
+  it("takes its label from its text, without the comments a framework leaves", () => {
+    const option = mount("<swell-select-option></swell-select-option>");
+    option.append(
+      document.createComment("?lit$123$"),
+      document.createTextNode(" Canada "),
+      document.createComment(""),
+    );
+    const icon = document.createElement("span");
+    icon.slot = "start";
+    icon.textContent = "flag";
+    option.prepend(icon);
+    expect((option as SwellSelectOption).label).toBe("Canada");
+  });
+
   it("lays options out like the prototype", async () => {
     const [first, second] = await open();
     const style = getComputedStyle(first as Element);

@@ -100,10 +100,14 @@ export abstract class SwellOptionElement extends SwellShadowElement {
     return this.#selected;
   }
 
-  /** The text of the option's label. */
+  /** The text of the option's label: its text and its elements outside a named slot, without the comments a framework leaves. */
   get label(): string {
     return [...this.childNodes]
-      .filter((node) => !(node instanceof Element && node.hasAttribute("slot")))
+      .filter((node) =>
+        node instanceof Element
+          ? !node.hasAttribute("slot")
+          : node.nodeType === Node.TEXT_NODE,
+      )
       .map((node) => node.textContent)
       .join("")
       .replace(/\s+/g, " ")
