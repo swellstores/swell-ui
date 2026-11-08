@@ -33,6 +33,9 @@ export class SwellText extends SwellShadowElement {
   }
 
   #syncRole() {
+    // A role the host put in place of the heading role is the host's.
+    if (this.#ownRole && this.getAttribute("role") !== "heading")
+      this.#ownRole = false;
     const type = this.getAttribute("type") ?? "";
     const own = Number(this.getAttribute("level"));
     const level =
