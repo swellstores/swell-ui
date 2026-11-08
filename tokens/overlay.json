@@ -1,23 +1,23 @@
 {
-  "select": {
-    "$description": "Selects. The closed field takes its look from control and control.field; these tokens draw the list.",
+  "overlay": {
+    "$description": "Surfaces that float above the page: the lists of a select and a lookup.",
     "border": {
       "radius": {
         "$type": "dimension",
         "$value": "{control.border.radius}",
-        "$description": "Corner radius of the list of a select."
+        "$description": "Corner radius of a floating surface."
       }
     },
     "color": {
       "background": {
         "$type": "color",
         "$value": "{color.background}",
-        "$description": "Background of the list of a select."
+        "$description": "Background of a floating surface."
       },
       "border": {
         "$type": "color",
         "$value": "{color.border}",
-        "$description": "Border of the list of a select."
+        "$description": "Border of a floating surface, and the dividers between its rows."
       }
     }
   }

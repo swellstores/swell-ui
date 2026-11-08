@@ -244,12 +244,12 @@
   margin: 0;
   padding: 0;
   overflow: auto;
-  border: 1px solid var(--swell-select-color-border);
-  border-radius: var(--swell-select-border-radius);
+  border: 1px solid var(--swell-overlay-color-border);
+  border-radius: var(--swell-overlay-border-radius);
   font: var(--swell-font-weight) var(--swell-control-font-size) / 1.5
     var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
-  background: var(--swell-select-color-background);
+  background: var(--swell-overlay-color-background);
   color: var(--swell-control-field-color-foreground);
   box-shadow: 0 20px 40px -18px rgb(0 0 0 / 35%);
   transform-origin: top;

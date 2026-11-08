@@ -3,6 +3,7 @@ import { html } from "lit";
 import color from "../../../tokens/color.json";
 import control from "../../../tokens/control.json";
 import focus from "../../../tokens/focus.json";
+import overlay from "../../../tokens/overlay.json";
 import { example, grid, section, sections } from "../sections.ts";
 import { tokenRows, type TokenRow } from "../tokens.ts";
 
@@ -44,6 +45,11 @@ export const Palette: StoryObj = {
         "Controls and focus",
         swatches([...colors(control), ...colors(focus)]),
         "The boundary of fields and controls, the fill and text of fields, field labels and the focus outline.",
+      ),
+      section(
+        "Overlays",
+        swatches(colors(overlay)),
+        "Surfaces that float above the page, such as the list of a select: their background, and their border and dividers.",
       ),
     ),
 };

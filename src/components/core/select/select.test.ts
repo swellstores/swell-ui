@@ -919,13 +919,11 @@ describe("swell-select", () => {
       expect(style(select, "chevron").transform).not.toBe("none");
     });
 
-    it("draws its list from the select tokens", async () => {
+    it("draws its list from the overlay tokens", async () => {
       configure({
-        components: {
-          select: {
-            color: { background: "#fafafa", border: "#00ff00" },
-            border: { radius: "4px" },
-          },
+        overlay: {
+          color: { background: "#fafafa", border: "#00ff00" },
+          border: { radius: "4px" },
         },
       });
       const select = mount<SwellSelect>(COUNTRY);
