@@ -114,6 +114,15 @@ export abstract class SwellElement extends HTMLElement {
   }
 }
 
+/**
+ * Puts a focusable host into the tab order or takes it out. `tabindex="0"` counts as the kit's, also on a clone, which copies it; any other value is the host's and stays.
+ */
+export function syncTabStop(host: HTMLElement, inTabOrder: boolean): void {
+  if (!inTabOrder) {
+    if (host.getAttribute("tabindex") === "0") host.removeAttribute("tabindex");
+  } else if (!host.hasAttribute("tabindex")) host.setAttribute("tabindex", "0");
+}
+
 /** A component that renders into shadow DOM and shows its children through slots. */
 export abstract class SwellShadowElement extends SwellElement {
   static template = "<slot></slot>";
