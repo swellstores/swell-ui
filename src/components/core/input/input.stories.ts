@@ -2,8 +2,21 @@ import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { frameSettings } from "../../../stories/frame.ts";
 import { html, nothing } from "lit";
 import { configure } from "../../../runtime/config.ts";
+import { check, search } from "../../../stories/icons.ts";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
 import "./input.ts";
+
+/** The check a host shows while the e-mail is valid, in the prototype's success color. */
+const valid = check("end", "color: light-dark(#12945e, #6fd3a3)");
+
+/** A card brand chip, drawn by the host like the prototype's. */
+const card = html`<span
+  slot="end"
+  style="display: grid; place-items: center; height: 22px; padding: 0 7px; border: 1px solid #e4e7ec; border-radius: 5px; background: #fff; color: #1a1f71; font: italic 800 10px / 1 sans-serif; letter-spacing: 0.02em"
+  >VISA</span
+>`;
+
+const ENDS = { none: nothing, check: valid, card };
 
 interface Args {
   label: string;
@@ -14,6 +27,8 @@ interface Args {
   appearance: "" | "outline" | "filled" | "underline";
   size: "small" | "medium" | "large";
   labelPosition: "above" | "floating";
+  start: "none" | "search";
+  end: keyof typeof ENDS;
 }
 
 const meta: Meta<Args> = {
@@ -35,6 +50,8 @@ export const Playground: Story = {
     appearance: "",
     size: "medium",
     labelPosition: "floating",
+    start: "none",
+    end: "none",
   },
   argTypes: {
     appearance: {
@@ -48,6 +65,16 @@ export const Playground: Story = {
         "The `control.field.label.position` setting; it applies to every field on the page.",
       control: "inline-radio",
       options: ["above", "floating"],
+    },
+    start: {
+      description: "Content the host puts into the `start` slot.",
+      control: "inline-radio",
+      options: ["none", "search"],
+    },
+    end: {
+      description: "Content the host puts into the `end` slot.",
+      control: "inline-radio",
+      options: Object.keys(ENDS),
     },
   },
   parameters: { docs: { story: { inline: false, iframeHeight: 360 } } },
@@ -63,7 +90,17 @@ export const Playground: Story = {
       return story();
     },
   ],
-  render: ({ label, hint, error, invalid, disabled, appearance, size }) => html`
+  render: ({
+    label,
+    hint,
+    error,
+    invalid,
+    disabled,
+    appearance,
+    size,
+    start,
+    end,
+  }) => html`
     <swell-input
       label=${label}
       hint=${hint || nothing}
@@ -74,7 +111,8 @@ export const Playground: Story = {
       autocomplete="email"
       ?invalid=${invalid}
       ?disabled=${disabled}
-    ></swell-input>
+      >${start === "search" ? search("start") : nothing}${ENDS[end]}</swell-input
+    >
   `,
 };
 
@@ -167,6 +205,39 @@ export const Overview: Story = {
           ),
         )}`,
         "Every state in each appearance.",
+      ),
+      section(
+        "Start and end content",
+        grid(
+          example(
+            "Start icon",
+            html`<swell-input label="Address" autocomplete="street-address"
+              >${search("start")}</swell-input
+            >`,
+          ),
+          example(
+            "End check",
+            html`<swell-input label="Email" type="email" value="ada@example.com"
+              >${valid}</swell-input
+            >`,
+          ),
+          example(
+            "End logo",
+            html`<swell-input
+              label="Card number"
+              value="4242 4242 4242 4242"
+              autocomplete="cc-number"
+              >${card}</swell-input
+            >`,
+          ),
+          example(
+            "Both, underline",
+            html`<swell-input appearance="underline" label="Address"
+              >${search("start")}${valid}</swell-input
+            >`,
+          ),
+        ),
+        "The host passes its own content; an svg takes 18px and the quiet color, other content keeps its size.",
       ),
     ),
 };

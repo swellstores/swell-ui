@@ -51,7 +51,18 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
 
   constructor() {
     super();
-    this.attachShadow({ mode: "open" }).innerHTML = this.#field.template;
+    const root = this.attachShadow({ mode: "open" });
+    root.innerHTML = this.#field.template;
+    // A press on the frame or an icon focuses the control, as on a native field; the host's own content keeps its press.
+    root
+      .querySelector('[part="frame"]')
+      ?.addEventListener("mousedown", (event) => {
+        const target = event.composedPath()[0];
+        if (this.disabled || !(target instanceof Node)) return;
+        if (target.getRootNode() !== root) return;
+        event.preventDefault();
+        this.#control?.focus();
+      });
   }
 
   get #field(): typeof SwellTextFieldElement {
@@ -152,12 +163,10 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
     this.#description = createDescription(prefix, id);
     this.#description.hint.slot = "description";
     this.#description.error.slot = "description";
-    this.replaceChildren(
-      this.#label,
-      this.#control,
-      this.#description.hint,
-      this.#description.error,
-    );
+    for (const name of ["label", "control", "hint", "error"])
+      this.querySelector(`:scope > .${prefix}-${name}`)?.remove();
+    this.prepend(this.#label, this.#control);
+    this.append(this.#description.hint, this.#description.error);
     for (const name of this.#names()) this.#sync(name);
     if (this.#pending !== undefined) {
       this.#control.value = this.#pending;

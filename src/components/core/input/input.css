@@ -18,7 +18,7 @@ swell-input .swell-input-label {
 /* The frame in the shadow root draws the field; the native input and a floating label share its cell. It clips an autofill background to its corners. */
 swell-input::part(frame) {
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / auto minmax(0, 1fr) auto;
   align-items: center;
   box-sizing: border-box;
   height: var(--swell-control-height);
@@ -32,7 +32,7 @@ swell-input::part(frame) {
 }
 
 swell-input .swell-input-control {
-  grid-area: 1 / 1;
+  grid-area: 1 / 2;
   box-sizing: border-box;
   width: 100%;
   height: 100%;
@@ -83,6 +83,58 @@ swell-input:state(underline)::part(frame) {
 
 swell-input:state(underline) .swell-input-control {
   padding-inline: 0;
+}
+
+/* Start and end hold the host's content, such as an icon or a card logo, in the quiet color. */
+swell-input::part(start),
+swell-input::part(end) {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--swell-color-secondary-foreground);
+}
+
+swell-input::part(start) {
+  grid-column: 1;
+  padding-inline-start: 12px;
+}
+
+swell-input::part(end) {
+  grid-column: 3;
+  padding-inline-end: 12px;
+}
+
+swell-input:state(underline)::part(start) {
+  padding-inline-start: 0;
+}
+
+swell-input:state(underline)::part(end) {
+  padding-inline-end: 0;
+}
+
+swell-input:has(> [slot="start"]:not([hidden]))::part(start),
+swell-input:has(> [slot="end"]:not([hidden]))::part(end) {
+  display: flex;
+}
+
+swell-input:has(> [slot="start"]:not([hidden])) .swell-input-control {
+  padding-inline-start: 10px;
+}
+
+swell-input:has(> [slot="end"]:not([hidden])) .swell-input-control {
+  padding-inline-end: 10px;
+}
+
+swell-input > :where(svg[slot="start"], svg[slot="end"]) {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* An icon lets the pointer through to the frame, which focuses the input. */
+swell-input > :where(svg, img):where([slot="start"], [slot="end"]) {
+  pointer-events: none;
 }
 
 swell-input[invalid]::part(frame) {
@@ -158,7 +210,7 @@ swell-input .swell-input-error:not([hidden]) {
 
 /* The label rests in the middle of the frame, where the text starts; raised, it moves 10px up, so in a 48px field its top is 6px from the field's top. */
 swell-input:state(floating) .swell-input-label {
-  grid-area: 1 / 1;
+  grid-area: 1 / 2;
   z-index: 1;
   justify-self: start;
   box-sizing: border-box;
@@ -218,6 +270,17 @@ swell-input:state(floating):has(
   font-weight: 500;
   line-height: 16px;
   transform: translateY(-10px);
+}
+
+/* After start or end content, the floating label starts and ends where the text does. */
+swell-input:state(floating):has(> [slot="start"]:not([hidden]))
+  .swell-input-label {
+  padding-inline-start: 10px;
+}
+
+swell-input:state(floating):has(> [slot="end"]:not([hidden]))
+  .swell-input-label {
+  padding-inline-end: 10px;
 }
 
 @media (pointer: coarse) {

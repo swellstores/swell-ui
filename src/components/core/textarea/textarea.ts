@@ -24,6 +24,7 @@ const PASSED = ["name", "autocomplete", "minlength", "maxlength", "rows"];
  * @attr {number} minlength - The shortest allowed value.
  * @attr {number} maxlength - The longest allowed value.
  * @attr {number} rows - The visible lines; 2 by default.
+ * @csspart frame - The box that draws the field around the native textarea.
  * @fires input - The value changes as the user types; it bubbles from the native textarea.
  * @fires change - The user commits a new value; it bubbles from the native textarea.
  * @cssstate outline - The field has a border on all sides.

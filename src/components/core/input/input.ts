@@ -41,6 +41,11 @@ const PASSED = [
  * @attr {string} min - The smallest allowed value.
  * @attr {string} max - The largest allowed value.
  * @attr {string} step - The step between allowed values.
+ * @slot start - Content before the text, such as an icon; an svg is drawn at 18px in the quiet color.
+ * @slot end - Content after the text, such as a card logo or a check; hide it with `hidden`.
+ * @csspart frame - The box that draws the field around the native input, its start and its end.
+ * @csspart start - The box of the start content.
+ * @csspart end - The box of the end content.
  * @fires input - The value changes as the user types; it bubbles from the native input.
  * @fires change - The user commits a new value; it bubbles from the native input.
  * @cssstate outline - The field has a border on all sides.
@@ -53,6 +58,7 @@ export class SwellInput extends SwellTextFieldElement {
   static override styles = styles;
   static override control = "input" as const;
   static override prefix = "swell-input";
+  static override template = `<slot name="label"></slot><div part="frame"><span part="start"><slot name="start"></slot></span><slot name="control"></slot><span part="end"><slot name="end"></slot></span></div><slot name="description"></slot>`;
   static override passed = PASSED;
   static override own = ["type"];
   static override observedAttributes = SwellTextFieldElement.attributesOf(

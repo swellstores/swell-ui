@@ -75,7 +75,8 @@ describe("swell-textarea", () => {
       page.getByLabelText("Note"),
       "one{Enter}two{Enter}three{Enter}four{Enter}five",
     );
-    expect(control(el).scrollTop).toBeGreaterThan(0);
+    // Firefox scrolls to the caret on a later frame.
+    await expect.poll(() => control(el).scrollTop).toBeGreaterThan(0);
     for (const animation of part(el, "label").getAnimations())
       animation.finish();
     expect(control(el).getBoundingClientRect().top).toBeGreaterThanOrEqual(
