@@ -82,7 +82,9 @@ A skeleton is a bar that shimmers in `color.foreground` at 9% and 3%; `card`, fr
 
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 
-Badges and chips are pills on every host: their corners are fully round, whatever the corner radius of the host's controls.
+A quantity takes its colors from the palette: `color.border`, `color.background`, `color.foreground`, and `color.secondary.background` under the pointer. Its border is decorative: − and + and the count mark the control.
+
+Badges, chips and quantities are pills on every host: their corners are fully round, whatever the corner radius of the host's controls.
 
 A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes `link.font.size` and `link.font.weight` and is at least 24px high.
 

@@ -1,0 +1,77 @@
+/* − and + fill the ends of the pill as 28×26 targets inside its 1px border. */
+:host {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 28px;
+  border: 1px solid var(--swell-color-border);
+  border-radius: 999px;
+  font: 700 var(--swell-font-caption-size) / 1 var(--swell-font-family);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--swell-font-tracking);
+  background: var(--swell-color-background);
+  color: var(--swell-color-foreground);
+  user-select: none;
+}
+
+:host(:focus-visible) {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: var(--swell-focus-offset);
+}
+
+:host([aria-disabled="true"]) {
+  opacity: 0.5;
+}
+
+:host .step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--swell-motion-duration-fast)
+    var(--swell-motion-easing);
+}
+
+:host .step:hover {
+  background: var(--swell-color-secondary-background);
+}
+
+:host .step.limit {
+  opacity: 0.4;
+}
+
+:host .step.limit,
+:host([aria-disabled="true"]) .step {
+  background: none;
+  cursor: default;
+}
+
+:host .step svg {
+  width: 15px;
+  height: 15px;
+}
+
+:host .count {
+  min-width: 18px;
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  :host {
+    border-color: CanvasText;
+  }
+
+  :host .step {
+    color: ButtonText;
+  }
+
+  :host .step.limit,
+  :host([aria-disabled="true"]) .step {
+    color: GrayText;
+    opacity: 1;
+  }
+}

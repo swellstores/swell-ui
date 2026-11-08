@@ -9,6 +9,7 @@ import "./link/link.ts";
 import "./lookup/lookup-list.ts";
 import "./lookup/lookup-option.ts";
 import "./lookup/lookup.ts";
+import "./quantity/quantity.ts";
 import "./radio/radio-option.ts";
 import "./radio/radio.ts";
 import "./select/select-option.ts";
