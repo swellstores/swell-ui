@@ -5,3 +5,7 @@
   letter-spacing: var(--swell-text-font-tracking);
   color: var(--swell-text-color-foreground);
 }
+
+:host([type="eyebrow"]) {
+  text-transform: uppercase;
+}

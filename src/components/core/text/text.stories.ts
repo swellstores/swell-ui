@@ -3,9 +3,32 @@ import { html, nothing } from "lit";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
 import "./text.ts";
 
+const TYPES = [
+  "title",
+  "heading",
+  "subheading",
+  "strong",
+  "",
+  "caption",
+  "footnote",
+  "eyebrow",
+] as const;
+
+/** The prototype's copy for each type; "" is body text. */
+const COPY: Record<(typeof TYPES)[number], string> = {
+  title: "Thank you, Ada!",
+  heading: "Delivery",
+  subheading: "Shipping address",
+  strong: "Delivery date",
+  "": "Free shipping on orders over $50.",
+  caption: "Taxes are calculated at checkout.",
+  footnote: "By placing the order you accept the terms of sale.",
+  eyebrow: "Express checkout",
+};
+
 interface Args {
   text: string;
-  type: "" | "heading" | "subheading" | "caption";
+  type: (typeof TYPES)[number];
   variant: "primary" | "secondary";
 }
 
@@ -22,8 +45,8 @@ export const Playground: Story = {
   args: { text: "Delivery", type: "heading", variant: "primary" },
   argTypes: {
     type: {
-      control: { type: "inline-radio", labels: { "": "body" } },
-      options: ["", "heading", "subheading", "caption"],
+      control: { type: "select", labels: { "": "body" } },
+      options: [...TYPES],
     },
     variant: { control: "inline-radio", options: ["primary", "secondary"] },
   },
@@ -32,46 +55,41 @@ export const Playground: Story = {
   `,
 };
 
+const types = (variant: "primary" | "secondary") =>
+  grid(
+    ...TYPES.map((type) =>
+      example(
+        `${type || "body"}${variant === "secondary" ? " · secondary" : ""}`,
+        html`<swell-text type=${type || nothing} variant=${variant}
+          >${COPY[type]}</swell-text
+        >`,
+      ),
+    ),
+  );
+
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () =>
     sections(
       section(
         "Types",
-        grid(
-          example(
-            "Heading",
-            html`<swell-text type="heading">Delivery</swell-text>`,
-          ),
-          example(
-            "Subheading",
-            html`<swell-text type="subheading">Shipping address</swell-text>`,
-          ),
-          example(
-            "Body",
-            html`<swell-text>Free shipping on orders over $50.</swell-text>`,
-          ),
-          example(
-            "Caption",
-            html`<swell-text type="caption"
-              >Taxes are calculated at checkout.</swell-text
-            >`,
-          ),
-        ),
+        types("primary"),
+        "A title, a heading and a subheading are headings of level 1, 2 and 3; the level attribute makes text of any type a heading. An eyebrow is uppercase.",
       ),
+      section("Variants", types("secondary")),
       section(
-        "Variants",
+        "Levels",
         grid(
           example(
-            "Body · secondary",
-            html`<swell-text variant="secondary"
-              >Arrives in 3–5 business days.</swell-text
+            "Strong · level 3",
+            html`<swell-text type="strong" level="3"
+              >Delivery date</swell-text
             >`,
           ),
           example(
-            "Caption · secondary",
-            html`<swell-text type="caption" variant="secondary"
-              >Prices include VAT.</swell-text
+            "Eyebrow · level 3",
+            html`<swell-text type="eyebrow" level="3" variant="secondary"
+              >Contact</swell-text
             >`,
           ),
         ),

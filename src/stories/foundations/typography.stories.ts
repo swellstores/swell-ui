@@ -20,12 +20,20 @@ export const Text: StoryObj = {
         "Text types",
         grid(
           example(
+            "title",
+            html`<swell-text type="title">Thank you, Ada!</swell-text>`,
+          ),
+          example(
             "heading",
             html`<swell-text type="heading">Order summary</swell-text>`,
           ),
           example(
             "subheading",
             html`<swell-text type="subheading">Shipping method</swell-text>`,
+          ),
+          example(
+            "strong",
+            html`<swell-text type="strong">Delivery date</swell-text>`,
           ),
           example(
             "body",
@@ -36,6 +44,16 @@ export const Text: StoryObj = {
             html`<swell-text type="caption"
               >Only used by the courier.</swell-text
             >`,
+          ),
+          example(
+            "footnote",
+            html`<swell-text type="footnote"
+              >Prices include VAT where it applies.</swell-text
+            >`,
+          ),
+          example(
+            "eyebrow",
+            html`<swell-text type="eyebrow">Express checkout</swell-text>`,
           ),
           example(
             "secondary",
