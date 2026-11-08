@@ -588,3 +588,175 @@ describe("swell-lookup popup", () => {
     ).not.toBeNull();
   });
 });
+
+describe("swell-lookup keyboard", () => {
+  const active = (el: Element) => {
+    const id = control(el).getAttribute("aria-activedescendant");
+    return id ? document.getElementById(id) : null;
+  };
+
+  it("moves through the suggestions with the arrows, around the ends, past disabled ones", async () => {
+    const el = mount(LOOKUP);
+    const [first, second] = options(el);
+    await userEvent.type(control(el), "1");
+    expect(active(el)).toBeNull();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(active(el)).toBe(first);
+    expect(first?.matches(":state(focused)")).toBe(true);
+    expect(first?.getAttribute("aria-selected")).toBe("true");
+    await userEvent.keyboard("{ArrowDown}");
+    expect(active(el)).toBe(second);
+    expect(first?.matches(":state(focused)")).toBe(false);
+    expect(first?.getAttribute("aria-selected")).toBe("false");
+    await userEvent.keyboard("{ArrowDown}");
+    expect(active(el)).toBe(first);
+    await userEvent.keyboard("{ArrowUp}");
+    expect(active(el)).toBe(second);
+    expect(document.activeElement).toBe(control(el));
+    expect(control(el).value).toBe("1");
+  });
+
+  it("starts from the last suggestion with the up arrow", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    await userEvent.keyboard("{ArrowUp}");
+    expect(active(el)).toBe(options(el)[1]);
+  });
+
+  it("opens the list on the down arrow at the first suggestion, and on Alt+Down at none", async () => {
+    const el = mount(LOOKUP);
+    control(el).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(isOpen(el)).toBe(true);
+    expect(active(el)).toBe(options(el)[0]);
+    await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
+    expect(isOpen(el)).toBe(true);
+    expect(active(el)).toBeNull();
+  });
+
+  it("leaves the arrows to the input without a list", async () => {
+    const el = mount('<swell-lookup label="Address"></swell-lookup>');
+    control(el).focus();
+    const keydown = vi.fn((event: KeyboardEvent) => event.defaultPrevented);
+    el.addEventListener("keydown", keydown);
+    await userEvent.keyboard("{ArrowDown}");
+    expect(keydown).toHaveReturnedWith(false);
+  });
+
+  it("leaves the caret keys to the text and points at no suggestion after them", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "16");
+    for (const key of ["{ArrowLeft}", "{ArrowRight}", "{Home}", "{End}"]) {
+      await userEvent.keyboard("{ArrowDown}");
+      expect(active(el)).not.toBeNull();
+      await userEvent.keyboard(key);
+      expect(active(el)).toBeNull();
+      expect(options(el)[0]?.matches(":state(focused)")).toBe(false);
+    }
+    const keydown = vi.fn((event: KeyboardEvent) => event.defaultPrevented);
+    el.addEventListener("keydown", keydown);
+    await userEvent.keyboard("{Home}{ArrowLeft}");
+    expect(keydown).not.toHaveReturnedWith(true);
+    expect(isOpen(el)).toBe(true);
+  });
+
+  it("points at no suggestion after typing", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    await userEvent.keyboard("{ArrowDown}");
+    await userEvent.keyboard("6");
+    expect(active(el)).toBeNull();
+    expect(control(el).hasAttribute("aria-activedescendant")).toBe(false);
+  });
+
+  it("points at no suggestion when the host replaces them", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    await userEvent.keyboard("{ArrowDown}");
+    list(el).innerHTML =
+      "<swell-lookup-option>16 Main St</swell-lookup-option>";
+    await tick();
+    expect(active(el)).toBeNull();
+    expect(control(el).hasAttribute("aria-activedescendant")).toBe(false);
+    await userEvent.keyboard("{ArrowDown}");
+    expect(active(el)?.textContent).toBe("16 Main St");
+  });
+
+  it("keeps pointing at a suggestion that stays when others are added", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    await userEvent.keyboard("{ArrowDown}");
+    list(el).insertAdjacentHTML(
+      "beforeend",
+      "<swell-lookup-option>16 Main St</swell-lookup-option>",
+    );
+    await tick();
+    expect(active(el)).toBe(options(el)[0]);
+  });
+
+  it("chooses the suggestion it points at on Enter, through its click, without sending the form", async () => {
+    const form = mount<HTMLFormElement>(
+      `<form>${LOOKUP}<button type="submit">Pay</button></form>`,
+    );
+    const submit = vi.fn((event: Event) => event.preventDefault());
+    form.addEventListener("submit", submit);
+    const el = form.querySelector("swell-lookup") as SwellLookup;
+    const clicked = vi.fn();
+    options(el)[1]?.addEventListener("click", clicked);
+    await userEvent.type(control(el), "1");
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    expect(clicked).toHaveBeenCalledOnce();
+    expect(isOpen(el)).toBe(false);
+    expect(control(el).hasAttribute("aria-activedescendant")).toBe(false);
+    await tick();
+    expect(control(el).value).toBe("1 Apple Park Way");
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("sends the form on Enter while it points at no suggestion", async () => {
+    const form = mount<HTMLFormElement>(
+      `<form>${LOOKUP}<button type="submit">Pay</button></form>`,
+    );
+    const submit = vi.fn((event: Event) => event.preventDefault());
+    form.addEventListener("submit", submit);
+    const el = form.querySelector("swell-lookup") as SwellLookup;
+    await userEvent.type(control(el), "1");
+    await userEvent.keyboard("{Enter}");
+    expect(submit).toHaveBeenCalledOnce();
+  });
+
+  it("points at no suggestion after Escape", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    await userEvent.keyboard("{ArrowDown}{Escape}");
+    expect(isOpen(el)).toBe(false);
+    expect(active(el)).toBeNull();
+    expect(options(el)[0]?.matches(":state(focused)")).toBe(false);
+  });
+
+  it("leaves Escape to the page while the list is closed", async () => {
+    const el = mount(LOOKUP);
+    control(el).focus();
+    const keydown = vi.fn((event: KeyboardEvent) => event.defaultPrevented);
+    el.addEventListener("keydown", keydown);
+    await userEvent.keyboard("{Escape}");
+    expect(keydown).toHaveReturnedWith(false);
+  });
+
+  it("moves on with Tab and Shift+Tab and closes the list", async () => {
+    const before = mount('<input aria-label="Name">');
+    const el = mount(LOOKUP);
+    const after = mount('<input aria-label="City">');
+    await userEvent.type(control(el), "1");
+    await userEvent.tab();
+    expect(document.activeElement).toBe(after);
+    expect(isOpen(el)).toBe(false);
+    control(el).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(isOpen(el)).toBe(true);
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(before);
+    expect(isOpen(el)).toBe(false);
+  });
+});
