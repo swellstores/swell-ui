@@ -3,8 +3,15 @@
 }
 
 :host [part="link"] {
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-radius: 2px;
+  background: none;
   font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
   color: var(--swell-link-color-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -31,19 +38,13 @@
   display: none;
 }
 
-:host [part="link"]:not([href]) {
-  color: inherit;
-  text-decoration: none;
-  cursor: auto;
-}
-
 :host [part="link"]:focus-visible {
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
   outline-offset: var(--swell-focus-offset);
 }
 
 @media (forced-colors: active) {
-  :host [part="link"][href] {
+  :host [part="link"] {
     color: LinkText;
   }
 }

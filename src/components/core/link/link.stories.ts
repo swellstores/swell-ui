@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
-import { html } from "lit";
+import { html, nothing } from "lit";
 import { arrowLeft, arrowRight, plus } from "../../../stories/icons.ts";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
 import "../text/text.ts";
@@ -26,7 +26,9 @@ export const Playground: Story = {
     variant: { control: "inline-radio", options: ["primary", "secondary"] },
   },
   render: ({ text, href, variant }) =>
-    html`<swell-link href=${href} variant=${variant}>${text}</swell-link>`,
+    html`<swell-link href=${href || nothing} variant=${variant}
+      >${text}</swell-link
+    >`,
 };
 
 export const Overview: Story = {
@@ -60,6 +62,18 @@ export const Overview: Story = {
             </swell-text>`,
           ),
         ),
+      ),
+      section(
+        "Without href",
+        grid(
+          example(
+            "A button in a sentence",
+            html`<swell-text type="caption"
+              >Have an account? <swell-link>Sign in</swell-link></swell-text
+            >`,
+          ),
+        ),
+        "Without href the link is a button: it fires click and never submits a form.",
       ),
       section(
         "Icons",
