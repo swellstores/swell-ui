@@ -660,4 +660,186 @@ describe("swell-input", () => {
       expect(getComputedStyle(part(el, "label")).fontSize).toBe("12px");
     });
   });
+
+  describe("start and end content", () => {
+    const GIF =
+      "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    const icon = (slot: string, extra = "") =>
+      `<svg slot="${slot}" viewBox="0 0 24 24" aria-hidden="true"${extra}><circle cx="12" cy="12" r="8"></circle></svg>`;
+    const box = (node: Element) => node.getBoundingClientRect();
+    const middle = (node: Element) => (box(node).top + box(node).bottom) / 2;
+    const host = (el: Element, slot: string) =>
+      el.querySelector(`[slot="${slot}"]`) as HTMLElement;
+    const shadowPart = (el: Element, name: string) =>
+      el.shadowRoot?.querySelector(`[part="${name}"]`) as HTMLElement;
+
+    it("keeps the host's start and end children and shows them in the frame", () => {
+      const el = mount(
+        `<swell-input label="Card">${icon("start")}<img slot="end" alt="" width="32" height="20" src="${GIF}"></swell-input>`,
+      );
+      const [start, end] = [host(el, "start"), host(el, "end")];
+      for (const node of [start, end]) {
+        expect(node.parentElement).toBe(el);
+        expect(node.assignedSlot?.closest('[part="frame"]')).toBe(frame(el));
+      }
+      expect(box(start).right).toBeLessThanOrEqual(box(control(el)).left + 0.5);
+      expect(box(control(el)).right).toBeLessThanOrEqual(box(end).left + 0.5);
+    });
+
+    it("draws a start svg at 18px in the quiet color, 13px from the edge", () => {
+      const el = mount(
+        `<swell-input label="Address">${icon("start")}</swell-input>`,
+      );
+      const svg = host(el, "start");
+      expect([box(svg).width, box(svg).height]).toEqual([18, 18]);
+      expect(getComputedStyle(svg).color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+      expect(
+        Math.abs(box(svg).left - box(frame(el)).left - 13),
+      ).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(middle(svg) - middle(frame(el)))).toBeLessThanOrEqual(
+        0.5,
+      );
+    });
+
+    it("keeps the size of other end content and centers it", () => {
+      const el = mount(
+        `<swell-input label="Card"><img slot="end" alt="Visa" width="32" height="20" src="${GIF}"></swell-input>`,
+      );
+      const logo = host(el, "end");
+      expect([box(logo).width, box(logo).height]).toEqual([32, 20]);
+      expect(Math.abs(middle(logo) - middle(frame(el)))).toBeLessThanOrEqual(
+        0.5,
+      );
+    });
+
+    it("starts the text and the floating label 41px from the edge after a start icon", () => {
+      const el = mount(
+        `<swell-input label="Address">${icon("start")}</swell-input>`,
+      );
+      const left = box(frame(el)).left;
+      expect(Math.abs(controlTextLeft(el) - left - 41)).toBeLessThanOrEqual(
+        0.5,
+      );
+      expect(Math.abs(textEdge(el, "left") - left - 41)).toBeLessThanOrEqual(
+        0.5,
+      );
+      control(el).focus();
+      for (const animation of part(el, "label").getAnimations())
+        animation.finish();
+      expect(Math.abs(textEdge(el, "left") - left - 41)).toBeLessThanOrEqual(
+        0.5,
+      );
+    });
+
+    it("ends the text and the label before end content", () => {
+      const el = mount(
+        `<swell-input style="width: 240px" label="A label far too long to fit in this field">${icon("end")}</swell-input>`,
+      );
+      const input = control(el);
+      const textRight =
+        box(input).right - parseFloat(getComputedStyle(input).paddingRight);
+      const end = shadowPart(el, "end");
+      expect(Math.abs(box(end).left - textRight - 10)).toBeLessThanOrEqual(0.5);
+      expect(box(part(el, "label")).right).toBeLessThanOrEqual(
+        box(end).left + 0.5,
+      );
+    });
+
+    it("puts start content on the right in RTL", () => {
+      const el = mount<HTMLElement>(
+        `<div dir="rtl"><swell-input label="Address">${icon("start")}</swell-input></div>`,
+      ).firstElementChild as HTMLElement;
+      const right = box(frame(el)).right;
+      expect(
+        Math.abs(right - box(host(el, "start")).right - 13),
+      ).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(right - textEdge(el, "right") - 41)).toBeLessThanOrEqual(
+        0.5,
+      );
+    });
+
+    it("keeps no room for hidden content", () => {
+      const el = mount(
+        `<swell-input label="Email">${icon("end", " hidden")}</swell-input>`,
+      );
+      expect(getComputedStyle(control(el)).paddingRight).toBe("14px");
+      expect(getComputedStyle(shadowPart(el, "end")).display).toBe("none");
+    });
+
+    it("follows content added, removed and moved after it renders", () => {
+      const el = mount('<swell-input label="Address"></swell-input>');
+      el.insertAdjacentHTML("afterbegin", icon("start"));
+      const svg = host(el, "start");
+      expect(el.querySelectorAll("input")).toHaveLength(1);
+      expect(el.querySelectorAll("label")).toHaveLength(1);
+      expect(getComputedStyle(control(el)).paddingLeft).toBe("10px");
+      el.append(svg);
+      expect(box(svg).width).toBe(18);
+      expect(box(svg).right).toBeLessThanOrEqual(box(control(el)).left + 0.5);
+      svg.remove();
+      expect(getComputedStyle(control(el)).paddingLeft).toBe("14px");
+    });
+
+    it("keeps the host's content in a deep clone", () => {
+      const el = mount(
+        `<swell-input label="Address" hint="Street and number">${icon("start")}</swell-input>`,
+      );
+      document.body.append(el.cloneNode(true));
+      const fields = document.querySelectorAll("swell-input");
+      expect(fields).toHaveLength(2);
+      for (const field of fields) {
+        expect(field.querySelectorAll('[slot="start"]')).toHaveLength(1);
+        expect(field.querySelectorAll("input, label")).toHaveLength(2);
+      }
+      const ids = [...document.querySelectorAll("[id]")].map((node) => node.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it("focuses its input when an icon or the frame is clicked", async () => {
+      const el = mount(
+        `<swell-input label="Address">${icon("start")}</swell-input>`,
+      );
+      await userEvent.click(host(el, "start"), { force: true });
+      expect(document.activeElement).toBe(control(el));
+      control(el).blur();
+      el.setAttribute("disabled", "");
+      await userEvent.click(host(el, "start"), { force: true });
+      expect(document.activeElement).not.toBe(control(el));
+    });
+
+    it("leaves a button in end its own click and Tab stop", async () => {
+      const start = tabFromField();
+      const el = mount(
+        '<swell-input label="Discount code"><swell-button slot="end" type="button">Apply</swell-button></swell-input>',
+      );
+      const button = host(el, "end");
+      const onClick = vi.fn();
+      button.addEventListener("click", onClick);
+      await userEvent.click(button);
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).not.toBe(control(el));
+      start.focus();
+      await userEvent.tab();
+      expect(document.activeElement).toBe(control(el));
+      await userEvent.tab();
+      expect(document.activeElement).toBe(button);
+      await userEvent.tab({ shift: true });
+      expect(document.activeElement).toBe(control(el));
+    });
+
+    it("darkens the border while the pointer is over an icon", async () => {
+      const el = mount(
+        `<swell-input label="Address">${icon("start")}</swell-input>`,
+      );
+      await userEvent.hover(host(el, "start"), { force: true });
+      expect(settled(el).borderTopColor).toBe(
+        probe(
+          "color-mix(in srgb, var(--swell-control-color-border) 60%, var(--swell-control-field-color-foreground))",
+          "border-top-color",
+        ),
+      );
+    });
+  });
 });

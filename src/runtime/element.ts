@@ -139,8 +139,8 @@ export abstract class SwellFieldElement extends SwellElement {
   }
 
   /**
-   * Builds the element's markup with `replaceChildren()`; runs once, on the first connect.
-   * Children found here are the markup of a deep clone's original: keep the user's state of its native control.
+   * Builds the element's markup; runs once, on the first connect.
+   * Children found here are the markup of a deep clone's original, whose native control keeps the user's state, and a text field's `start` and `end` content, which stays.
    */
   protected abstract render(): void;
 

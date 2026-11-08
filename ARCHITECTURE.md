@@ -56,7 +56,7 @@ One folder per component, named after its tag without `swell-`: the element, its
 - A field component (input, textarea, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML. A text field also has a shadow root that only lays them out: the label above the field, the frame that draws the field around the native control, and the hint and error under it.
 - Every other component renders into shadow DOM and shows its content through slots. A button, a radio group and a select take part in their form through `ElementInternals`.
 
-**Architecture Invariant:** a component leaves its children as they are. A shadow DOM component shows them through slots; a field component builds its own markup from its attributes and has no children.
+**Architecture Invariant:** a component leaves its children as they are. A shadow DOM component shows them through slots; a field component builds its own markup from its attributes, and a text field keeps the host's `start` and `end` children next to its own markup and shows them through slots.
 
 **Architecture Invariant:** every CSS selector of a field component starts with the component's tag, including the rules for the parts of a text field's shadow root, such as `swell-input::part(frame)`, and the styles of every other component live in its shadow root. The rest of the page keeps the host's styles.
 

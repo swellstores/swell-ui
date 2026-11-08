@@ -36,6 +36,14 @@ Use the elements in plain markup:
 <swell-button variant="secondary" appearance="plain" size="small">Cancel</swell-button>
 ```
 
+The kit has no icon set. Put your own icon into a component's `start` or `end` slot; an `<svg>` there takes the component's icon size and the current color, so draw it with `currentColor`:
+
+```html
+<swell-input label="Address">
+  <svg slot="start" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">…</svg>
+</swell-input>
+```
+
 Configure their look once, from JavaScript, before the components render:
 
 ```js
