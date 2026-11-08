@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount } from "../../../testing/probe.ts";
+import { mount, probe } from "../../../testing/probe.ts";
 import "../input/input.ts";
 import { SwellLookup } from "./lookup.ts";
+import type { SwellLookupOption } from "./lookup-option.ts";
 
 const ADDRESSES = `
   <swell-lookup-list>
@@ -183,5 +184,407 @@ describe("swell-lookup", () => {
     expect(
       document.getElementById(control(el).getAttribute("aria-controls") ?? ""),
     ).toBe(list(el));
+  });
+});
+
+const popup = (el: Element) =>
+  el.shadowRoot?.querySelector('[part="list"]') as HTMLElement;
+const isOpen = (el: Element) => popup(el).matches(":popover-open");
+const options = (el: Element) => [
+  ...el.querySelectorAll<SwellLookupOption>("swell-lookup-option"),
+];
+/** Finishes the popup's entrance, so it shows its final place and look. */
+const rest = (el: Element) => {
+  for (const animation of popup(el).getAnimations()) animation.finish();
+};
+/** Waits for the field to take in a change of its children. */
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe("swell-lookup popup", () => {
+  it("opens while the user types and the list has suggestions", async () => {
+    const el = mount(LOOKUP);
+    expect(isOpen(el)).toBe(false);
+    await userEvent.type(control(el), "1");
+    expect(isOpen(el)).toBe(true);
+    expect(control(el).getAttribute("aria-expanded")).toBe("true");
+    await expect
+      .element(page.getByRole("listbox", { name: "Address" }))
+      .toBeVisible();
+  });
+
+  it("opens on an input event from script, as a host's tests send one", () => {
+    const el = mount(LOOKUP);
+    control(el).focus();
+    control(el).value = "1";
+    control(el).dispatchEvent(new Event("input", { bubbles: true }));
+    expect(isOpen(el)).toBe(true);
+  });
+
+  it("stays closed when the host sets the value", () => {
+    const el = mount(LOOKUP);
+    control(el).focus();
+    (el as SwellLookup).value = "1600";
+    expect(isOpen(el)).toBe(false);
+  });
+
+  it("stays closed on focus and on a click", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.click(control(el));
+    await tick();
+    expect(isOpen(el)).toBe(false);
+    expect(control(el).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("stays closed while typing with an empty list, and opens when results arrive", async () => {
+    const el = mount(
+      '<swell-lookup label="Address"><swell-lookup-list></swell-lookup-list></swell-lookup>',
+    );
+    await userEvent.type(control(el), "16");
+    expect(isOpen(el)).toBe(false);
+    list(el).innerHTML =
+      "<swell-lookup-option>1600 Amphitheatre Pkwy</swell-lookup-option>";
+    await expect.poll(() => isOpen(el)).toBe(true);
+  });
+
+  it("opens for a list that only says nothing was found", async () => {
+    const el = mount(
+      '<swell-lookup label="Address"><swell-lookup-list><swell-lookup-option disabled>Nothing found</swell-lookup-option></swell-lookup-list></swell-lookup>',
+    );
+    await userEvent.type(control(el), "zz");
+    expect(isOpen(el)).toBe(true);
+  });
+
+  it("keeps closed when results arrive without typing", async () => {
+    const el = mount(
+      '<swell-lookup label="Address"><swell-lookup-list></swell-lookup-list></swell-lookup>',
+    );
+    control(el).focus();
+    list(el).innerHTML =
+      "<swell-lookup-option>1 Apple Park Way</swell-lookup-option>";
+    await tick();
+    expect(isOpen(el)).toBe(false);
+  });
+
+  it("closes when the list empties, and opens again when results come back", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    const saved = list(el).innerHTML;
+    list(el).replaceChildren();
+    await expect.poll(() => isOpen(el)).toBe(false);
+    expect(control(el).getAttribute("aria-expanded")).toBe("false");
+    list(el).innerHTML = saved;
+    await expect.poll(() => isOpen(el)).toBe(true);
+  });
+
+  it("keeps open while a framework replaces every option", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    const toggles = vi.fn();
+    popup(el).addEventListener("toggle", toggles);
+    list(el).replaceChildren();
+    list(el).insertAdjacentHTML(
+      "beforeend",
+      "<swell-lookup-option>16 Main St</swell-lookup-option>",
+    );
+    await tick();
+    expect(isOpen(el)).toBe(true);
+    expect(toggles).not.toHaveBeenCalled();
+  });
+
+  it("closes on Escape, keeps the text, and stays closed until the user types again", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "16");
+    await userEvent.keyboard("{Escape}");
+    expect(isOpen(el)).toBe(false);
+    expect(control(el).value).toBe("16");
+    expect(document.activeElement).toBe(control(el));
+    list(el).insertAdjacentHTML(
+      "beforeend",
+      "<swell-lookup-option>16 Main St</swell-lookup-option>",
+    );
+    await tick();
+    expect(isOpen(el)).toBe(false);
+    await userEvent.type(control(el), "0");
+    expect(isOpen(el)).toBe(true);
+  });
+
+  it("closes when the focus leaves the field", async () => {
+    const before = mount('<input aria-label="City">');
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    await userEvent.click(before);
+    expect(isOpen(el)).toBe(false);
+    expect(control(el).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("closes when the field becomes disabled or read-only", async () => {
+    for (const name of ["disabled", "readonly"]) {
+      const el = mount(LOOKUP);
+      await userEvent.type(control(el), "1");
+      expect(isOpen(el)).toBe(true);
+      el.toggleAttribute(name, true);
+      expect(isOpen(el)).toBe(false);
+      el.remove();
+    }
+  });
+
+  it("closes when it leaves the page", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    const parent = el.parentElement as HTMLElement;
+    el.remove();
+    parent.append(el);
+    expect(isOpen(el)).toBe(false);
+    expect(control(el).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("chooses a suggestion on a click: writes its label, fires input and change, and closes", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    const events: string[] = [];
+    el.addEventListener("input", (event) =>
+      events.push(`input:${event.inputType}`),
+    );
+    el.addEventListener("change", () => events.push("change"));
+    await userEvent.click(options(el)[1] as Element);
+    expect(isOpen(el)).toBe(false);
+    await tick();
+    expect(control(el).value).toBe("1 Apple Park Way");
+    expect(events).toEqual(["input:insertReplacementText", "change"]);
+    expect(isOpen(el)).toBe(false);
+    expect(document.activeElement).toBe(control(el));
+    list(el).insertAdjacentHTML(
+      "beforeend",
+      "<swell-lookup-option>1 Infinite Loop</swell-lookup-option>",
+    );
+    await tick();
+    expect(isOpen(el)).toBe(false);
+  });
+
+  it("gives the host the chosen option in its click", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    const chosen = vi.fn((event: Event) =>
+      (event.target as Element)
+        .closest("swell-lookup-option")
+        ?.getAttribute("value"),
+    );
+    el.addEventListener("click", chosen);
+    await userEvent.click(options(el)[0] as Element);
+    expect(chosen).toHaveReturnedWith("a");
+  });
+
+  it("keeps the text when the host prevents the click's default", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "16");
+    const input = vi.fn();
+    el.addEventListener("input", input);
+    options(el)[0]?.addEventListener("click", (event) =>
+      event.preventDefault(),
+    );
+    await userEvent.click(options(el)[0] as Element);
+    await tick();
+    expect(control(el).value).toBe("16");
+    expect(input).not.toHaveBeenCalled();
+    expect(isOpen(el)).toBe(false);
+  });
+
+  it("keeps the text when a handler on the page prevents the default, as a framework's delegated handler does", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "16");
+    const prevent = (event: Event) => event.preventDefault();
+    document.addEventListener("click", prevent);
+    try {
+      await userEvent.click(options(el)[0] as Element);
+      await tick();
+      expect(control(el).value).toBe("16");
+    } finally {
+      document.removeEventListener("click", prevent);
+    }
+  });
+
+  it("ignores a click on a disabled suggestion", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "4");
+    const input = vi.fn();
+    el.addEventListener("input", input);
+    (options(el)[2] as Element).dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    );
+    await tick();
+    expect(control(el).value).toBe("4");
+    expect(input).not.toHaveBeenCalled();
+    expect(isOpen(el)).toBe(true);
+  });
+
+  it("keeps the focus in the input on a press on a suggestion or on the list's border", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    rest(el);
+    const box = popup(el).getBoundingClientRect();
+    for (const target of [options(el)[0] as Element, popup(el)]) {
+      const down = new MouseEvent("mousedown", {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        clientX: box.left + 0.5,
+        clientY: box.top + 0.5,
+      });
+      target.dispatchEvent(down);
+      expect(down.defaultPrevented).toBe(true);
+    }
+    expect(document.activeElement).toBe(control(el));
+    expect(isOpen(el)).toBe(true);
+  });
+
+  it("opens 12px below the field, at least as wide, or above it near the bottom of the window", async () => {
+    const top = mount(LOOKUP);
+    await userEvent.type(control(top), "1");
+    rest(top);
+    const field = frame(top).getBoundingClientRect();
+    const below = popup(top).getBoundingClientRect();
+    expect(Math.abs(below.top - field.bottom - 12)).toBeLessThanOrEqual(0.5);
+    expect(below.width).toBeGreaterThanOrEqual(field.width - 0.5);
+    document.body.replaceChildren();
+    const low = mount(
+      `<div style="position: fixed; bottom: 40px; left: 0; right: 0">${LOOKUP}</div>`,
+    ).querySelector("swell-lookup") as SwellLookup;
+    await userEvent.type(control(low), "1");
+    rest(low);
+    const lowField = frame(low).getBoundingClientRect();
+    const above = popup(low).getBoundingClientRect();
+    expect(Math.abs(lowField.top - above.bottom - 12)).toBeLessThanOrEqual(0.5);
+    const origin = getComputedStyle(popup(low)).transformOrigin.split(" ");
+    expect(parseFloat(origin[1] ?? "")).toBeCloseTo(above.height, 0);
+  });
+
+  it("lines its list up with the field's right edge in a right-to-left lookup", async () => {
+    const el = mount(
+      LOOKUP.replace("<swell-lookup ", '<swell-lookup dir="rtl" '),
+    );
+    await userEvent.type(control(el), "1");
+    rest(el);
+    const field = frame(el).getBoundingClientRect();
+    const box = popup(el).getBoundingClientRect();
+    expect(Math.abs(box.right - field.right)).toBeLessThan(1);
+  });
+
+  it("follows the field when the page scrolls", async () => {
+    document.body.style.height = "3000px";
+    try {
+      const el = mount(LOOKUP);
+      await userEvent.type(control(el), "1");
+      rest(el);
+      scrollBy(0, 40);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const field = frame(el).getBoundingClientRect();
+      const box = popup(el).getBoundingClientRect();
+      expect(Math.abs(box.top - field.bottom - 12)).toBeLessThanOrEqual(0.5);
+    } finally {
+      scrollTo(0, 0);
+      document.body.style.height = "";
+    }
+  });
+
+  it("draws its list from the overlay tokens, as a select does", async () => {
+    configure({
+      overlay: {
+        color: { background: "#fafafa", border: "#00ff00" },
+        border: { radius: "4px" },
+      },
+    });
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    rest(el);
+    const style = getComputedStyle(popup(el));
+    expect(style.backgroundColor).toBe("rgb(250, 250, 250)");
+    expect(style.borderTopColor).toBe("rgb(0, 255, 0)");
+    expect(style.borderTopWidth).toBe("1px");
+    expect(style.borderTopLeftRadius).toBe("4px");
+    expect(style.paddingTop).toBe("0px");
+    expect(style.boxShadow).not.toBe("none");
+    expect(parseFloat(style.maxHeight)).toBeLessThanOrEqual(320);
+    const [first, second] = options(el);
+    expect(getComputedStyle(first as Element).borderTopWidth).toBe("0px");
+    expect(getComputedStyle(second as Element).borderTopColor).toBe(
+      "rgb(0, 255, 0)",
+    );
+  });
+
+  it("highlights the suggestion under the pointer", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    rest(el);
+    const [first] = options(el);
+    await userEvent.hover(first as Element);
+    for (const animation of (first as Element).getAnimations())
+      animation.finish();
+    expect(getComputedStyle(first as Element).backgroundColor).toBe(
+      probe("var(--swell-color-secondary-background)"),
+    );
+  });
+
+  it("pops in from .96 of its size, from the field's side, at the base duration and easing", async () => {
+    configure({
+      motion: {
+        duration: { base: "20s" },
+        easing: "cubic-bezier(0.1, 0.2, 0.3, 0.4)",
+      },
+    });
+    /** The scale and the vertical shift the running entrance starts from, and its timing. */
+    const entrance = (el: Element) => {
+      const [animation] = popup(el).getAnimations();
+      const effect = animation?.effect as KeyframeEffect | undefined;
+      const [from] = effect?.getKeyframes() ?? [];
+      const matrix = new DOMMatrix(String(from?.transform));
+      return {
+        scale: matrix.a,
+        shift: matrix.f,
+        opacity: Number(from?.opacity),
+        duration: effect?.getTiming().duration,
+        easing: effect?.getTiming().easing,
+      };
+    };
+    const high = mount(LOOKUP);
+    await userEvent.type(control(high), "1");
+    const start = entrance(high);
+    expect(start.scale).toBeCloseTo(0.96, 5);
+    // The shift is applied inside the scale: 6px at .96.
+    expect(start.shift).toBeCloseTo(-6 * 0.96, 5);
+    expect(start.opacity).toBe(0);
+    expect(start.duration).toBe(20000);
+    expect(start.easing).toBe("cubic-bezier(0.1, 0.2, 0.3, 0.4)");
+    expect(getComputedStyle(popup(high)).transformOrigin.split(" ")[1]).toBe(
+      "0px",
+    );
+    document.body.replaceChildren();
+    const low = mount(
+      `<div style="position: fixed; bottom: 40px; left: 0; right: 0">${LOOKUP}</div>`,
+    ).querySelector("swell-lookup") as SwellLookup;
+    await userEvent.type(control(low), "1");
+    expect(entrance(low).shift).toBeCloseTo(6 * 0.96, 5);
+  });
+
+  it("opens at once under reduced motion", async () => {
+    configure({ motion: { duration: { base: "0ms" } } });
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    expect(popup(el).getAnimations()).toHaveLength(0);
+  });
+
+  it("shows its list above a container that clips", async () => {
+    const box = mount(
+      `<div style="overflow: hidden; height: 60px">${LOOKUP}</div>`,
+    );
+    const el = box.querySelector("swell-lookup") as SwellLookup;
+    await userEvent.type(control(el), "1");
+    rest(el);
+    const rect = popup(el).getBoundingClientRect();
+    expect(rect.bottom).toBeGreaterThan(box.getBoundingClientRect().bottom);
+    expect(
+      document
+        .elementFromPoint(rect.left + 20, rect.bottom - 20)
+        ?.closest("swell-lookup-option"),
+    ).not.toBeNull();
   });
 });

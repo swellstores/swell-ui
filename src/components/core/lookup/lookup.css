@@ -1,0 +1,26 @@
+/*
+ * The popup floats above the page and looks like the list of a select. The script places it and pops it in:
+ * a ::part() rule outranks the part's inline style, so it leaves out the place and the transform origin.
+ */
+swell-lookup::part(list) {
+  position: fixed;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--swell-overlay-color-border);
+  border-radius: var(--swell-overlay-border-radius);
+  font: var(--swell-font-weight) var(--swell-control-font-size) / 1.5
+    var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  background: var(--swell-overlay-color-background);
+  color: var(--swell-control-field-color-foreground);
+  box-shadow: 0 20px 40px -18px rgb(0 0 0 / 35%);
+}
+
+@media (forced-colors: active) {
+  swell-lookup::part(list) {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}

@@ -6,6 +6,7 @@ import {
   type Description,
 } from "../../../runtime/description.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
+import { follow, place } from "../../../runtime/popup.ts";
 import { linkSelect, SwellSelectOption, syncOption } from "./select-option.ts";
 import styles from "./select.css?inline";
 
@@ -22,11 +23,6 @@ const TEMPLATE = `
   </div>
   <div class="list" id="list" role="listbox" popover="auto"><slot></slot></div>`;
 
-/** The gap between the field and its list, and the room the list keeps from the window's edge, in px. */
-const GAP = 12;
-const EDGE = 8;
-/** The tallest the list grows before it scrolls, in px. */
-const TALLEST = 320;
 /** How long typed letters keep adding to one search, in ms. */
 const SEARCH_TIME = 500;
 /** How many options PageUp and PageDown move. */
@@ -109,6 +105,7 @@ export class SwellSelect extends SwellShadowElement {
   #current: SwellSelectOption | undefined;
   /** Whether the list was open when the pointer went down on the field; its light dismiss closes it before the click. */
   #openOnPress = false;
+  #unfollow: (() => void) | undefined;
   #search = "";
   #searchTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -318,36 +315,14 @@ export class SwellSelect extends SwellShadowElement {
     if (open === this.#open) return;
     this.#open = open;
     this.#field.setAttribute("aria-expanded", String(open));
-    if (open) {
-      addEventListener("scroll", this.#place, { capture: true, passive: true });
-      addEventListener("resize", this.#place);
-    } else {
-      removeEventListener("scroll", this.#place, { capture: true });
-      removeEventListener("resize", this.#place);
-    }
+    this.#unfollow?.();
+    this.#unfollow = open ? follow(this.#place) : undefined;
     this.updateStates();
   }
 
-  /** Places the list under the field, or above it when there is more room there, at least as wide as the field. */
+  /** Places the list under the field, or above it when there is more room there; the class picks the entrance's side. */
   #place = () => {
-    const field = this.#field.getBoundingClientRect();
-    const list = this.#list.style;
-    const below = innerHeight - field.bottom - GAP - EDGE;
-    const above = field.top - GAP - EDGE;
-    const tall = Math.min(this.#list.scrollHeight, TALLEST);
-    const down = below >= tall || below >= above;
-    list.minWidth = `${field.width}px`;
-    list.maxHeight = `${Math.max(0, Math.min(TALLEST, down ? below : above))}px`;
-    if (getComputedStyle(this).direction === "rtl") {
-      list.left = "auto";
-      list.right = `${document.documentElement.clientWidth - field.right}px`;
-    } else {
-      list.right = "auto";
-      list.left = `${field.left}px`;
-    }
-    this.#list.classList.toggle("above", !down);
-    list.top = down ? `${field.bottom + GAP}px` : "auto";
-    list.bottom = down ? "auto" : `${innerHeight - field.top + GAP}px`;
+    this.#list.classList.toggle("above", place(this.#field, this.#list, this));
   };
 
   /** Forgets the press on the field once its click, if any, has run. */
