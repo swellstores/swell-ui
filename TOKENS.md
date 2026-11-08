@@ -93,7 +93,7 @@ A status message: `filled` has its background, border and icon; `outline` its bo
 
 An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` and `button` from its `appearance` attribute only: the setting leaves them out, so a configuration doesn't turn every group, such as the payment methods, into a switch or a row of buttons. A link takes `plain` from its `appearance` attribute only and has no setting, so a link in text keeps the underline that marks it. A status message takes `quiet` from its attribute only, so a configuration doesn't strip errors of their icon and border. A secondary badge has no setting of its own and takes `badge.appearance`. A skeleton takes `card` from its attribute only and has no setting, so a configuration doesn't turn every bar into a card.
 
-The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state.
+The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state. So is the frame of a button option: its label marks the option, and the accent border and ring mark the choice.
 
 The lists of a select and a lookup and the panel of a popover take `overlay.color.background`, `overlay.color.border` and `overlay.border.radius`; the option under the pointer or the focus takes `color.secondary.background`, the chosen option of a select shows a check in `color.accent`, and the action at the end of a lookup's list takes `color.accent`.
 

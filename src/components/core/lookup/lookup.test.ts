@@ -478,6 +478,21 @@ describe("swell-lookup popup", () => {
     expect(isOpen(el)).toBe(true);
   });
 
+  it("lines its list up with the field's end edge when it would leave the window", async () => {
+    const el = mount(
+      `<div style="display: flex; justify-content: flex-end"><div style="width: 160px">${LOOKUP}</div></div>`,
+    ).querySelector("swell-lookup") as SwellLookup;
+    popup(el).style.width = "320px";
+    await userEvent.type(control(el), "1");
+    rest(el);
+    expect(
+      Math.abs(
+        popup(el).getBoundingClientRect().right -
+          frame(el).getBoundingClientRect().right,
+      ),
+    ).toBeLessThanOrEqual(0.5);
+  });
+
   it("opens 12px below the field, at least as wide, or above it near the bottom of the window", async () => {
     const top = mount(LOOKUP);
     await userEvent.type(control(top), "1");

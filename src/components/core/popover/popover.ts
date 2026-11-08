@@ -4,20 +4,21 @@ import { focusFirst } from "../../../runtime/focus.ts";
 import { follow, place } from "../../../runtime/popup.ts";
 import styles from "./popover.css?inline";
 
-const TEMPLATE = `<slot name="trigger"></slot><div part="panel" role="dialog" popover="auto"><slot></slot></div>`;
+/** The panel takes the focus of a press on its text, so Escape still gives the focus back to the trigger. */
+const TEMPLATE = `<slot name="trigger"></slot><div part="panel" role="dialog" popover="auto" tabindex="-1"><slot></slot></div>`;
 
 /**
  * A popover: a small dialog that floats at the host's trigger, such as the language and currency picker of a checkout.
  * The trigger opens and closes it; opened by the trigger, it moves the focus to its first control. Escape closes it and gives the focus back to the trigger;
  * a press outside it and the focus leaving it close it too. A choice inside keeps it open.
  * The panel sits under the trigger, or above it when there is more room there, at the trigger's start edge, or at its end edge when it would leave the window there.
- * Its content sets its width, up to the window's width less 16px.
+ * Its content sets its width, at least the trigger's and at most the window's less 16px.
  * Name it with `aria-label`, such as `Language and currency`.
  *
  * @tag swell-popover
  * @slot trigger - The host's button that opens and closes the panel: a `<button>` or a `<swell-button>`, with `type="button"` inside a form. The popover sets its `aria-expanded`. A listener that cancels the press keeps the panel closed.
  * @slot - The content of the panel.
- * @attr {boolean} open - The panel is open. Set or remove it to open or close the panel without moving the focus.
+ * @attr {boolean} open - The panel is open. Set it to open the panel without moving the focus; remove it to close the panel, which gives the focus back to the trigger when the focus is inside.
  * @csspart panel - The floating panel.
  */
 export class SwellPopover extends SwellShadowElement {
@@ -55,7 +56,7 @@ export class SwellPopover extends SwellShadowElement {
     });
     this.#panel.addEventListener("beforetoggle", (event) => {
       const open = event.newState === "open";
-      // `:focus-within` misses a control in the top-layer panel in Chromium, so the root's active element tells.
+      // `:focus-within` misses a control in the top-layer panel in Chromium and WebKit, so the root's active element tells.
       const active = (this.getRootNode() as Document | ShadowRoot)
         .activeElement;
       if (!open && !this.#focusLeft && active && this.contains(active))
@@ -68,10 +69,25 @@ export class SwellPopover extends SwellShadowElement {
     });
     this.addEventListener("focusout", (event) => {
       const next = event.relatedTarget;
-      if (!this.open || !(next instanceof Node) || this.contains(next)) return;
-      this.#focusLeft = true;
-      this.open = false;
+      if (!this.open) return;
+      if (next instanceof Node) {
+        if (!this.contains(next)) this.#leave();
+        return;
+      }
+      // A frame takes the focus with no related target; the window losing the focus also has none and keeps the panel.
+      setTimeout(() => {
+        const active = document.activeElement;
+        if (active instanceof HTMLIFrameElement && !this.contains(active))
+          this.#leave();
+      });
     });
+  }
+
+  /** Closes the panel after the focus left it; the focus stays where it went. */
+  #leave() {
+    if (!this.open) return;
+    this.#focusLeft = true;
+    this.open = false;
   }
 
   get open(): boolean {

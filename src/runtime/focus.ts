@@ -14,13 +14,14 @@ export function focusFirst(host: Element, fallback: HTMLElement): void {
     control.focus();
     if (control.matches(":focus-within")) return;
   }
-  fallback.tabIndex = -1;
-  fallback.addEventListener(
-    "blur",
-    () => fallback.removeAttribute("tabindex"),
-    {
-      once: true,
-    },
-  );
+  // A fallback with a tabindex of its own, such as a popover's panel, keeps it.
+  if (!fallback.hasAttribute("tabindex")) {
+    fallback.tabIndex = -1;
+    fallback.addEventListener(
+      "blur",
+      () => fallback.removeAttribute("tabindex"),
+      { once: true },
+    );
+  }
   fallback.focus();
 }

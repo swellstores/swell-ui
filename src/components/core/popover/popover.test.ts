@@ -78,6 +78,7 @@ describe("swell-popover", () => {
       trigger(el).focus();
       await userEvent.keyboard(" ");
       expect(isOpen(el)).toBe(true);
+      expect(document.activeElement).toBe(button(el, "First"));
     });
 
     it("closes on Escape and gives the focus back to its trigger", async () => {
@@ -99,6 +100,21 @@ describe("swell-popover", () => {
       button(el, "Last").focus();
       await userEvent.tab();
       expect(document.activeElement).toBe(after);
+      expect(isOpen(el)).toBe(false);
+      expect(el.open).toBe(false);
+    });
+
+    it("closes when the focus moves into a frame", async () => {
+      const el = mount<SwellPopover>(popover());
+      const frame = mount<HTMLIFrameElement>(
+        '<iframe title="Card number" srcdoc="<input aria-label=Card>"></iframe>',
+      );
+      trigger(el).focus();
+      await userEvent.keyboard("{Enter}");
+      button(el, "Last").focus();
+      await userEvent.tab();
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(document.activeElement).toBe(frame);
       expect(isOpen(el)).toBe(false);
       expect(el.open).toBe(false);
     });
@@ -144,6 +160,24 @@ describe("swell-popover", () => {
       expect(document.activeElement).toBe(outside);
     });
 
+    it("stays open on a pressed choice", async () => {
+      const el = mount<SwellPopover>(PICKER);
+      await userEvent.click(trigger(el));
+      await userEvent.click(page.getByRole("radio", { name: "Русский" }));
+      expect(isOpen(el)).toBe(true);
+    });
+
+    it("gives the focus back to its trigger on Escape after a press on its text", async () => {
+      const el = mount<SwellPopover>(
+        popover("<button>First</button><p>Prices update right away.</p>"),
+      );
+      await userEvent.click(trigger(el));
+      await userEvent.click(el.querySelector("p") as HTMLElement);
+      await userEvent.keyboard("{Escape}");
+      expect(isOpen(el)).toBe(false);
+      expect(document.activeElement).toBe(trigger(el));
+    });
+
     it("stays closed when a listener cancels the press", async () => {
       const el = mount<SwellPopover>(popover());
       trigger(el).addEventListener("click", (event) => event.preventDefault());
@@ -166,6 +200,15 @@ describe("swell-popover", () => {
 
     it("opens on connect with open", () => {
       expect(isOpen(mount(popover(undefined, "open")))).toBe(true);
+    });
+
+    it("tells a trigger added later whether it is open", async () => {
+      const el = mount<SwellPopover>(
+        '<swell-popover aria-label="Note"><p>Note</p></swell-popover>',
+      );
+      el.insertAdjacentHTML("afterbegin", TRIGGER);
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(trigger(el).getAttribute("aria-expanded")).toBe("false");
     });
 
     it("closes when it leaves the page", () => {
@@ -202,6 +245,14 @@ describe("swell-popover", () => {
       ).firstElementChild as SwellPopover;
       show(el);
       expect(near(box(panel(el)).right, box(trigger(el)).right)).toBe(true);
+    });
+
+    it("lines up with the trigger's end edge in RTL near the window's start", () => {
+      const el = mount<SwellPopover>(
+        `<div dir="rtl" style="display: flex; justify-content: flex-end; padding: 0 16px">${popover('<div style="width: 320px">Content</div>')}</div>`,
+      ).firstElementChild as SwellPopover;
+      show(el);
+      expect(near(box(panel(el)).left, box(trigger(el)).left)).toBe(true);
     });
 
     it("opens above its trigger when there is no room below", () => {

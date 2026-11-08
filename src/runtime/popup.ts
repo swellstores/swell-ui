@@ -7,7 +7,7 @@ const TALLEST = 320;
 /**
  * Places a fixed popup under `anchor`, or above it when there is more room there, at least as wide as the anchor.
  * It lines up with the anchor's start edge in the direction of `host`, or with its end edge when it would leave the window there;
- * when both would, it keeps `EDGE` from the window's sides. Returns whether the popup went above.
+ * when both would, it moves into the window, `EDGE` from its sides as far as its width allows. Returns whether the popup went above.
  */
 export function place(
   anchor: Element,

@@ -366,6 +366,11 @@
     border-color: Highlight;
   }
 
+  /* The ring and the tint drop out in forced colors, so a chosen button option takes a thicker border. */
+  :host(:state(button):state(checked)) .frame {
+    border-width: 2px;
+  }
+
   :host(:state(segmented):state(checked)) .radio {
     color: HighlightText;
   }

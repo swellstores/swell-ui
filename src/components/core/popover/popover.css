@@ -2,12 +2,12 @@
   display: inline-block;
 }
 
-/* The panel floats in the top layer, placed by script; its content sets its width. */
+/* The panel floats in the top layer, placed by script; its content sets its width, within the window less a scrollbar. The panel holds the focus only after a press on its text, so it draws no ring. */
 :host [part="panel"] {
   position: fixed;
   inset: auto;
   box-sizing: border-box;
-  max-width: calc(100vw - 16px);
+  max-width: calc(100% - 16px);
   margin: 0;
   padding: 16px;
   overflow: auto;
@@ -18,6 +18,7 @@
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-overlay-color-background);
   color: var(--swell-color-foreground);
+  outline: none;
   box-shadow: 0 28px 56px -20px rgb(0 0 0 / 35%);
   transform-origin: top;
   overscroll-behavior: contain;

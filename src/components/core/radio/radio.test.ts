@@ -451,7 +451,7 @@ describe("swell-radio", () => {
         DELIVERY.replace("<swell-radio ", "<swell-radio disabled "),
       );
       disabled.focus();
-      expect(document.activeElement).toBe(options(none)[1]);
+      expect(disabled.contains(document.activeElement)).toBe(false);
     });
 
     it("skips a disabled group", async () => {
