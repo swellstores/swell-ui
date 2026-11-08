@@ -137,7 +137,7 @@
           "size": {
             "$type": "dimension",
             "$value": "{font.caption.size}",
-            "$description": "Font size of labels above fields; a floating label takes the field's font size at rest and `font.footnote.size` raised."
+            "$description": "Font size of labels above fields; a floating label takes the field's font size at rest and font.footnote.size raised."
           },
           "weight": {
             "$type": "fontWeight",

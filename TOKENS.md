@@ -149,7 +149,7 @@ A default written as `{name}` is a reference: the token takes the value of the t
 Concrete defaults belong to:
 
 - the base values, the ones most sites change: `color.background`, `color.foreground`, `color.accent`, `color.danger`, `font.family`, `font.size`, `border.radius`, `control.height`;
-- other global values that no token expresses: `focus.width`, `motion.easing`, `font.caption.size`;
+- other global values that no token expresses: `focus.width`, `motion.easing`, `font.caption.size`, `font.footnote.size`;
 - values that only one component has: `text.heading.font.size`, `status.padding`, `status.warning.color.accent`.
 
 A derived color defaults to a share of `color.foreground` mixed into `color.background`, so it follows the background and the text in both themes: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `control.color.border`, `control.field.label.color.foreground`.

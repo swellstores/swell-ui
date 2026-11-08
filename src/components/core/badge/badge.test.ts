@@ -59,6 +59,7 @@ describe("swell-badge", () => {
       getComputedStyle(mount("<swell-badge>New</swell-badge>"))
         .borderTopLeftRadius,
     ).toBe("999px");
+    warn.mockRestore();
   });
 
   it("takes its size from font.footnote.size", () => {

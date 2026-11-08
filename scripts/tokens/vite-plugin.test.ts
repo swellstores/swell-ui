@@ -73,6 +73,16 @@ describe("swellTokens transform", () => {
     expect(out).not.toContain("--_swell-focus-color");
   });
 
+  it("leaves the font sizes as written on an element with a type", () => {
+    const out = transform(
+      ":host { font-size: var(--swell-font-size); }",
+      "src/components/core/text/text.css",
+    )?.code;
+    expect(out).toContain("font-size: var(--swell-font-size)");
+    expect(out).not.toContain("--_swell-font-size");
+    expect(out).not.toContain('[type="caption"]');
+  });
+
   it("points control sizes of a field component to the size's tokens", () => {
     const out = transform(
       "swell-input input { height: var(--swell-control-height); }",

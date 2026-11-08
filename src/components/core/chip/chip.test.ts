@@ -102,6 +102,7 @@ describe("swell-chip", () => {
     } as never);
     expect(String(warn.mock.calls[0]?.[0])).toContain("components.chip.border");
     expect(getComputedStyle(mount(CHIP)).borderTopLeftRadius).toBe("999px");
+    warn.mockRestore();
   });
 
   it("takes its size from font.footnote.size", () => {
