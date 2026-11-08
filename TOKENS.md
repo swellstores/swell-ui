@@ -40,7 +40,7 @@ Each attribute of an element answers one question:
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
-| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline` | the default, as a setting |
+| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card` | the default, as a setting |
 | `size` | how large it is | `small`, `medium`, `large`; `button` also `xsmall`; `badge`: `small`, `medium` | the size tokens |
 | `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
 
@@ -76,6 +76,8 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `control.color.border`, which marks the choice at 3:1; the marker takes `control.border.radius`, the track 4px more | none |
 
 A badge: `filled` takes `background` and `foreground` and has no border; `outline`, the default, takes `border` and `accent` on a transparent background.
+
+A skeleton is a bar that shimmers in `color.foreground` at 9% and 3%; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border` and `radio.border.radius`, with its bars at its ends.
 
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 

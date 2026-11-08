@@ -13,6 +13,7 @@ import "./radio/radio-option.ts";
 import "./radio/radio.ts";
 import "./select/select-option.ts";
 import "./select/select.ts";
+import "./skeleton/skeleton.ts";
 import "./status/status.ts";
 import "./text/text.ts";
 import "./textarea/textarea.ts";
