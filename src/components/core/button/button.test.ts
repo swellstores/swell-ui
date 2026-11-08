@@ -232,6 +232,24 @@ describe("swell-button", () => {
       },
     );
 
+    it("isn't busy while successful, even with loading", () => {
+      const el = mount<SwellButton>(
+        "<swell-button loading success>Paid</swell-button>",
+      );
+      expect(el.hasAttribute("aria-busy")).toBe(false);
+      el.success = false;
+      expect(el.getAttribute("aria-busy")).toBe("true");
+    });
+
+    it("shows no hover tint on a plain successful button", async () => {
+      const el = mount(
+        '<swell-button appearance="plain" success>Paid</swell-button>',
+      );
+      await userEvent.hover(el);
+      for (const animation of el.getAnimations()) animation.finish();
+      expect(getComputedStyle(el).backgroundImage).toBe("none");
+    });
+
     it("doesn't lift on hover", async () => {
       const el = mount("<swell-button success>Paid</swell-button>");
       await userEvent.hover(el);

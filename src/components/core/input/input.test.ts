@@ -272,6 +272,7 @@ describe("swell-input", () => {
         '<swell-input optional="(optional)" aria-label="Phone"></swell-input>',
       );
       expect(part(unlabelled, "label").hidden).toBe(true);
+      expect(part(unlabelled, "optional")).toBeNull();
     });
 
     it("draws the marker quiet and at the body weight above the field", () => {

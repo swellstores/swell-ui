@@ -374,9 +374,12 @@ describe("swell-status", () => {
       const box = message(el).getBoundingClientRect();
       const button = end(el).getBoundingClientRect();
       expect(box.right - 1 - button.right).toBeCloseTo(12, 0);
+      const range = document.createRange();
+      range.selectNodeContents(el.firstChild as Text);
+      const text = range.getBoundingClientRect();
       expect(
-        button.top + button.height / 2 - (box.top + box.height / 2),
-      ).toBeCloseTo(0, 0);
+        Math.abs(text.top + text.height / 2 - (button.top + button.height / 2)),
+      ).toBeLessThan(1);
     });
 
     it("keeps a message without end content aligned to the top", () => {
@@ -399,6 +402,12 @@ describe("swell-status", () => {
       end(el).remove();
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(el.matches(":state(end-content)")).toBe(false);
+      el.insertAdjacentHTML(
+        "beforeend",
+        '<swell-button slot="end" size="xsmall">Sign in</swell-button>',
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(el.matches(":state(end-content)")).toBe(true);
     });
 
     it("leaves the end content out of the announcement", async () => {
@@ -451,6 +460,21 @@ describe("swell-status", () => {
       expect(regions(el)[0]?.getAttribute("role")).toBe("alert");
       const start = el.querySelector("svg") as SVGElement;
       expect(start.getBoundingClientRect().width).toBe(18);
+    });
+
+    it("gets its type's look back when it stops being quiet, without a new announcement", async () => {
+      vi.useFakeTimers();
+      const el = mount(
+        '<swell-status appearance="quiet" type="danger">Declined</swell-status>',
+      );
+      await vi.advanceTimersByTimeAsync(100);
+      expect(el.matches(":state(typed)")).toBe(false);
+      el.setAttribute("appearance", "filled");
+      expect(el.matches(":state(typed)")).toBe(true);
+      expect(icon(el).getBoundingClientRect().width).toBe(18);
+      expect(regions(el).map((region) => region.textContent)).toEqual([
+        "Declined",
+      ]);
     });
 
     it("takes quiet from its attribute only", () => {

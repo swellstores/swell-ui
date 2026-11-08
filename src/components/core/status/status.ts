@@ -40,7 +40,7 @@ const CLEAR_MS = 7000;
  * @cssstate plain - The message has its icon only and the font of a field error.
  * @cssstate quiet - The message is a note in the quiet palette, without a border or the type's icon.
  * @cssstate end-content - The message has content in its `end` slot: its items are centered.
- * @cssstate typed - The message has a known type: a filled message tints its background and border with the type's color.
+ * @cssstate typed - The message has a known type and isn't quiet: a filled message tints its background and border with the type's color.
  */
 export class SwellStatus extends SwellShadowElement {
   static override group = "status";
@@ -89,7 +89,8 @@ export class SwellStatus extends SwellShadowElement {
   protected override update(name: string): void {
     if (name !== "type" && name !== "appearance") return;
     this.#render();
-    if (this.isConnected) this.#announce();
+    // A new type is news to a screen reader; a new look isn't.
+    if (name === "type" && this.isConnected) this.#announce();
   }
 
   /** Replaces the region with a fresh one and puts the message into it a moment later. */

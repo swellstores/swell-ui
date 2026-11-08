@@ -70,6 +70,11 @@
   color: var(--swell-color-secondary-foreground);
 }
 
+/* A quiet note with an action keeps the action 12px from its end, as a filled one does. */
+:host(:state(quiet):state(end-content)) [part="message"] {
+  padding-inline-end: var(--swell-status-padding);
+}
+
 /* Only danger colors the text: the other types' colors are made for icons and borders. */
 :host(:state(plain)[type="danger"]) [part="message"] {
   color: var(--swell-status-color-accent);

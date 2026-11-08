@@ -26,7 +26,7 @@ const PAIRS: [string, string, number][] = [
   ["control.color.border", "color.background", 3],
   ["control.color.border", "color.secondary.background", 3],
   ["focus.color", "color.background", 3],
-  ["status.danger.color.accent", "color.background", 3],
+  ["status.danger.color.accent", "color.background", 4.5],
   ["status.danger.color.accent", "status.color.background", 3],
   ["status.success.color.accent", "color.background", 3],
   ["status.success.color.accent", "status.color.background", 3],

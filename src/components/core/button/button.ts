@@ -36,7 +36,7 @@ const SHAKE: Keyframe[] = [
  * @attr {"submit" | "reset" | "button"} type - What the button does in a form; `submit` by default.
  * @attr {boolean} disabled - Removes the button from the tab order and ignores clicks.
  * @attr {boolean} loading - Shows a spinner, marks the button busy and ignores clicks; the button stays in the tab order.
- * @attr {boolean} success - Fills the button with the success color, draws a check and makes the button inactive; it stays in the tab order.
+ * @attr {boolean} success - Fills the button with the success color, draws a check and makes the button inactive; it keeps its tab stop and isn't busy.
  * @cssstate filled - The button is filled.
  * @cssstate outline - The button has an outline.
  * @cssstate plain - The button has neither a fill nor a border.
@@ -135,11 +135,12 @@ export class SwellButton extends SwellShadowElement {
 
   protected override update(name: string): void {
     if (name === "disabled" || name === "success") this.#syncDisabled();
-    else if (name === "loading") this.#syncLoading();
+    if (name === "loading" || name === "success") this.#syncLoading();
   }
 
+  /** A successful button is done, so it isn't busy even while `loading` is still set. */
   #syncLoading() {
-    if (this.loading) this.setAttribute("aria-busy", "true");
+    if (this.loading && !this.success) this.setAttribute("aria-busy", "true");
     else this.removeAttribute("aria-busy");
   }
 
