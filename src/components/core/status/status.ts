@@ -33,17 +33,19 @@ const CLEAR_MS = 7000;
  * @slot start - An icon before the message, drawn at 18px; it replaces the type's icon and is hidden from screen readers.
  * @slot end - An action after the message, such as a `<swell-button size="xsmall">`; it is left out of the announcement.
  * @attr {"danger" | "success" | "warning"} type - What the message means: its color, icon and how it is announced.
- * @attr {"filled" | "outline" | "plain"} appearance - How the message is drawn; the configured setting by default.
+ * @attr {"filled" | "outline" | "plain" | "quiet"} appearance - How the message is drawn; the configured setting by default. `quiet`, for a note, comes from the attribute only.
  * @csspart message - The message box.
  * @cssstate filled - The message has its background, border and icon.
  * @cssstate outline - The message has its border and icon.
- * @cssstate plain - The message has its icon only.
+ * @cssstate plain - The message has its icon only and the font of a field error.
+ * @cssstate quiet - The message is a note in the quiet palette, without a border or the type's icon.
  * @cssstate end-content - The message has content in its `end` slot: its items are centered.
  * @cssstate typed - The message has a known type: a filled message tints its background and border with the type's color.
  */
 export class SwellStatus extends SwellShadowElement {
   static override group = "status";
   static override appearance = "status";
+  static override appearances = ["quiet"];
   static override styles = styles;
   static override template = `<div part="message"><span class="icon" aria-hidden="true" hidden><span class="type"></span><slot name="start"></slot></span><slot></slot><slot name="end"></slot></div>`;
 
@@ -85,7 +87,7 @@ export class SwellStatus extends SwellShadowElement {
   }
 
   protected override update(name: string): void {
-    if (name !== "type") return;
+    if (name !== "type" && name !== "appearance") return;
     this.#render();
     if (this.isConnected) this.#announce();
   }
@@ -139,8 +141,11 @@ export class SwellStatus extends SwellShadowElement {
 
   #render() {
     const type = this.getAttribute("type");
+    // A quiet note keeps its type's role but none of its look.
     const known =
-      type !== null && (ATTRIBUTES.status?.type ?? []).includes(type);
+      type !== null &&
+      (ATTRIBUTES.status?.type ?? []).includes(type) &&
+      this.getAttribute("appearance") !== "quiet";
     const icon = this.shadowRoot?.querySelector<HTMLElement>(".icon");
     const start =
       this.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="start"]');

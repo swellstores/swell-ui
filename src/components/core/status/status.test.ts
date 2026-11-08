@@ -417,4 +417,75 @@ describe("swell-status", () => {
       expect(document.activeElement).toBe(end(el));
     });
   });
+
+  describe("quiet and plain", () => {
+    const PERSON =
+      '<svg slot="start" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"></circle></svg>';
+
+    it("draws a quiet note in the quiet palette, without a border or the type's icon", () => {
+      const el = mount(
+        '<swell-status appearance="quiet" type="danger">Enter your address to see delivery dates.</swell-status>',
+      );
+      expect(el.matches(":state(quiet)")).toBe(true);
+      const style = getComputedStyle(message(el));
+      expect(style.backgroundColor).toBe(
+        probe("var(--swell-color-secondary-background)"),
+      );
+      expect(style.color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+      expect(style.borderTopWidth).toBe("0px");
+      expect([style.paddingTop, style.paddingInlineStart]).toEqual([
+        "14px",
+        "16px",
+      ]);
+      expect(icon(el).getBoundingClientRect().width).toBe(0);
+    });
+
+    it("keeps the role of its type and a host's start icon in a quiet note", async () => {
+      vi.useFakeTimers();
+      const el = mount(
+        `<swell-status appearance="quiet" type="danger">${PERSON}Declined</swell-status>`,
+      );
+      await vi.advanceTimersByTimeAsync(100);
+      expect(regions(el)[0]?.getAttribute("role")).toBe("alert");
+      const start = el.querySelector("svg") as SVGElement;
+      expect(start.getBoundingClientRect().width).toBe(18);
+    });
+
+    it("takes quiet from its attribute only", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      configure({ components: { status: { appearance: "quiet" } } as never });
+      const el = mount('<swell-status type="danger">Declined</swell-status>');
+      expect(el.matches(":state(quiet)")).toBe(false);
+      expect(warn).toHaveBeenCalled();
+    });
+
+    it("draws a plain message as a field error: 13px, 600, a 15px icon 6px from the text", () => {
+      const el = mount(
+        '<swell-status appearance="plain" type="danger">Check the 2 highlighted fields.</swell-status>',
+      );
+      const style = getComputedStyle(message(el));
+      expect([style.fontSize, style.fontWeight, style.columnGap]).toEqual([
+        "13px",
+        "600",
+        "6px",
+      ]);
+      expect(style.color).toBe(DANGER);
+      const box = icon(el).getBoundingClientRect();
+      expect([box.width, box.height]).toEqual([15, 15]);
+    });
+
+    it.each(["success", "warning", ""])(
+      "keeps the text color of a plain message of type %s",
+      (type) => {
+        const el = mount(
+          `<swell-status appearance="plain" type="${type}">Saved</swell-status>`,
+        );
+        expect(getComputedStyle(message(el)).color).toBe(
+          probe("var(--swell-color-foreground)", "color"),
+        );
+      },
+    );
+  });
 });

@@ -52,9 +52,27 @@
 }
 
 :host(:state(plain)) [part="message"] {
+  gap: 6px;
   padding: 0;
   border: none;
+  font: 600 var(--swell-text-caption-font-size) / var(--swell-text-font-leading)
+    var(--swell-text-font-family);
+  letter-spacing: var(--swell-text-font-tracking);
   background: transparent;
+}
+
+/* A note: the quiet palette, no border and no type's icon; a host's start icon still shows. */
+:host(:state(quiet)) [part="message"] {
+  padding: calc(var(--swell-status-padding) + 2px)
+    calc(var(--swell-status-padding) + 4px);
+  border: none;
+  background: var(--swell-color-secondary-background);
+  color: var(--swell-color-secondary-foreground);
+}
+
+/* Only danger colors the text: the other types' colors are made for icons and borders. */
+:host(:state(plain)[type="danger"]) [part="message"] {
+  color: var(--swell-status-color-accent);
 }
 
 /* A filled message with a type takes its background and border as shares of the type's color. */
@@ -89,6 +107,16 @@
   display: block;
   width: 18px;
   height: 18px;
+}
+
+:host(:state(plain)) :is(.icon, .icon svg),
+:host(:state(plain)) slot[name="start"]::slotted(svg) {
+  width: 15px;
+  height: 15px;
+}
+
+:host(:state(plain)) .icon {
+  margin-block: calc((1lh - 15px) / 2);
 }
 
 /* The browser hides only HTML elements with `hidden`, so a hidden svg icon is hidden here. */
