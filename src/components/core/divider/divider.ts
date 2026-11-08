@@ -8,15 +8,14 @@ import styles from "./divider.css?inline";
  * The host sets the space around it.
  *
  * @tag swell-divider
- * @slot - An optional label, drawn in the caption font and the secondary text color; whitespace alone isn't one.
+ * @slot - An optional label, such as text or an icon, drawn in the caption font and the secondary text color; whitespace and hidden content aren't one.
  */
 export class SwellDivider extends SwellShadowElement {
   static override styles = styles;
-  static override template = `<span class="line"></span><span class="label" hidden><slot></slot></span><span class="line" hidden></span>`;
+  static override template = `<span class="line"></span><span class="label" hidden><slot></slot></span><span class="line end" hidden></span>`;
 
   // A framework may edit the label's text in place, which fires no `slotchange`.
   #observer = new MutationObserver(() => this.#render());
-  #ownRole = false;
 
   override connectedCallback(): void {
     this.#render();
@@ -24,6 +23,7 @@ export class SwellDivider extends SwellShadowElement {
       childList: true,
       characterData: true,
       subtree: true,
+      attributeFilter: ["hidden", "slot"],
     });
     super.connectedCallback();
   }
@@ -33,22 +33,23 @@ export class SwellDivider extends SwellShadowElement {
     super.disconnectedCallback();
   }
 
+  /** Shows the label and the second line while the default slot shows something, and keeps the separator role for a divider without one. */
   #render() {
-    const labelled = Boolean(this.textContent?.trim());
+    const slot =
+      this.shadowRoot?.querySelector<HTMLSlotElement>("slot:not([name])");
+    const labelled = (slot?.assignedNodes() ?? []).some((node) =>
+      node instanceof Element
+        ? !node.hasAttribute("hidden")
+        : node instanceof Text && node.data.trim() !== "",
+    );
     for (const part of this.shadowRoot?.querySelectorAll<HTMLElement>(
-      ".label, .line + .label + .line",
+      ".label, .end",
     ) ?? [])
       part.hidden = !labelled;
-    // A role the host put in place of the separator role is the host's.
-    if (this.#ownRole && this.getAttribute("role") !== "separator")
-      this.#ownRole = false;
-    if (!labelled && !this.hasAttribute("role")) {
-      this.setAttribute("role", "separator");
-      this.#ownRole = true;
-    } else if (labelled && this.#ownRole) {
-      this.removeAttribute("role");
-      this.#ownRole = false;
-    }
+    // `separator` is always the kit's, so a copy that gets a label drops it; any other role is the host's.
+    const role = this.getAttribute("role");
+    if (!labelled && role === null) this.setAttribute("role", "separator");
+    else if (labelled && role === "separator") this.removeAttribute("role");
   }
 }
 

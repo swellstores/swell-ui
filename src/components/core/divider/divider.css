@@ -19,5 +19,6 @@
   font: var(--swell-text-font-weight) var(--swell-text-caption-font-size) /
     var(--swell-text-font-leading) var(--swell-text-font-family);
   letter-spacing: var(--swell-text-font-tracking);
+  text-align: center;
   color: var(--swell-text-secondary-color-foreground);
 }

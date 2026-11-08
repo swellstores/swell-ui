@@ -32,7 +32,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 ## Code style
 
 - Make each state an attribute (`disabled`, `invalid`, `loading`, …) and style it inside the component.
-- Style `<swell-text>`, the captions inside fields and plain status messages from the `text` tokens (`--swell-text-caption-font-size`), and other text inside a component from `font` (`--swell-font-size`).
+- Style `<swell-text>`, the captions inside fields, plain status messages and a divider's label from the `text` tokens (`--swell-text-caption-font-size`), and other text inside a component from `font` (`--swell-font-size`).
 - Read each property from the component's own token (`--swell-button-color-background`, `--swell-status-padding`), and from a global token when the component has none (`--swell-focus-color`).
 - Give a property its own token when hosts change it for all instances, and an attribute when it varies per element.
 - Write the values of the element without attributes; the build points each variant, size and type to its tokens.
