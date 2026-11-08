@@ -13,6 +13,7 @@ export interface Config {
     border?: Color;
     accent?: Color;
     danger?: Color;
+    success?: Color;
     variant?: {
       secondary?: {
         background?: Color;
@@ -191,6 +192,12 @@ export interface Config {
         tracking?: number;
       };
       size?: {
+        xsmall?: {
+          height?: string;
+          font?: {
+            size?: string;
+          };
+        };
         small?: {
           height?: string;
           font?: {
@@ -278,7 +285,7 @@ export interface Config {
   };
 }
 
-export const DEFAULTS_CSS: string = ":root {\n  --swell-color-background: light-dark(#ffffff, #14171d);\n  --swell-color-foreground: light-dark(#0e1117, #e8eaef);\n  --swell-color-border: color-mix(in srgb, var(--swell-color-foreground) 11%, var(--swell-color-background));\n  --swell-color-accent: light-dark(#3a66f5, #5b8cff);\n  --swell-color-danger: light-dark(#d7373d, #f2555a);\n  --swell-color-secondary-background: color-mix(in srgb, var(--swell-color-foreground) 4%, var(--swell-color-background));\n  --swell-color-secondary-foreground: color-mix(in srgb, var(--swell-color-foreground) 62%, var(--swell-color-background));\n  --swell-color-secondary-border: var(--swell-color-border);\n  --swell-color-secondary-accent: var(--swell-color-foreground);\n  --swell-font-family: -apple-system, BlinkMacSystemFont, Inter, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  --swell-font-size: 14px;\n  --swell-font-weight: 400;\n  --swell-font-tracking: 0em;\n  --swell-font-leading: 1.5;\n  --swell-border-radius: 8px;\n  --swell-focus-color: var(--swell-color-accent);\n  --swell-focus-width: 2px;\n  --swell-focus-offset: 2px;\n  --swell-motion-duration-fast: 200ms;\n  --swell-motion-duration-base: 250ms;\n  --swell-motion-duration-slow: 450ms;\n  --swell-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);\n  --swell-motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);\n  --swell-control-height: 48px;\n  --swell-control-font-size: var(--swell-font-size);\n  --swell-control-small-height: 40px;\n  --swell-control-small-font-size: 14px;\n  --swell-control-large-height: 52px;\n  --swell-control-large-font-size: 16px;\n  --swell-control-border-radius: var(--swell-border-radius);\n  --swell-control-color-border: color-mix(in srgb, var(--swell-color-foreground) 48%, var(--swell-color-background));\n  --swell-control-field-color-background: var(--swell-color-secondary-background);\n  --swell-control-field-color-foreground: var(--swell-color-foreground);\n  --swell-control-field-label-font-family: var(--swell-font-family);\n  --swell-control-field-label-font-size: 13px;\n  --swell-control-field-label-font-weight: 600;\n  --swell-control-field-label-font-tracking: var(--swell-font-tracking);\n  --swell-control-field-label-color-foreground: color-mix(in srgb, var(--swell-color-foreground) 76%, var(--swell-color-background));\n  --swell-overlay-border-radius: var(--swell-control-border-radius);\n  --swell-overlay-color-background: var(--swell-color-background);\n  --swell-overlay-color-border: var(--swell-color-border);\n}\n";
+export const DEFAULTS_CSS: string = ":root {\n  --swell-color-background: light-dark(#ffffff, #14171d);\n  --swell-color-foreground: light-dark(#0e1117, #e8eaef);\n  --swell-color-border: color-mix(in srgb, var(--swell-color-foreground) 11%, var(--swell-color-background));\n  --swell-color-accent: light-dark(#3a66f5, #5b8cff);\n  --swell-color-danger: light-dark(#d7373d, #f2555a);\n  --swell-color-success: light-dark(#12945e, #3ecf8e);\n  --swell-color-secondary-background: color-mix(in srgb, var(--swell-color-foreground) 4%, var(--swell-color-background));\n  --swell-color-secondary-foreground: color-mix(in srgb, var(--swell-color-foreground) 62%, var(--swell-color-background));\n  --swell-color-secondary-border: var(--swell-color-border);\n  --swell-color-secondary-accent: var(--swell-color-foreground);\n  --swell-font-family: -apple-system, BlinkMacSystemFont, Inter, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  --swell-font-size: 14px;\n  --swell-font-weight: 400;\n  --swell-font-tracking: 0em;\n  --swell-font-leading: 1.5;\n  --swell-border-radius: 8px;\n  --swell-focus-color: var(--swell-color-accent);\n  --swell-focus-width: 2px;\n  --swell-focus-offset: 2px;\n  --swell-motion-duration-fast: 200ms;\n  --swell-motion-duration-base: 250ms;\n  --swell-motion-duration-slow: 450ms;\n  --swell-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);\n  --swell-motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);\n  --swell-control-height: 48px;\n  --swell-control-font-size: var(--swell-font-size);\n  --swell-control-small-height: 40px;\n  --swell-control-small-font-size: 14px;\n  --swell-control-large-height: 52px;\n  --swell-control-large-font-size: 16px;\n  --swell-control-border-radius: var(--swell-border-radius);\n  --swell-control-color-border: color-mix(in srgb, var(--swell-color-foreground) 48%, var(--swell-color-background));\n  --swell-control-field-color-background: var(--swell-color-secondary-background);\n  --swell-control-field-color-foreground: var(--swell-color-foreground);\n  --swell-control-field-label-font-family: var(--swell-font-family);\n  --swell-control-field-label-font-size: 13px;\n  --swell-control-field-label-font-weight: 600;\n  --swell-control-field-label-font-tracking: var(--swell-font-tracking);\n  --swell-control-field-label-color-foreground: color-mix(in srgb, var(--swell-color-foreground) 76%, var(--swell-color-background));\n  --swell-overlay-border-radius: var(--swell-control-border-radius);\n  --swell-overlay-color-background: var(--swell-color-background);\n  --swell-overlay-color-border: var(--swell-color-border);\n}\n";
 
 export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "color": "global",
@@ -310,6 +317,9 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
     "type": "color"
   },
   "color.danger": {
+    "type": "color"
+  },
+  "color.success": {
     "type": "color"
   },
   "color.secondary.background": {
@@ -524,6 +534,12 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
     "type": "number",
     "unit": "em"
   },
+  "button.xsmall.height": {
+    "type": "dimension"
+  },
+  "button.xsmall.font.size": {
+    "type": "dimension"
+  },
   "button.small.height": {
     "type": "dimension"
   },
@@ -705,6 +721,7 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "secondary"
     ],
     "size": [
+      "xsmall",
       "small",
       "large"
     ]

@@ -17,6 +17,8 @@ const icon = (el: Element, slot: string) =>
   el.querySelector(`[slot="${slot}"]`) as SVGElement;
 const spinner = (el: Element) =>
   el.shadowRoot?.querySelector(".spinner") as HTMLElement;
+const check = (el: Element) =>
+  el.shadowRoot?.querySelector(".check") as SVGElement;
 
 const ACCENT = "rgb(58, 102, 245)";
 const FOREGROUND = "rgb(14, 17, 23)";
@@ -167,6 +169,184 @@ describe("swell-button", () => {
     it("hides the spinner when not loading", () => {
       const el = mount("<swell-button>Pay</swell-button>");
       expect(getComputedStyle(spinner(el)).display).toBe("none");
+    });
+  });
+
+  describe("success", () => {
+    it("ignores clicks, Enter and Space and submits no form", async () => {
+      const form = mount<HTMLFormElement>(
+        "<form><swell-button success>Paid</swell-button></form>",
+      );
+      const el = form.querySelector("swell-button") as SwellButton;
+      expect(el.success).toBe(true);
+      const click = vi.fn();
+      const submit = vi.fn((event: Event) => event.preventDefault());
+      el.addEventListener("click", click);
+      form.addEventListener("submit", submit);
+      el.click();
+      el.focus();
+      await userEvent.keyboard("{Enter}");
+      await userEvent.keyboard(" ");
+      await settle();
+      expect(click).not.toHaveBeenCalled();
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it("keeps its focus and tab stop, and is inactive for screen readers", () => {
+      const el = mount<SwellButton>("<swell-button>Pay</swell-button>");
+      el.focus();
+      el.success = true;
+      expect(el.hasAttribute("success")).toBe(true);
+      expect(document.activeElement).toBe(el);
+      expect(el.tabIndex).toBe(0);
+      expect(el.getAttribute("aria-disabled")).toBe("true");
+      el.success = false;
+      expect(el.hasAttribute("aria-disabled")).toBe(false);
+    });
+
+    it("stays inactive after success while disabled", () => {
+      const el = mount<SwellButton>(
+        "<swell-button disabled success>Pay</swell-button>",
+      );
+      el.success = false;
+      expect(el.getAttribute("aria-disabled")).toBe("true");
+      expect(el.hasAttribute("tabindex")).toBe(false);
+    });
+
+    it.each([
+      "",
+      'variant="secondary" appearance="outline"',
+      'appearance="plain"',
+    ])(
+      "fills itself with the success color and doesn't fade: %s",
+      (attributes) => {
+        const el = mount(
+          `<swell-button ${attributes} success>Paid</swell-button>`,
+        );
+        const style = getComputedStyle(el);
+        const success = probe("var(--swell-color-success)");
+        expect(style.backgroundColor).toBe(success);
+        expect(style.borderTopColor).toBe(success);
+        expect(style.color).toBe(probe("var(--swell-color-background)"));
+        expect(style.opacity).toBe("1");
+      },
+    );
+
+    it("isn't busy while successful, even with loading", () => {
+      const el = mount<SwellButton>(
+        "<swell-button loading success>Paid</swell-button>",
+      );
+      expect(el.hasAttribute("aria-busy")).toBe(false);
+      el.success = false;
+      expect(el.getAttribute("aria-busy")).toBe("true");
+    });
+
+    it("shows no hover tint on a plain successful button", async () => {
+      const el = mount(
+        '<swell-button appearance="plain" success>Paid</swell-button>',
+      );
+      await userEvent.hover(el);
+      for (const animation of el.getAnimations()) animation.finish();
+      expect(getComputedStyle(el).backgroundImage).toBe("none");
+    });
+
+    it("doesn't lift on hover", async () => {
+      const el = mount("<swell-button success>Paid</swell-button>");
+      await userEvent.hover(el);
+      for (const animation of el.getAnimations()) animation.finish();
+      expect(getComputedStyle(el).transform).toBe("none");
+    });
+
+    it("shows a 20px check in place of its icons, also while loading", () => {
+      const el = mount(
+        `<swell-button success loading>${ICON("start")}Paid${ICON("end")}</swell-button>`,
+      );
+      const box = check(el).getBoundingClientRect();
+      expect([box.width, box.height]).toEqual([20, 20]);
+      expect(getComputedStyle(spinner(el)).display).toBe("none");
+      expect(icon(el, "start").getBoundingClientRect().width).toBe(0);
+      expect(icon(el, "end").getBoundingClientRect().width).toBe(0);
+    });
+
+    it("hides the check without success", () => {
+      const el = mount("<swell-button>Pay</swell-button>");
+      expect(getComputedStyle(check(el)).display).toBe("none");
+    });
+
+    it("draws the check in over the slow duration", () => {
+      configure({ motion: { duration: { slow: "20s" } } });
+      const el = mount("<swell-button success>Paid</swell-button>");
+      const path = check(el).querySelector("path") as SVGPathElement;
+      const [draw] = path.getAnimations();
+      expect(draw?.effect?.getTiming().duration).toBe(20000);
+    });
+
+    it("shows the check drawn with motion off", () => {
+      configure({ motion: { duration: { slow: "0ms" } } });
+      const el = mount("<swell-button success>Paid</swell-button>");
+      const path = check(el).querySelector("path") as SVGPathElement;
+      expect(parseFloat(getComputedStyle(path).strokeDashoffset)).toBe(0);
+    });
+  });
+
+  describe("shake", () => {
+    /** The animations the button runs from script, without its CSS transitions. */
+    const shakes = (el: Element) =>
+      el
+        .getAnimations()
+        .filter(
+          (animation) =>
+            !(animation instanceof CSSTransition) &&
+            !(animation instanceof CSSAnimation),
+        );
+
+    it("shakes with the field's keyframes at the slow duration and easing", () => {
+      configure({
+        motion: {
+          duration: { slow: "20s" },
+          easing: "cubic-bezier(0.1, 0.2, 0.3, 0.4)",
+        },
+      });
+      const el = mount<SwellButton>("<swell-button>Pay</swell-button>");
+      el.shake();
+      const [animation] = shakes(el);
+      const effect = animation?.effect as KeyframeEffect | undefined;
+      const shifts = (effect?.getKeyframes() ?? []).map((frame) => [
+        frame.offset,
+        new DOMMatrix(String(frame.transform)).e,
+      ]);
+      expect(shifts).toEqual([
+        [0.1, -1],
+        [0.2, 2],
+        [0.3, -5],
+        [0.4, 5],
+        [0.5, -5],
+        [0.6, 5],
+        [0.7, -5],
+        [0.8, 2],
+        [0.9, -1],
+      ]);
+      expect(effect?.getTiming().duration).toBe(20000);
+      expect(effect?.getTiming().easing).toBe(
+        "cubic-bezier(0.1, 0.2, 0.3, 0.4)",
+      );
+    });
+
+    it("starts again on each call", () => {
+      configure({ motion: { duration: { slow: "20s" } } });
+      const el = mount<SwellButton>("<swell-button>Pay</swell-button>");
+      el.shake();
+      const first = shakes(el)[0];
+      el.shake();
+      expect(shakes(el)).toHaveLength(1);
+      expect(shakes(el)[0]).not.toBe(first);
+    });
+
+    it("stays still under reduced motion", () => {
+      configure({ motion: { duration: { slow: "0ms" } } });
+      const el = mount<SwellButton>("<swell-button>Pay</swell-button>");
+      el.shake();
+      expect(shakes(el)).toHaveLength(0);
     });
   });
 
@@ -327,7 +507,24 @@ describe("swell-button", () => {
       ).toBe("48px");
     });
 
+    it("is 36px high with a 13px label at size xsmall", () => {
+      const style = getComputedStyle(
+        mount('<swell-button size="xsmall">Sign in</swell-button>'),
+      );
+      expect(style.height).toBe("36px");
+      expect(style.fontSize).toBe("13px");
+    });
+
+    it("leaves the xsmall size to buttons: a field keeps its height", () => {
+      mount('<swell-input size="xsmall" label="Email"></swell-input>');
+      const frame = document
+        .querySelector("swell-input")
+        ?.shadowRoot?.querySelector('[part="frame"]') as HTMLElement;
+      expect(getComputedStyle(frame).height).toBe("48px");
+    });
+
     it.each([
+      ["xsmall", "14px", "7px"],
       ["small", "16px", "8px"],
       ["medium", "20px", "8px"],
       ["large", "22px", "10px"],

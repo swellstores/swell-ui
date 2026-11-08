@@ -9,7 +9,7 @@ Tokens are the design values of the components. The kit has a default for each t
 | Global | values that several components share | `color`, `font`, `border`, `focus`, `motion`, `control`, `overlay` | top level |
 | Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
-- `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, and the quieter `secondary` palette.
+- `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, and the quieter `secondary` palette.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check.
 - `control` holds what every control shares: the heights and font sizes of buttons and fields, their corner radius, and the boundary of fields. `control.field` holds what text fields share: the fill, the text, the appearance and the label.
@@ -29,9 +29,9 @@ A palette names its colors by role:
 | `accent` | the color where there is no fill: links, outlines, icons |
 
 - Every group names its colors with these roles: `color.accent`, `button.color.background`, `status.color.accent`.
-- A color that several components use belongs to the global palette. A color that one component uses belongs to that component: `status.success.color.accent`.
+- A color that several components use belongs to the global palette. A color that one component uses belongs to that component: `status.warning.color.accent`.
 - The global palette has a `secondary` variant with the same roles, the quieter palette. A component's `secondary` variant takes its colors from it by default, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
-- `color.danger` colors errors: invalid fields, error messages and danger status messages.
+- `color.danger` colors errors: invalid fields, error messages and danger status messages. `color.success` colors success messages and fills a successful button, whose text takes `color.background`.
 
 ## Attributes
 
@@ -40,8 +40,8 @@ Each attribute of an element answers one question:
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
-| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain` | the default, as a setting |
-| `size` | how large it is | `small`, `medium`, `large` | the size tokens |
+| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain`; `status` also `quiet` | the default, as a setting |
+| `size` | how large it is | `small`, `medium`, `large`; `button` also `xsmall` | the size tokens |
 | `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
@@ -77,9 +77,9 @@ The component defines each appearance: which roles of its palette it uses for wh
 
 A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes `link.font.size` and `link.font.weight` and is at least 24px high.
 
-A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon. A filled message with a type takes its background and border as 9% and 35% of its type's color. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
+A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon and the font of a field error, with the text of a danger message in `status.danger.color.accent`; `quiet`, a note, the background `color.secondary.background`, the text `color.secondary.foreground`, no border and no type's icon. A filled message with a type takes its background and border as 9% and 35% of its type's color. An action in the `end` slot centers the message on it. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
 
-An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` from its `appearance` attribute only: the setting leaves it out, so a configuration doesn't turn every group into a switch. A link takes `plain` from its `appearance` attribute only and has no setting, so a link in text keeps the underline that marks it.
+An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` from its `appearance` attribute only: the setting leaves it out, so a configuration doesn't turn every group into a switch. A link takes `plain` from its `appearance` attribute only and has no setting, so a link in text keeps the underline that marks it. A status message takes `quiet` from its attribute only, so a configuration doesn't strip errors of their icon and border.
 
 The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state.
 
@@ -87,7 +87,7 @@ The lists of a select and a lookup take `overlay.color.background`, `overlay.col
 
 ### Size
 
-`size` picks the size tokens: `control.small.height`, `button.large.font.size`. A button of each size takes the height and font size of the control of the same size, so a button next to a field has its height. Its side padding is half its height less 4px, and the gap between its icon and label is its font size less 6px.
+`size` picks the size tokens: `control.small.height`, `button.large.font.size`. A button of each size takes the height and font size of the control of the same size, so a button next to a field has its height. Its side padding is half its height less 4px, and the gap between its icon and label is its font size less 6px. `xsmall`, for an action inside a status message, belongs to the button alone: its tokens hold their own values, and fields have no such size.
 
 ### Type
 
@@ -140,7 +140,7 @@ Concrete defaults belong to:
 
 - the base values, the ones most sites change: `color.background`, `color.foreground`, `color.accent`, `color.danger`, `font.family`, `font.size`, `border.radius`, `control.height`;
 - other global values that no token expresses: `focus.width`, `motion.easing`;
-- values that only one component has: `text.heading.font.size`, `status.padding`, `status.success.color.accent`.
+- values that only one component has: `text.heading.font.size`, `status.padding`, `status.warning.color.accent`.
 
 A derived color defaults to a share of `color.foreground` mixed into `color.background`, so it follows the background and the text in both themes: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `control.color.border`, `control.field.label.color.foreground`.
 

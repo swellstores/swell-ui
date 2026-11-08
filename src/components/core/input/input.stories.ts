@@ -207,6 +207,28 @@ export const Overview: Story = {
         "Every state in each appearance.",
       ),
       section(
+        "Optional marker",
+        grid(
+          example(
+            "Resting",
+            html`<swell-input
+              label="Phone"
+              optional="(optional)"
+              type="tel"
+            ></swell-input>`,
+          ),
+          example(
+            "Raised",
+            html`<swell-input
+              label="Apartment, suite, etc."
+              optional="(optional)"
+              value="Apt 4B"
+            ></swell-input>`,
+          ),
+        ),
+        "The host passes the marker in its language; it follows the label in the quiet color and joins the field's name.",
+      ),
+      section(
         "Start and end content",
         grid(
           example(
@@ -284,6 +306,7 @@ export const LabelAbove: Story = {
           ></swell-input>`,
       )}
       <swell-input placeholder="Search products"></swell-input>
+      <swell-input label="Phone" optional="(optional)" type="tel"></swell-input>
     </div>
   `,
 };

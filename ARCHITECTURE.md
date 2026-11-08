@@ -130,7 +130,7 @@ Every component meets WCAG 2.2 at level AA:
 - Focus is always visible: buttons, links, checkboxes, radio options, the options of a select and the suggestion a lookup points at show an outline from the `focus` tokens on keyboard focus, and text fields and selects draw their border in `focus.color` with a soft ring. The indicator has a contrast of at least 3:1 against the background.
 - Screen readers get roles and states: `aria-invalid`, `aria-describedby` for hints and errors, `alert` and `status` for status messages, `heading` for headings.
 - Screen readers announce a status message when it is added after the page loads and when its text or type changes. A message that is on the page while it loads is read with the rest of the page.
-- Text has a contrast of at least 4.5:1, interface parts at least 3:1. For the kit's defaults, axe checks every story in both themes and the token tests check the interface parts; the checkout editor checks the merchant's values.
+- Text has a contrast of at least 4.5:1, interface parts at least 3:1. An inactive control is exempt, as WCAG 2.2 allows: a disabled button, and a successful one, which ignores clicks while the page moves on. For the kit's defaults, axe checks every story in both themes and the token tests check the interface parts; the checkout editor checks the merchant's values.
 - Every target is at least 24×24px.
 - In forced colors mode, components use the system colors.
 

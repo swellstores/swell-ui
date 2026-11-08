@@ -62,6 +62,15 @@
       },
       "$description": "Errors: invalid fields, error messages."
     },
+    "success": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0706, 0.5804, 0.3686],
+        "hex": "#12945e"
+      },
+      "$description": "Success: success messages and a successful button."
+    },
     "secondary": {
       "background": {
         "$type": "color",

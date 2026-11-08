@@ -13,6 +13,8 @@ const PAIRS: [string, string, number][] = [
   ["color.secondary.foreground", "color.secondary.background", 4.5],
   ["color.accent", "color.background", 4.5],
   ["color.danger", "color.background", 4.5],
+  ["color.success", "color.background", 3],
+  ["color.success", "color.secondary.background", 3],
   ["control.field.label.color.foreground", "color.background", 4.5],
   ["button.color.foreground", "button.color.background", 4.5],
   [
@@ -24,7 +26,7 @@ const PAIRS: [string, string, number][] = [
   ["control.color.border", "color.background", 3],
   ["control.color.border", "color.secondary.background", 3],
   ["focus.color", "color.background", 3],
-  ["status.danger.color.accent", "color.background", 3],
+  ["status.danger.color.accent", "color.background", 4.5],
   ["status.danger.color.accent", "status.color.background", 3],
   ["status.success.color.accent", "color.background", 3],
   ["status.success.color.accent", "status.color.background", 3],

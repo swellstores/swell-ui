@@ -1,3 +1,4 @@
+import { milliseconds } from "../../../runtime/css.ts";
 import { defineElement } from "../../../runtime/define.ts";
 import { follow, place } from "../../../runtime/popup.ts";
 import inputStyles from "../input/input.css?inline";
@@ -9,10 +10,6 @@ import styles from "./lookup.css?inline";
 
 /** The name each list took from a lookup's label, so a name the host gave stays. */
 const named = new WeakMap<Element, string>();
-
-/** A CSS time, such as `250ms` or `0.25s`, in milliseconds. */
-const milliseconds = (time: string) =>
-  parseFloat(time) * (time.trim().endsWith("ms") ? 1 : 1000) || 0;
 
 /** The popup in the shadow root: the host's list, then its action. It scrolls, but takes no Tab stop: the keyboard moves through it from the input. */
 const POPUP = `<div part="list" popover="manual" tabindex="-1"><slot></slot><slot name="action"></slot></div>`;

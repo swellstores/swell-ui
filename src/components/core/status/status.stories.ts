@@ -9,7 +9,7 @@ import "./status.ts";
 interface Args {
   message: string;
   type: "" | "danger" | "success" | "warning";
-  appearance: "" | "filled" | "outline" | "plain";
+  appearance: "" | "filled" | "outline" | "plain" | "quiet";
 }
 
 const meta: Meta<Args> = {
@@ -30,7 +30,7 @@ export const Playground: Story = {
     },
     appearance: {
       control: { type: "inline-radio", labels: { "": "default" } },
-      options: ["", "filled", "outline", "plain"],
+      options: ["", "filled", "outline", "plain", "quiet"],
     },
   },
   render: ({ message, type, appearance }) => html`
@@ -99,6 +99,47 @@ export const Overview: Story = {
           ),
         ),
         "The host's icon replaces the type's icon and takes the type's color; without a type it takes the text color.",
+      ),
+      section(
+        "Quiet",
+        grid(
+          example(
+            "Note",
+            html`<swell-status appearance="quiet"
+              >Enter your address to see delivery dates.</swell-status
+            >`,
+          ),
+        ),
+        "A note in the quiet palette, without a border or the type's icon; it comes from the appearance attribute only.",
+      ),
+      section(
+        "Error summary",
+        grid(
+          example(
+            "Plain danger above Pay",
+            html`<div style="display: grid; gap: 12px">
+              <swell-status appearance="plain" type="danger"
+                >Check the 2 highlighted fields.</swell-status
+              ><swell-button size="large">Pay $123.18</swell-button>
+            </div>`,
+          ),
+        ),
+        "A plain message takes the font of a field error; only a danger message colors its text.",
+      ),
+      section(
+        "With an action",
+        grid(
+          example(
+            "End button",
+            html`<swell-status
+              >${user("start")}Have an account? Sign in for faster
+              checkout.<swell-button slot="end" size="xsmall" type="button"
+                >Sign in</swell-button
+              ></swell-status
+            >`,
+          ),
+        ),
+        "An action in the end slot sits at the end of the row, and the message centers on it; screen readers announce the message without it.",
       ),
     ),
 };

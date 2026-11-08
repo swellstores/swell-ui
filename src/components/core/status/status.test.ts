@@ -121,6 +121,20 @@ describe("swell-status", () => {
     },
   );
 
+  it("colors a success message with the global success color", () => {
+    const el = mount('<swell-status type="success">Saved</swell-status>');
+    expect(getComputedStyle(icon(el)).color).toBe("rgb(18, 148, 94)");
+    configure({ color: { success: "#0a7d4a" } });
+    expect(getComputedStyle(icon(el)).color).toBe("rgb(10, 125, 74)");
+    configure({
+      color: { success: "#0a7d4a" },
+      components: {
+        status: { type: { success: { color: { accent: "#123456" } } } },
+      },
+    });
+    expect(getComputedStyle(icon(el)).color).toBe("rgb(18, 52, 86)");
+  });
+
   it("follows the configured appearance", () => {
     const el = mount('<swell-status type="success">Saved</swell-status>');
     configure({ components: { status: { appearance: "outline" } } });
@@ -335,5 +349,167 @@ describe("swell-status", () => {
       await vi.advanceTimersByTimeAsync(100);
       expect(regions(el)[0]?.textContent).toBe("Signed in");
     });
+  });
+  describe("end content", () => {
+    const BANNER =
+      'Have an account? Sign in for faster checkout.<swell-button slot="end" size="xsmall" type="button">Sign in</swell-button>';
+    const end = (el: Element) =>
+      el.querySelector('[slot="end"]') as HTMLElement;
+
+    it("lays out a message of several inline parts as one text", () => {
+      const el = mount("<swell-status>Card<b>declined</b></swell-status>");
+      const range = document.createRange();
+      range.selectNodeContents(el.firstChild as Text);
+      const b = el.querySelector("b") as HTMLElement;
+      expect(
+        Math.abs(
+          b.getBoundingClientRect().left - range.getBoundingClientRect().right,
+        ),
+      ).toBeLessThan(1);
+    });
+
+    it("puts the end content at the end of the row, centered, 12px from the edge", () => {
+      const el = mount(`<swell-status>${BANNER}</swell-status>`);
+      expect(el.matches(":state(end-content)")).toBe(true);
+      const box = message(el).getBoundingClientRect();
+      const button = end(el).getBoundingClientRect();
+      expect(box.right - 1 - button.right).toBeCloseTo(12, 0);
+      const range = document.createRange();
+      range.selectNodeContents(el.firstChild as Text);
+      const text = range.getBoundingClientRect();
+      expect(
+        Math.abs(text.top + text.height / 2 - (button.top + button.height / 2)),
+      ).toBeLessThan(1);
+    });
+
+    it("keeps a message without end content aligned to the top", () => {
+      const el = mount("<swell-status>Saved</swell-status>");
+      expect(el.matches(":state(end-content)")).toBe(false);
+      expect(getComputedStyle(message(el)).alignItems).not.toBe("center");
+    });
+
+    it("follows end content that is hidden or added later", async () => {
+      const el = mount(
+        BANNER.replace('slot="end"', 'slot="end" hidden').replace(
+          /^/,
+          "<swell-status>",
+        ) + "</swell-status>",
+      );
+      expect(el.matches(":state(end-content)")).toBe(false);
+      end(el).hidden = false;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(el.matches(":state(end-content)")).toBe(true);
+      end(el).remove();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(el.matches(":state(end-content)")).toBe(false);
+      el.insertAdjacentHTML(
+        "beforeend",
+        '<swell-button slot="end" size="xsmall">Sign in</swell-button>',
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(el.matches(":state(end-content)")).toBe(true);
+    });
+
+    it("leaves the end content out of the announcement", async () => {
+      vi.useFakeTimers();
+      const el = mount(`<swell-status>${BANNER}</swell-status>`);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(regions(el)[0]?.textContent).toBe(
+        "Have an account? Sign in for faster checkout.",
+      );
+    });
+
+    it("lets Tab reach the end content", async () => {
+      tabFromField();
+      const el = mount(`<swell-status>${BANNER}</swell-status>`);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(end(el));
+    });
+  });
+
+  describe("quiet and plain", () => {
+    const PERSON =
+      '<svg slot="start" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"></circle></svg>';
+
+    it("draws a quiet note in the quiet palette, without a border or the type's icon", () => {
+      const el = mount(
+        '<swell-status appearance="quiet" type="danger">Enter your address to see delivery dates.</swell-status>',
+      );
+      expect(el.matches(":state(quiet)")).toBe(true);
+      const style = getComputedStyle(message(el));
+      expect(style.backgroundColor).toBe(
+        probe("var(--swell-color-secondary-background)"),
+      );
+      expect(style.color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+      expect(style.borderTopWidth).toBe("0px");
+      expect([style.paddingTop, style.paddingInlineStart]).toEqual([
+        "14px",
+        "16px",
+      ]);
+      expect(icon(el).getBoundingClientRect().width).toBe(0);
+    });
+
+    it("keeps the role of its type and a host's start icon in a quiet note", async () => {
+      vi.useFakeTimers();
+      const el = mount(
+        `<swell-status appearance="quiet" type="danger">${PERSON}Declined</swell-status>`,
+      );
+      await vi.advanceTimersByTimeAsync(100);
+      expect(regions(el)[0]?.getAttribute("role")).toBe("alert");
+      const start = el.querySelector("svg") as SVGElement;
+      expect(start.getBoundingClientRect().width).toBe(18);
+    });
+
+    it("gets its type's look back when it stops being quiet, without a new announcement", async () => {
+      vi.useFakeTimers();
+      const el = mount(
+        '<swell-status appearance="quiet" type="danger">Declined</swell-status>',
+      );
+      await vi.advanceTimersByTimeAsync(100);
+      expect(el.matches(":state(typed)")).toBe(false);
+      el.setAttribute("appearance", "filled");
+      expect(el.matches(":state(typed)")).toBe(true);
+      expect(icon(el).getBoundingClientRect().width).toBe(18);
+      expect(regions(el).map((region) => region.textContent)).toEqual([
+        "Declined",
+      ]);
+    });
+
+    it("takes quiet from its attribute only", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      configure({ components: { status: { appearance: "quiet" } } as never });
+      const el = mount('<swell-status type="danger">Declined</swell-status>');
+      expect(el.matches(":state(quiet)")).toBe(false);
+      expect(warn).toHaveBeenCalled();
+    });
+
+    it("draws a plain message as a field error: 13px, 600, a 15px icon 6px from the text", () => {
+      const el = mount(
+        '<swell-status appearance="plain" type="danger">Check the 2 highlighted fields.</swell-status>',
+      );
+      const style = getComputedStyle(message(el));
+      expect([style.fontSize, style.fontWeight, style.columnGap]).toEqual([
+        "13px",
+        "600",
+        "6px",
+      ]);
+      expect(style.color).toBe(DANGER);
+      const box = icon(el).getBoundingClientRect();
+      expect([box.width, box.height]).toEqual([15, 15]);
+    });
+
+    it.each(["success", "warning", ""])(
+      "keeps the text color of a plain message of type %s",
+      (type) => {
+        const el = mount(
+          `<swell-status appearance="plain" type="${type}">Saved</swell-status>`,
+        );
+        expect(getComputedStyle(message(el)).color).toBe(
+          probe("var(--swell-color-foreground)", "color"),
+        );
+      },
+    );
   });
 });

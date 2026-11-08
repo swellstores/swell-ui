@@ -1,15 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg } from "lit";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
+import type { SwellButton } from "./button.ts";
 import "./button.ts";
 
 interface Args {
   label: string;
   variant: "primary" | "secondary";
   appearance: "" | "filled" | "outline" | "plain";
-  size: "small" | "medium" | "large";
+  size: "xsmall" | "small" | "medium" | "large";
   disabled: boolean;
   loading: boolean;
+  success: boolean;
   arrow: boolean;
 }
 
@@ -30,6 +32,7 @@ export const Playground: Story = {
     size: "medium",
     disabled: false,
     loading: false,
+    success: false,
     arrow: true,
   },
   argTypes: {
@@ -38,7 +41,10 @@ export const Playground: Story = {
       control: { type: "inline-radio", labels: { "": "default" } },
       options: ["", "filled", "outline", "plain"],
     },
-    size: { control: "inline-radio", options: ["small", "medium", "large"] },
+    size: {
+      control: "inline-radio",
+      options: ["xsmall", "small", "medium", "large"],
+    },
     arrow: { name: "end arrow", description: "An arrow in the `end` slot." },
   },
   render: ({
@@ -48,6 +54,7 @@ export const Playground: Story = {
     size,
     disabled,
     loading,
+    success,
     arrow,
   }) => html`
     <swell-button
@@ -56,6 +63,7 @@ export const Playground: Story = {
       size=${size}
       ?disabled=${disabled}
       ?loading=${loading}
+      ?success=${success}
     >
       ${label}${arrow ? icon("end", ARROW) : nothing}
     </swell-button>
@@ -64,7 +72,7 @@ export const Playground: Story = {
 
 const VARIANTS = ["primary", "secondary"] as const;
 const APPEARANCES = ["filled", "outline", "plain"] as const;
-const SIZES = ["small", "medium", "large"] as const;
+const SIZES = ["xsmall", "small", "medium", "large"] as const;
 
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -158,7 +166,7 @@ export const Overview: Story = {
         "Icons in the start and end slots are drawn at 18px; the end icon moves toward the end on hover.",
       ),
       section(
-        "Loading",
+        "Loading and success",
         grid(
           ...VARIANTS.map((variant) =>
             example(
@@ -168,8 +176,28 @@ export const Overview: Story = {
               >`,
             ),
           ),
+          example(
+            "Success",
+            html`<swell-button size="large" success>Paid</swell-button>`,
+          ),
         ),
-        "A loading button shows a spinner, ignores clicks and keeps its focus.",
+        "A loading button shows a spinner; a successful one takes the success color and draws a check, whatever its variant. Both ignore clicks and keep their focus.",
+      ),
+      section(
+        "Shake",
+        grid(
+          example(
+            "Shakes on click",
+            html`<swell-button
+              size="large"
+              type="button"
+              @click=${(event: Event) =>
+                (event.currentTarget as SwellButton).shake()}
+              >Pay $123.18</swell-button
+            >`,
+          ),
+        ),
+        "The host calls shake() after a failed attempt to pay, such as a declined card; each call starts the shake again.",
       ),
     ),
 };

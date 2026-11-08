@@ -68,6 +68,24 @@ describe("swell-lookup", () => {
         expect(look(lookup)).toEqual(look(input));
       });
 
+  it("draws the optional marker as swell-input does", () => {
+    const marker = (el: Element) =>
+      getComputedStyle(el.querySelector('[class$="-optional"]') as Element);
+    const input = mount(
+      '<swell-input label="Address" optional="(optional)"></swell-input>',
+    );
+    const lookup = mount(
+      `<swell-lookup label="Address" optional="(optional)">${ADDRESSES}</swell-lookup>`,
+    );
+    expect([marker(lookup).color, marker(lookup).fontWeight]).toEqual([
+      marker(input).color,
+      marker(input).fontWeight,
+    ]);
+    expect(lookup.querySelector("label")?.textContent).toBe(
+      "Address (optional)",
+    );
+  });
+
   it("draws a start icon as swell-input does", () => {
     const icon = '<svg slot="start" viewBox="0 0 24 24"></svg>';
     const input = mount(`<swell-input label="Address">${icon}</swell-input>`);

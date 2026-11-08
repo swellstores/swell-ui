@@ -208,6 +208,41 @@ describe("swell-select", () => {
       .toBeVisible();
   });
 
+  describe("optional marker", () => {
+    it("ends the label with the marker, which joins the select's name", async () => {
+      const select = mount(
+        COUNTRY.replace(
+          'label="Country"',
+          'label="Country" optional="(optional)"',
+        ),
+      );
+      expect(part(select, "optional").textContent).toBe(" (optional)");
+      await expect
+        .element(page.getByRole("combobox", { name: "Country (optional)" }))
+        .toBeInTheDocument();
+      select.removeAttribute("optional");
+      expect(part(select, "optional")).toBeNull();
+    });
+
+    it("draws the marker quiet, at the body weight above the field and at the label's weight while raised", () => {
+      const select = mount(
+        COUNTRY.replace(
+          'label="Country"',
+          'label="Country" optional="(optional)"',
+        ),
+      );
+      for (const animation of part(select, "label").getAnimations())
+        animation.finish();
+      const raised = getComputedStyle(part(select, "optional"));
+      expect(raised.fontWeight).toBe("500");
+      expect(raised.color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+      configure({ control: { field: { label: { position: "above" } } } });
+      expect(getComputedStyle(part(select, "optional")).fontWeight).toBe("400");
+    });
+  });
+
   it("keeps properties set before it was defined", () => {
     const select = document.createElement("swell-select-later") as SwellSelect;
     select.value = "CA";

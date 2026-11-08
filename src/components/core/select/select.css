@@ -203,6 +203,16 @@
   display: block;
 }
 
+/* The optional marker after the label is quiet, at the body weight above the field and at the label's weight inside it. */
+:host .optional {
+  font-weight: var(--swell-font-weight);
+  color: var(--swell-color-secondary-foreground);
+}
+
+:host(:state(floating)) .optional {
+  font-weight: inherit;
+}
+
 /* The label rests in the middle of the field; raised, it moves 10px above the middle, so in a 48px field its top is 6px from the field's top. */
 :host(:state(floating)) .label {
   position: absolute;

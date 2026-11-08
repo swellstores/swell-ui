@@ -4,6 +4,10 @@
 export const cssVar = (name: string): string =>
   `--swell-${name.replaceAll(".", "-")}`;
 
+/** A CSS time, such as `250ms` or `0.25s`, in milliseconds. */
+export const milliseconds = (time: string): number =>
+  parseFloat(time) * (time.trim().endsWith("ms") ? 1 : 1000) || 0;
+
 const GENERIC_FAMILIES = new Set([
   "serif",
   "sans-serif",
