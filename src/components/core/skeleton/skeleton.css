@@ -1,0 +1,57 @@
+/* A bar: the shimmer slides a gradient three times its width across it, at linear speed, as a continuous sweep does. */
+:host {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--swell-color-foreground) 9%, transparent) 30%,
+    color-mix(in srgb, var(--swell-color-foreground) 3%, transparent) 50%,
+    color-mix(in srgb, var(--swell-color-foreground) 9%, transparent) 70%
+  );
+  background-size: 300% 100%;
+  animation: swell-skeleton-shimmer calc(var(--swell-motion-duration-slow) * 3)
+    linear infinite;
+}
+
+:host(:dir(rtl)) {
+  animation-direction: reverse;
+}
+
+@keyframes swell-skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* The empty frame of an outline option card, from the radio's tokens: its bars shimmer at its ends, the frame doesn't. */
+:host(:state(card)) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  height: var(--swell-control-height);
+  padding: 0 var(--swell-radio-padding);
+  border: 1.5px solid var(--swell-color-border);
+  border-radius: var(--swell-radio-border-radius);
+  background: none;
+  animation: none;
+}
+
+/* Forced colors drop the gradient, so a bar takes a system color and the card's frame the text color. */
+@media (forced-colors: active) {
+  :host {
+    background: GrayText;
+  }
+
+  :host(:state(card)) {
+    border-color: CanvasText;
+    background: none;
+  }
+}
