@@ -304,9 +304,6 @@ export interface Config {
           };
         };
       };
-      border?: {
-        radius?: string;
-      };
       color?: {
         background?: Color;
         foreground?: Color;
@@ -331,9 +328,6 @@ export interface Config {
         size?: string;
         weight?: number | string;
         tracking?: number;
-      };
-      border?: {
-        radius?: string;
       };
       color?: {
         background?: Color;
@@ -705,9 +699,6 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "badge.small.font.weight": {
     "type": "fontWeight"
   },
-  "badge.border.radius": {
-    "type": "dimension"
-  },
   "badge.color.background": {
     "type": "color"
   },
@@ -744,9 +735,6 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "chip.font.tracking": {
     "type": "number",
     "unit": "em"
-  },
-  "chip.border.radius": {
-    "type": "dimension"
   },
   "chip.color.background": {
     "type": "color"

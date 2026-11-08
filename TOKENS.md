@@ -82,6 +82,8 @@ A skeleton is a bar that shimmers in `color.foreground` at 9% and 3%; `card`, fr
 
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 
+Badges and chips are pills on every host: their corners are fully round, whatever the corner radius of the host's controls.
+
 A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes `link.font.size` and `link.font.weight` and is at least 24px high.
 
 A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon and the font of a field error, with the text of a danger message in `status.danger.color.accent`; `quiet`, a note, the background `color.secondary.background`, the text `color.secondary.foreground`, no border and no type's icon. A filled message with a type takes its background and border as 9% and 35% of its type's color. An action in the `end` slot centers the message on it. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.

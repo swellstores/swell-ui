@@ -93,6 +93,17 @@ describe("swell-chip", () => {
     expect(style.borderTopLeftRadius).toBe("999px");
   });
 
+  it("is a pill whatever the configuration says", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    configure({
+      border: { radius: "0px" },
+      control: { border: { radius: "0px" } },
+      components: { chip: { border: { radius: "0px" } } },
+    } as never);
+    expect(String(warn.mock.calls[0]?.[0])).toContain("components.chip.border");
+    expect(getComputedStyle(mount(CHIP)).borderTopLeftRadius).toBe("999px");
+  });
+
   it("takes its size from font.footnote.size", () => {
     configure({ font: { type: { footnote: { size: "11px" } } } });
     expect(getComputedStyle(mount(CHIP)).fontSize).toBe("11px");

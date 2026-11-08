@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, probe, tabFromField } from "../../../testing/probe.ts";
@@ -43,6 +43,22 @@ describe("swell-badge", () => {
     expect(style.height).toBe("20px");
     expect(style.paddingInlineStart).toBe("6px");
     expect([style.fontSize, style.fontWeight]).toEqual(["12px", "700"]);
+  });
+
+  it("is a pill whatever the configuration says", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    configure({
+      border: { radius: "0px" },
+      control: { border: { radius: "0px" } },
+      components: { badge: { border: { radius: "0px" } } },
+    } as never);
+    expect(String(warn.mock.calls[0]?.[0])).toContain(
+      "components.badge.border",
+    );
+    expect(
+      getComputedStyle(mount("<swell-badge>New</swell-badge>"))
+        .borderTopLeftRadius,
+    ).toBe("999px");
   });
 
   it("takes its size from font.footnote.size", () => {
