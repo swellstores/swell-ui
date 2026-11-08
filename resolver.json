@@ -23,6 +23,9 @@
         },
         {
           "$ref": "tokens/control.json"
+        },
+        {
+          "$ref": "tokens/overlay.json"
         }
       ]
     },
@@ -43,9 +46,6 @@
         },
         {
           "$ref": "src/components/core/radio/tokens.json"
-        },
-        {
-          "$ref": "src/components/core/select/tokens.json"
         },
         {
           "$ref": "src/components/core/status/tokens.json"

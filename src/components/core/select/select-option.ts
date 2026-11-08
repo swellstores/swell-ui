@@ -62,7 +62,6 @@ const TEMPLATE = `
  * @cssstate disabled - The option is disabled.
  */
 export class SwellSelectOption extends SwellShadowElement {
-  static override group = "select";
   static override styles = styles;
   static override template = TEMPLATE;
   static override observedAttributes = [

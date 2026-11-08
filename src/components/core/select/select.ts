@@ -74,7 +74,6 @@ function requiredMessage(): string {
  * @cssstate open - The list is open.
  */
 export class SwellSelect extends SwellShadowElement {
-  static override group = "select";
   static override appearance = "control.field";
   static override styles = styles;
   static override template = TEMPLATE;

@@ -10,7 +10,7 @@
 }
 
 :host(:not(:first-child)) {
-  border-top: 1px solid var(--swell-select-color-border);
+  border-top: 1px solid var(--swell-overlay-color-border);
 }
 
 :host(:hover),

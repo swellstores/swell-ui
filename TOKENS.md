@@ -6,13 +6,14 @@ Tokens are the design values of the components. The kit has a default for each t
 
 | Layer | What it holds | Groups | In the configuration |
 |---|---|---|---|
-| Global | values that several components share | `color`, `font`, `border`, `focus`, `motion`, `control` | top level |
+| Global | values that several components share | `color`, `font`, `border`, `focus`, `motion`, `control`, `overlay` | top level |
 | Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
 - `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, and the quieter `secondary` palette.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check.
 - `control` holds what every control shares: the heights and font sizes of buttons and fields, their corner radius, and the boundary of fields. `control.field` holds what text fields share: the fill, the text, the appearance and the label.
+- `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border and corner radius.
 
 A global group and a component always have different names. Global tokens are always defined on the page, so apps style their own markup with them; component tokens are read by their components.
 
@@ -80,7 +81,7 @@ An element's appearance comes from its `appearance` attribute, else its variant'
 
 The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state.
 
-The list of a select takes `select.color.background`, `select.color.border` and `select.border.radius`; the option under the pointer or the focus takes `color.secondary.background`, and the chosen option shows a check in `color.accent`.
+The list of a select takes `overlay.color.background`, `overlay.color.border` and `overlay.border.radius`; the option under the pointer or the focus takes `color.secondary.background`, and the chosen option shows a check in `color.accent`.
 
 ### Size
 
