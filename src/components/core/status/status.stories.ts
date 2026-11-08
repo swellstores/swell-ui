@@ -100,6 +100,21 @@ export const Overview: Story = {
         ),
         "The host's icon replaces the type's icon and takes the type's color; without a type it takes the text color.",
       ),
+      section(
+        "With an action",
+        grid(
+          example(
+            "End button",
+            html`<swell-status
+              >${user("start")}Have an account? Sign in for faster
+              checkout.<swell-button slot="end" size="xsmall" type="button"
+                >Sign in</swell-button
+              ></swell-status
+            >`,
+          ),
+        ),
+        "An action in the end slot sits at the end of the row, and the message centers on it; screen readers announce the message without it.",
+      ),
     ),
 };
 

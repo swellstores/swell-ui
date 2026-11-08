@@ -350,4 +350,71 @@ describe("swell-status", () => {
       expect(regions(el)[0]?.textContent).toBe("Signed in");
     });
   });
+  describe("end content", () => {
+    const BANNER =
+      'Have an account? Sign in for faster checkout.<swell-button slot="end" size="xsmall" type="button">Sign in</swell-button>';
+    const end = (el: Element) =>
+      el.querySelector('[slot="end"]') as HTMLElement;
+
+    it("lays out a message of several inline parts as one text", () => {
+      const el = mount("<swell-status>Card<b>declined</b></swell-status>");
+      const range = document.createRange();
+      range.selectNodeContents(el.firstChild as Text);
+      const b = el.querySelector("b") as HTMLElement;
+      expect(
+        Math.abs(
+          b.getBoundingClientRect().left - range.getBoundingClientRect().right,
+        ),
+      ).toBeLessThan(1);
+    });
+
+    it("puts the end content at the end of the row, centered, 12px from the edge", () => {
+      const el = mount(`<swell-status>${BANNER}</swell-status>`);
+      expect(el.matches(":state(end-content)")).toBe(true);
+      const box = message(el).getBoundingClientRect();
+      const button = end(el).getBoundingClientRect();
+      expect(box.right - 1 - button.right).toBeCloseTo(12, 0);
+      expect(
+        button.top + button.height / 2 - (box.top + box.height / 2),
+      ).toBeCloseTo(0, 0);
+    });
+
+    it("keeps a message without end content aligned to the top", () => {
+      const el = mount("<swell-status>Saved</swell-status>");
+      expect(el.matches(":state(end-content)")).toBe(false);
+      expect(getComputedStyle(message(el)).alignItems).not.toBe("center");
+    });
+
+    it("follows end content that is hidden or added later", async () => {
+      const el = mount(
+        BANNER.replace('slot="end"', 'slot="end" hidden').replace(
+          /^/,
+          "<swell-status>",
+        ) + "</swell-status>",
+      );
+      expect(el.matches(":state(end-content)")).toBe(false);
+      end(el).hidden = false;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(el.matches(":state(end-content)")).toBe(true);
+      end(el).remove();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(el.matches(":state(end-content)")).toBe(false);
+    });
+
+    it("leaves the end content out of the announcement", async () => {
+      vi.useFakeTimers();
+      const el = mount(`<swell-status>${BANNER}</swell-status>`);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(regions(el)[0]?.textContent).toBe(
+        "Have an account? Sign in for faster checkout.",
+      );
+    });
+
+    it("lets Tab reach the end content", async () => {
+      tabFromField();
+      const el = mount(`<swell-status>${BANNER}</swell-status>`);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(end(el));
+    });
+  });
 });

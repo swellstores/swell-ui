@@ -31,19 +31,21 @@ const CLEAR_MS = 7000;
  * @tag swell-status
  * @slot - The message.
  * @slot start - An icon before the message, drawn at 18px; it replaces the type's icon and is hidden from screen readers.
+ * @slot end - An action after the message, such as a `<swell-button size="xsmall">`; it is left out of the announcement.
  * @attr {"danger" | "success" | "warning"} type - What the message means: its color, icon and how it is announced.
  * @attr {"filled" | "outline" | "plain"} appearance - How the message is drawn; the configured setting by default.
  * @csspart message - The message box.
  * @cssstate filled - The message has its background, border and icon.
  * @cssstate outline - The message has its border and icon.
  * @cssstate plain - The message has its icon only.
+ * @cssstate end-content - The message has content in its `end` slot: its items are centered.
  * @cssstate typed - The message has a known type: a filled message tints its background and border with the type's color.
  */
 export class SwellStatus extends SwellShadowElement {
   static override group = "status";
   static override appearance = "status";
   static override styles = styles;
-  static override template = `<div part="message"><span class="icon" aria-hidden="true" hidden><span class="type"></span><slot name="start"></slot></span><slot></slot></div>`;
+  static override template = `<div part="message"><span class="icon" aria-hidden="true" hidden><span class="type"></span><slot name="start"></slot></span><slot></slot><slot name="end"></slot></div>`;
 
   #observer = new MutationObserver((records) => {
     this.#render();
@@ -58,9 +60,8 @@ export class SwellStatus extends SwellShadowElement {
 
   constructor() {
     super();
-    this.shadowRoot
-      ?.querySelector('slot[name="start"]')
-      ?.addEventListener("slotchange", () => this.#render());
+    for (const slot of this.shadowRoot?.querySelectorAll("slot[name]") ?? [])
+      slot.addEventListener("slotchange", () => this.#render());
   }
 
   override connectedCallback(): void {
@@ -155,6 +156,12 @@ export class SwellStatus extends SwellShadowElement {
     }
     if (known) this.internals.states.add("typed");
     else this.internals.states.delete("typed");
+    const end = this.shadowRoot
+      ?.querySelector<HTMLSlotElement>('slot[name="end"]')
+      ?.assignedElements()
+      .some((element) => !element.hasAttribute("hidden"));
+    if (end) this.internals.states.add("end-content");
+    else this.internals.states.delete("end-content");
   }
 }
 

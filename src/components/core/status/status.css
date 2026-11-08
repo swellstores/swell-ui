@@ -19,6 +19,18 @@
     var(--swell-motion-easing);
 }
 
+/* The message fills the row before the end content and flows as one text. */
+:host [part="message"] > slot:not([name]) {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+:host(:state(end-content)) [part="message"] {
+  align-items: center;
+  padding-inline-end: var(--swell-status-padding);
+}
+
 @keyframes swell-status-enter {
   from {
     opacity: 0;
