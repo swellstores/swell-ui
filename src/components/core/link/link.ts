@@ -17,12 +17,16 @@ const PASSED = ["href", "target", "rel"];
  * @attr {string} target - Where to open the link.
  * @attr {string} rel - How the target relates to the page.
  * @attr {"primary" | "secondary"} variant - Which color the link takes; `secondary` is the text color.
+ * @attr {"underline" | "plain"} appearance - How the link is drawn: `underline`, the default, in the font of the text around it; `plain`, for a link on its own, without an underline, in the link font, at least 24px high. Only the attribute sets it.
  * @csspart link - The anchor, or the button without `href`.
+ * @cssstate plain - The link is plain.
  * @cssstate start-content - The link has content in its `start` slot.
  * @cssstate end-content - The link has content in its `end` slot.
  */
 export class SwellLink extends SwellShadowElement {
   static override group = "link";
+  static override appearance = "link";
+  static override appearances = ["plain"];
   static override styles = styles;
   static override template = `<button type="button" tabindex="0" part="link"><slot name="start"></slot><slot></slot><slot name="end"></slot></button>`;
   static override shadowOptions: ShadowRootInit = {

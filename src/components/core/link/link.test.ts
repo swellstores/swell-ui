@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, server, userEvent } from "vitest/browser";
-import { mount, tabFromField } from "../../../testing/probe.ts";
+import { configure } from "../../../runtime/config.ts";
+import { mount, probe, tabFromField } from "../../../testing/probe.ts";
 import "./link.ts";
 
 const ACCENT = "rgb(58, 102, 245)";
@@ -12,6 +13,7 @@ const anchor = (el: Element) =>
   el.shadowRoot?.querySelector("a") as HTMLAnchorElement;
 
 afterEach(() => {
+  configure({});
   document.body.replaceChildren();
   history.replaceState(null, "", location.pathname + location.search);
 });
@@ -279,5 +281,86 @@ describe("swell-link", () => {
         expect(document.activeElement).toBe(el);
       },
     );
+  });
+
+  describe("appearance", () => {
+    const link = (el: Element) =>
+      el.shadowRoot?.querySelector('[part="link"]') as HTMLElement;
+    const inText = (attributes: string) =>
+      mount(
+        `<p style="font: 16px / 30px serif">Shipping to Ada. <swell-link ${attributes}>Change</swell-link></p>`,
+      ).querySelector("swell-link") as HTMLElement;
+
+    it("draws a plain link without an underline, in the link font, at least 24px high", () => {
+      for (const attributes of [
+        'href="/a" appearance="plain"',
+        'appearance="plain"',
+      ]) {
+        const el = inText(attributes);
+        const style = getComputedStyle(link(el));
+        expect(el.matches(":state(plain)")).toBe(true);
+        expect(style.textDecorationLine).toBe("none");
+        expect([style.fontSize, style.fontWeight]).toEqual(["13px", "600"]);
+        expect(style.fontFamily).toBe(
+          probe("var(--swell-font-family)", "font-family"),
+        );
+        expect(style.display).toBe("inline-flex");
+        expect(link(el).getBoundingClientRect().height).toBeGreaterThanOrEqual(
+          24,
+        );
+        el.parentElement?.remove();
+      }
+    });
+
+    it("keeps an icon of a plain link in the middle, 6px from the text", () => {
+      const el = mount(
+        '<swell-link appearance="plain"><svg slot="start" viewBox="0 0 24 24" aria-hidden="true"></svg>Add apartment</swell-link>',
+      );
+      const svg = (
+        el.querySelector("svg") as SVGElement
+      ).getBoundingClientRect();
+      const frame = link(el).getBoundingClientRect();
+      expect(svg.width).toBe(15);
+      expect(
+        Math.abs(svg.top + svg.height / 2 - (frame.top + frame.height / 2)),
+      ).toBeLessThanOrEqual(0.5);
+      expect(getComputedStyle(link(el)).columnGap).toBe("6px");
+    });
+
+    it("draws a link in the font of its text, underlined, without the attribute or with underline", () => {
+      for (const attributes of [
+        'href="/a"',
+        'href="/a" appearance="underline"',
+      ]) {
+        const el = inText(attributes);
+        const style = getComputedStyle(link(el));
+        expect(el.matches(":state(plain)")).toBe(false);
+        expect(style.textDecorationLine).toBe("underline");
+        expect([style.fontSize, style.fontFamily, style.display]).toEqual([
+          "16px",
+          "serif",
+          "inline",
+        ]);
+        el.parentElement?.remove();
+      }
+    });
+
+    it("takes the plain appearance from its attribute only", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      configure({ components: { link: { appearance: "plain" } } as never });
+      const el = inText('href="/a"');
+      expect(el.matches(":state(plain)")).toBe(false);
+      expect(getComputedStyle(link(el)).textDecorationLine).toBe("underline");
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it("takes the font of plain links from the configuration", () => {
+      configure({
+        components: { link: { font: { size: "15px", weight: 700 } } },
+      });
+      const style = getComputedStyle(link(inText('appearance="plain"')));
+      expect([style.fontSize, style.fontWeight]).toEqual(["15px", "700"]);
+    });
   });
 });

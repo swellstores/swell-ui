@@ -40,7 +40,7 @@ Each attribute of an element answers one question:
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
-| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented` | the default, as a setting |
+| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain` | the default, as a setting |
 | `size` | how large it is | `small`, `medium`, `large` | the size tokens |
 | `type` | what it is | `text`: `body`, `heading`, `subheading`, `caption`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
 
@@ -75,9 +75,11 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
 | `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `control.color.border`, which marks the choice at 3:1; the marker takes `control.border.radius`, the track 4px more | none |
 
+A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes `link.font.size` and `link.font.weight` and is at least 24px high.
+
 A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon. A filled message with a type takes its background and border as 9% and 35% of its type's color. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
 
-An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` from its `appearance` attribute only: the setting leaves it out, so a configuration doesn't turn every group into a switch.
+An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` from its `appearance` attribute only: the setting leaves it out, so a configuration doesn't turn every group into a switch. A link takes `plain` from its `appearance` attribute only and has no setting, so a link in text keeps the underline that marks it.
 
 The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state.
 

@@ -9,6 +9,7 @@ interface Args {
   text: string;
   href: string;
   variant: "primary" | "secondary";
+  appearance: "underline" | "plain";
 }
 
 const meta: Meta<Args> = {
@@ -21,12 +22,21 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Playground: Story = {
-  args: { text: "Edit", href: "#", variant: "primary" },
+  args: {
+    text: "Edit",
+    href: "#",
+    variant: "primary",
+    appearance: "underline",
+  },
   argTypes: {
     variant: { control: "inline-radio", options: ["primary", "secondary"] },
+    appearance: { control: "inline-radio", options: ["underline", "plain"] },
   },
-  render: ({ text, href, variant }) =>
-    html`<swell-link href=${href || nothing} variant=${variant}
+  render: ({ text, href, variant, appearance }) =>
+    html`<swell-link
+      href=${href || nothing}
+      variant=${variant}
+      appearance=${appearance}
       >${text}</swell-link
     >`,
 };
@@ -62,6 +72,34 @@ export const Overview: Story = {
             </swell-text>`,
           ),
         ),
+      ),
+      section(
+        "Appearances",
+        grid(
+          example(
+            "Plain · a button",
+            html`<swell-link appearance="plain">Change</swell-link>`,
+          ),
+          example(
+            "Plain · a link",
+            html`<swell-link appearance="plain" href="#"
+              >Forgot password?</swell-link
+            >`,
+          ),
+          example(
+            "Plain · start icon",
+            html`<swell-link appearance="plain"
+              >${plus("start")}Add apartment, suite, etc.</swell-link
+            >`,
+          ),
+          example(
+            "Plain · secondary",
+            html`<swell-link appearance="plain" variant="secondary"
+              >${arrowLeft("start")}Back</swell-link
+            >`,
+          ),
+        ),
+        "A plain link stands on its own: no underline, the link font, at least 24px high. Only the attribute makes a link plain, so a link in text keeps its underline.",
       ),
       section(
         "Without href",
