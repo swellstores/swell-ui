@@ -16,6 +16,7 @@ swell-lookup::part(list) {
   background: var(--swell-overlay-color-background);
   color: var(--swell-control-field-color-foreground);
   box-shadow: 0 20px 40px -18px rgb(0 0 0 / 35%);
+  overscroll-behavior: contain;
 }
 
 @media (forced-colors: active) {
@@ -55,7 +56,7 @@ swell-lookup > [slot="action"]:focus-visible {
 }
 
 /* A divider sets the action apart from the suggestions above it. */
-swell-lookup:has(> swell-lookup-list > swell-lookup-option)
+swell-lookup:has(> swell-lookup-list > swell-lookup-option:not([hidden]))
   > [slot="action"]:not([hidden]) {
   border-top: 1px solid var(--swell-overlay-color-border);
 }

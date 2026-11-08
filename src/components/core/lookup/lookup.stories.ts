@@ -14,6 +14,8 @@ const ADDRESSES = [
   ["1600 Amphitheatre Pkwy", "Mountain View, CA 94043"],
   ["1 Apple Park Way", "Cupertino, CA 95014"],
   ["410 Terry Ave N", "Seattle, WA 98109"],
+  ["1355 Market St", "San Francisco, CA 94103"],
+  ["1 Microsoft Way", "Redmond, WA 98052"],
 ] as const;
 
 const options = (
@@ -322,7 +324,9 @@ const addressForm = () => {
 
   const onClick = (event: MouseEvent) => {
     const option = (event.target as Element).closest("swell-lookup-option");
-    const place = option && PLACES[Number(option.getAttribute("value"))];
+    // A click on "No addresses match" reaches this handler too; the field ignores it, and so does the host.
+    if (!option || option.disabled) return;
+    const place = PLACES[Number(option.getAttribute("value"))];
     if (!place) return;
     const form = (event.currentTarget as Element).closest("form") as Element;
     field(form, "city").value = place.city;

@@ -12,7 +12,7 @@ export function activate(option: SwellLookupOption, on: boolean): void {
 
 /**
  * One suggestion of a lookup. It lives only as a child of `<swell-lookup-list>`.
- * Choosing it clicks it: the host reads the option from the `click`.
+ * Choosing it clicks it: the host reads the option from the `click`. A click on a disabled suggestion reaches the host's handlers too, and the field ignores it.
  *
  * @tag swell-lookup-option
  * @slot - The label of the suggestion; the field writes its text into the input when it is chosen.

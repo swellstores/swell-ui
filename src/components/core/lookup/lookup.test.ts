@@ -828,10 +828,9 @@ describe("swell-lookup action", () => {
     expect(isOpen(el)).toBe(true);
     action(el).hidden = true;
     await expect.poll(() => isOpen(el)).toBe(false);
+    // The user typed and the field keeps the focus, so the action shown again is a result that arrives.
     action(el).hidden = false;
-    expect(isOpen(el)).toBe(false);
-    await userEvent.type(control(el), "z");
-    expect(isOpen(el)).toBe(true);
+    await expect.poll(() => isOpen(el)).toBe(true);
     const full = mount(LOOKUP);
     await userEvent.type(control(full), "1");
     await userEvent.keyboard("{ArrowDown}");
@@ -900,6 +899,181 @@ describe("swell-lookup action", () => {
     await tabToAction(el);
     await userEvent.keyboard("{Enter}");
     expect(document.activeElement).toBe(form);
+    expect(isOpen(el)).toBe(false);
+  });
+});
+
+describe("swell-lookup focus and updates", () => {
+  const MANUAL =
+    '<button slot="action" type="button">Enter the address manually</button>';
+  const WITH_ACTION = `<swell-lookup label="Address">${ADDRESSES}${MANUAL}</swell-lookup>`;
+  const action = (el: Element) =>
+    el.querySelector('[slot="action"]') as HTMLButtonElement;
+  /** Five predictions with hints overflow the list's 320px, as a place search returns them. */
+  const MANY = `<swell-lookup-list>${Array.from(
+    { length: 5 },
+    (_, index) =>
+      `<swell-lookup-option hint="City ${index}, CA">${index} Main St</swell-lookup-option>`,
+  ).join("")}</swell-lookup-list>`;
+
+  it("keeps the list open and the focus on the action while results and messages change", async () => {
+    const el = mount(WITH_ACTION);
+    await userEvent.type(control(el), "1");
+    action(el).focus();
+    list(el).insertAdjacentHTML(
+      "beforeend",
+      "<swell-lookup-option>16 Main St</swell-lookup-option>",
+    );
+    el.setAttribute("error", "Choose an address.");
+    el.toggleAttribute("invalid", true);
+    await tick();
+    expect(isOpen(el)).toBe(true);
+    expect(document.activeElement).toBe(action(el));
+  });
+
+  it("keeps pointing at the active suggestion as selected through a sync", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    await userEvent.keyboard("{ArrowDown}");
+    const [first] = options(el);
+    list(el).insertAdjacentHTML(
+      "beforeend",
+      "<swell-lookup-option>16 Main St</swell-lookup-option>",
+    );
+    await tick();
+    expect(control(el).getAttribute("aria-activedescendant")).toBe(first?.id);
+    expect(first?.matches(":state(focused)")).toBe(true);
+    expect(first?.getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("writes the label when the host clears the suggestions in its click handler", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    el.addEventListener("click", () => list(el).replaceChildren());
+    const change = vi.fn();
+    el.addEventListener("change", change);
+    await userEvent.click(options(el)[1] as Element);
+    await tick();
+    expect(control(el).value).toBe("1 Apple Park Way");
+    expect(change).toHaveBeenCalledOnce();
+  });
+
+  it("fires one change for a choice, and the browser's own change for a later edit", async () => {
+    const el = mount(LOOKUP);
+    const after = mount('<input aria-label="City">');
+    const change = vi.fn();
+    el.addEventListener("change", change);
+    await userEvent.type(control(el), "1");
+    await userEvent.click(options(el)[0] as Element);
+    await tick();
+    await userEvent.click(after);
+    expect(change).toHaveBeenCalledOnce();
+    await userEvent.type(control(el), "!");
+    await userEvent.click(after);
+    expect(change).toHaveBeenCalledTimes(2);
+  });
+
+  it("moves Tab past an overflowing list: to the action, or on to the next field", async () => {
+    for (const action of [MANUAL, ""]) {
+      const el = mount(
+        `<swell-lookup label="Address">${MANY}${action}</swell-lookup>`,
+      );
+      const after = mount('<input aria-label="City">');
+      await userEvent.type(control(el), "1");
+      rest(el);
+      expect(popup(el).scrollHeight).toBeGreaterThan(popup(el).clientHeight);
+      await userEvent.tab();
+      expect(el.shadowRoot?.activeElement ?? null).toBeNull();
+      if (!action) expect(document.activeElement).toBe(after);
+      document.body.replaceChildren();
+    }
+  });
+
+  it("keeps a scrolled list from scrolling the page", async () => {
+    const el = mount(`<swell-lookup label="Address">${MANY}</swell-lookup>`);
+    await userEvent.type(control(el), "1");
+    expect(getComputedStyle(popup(el)).overscrollBehaviorY).toBe("contain");
+  });
+
+  it("brings the focus back to the input after the action in a host's shadow root", async () => {
+    const host = mount("<div></div>");
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = WITH_ACTION;
+    const el = root.querySelector("swell-lookup") as SwellLookup;
+    await userEvent.type(control(el), "16");
+    action(el).focus();
+    action(el).click();
+    await tick();
+    expect(isOpen(el)).toBe(false);
+    expect(root.activeElement).toBe(control(el));
+  });
+
+  it("keeps the focus in the field after a pick with the pointer while the action had focus", async () => {
+    const el = mount(WITH_ACTION);
+    await userEvent.type(control(el), "1");
+    action(el).focus();
+    await userEvent.click(options(el)[0] as Element);
+    await tick();
+    expect(control(el).value).toBe("1600 Amphitheatre Pkwy");
+    expect(document.activeElement).toBe(control(el));
+  });
+
+  it("closes the list on Escape from the action and brings the focus back to the input", async () => {
+    const el = mount(WITH_ACTION);
+    await userEvent.type(control(el), "1");
+    action(el).focus();
+    const keydown = vi.fn((event: KeyboardEvent) => event.defaultPrevented);
+    document.addEventListener("keydown", keydown);
+    try {
+      await userEvent.keyboard("{Escape}");
+    } finally {
+      document.removeEventListener("keydown", keydown);
+    }
+    expect(isOpen(el)).toBe(false);
+    expect(document.activeElement).toBe(control(el));
+    expect(keydown).toHaveReturnedWith(true);
+  });
+
+  it("closes the list on Alt+Up", async () => {
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    await userEvent.keyboard("{Alt>}{ArrowUp}{/Alt}");
+    expect(isOpen(el)).toBe(false);
+  });
+
+  it("opens fully with an easing the browser can't animate", async () => {
+    configure({ motion: { easing: "not-an-easing" } });
+    const el = mount(LOOKUP);
+    await userEvent.type(control(el), "1");
+    expect(isOpen(el)).toBe(true);
+    expect(control(el).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("draws no divider above the action when every suggestion is hidden", async () => {
+    const el = mount(WITH_ACTION);
+    for (const option of options(el)) option.hidden = true;
+    await userEvent.type(control(el), "1");
+    rest(el);
+    expect(getComputedStyle(action(el)).borderTopWidth).toBe("0px");
+  });
+
+  it("takes in a list moved between two lookups", async () => {
+    const one = mount(LOOKUP);
+    const two = mount('<swell-lookup label="Billing address"></swell-lookup>');
+    const moved = list(one);
+    two.append(moved);
+    await tick();
+    one.append(moved);
+    await tick();
+    await userEvent.type(control(one), "1");
+    expect(isOpen(one)).toBe(true);
+    moved.replaceChildren();
+    await expect.poll(() => isOpen(one)).toBe(false);
+  });
+
+  it("opens only while it has a list, so its input is a combobox whenever the list shows", async () => {
+    const el = mount(`<swell-lookup label="Address">${MANUAL}</swell-lookup>`);
+    await userEvent.type(control(el), "zz");
     expect(isOpen(el)).toBe(false);
   });
 });
