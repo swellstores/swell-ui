@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg } from "lit";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
+import type { SwellButton } from "./button.ts";
 import "./button.ts";
 
 interface Args {
@@ -173,6 +174,22 @@ export const Overview: Story = {
           ),
         ),
         "A loading button shows a spinner, ignores clicks and keeps its focus.",
+      ),
+      section(
+        "Shake",
+        grid(
+          example(
+            "Shakes on click",
+            html`<swell-button
+              size="large"
+              type="button"
+              @click=${(event: Event) =>
+                (event.currentTarget as SwellButton).shake()}
+              >Pay $123.18</swell-button
+            >`,
+          ),
+        ),
+        "The host calls shake() after a failed attempt to pay, such as a declined card; each call starts the shake again.",
       ),
     ),
 };

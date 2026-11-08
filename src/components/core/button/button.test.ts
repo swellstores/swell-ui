@@ -170,6 +170,67 @@ describe("swell-button", () => {
     });
   });
 
+  describe("shake", () => {
+    /** The animations the button runs from script, without its CSS transitions. */
+    const shakes = (el: Element) =>
+      el
+        .getAnimations()
+        .filter(
+          (animation) =>
+            !(animation instanceof CSSTransition) &&
+            !(animation instanceof CSSAnimation),
+        );
+
+    it("shakes with the field's keyframes at the slow duration and easing", () => {
+      configure({
+        motion: {
+          duration: { slow: "20s" },
+          easing: "cubic-bezier(0.1, 0.2, 0.3, 0.4)",
+        },
+      });
+      const el = mount<SwellButton>("<swell-button>Pay</swell-button>");
+      el.shake();
+      const [animation] = shakes(el);
+      const effect = animation?.effect as KeyframeEffect | undefined;
+      const shifts = (effect?.getKeyframes() ?? []).map((frame) => [
+        frame.offset,
+        new DOMMatrix(String(frame.transform)).e,
+      ]);
+      expect(shifts).toEqual([
+        [0.1, -1],
+        [0.2, 2],
+        [0.3, -5],
+        [0.4, 5],
+        [0.5, -5],
+        [0.6, 5],
+        [0.7, -5],
+        [0.8, 2],
+        [0.9, -1],
+      ]);
+      expect(effect?.getTiming().duration).toBe(20000);
+      expect(effect?.getTiming().easing).toBe(
+        "cubic-bezier(0.1, 0.2, 0.3, 0.4)",
+      );
+    });
+
+    it("starts again on each call", () => {
+      configure({ motion: { duration: { slow: "20s" } } });
+      const el = mount<SwellButton>("<swell-button>Pay</swell-button>");
+      el.shake();
+      const first = shakes(el)[0];
+      el.shake();
+      expect(shakes(el)).toHaveLength(1);
+      expect(shakes(el)[0]).not.toBe(first);
+    });
+
+    it("stays still under reduced motion", () => {
+      configure({ motion: { duration: { slow: "0ms" } } });
+      const el = mount<SwellButton>("<swell-button>Pay</swell-button>");
+      el.shake();
+      expect(shakes(el)).toHaveLength(0);
+    });
+  });
+
   describe("disabled", () => {
     it("leaves the tab order and blocks clicks", async () => {
       // WebKit's Tab skips native buttons, as Safari does, so inputs surround the button.

@@ -1,3 +1,4 @@
+import { milliseconds } from "../../../runtime/css.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
 import styles from "./button.css?inline";
@@ -5,6 +6,19 @@ import styles from "./button.css?inline";
 type ButtonType = "submit" | "reset" | "button";
 
 const TEMPLATE = `<span class="sweep" aria-hidden="true"></span><span class="spinner" aria-hidden="true"></span><slot name="start"></slot><slot></slot><slot name="end"></slot>`;
+
+/** The shake of an invalid field (`swell-input-shake`): each offset with its shift in px. */
+const SHAKE: Keyframe[] = [
+  [0.1, -1],
+  [0.2, 2],
+  [0.3, -5],
+  [0.4, 5],
+  [0.5, -5],
+  [0.6, 5],
+  [0.7, -5],
+  [0.8, 2],
+  [0.9, -1],
+].map(([offset, shift]) => ({ offset, transform: `translateX(${shift}px)` }));
 
 /**
  * A button. It submits or resets the form it belongs to, like a native button.
@@ -40,6 +54,7 @@ export class SwellButton extends SwellShadowElement {
   #formDisabled = false;
   #ownTabindex = false;
   #spacePressed = false;
+  #shake: Animation | undefined;
 
   constructor() {
     super();
@@ -72,6 +87,24 @@ export class SwellButton extends SwellShadowElement {
 
   set type(value: ButtonType) {
     this.setAttribute("type", value);
+  }
+
+  /** Shakes the button, as after a failed attempt to submit; each call starts the shake again. */
+  shake(): void {
+    this.#shake?.cancel();
+    const style = getComputedStyle(this);
+    const duration = milliseconds(
+      style.getPropertyValue("--swell-motion-duration-slow"),
+    );
+    if (!duration) return;
+    try {
+      this.#shake = this.animate(SHAKE, {
+        duration,
+        easing: style.getPropertyValue("--swell-motion-easing"),
+      });
+    } catch {
+      // An easing the browser can't parse throws; the button then stays still.
+    }
   }
 
   override connectedCallback(): void {
