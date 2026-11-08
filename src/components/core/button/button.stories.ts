@@ -7,7 +7,7 @@ interface Args {
   label: string;
   variant: "primary" | "secondary";
   appearance: "" | "filled" | "outline" | "plain";
-  size: "small" | "medium" | "large";
+  size: "xsmall" | "small" | "medium" | "large";
   disabled: boolean;
   loading: boolean;
   arrow: boolean;
@@ -38,7 +38,10 @@ export const Playground: Story = {
       control: { type: "inline-radio", labels: { "": "default" } },
       options: ["", "filled", "outline", "plain"],
     },
-    size: { control: "inline-radio", options: ["small", "medium", "large"] },
+    size: {
+      control: "inline-radio",
+      options: ["xsmall", "small", "medium", "large"],
+    },
     arrow: { name: "end arrow", description: "An arrow in the `end` slot." },
   },
   render: ({
@@ -64,7 +67,7 @@ export const Playground: Story = {
 
 const VARIANTS = ["primary", "secondary"] as const;
 const APPEARANCES = ["filled", "outline", "plain"] as const;
-const SIZES = ["small", "medium", "large"] as const;
+const SIZES = ["xsmall", "small", "medium", "large"] as const;
 
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 

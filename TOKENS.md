@@ -41,7 +41,7 @@ Each attribute of an element answers one question:
 |---|---|---|---|
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain` | the default, as a setting |
-| `size` | how large it is | `small`, `medium`, `large` | the size tokens |
+| `size` | how large it is | `small`, `medium`, `large`; `button` also `xsmall` | the size tokens |
 | `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
@@ -87,7 +87,7 @@ The lists of a select and a lookup take `overlay.color.background`, `overlay.col
 
 ### Size
 
-`size` picks the size tokens: `control.small.height`, `button.large.font.size`. A button of each size takes the height and font size of the control of the same size, so a button next to a field has its height. Its side padding is half its height less 4px, and the gap between its icon and label is its font size less 6px.
+`size` picks the size tokens: `control.small.height`, `button.large.font.size`. A button of each size takes the height and font size of the control of the same size, so a button next to a field has its height. `xsmall`, for an action inside a status message, belongs to the button alone: its tokens hold their own values, and fields have no such size. Its side padding is half its height less 4px, and the gap between its icon and label is its font size less 6px.
 
 ### Type
 

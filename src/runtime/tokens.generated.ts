@@ -191,6 +191,12 @@ export interface Config {
         tracking?: number;
       };
       size?: {
+        xsmall?: {
+          height?: string;
+          font?: {
+            size?: string;
+          };
+        };
         small?: {
           height?: string;
           font?: {
@@ -524,6 +530,12 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
     "type": "number",
     "unit": "em"
   },
+  "button.xsmall.height": {
+    "type": "dimension"
+  },
+  "button.xsmall.font.size": {
+    "type": "dimension"
+  },
   "button.small.height": {
     "type": "dimension"
   },
@@ -705,6 +717,7 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "secondary"
     ],
     "size": [
+      "xsmall",
       "small",
       "large"
     ]

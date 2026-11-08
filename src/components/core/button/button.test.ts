@@ -327,7 +327,24 @@ describe("swell-button", () => {
       ).toBe("48px");
     });
 
+    it("is 36px high with a 13px label at size xsmall", () => {
+      const style = getComputedStyle(
+        mount('<swell-button size="xsmall">Sign in</swell-button>'),
+      );
+      expect(style.height).toBe("36px");
+      expect(style.fontSize).toBe("13px");
+    });
+
+    it("leaves the xsmall size to buttons: a field keeps its height", () => {
+      mount('<swell-input size="xsmall" label="Email"></swell-input>');
+      const frame = document
+        .querySelector("swell-input")
+        ?.shadowRoot?.querySelector('[part="frame"]') as HTMLElement;
+      expect(getComputedStyle(frame).height).toBe("48px");
+    });
+
     it.each([
+      ["xsmall", "14px", "7px"],
       ["small", "16px", "8px"],
       ["medium", "20px", "8px"],
       ["large", "22px", "10px"],

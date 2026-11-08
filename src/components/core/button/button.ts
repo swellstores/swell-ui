@@ -17,7 +17,7 @@ const TEMPLATE = `<span class="sweep" aria-hidden="true"></span><span class="spi
  * @slot end - An icon after the label, drawn at 18px; it moves toward the end on hover.
  * @attr {"primary" | "secondary"} variant - Which colors the button takes.
  * @attr {"filled" | "outline" | "plain"} appearance - How the button is drawn; the variant's setting by default.
- * @attr {"small" | "medium" | "large"} size - How large the button is.
+ * @attr {"xsmall" | "small" | "medium" | "large"} size - How large the button is; `xsmall` fits an action inside a status message.
  * @attr {"submit" | "reset" | "button"} type - What the button does in a form; `submit` by default.
  * @attr {boolean} disabled - Removes the button from the tab order and ignores clicks.
  * @attr {boolean} loading - Shows a spinner, marks the button busy and ignores clicks; the button stays in the tab order.
