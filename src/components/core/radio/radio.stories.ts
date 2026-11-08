@@ -7,7 +7,7 @@ import "./radio-option.ts";
 import "./radio.ts";
 
 interface Args {
-  appearance: "plain" | "outline" | "segmented";
+  appearance: "plain" | "outline" | "segmented" | "button";
   label: string;
   hint: string;
   error: string;
@@ -144,7 +144,7 @@ export const Playground: Story = {
     },
     appearance: {
       control: "inline-radio",
-      options: ["plain", "outline", "segmented"],
+      options: ["plain", "outline", "segmented", "button"],
     },
     value: {
       control: "inline-radio",
@@ -379,6 +379,44 @@ export const Segmented: Story = {
       >
         ${fulfillment()}
       </swell-radio>
+    </div>
+  `,
+};
+
+const language = () => html`
+  <swell-radio-option value="en">English</swell-radio-option>
+  <swell-radio-option value="de">Deutsch</swell-radio-option>
+  <swell-radio-option value="ru">Русский</swell-radio-option>
+`;
+
+export const Buttons: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => html`
+    <div style="display: grid; gap: 32px; max-width: 288px">
+      <div style="display: grid; gap: 10px">
+        <swell-text type="eyebrow" variant="secondary">Language</swell-text>
+        <swell-radio aria-label="Language" value="en" appearance="button"
+          >${language()}</swell-radio
+        >
+      </div>
+      <swell-radio label="Size" value="m" appearance="button">
+        ${["XS", "S", "M", "L", "XL", "XXL"].map(
+          (size) =>
+            html`<swell-radio-option value=${size.toLowerCase()}
+              >${size}</swell-radio-option
+            >`,
+        )}
+      </swell-radio>
+      <swell-radio
+        label="Language"
+        error="Choose a language."
+        invalid
+        appearance="button"
+        >${language()}</swell-radio
+      >
+      <swell-radio label="Language" value="de" appearance="button" disabled
+        >${language()}</swell-radio
+      >
     </div>
   `,
 };

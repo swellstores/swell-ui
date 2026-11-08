@@ -5,6 +5,7 @@ import { mount, tabFromField } from "../../../testing/probe.ts";
 import "../chip/chip.ts";
 import "../input/input.ts";
 import "../link/link.ts";
+import "../radio/radio.ts";
 import "../select/select-option.ts";
 import "../select/select.ts";
 import type { SwellDisclosure } from "./disclosure.ts";
@@ -178,6 +179,18 @@ describe("swell-disclosure", () => {
       el.shadowRoot?.querySelector(".clip") as HTMLElement,
     );
     expect([clip.paddingTop, clip.marginTop]).toEqual(["6px", "-6px"]);
+  });
+
+  it("focuses the chosen option of a radio group in its content", async () => {
+    const el = disclosure(`
+      <swell-radio aria-label="Delivery" value="express">
+        <swell-radio-option value="standard">Standard</swell-radio-option>
+        <swell-radio-option value="express">Express</swell-radio-option>
+      </swell-radio>`);
+    await userEvent.click(triggerButton());
+    expect(document.activeElement).toBe(
+      el.querySelector('swell-radio-option[value="express"]'),
+    );
   });
 
   it("focuses its content when nothing in it takes the focus", async () => {

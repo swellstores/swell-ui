@@ -18,6 +18,20 @@
     var(--swell-motion-easing);
 }
 
+/* An option drawn as a button: a 1px frame with the control's corners; the chosen one adds an inner ring and a tint of the accent. */
+:host(:state(button)) .frame {
+  box-sizing: border-box;
+  height: 36px;
+  border: 1px solid var(--swell-radio-color-border);
+  border-radius: var(--swell-control-border-radius);
+  background: var(--swell-radio-color-background);
+  transition:
+    border-color var(--swell-motion-duration-base) var(--swell-motion-easing),
+    background-color var(--swell-motion-duration-base)
+      var(--swell-motion-easing),
+    box-shadow var(--swell-motion-duration-base) var(--swell-motion-easing);
+}
+
 :host(:state(disabled)) .frame {
   opacity: 0.5;
 }
@@ -160,8 +174,18 @@
   border-color: var(--swell-color-accent);
 }
 
+:host(:state(button):state(checked)) .frame {
+  border-color: var(--swell-color-accent);
+  background: color-mix(
+    in srgb,
+    var(--swell-color-accent) 7%,
+    var(--swell-radio-color-background)
+  );
+  box-shadow: inset 0 0 0 1px var(--swell-color-accent);
+}
+
 :host(:state(plain):state(focused)) .indicator,
-:host(:state(outline):state(focused)) .frame {
+:host(:is(:state(outline), :state(button)):state(focused)) .frame {
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
   outline-offset: var(--swell-focus-offset);
 }
@@ -172,7 +196,8 @@
 }
 
 :host(:state(invalid):not(:state(checked))) .indicator,
-:host(:state(outline):state(invalid):not(:state(checked))) .frame {
+:host(:is(:state(outline), :state(button)):state(invalid):not(:state(checked)))
+  .frame {
   border-color: var(--swell-color-danger);
 }
 
@@ -187,7 +212,7 @@
 }
 
 :host(
-    :state(outline):not(
+    :is(:state(outline), :state(button)):not(
         :state(checked),
         :state(disabled),
         :state(invalid)
@@ -253,7 +278,26 @@
   padding-inline-start: var(--swell-radio-padding);
 }
 
-:host(:state(segmented)) :is(.indicator, .hint, .end, .details) {
+:host(:state(button)) .row {
+  height: 100%;
+  padding-inline: 8px;
+}
+
+:host(:state(button)) .radio {
+  justify-content: center;
+  gap: 6px;
+  align-items: center;
+  height: 100%;
+  min-height: 0;
+}
+
+:host(:state(button)) .text {
+  flex: 0 1 auto;
+  padding-top: 0;
+}
+
+:host(:is(:state(segmented), :state(button)))
+  :is(.indicator, .hint, .end, .details) {
   display: none;
 }
 
@@ -294,9 +338,21 @@
   white-space: nowrap;
 }
 
+:host(:state(button)) .label {
+  overflow: hidden;
+  font-size: var(--swell-font-caption-size);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host(:state(button):state(checked)) .label {
+  font-weight: 700;
+}
+
 @media (forced-colors: active) {
   :host .indicator,
-  :host(:state(outline)) .frame {
+  :host(:is(:state(outline), :state(button))) .frame {
     border-color: CanvasText;
   }
 
@@ -306,8 +362,13 @@
     color: HighlightText;
   }
 
-  :host(:state(outline):state(checked)) .frame {
+  :host(:is(:state(outline), :state(button)):state(checked)) .frame {
     border-color: Highlight;
+  }
+
+  /* The ring and the tint drop out in forced colors, so a chosen button option takes a thicker border. */
+  :host(:state(button):state(checked)) .frame {
+    border-width: 2px;
   }
 
   :host(:state(segmented):state(checked)) .radio {

@@ -1,0 +1,62 @@
+:host {
+  display: inline-block;
+}
+
+/* The panel floats in the top layer, placed by script; its content sets its width, within the window less a scrollbar. The panel holds the focus only after a press on its text, so it draws no ring. */
+:host [part="panel"] {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid var(--swell-overlay-color-border);
+  border-radius: var(--swell-overlay-border-radius);
+  font: var(--swell-font-weight) var(--swell-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  background: var(--swell-overlay-color-background);
+  color: var(--swell-color-foreground);
+  outline: none;
+  box-shadow: 0 28px 56px -20px rgb(0 0 0 / 35%);
+  transform-origin: top;
+  overscroll-behavior: contain;
+}
+
+/*
+ * The panel pops in from the trigger's side. The script marks a panel placed above the trigger after it opens;
+ * the new animation name restarts the entrance from that side before anything is painted.
+ */
+:host [part="panel"]:popover-open {
+  animation: swell-popover-below var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
+}
+
+:host [part="panel"].above {
+  transform-origin: bottom;
+}
+
+:host [part="panel"].above:popover-open {
+  animation-name: swell-popover-above;
+}
+
+@keyframes swell-popover-below {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-6px);
+  }
+}
+
+@keyframes swell-popover-above {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+@media (forced-colors: active) {
+  :host [part="panel"] {
+    border-color: CanvasText;
+  }
+}

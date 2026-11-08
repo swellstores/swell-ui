@@ -433,6 +433,27 @@ describe("swell-radio", () => {
       expect(document.activeElement).toBe(next);
     });
 
+    it("gives focus() to its tab stop: the chosen option, else the first enabled one", () => {
+      const group = mount<SwellRadio>(
+        DELIVERY.replace('value="standard">', 'value="express">'),
+      );
+      group.focus();
+      expect(document.activeElement).toBe(options(group)[1]);
+      const none = mount<SwellRadio>(
+        DELIVERY.replace(' value="standard">', ">").replace(
+          '<swell-radio-option value="standard"',
+          '<swell-radio-option disabled value="standard"',
+        ),
+      );
+      none.focus();
+      expect(document.activeElement).toBe(options(none)[1]);
+      const disabled = mount<SwellRadio>(
+        DELIVERY.replace("<swell-radio ", "<swell-radio disabled "),
+      );
+      disabled.focus();
+      expect(disabled.contains(document.activeElement)).toBe(false);
+    });
+
     it("skips a disabled group", async () => {
       tabFromField();
       mount(DELIVERY.replace("<swell-radio ", "<swell-radio disabled "));

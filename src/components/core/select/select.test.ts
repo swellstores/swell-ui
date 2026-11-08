@@ -912,6 +912,18 @@ describe("swell-select", () => {
       expect(Math.abs(gap - 12)).toBeLessThanOrEqual(0.5);
     });
 
+    it("lines its list up with the field's end edge when it would leave the window", async () => {
+      const select = mount(
+        `<div style="display: flex; justify-content: flex-end"><div style="width: 120px">${COUNTRY}</div></div>`,
+      ).querySelector("swell-select") as SwellSelect;
+      part(select, "list").style.width = "300px";
+      await userEvent.click(combobox());
+      settle(select);
+      expect(part(select, "list").getBoundingClientRect().right).toBe(
+        field(select).getBoundingClientRect().right,
+      );
+    });
+
     it("pops its list in from .96 of its size, from the field's side, on every open", async () => {
       /** The scale and the vertical shift the list's running entrance starts from. */
       const start = (select: Element) => {

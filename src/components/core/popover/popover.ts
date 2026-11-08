@@ -1,0 +1,173 @@
+import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
+import { SwellShadowElement } from "../../../runtime/element.ts";
+import { focusFirst } from "../../../runtime/focus.ts";
+import { follow, place } from "../../../runtime/popup.ts";
+import styles from "./popover.css?inline";
+
+/** The panel takes the focus of a press on its text, so Escape still gives the focus back to the trigger. */
+const TEMPLATE = `<slot name="trigger"></slot><div part="panel" role="dialog" popover="auto" tabindex="-1"><slot></slot></div>`;
+
+/**
+ * A popover: a small dialog that floats at the host's trigger, such as the language and currency picker of a checkout.
+ * The trigger opens and closes it; opened by the trigger, it moves the focus to its first control. Escape closes it and gives the focus back to the trigger;
+ * a press outside it and the focus leaving it close it too. A choice inside keeps it open.
+ * The panel sits under the trigger, or above it when there is more room there, at the trigger's start edge, or at its end edge when it would leave the window there.
+ * Its content sets its width, at least the trigger's and at most the window's less 16px.
+ * Name it with `aria-label`, such as `Language and currency`.
+ *
+ * @tag swell-popover
+ * @slot trigger - The host's button that opens and closes the panel: a `<button>` or a `<swell-button>`, with `type="button"` inside a form. The popover sets its `aria-expanded`. A listener that cancels the press keeps the panel closed.
+ * @slot - The content of the panel.
+ * @attr {boolean} open - The panel is open. Set it to open the panel without moving the focus; remove it to close the panel, which gives the focus back to the trigger when the focus is inside.
+ * @csspart panel - The floating panel.
+ */
+export class SwellPopover extends SwellShadowElement {
+  static override styles = styles;
+  static override template = TEMPLATE;
+  static override observedAttributes = [
+    ...SwellShadowElement.observedAttributes,
+    "open",
+    "aria-label",
+  ];
+
+  /** Whether the panel was open when the trigger was pressed: its light dismiss closes it before the click. */
+  #openOnPress: boolean | undefined;
+  /** The panel closes because the focus left it, so the focus stays where it went. */
+  #focusLeft = false;
+  /** The panel is opening or closing by itself, as on Escape; `open` follows it. */
+  #toggling = false;
+  #unfollow: (() => void) | undefined;
+
+  constructor() {
+    super();
+    const trigger = this.shadowRoot?.querySelector('slot[name="trigger"]');
+    trigger?.addEventListener("pointerdown", () => {
+      this.#openOnPress = this.open;
+      addEventListener("pointerup", this.#release, { capture: true });
+      addEventListener("pointercancel", this.#release, { capture: true });
+    });
+    trigger?.addEventListener("slotchange", () => this.#syncTrigger());
+    trigger?.addEventListener("click", (event) => {
+      const wasOpen = this.#openOnPress ?? this.open;
+      this.#openOnPress = undefined;
+      if (event.defaultPrevented) return;
+      this.open = !wasOpen;
+      if (this.open) focusFirst(this, this.#panel);
+    });
+    this.#panel.addEventListener("beforetoggle", (event) => {
+      const open = event.newState === "open";
+      // `:focus-within` misses a control in the top-layer panel in Chromium and WebKit, so the root's active element tells.
+      const active = (this.getRootNode() as Document | ShadowRoot)
+        .activeElement;
+      if (!open && !this.#focusLeft && active && this.contains(active))
+        this.#trigger?.focus();
+      this.#focusLeft = false;
+      this.#syncOpen(open);
+      this.#toggling = true;
+      this.open = open;
+      this.#toggling = false;
+    });
+    this.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+      if (!this.open) return;
+      if (next instanceof Node) {
+        if (!this.contains(next)) this.#leave();
+        return;
+      }
+      // A frame takes the focus with no related target; the window losing the focus also has none and keeps the panel.
+      setTimeout(() => {
+        const active = document.activeElement;
+        if (active instanceof HTMLIFrameElement && !this.contains(active))
+          this.#leave();
+      });
+    });
+  }
+
+  /** Closes the panel after the focus left it; the focus stays where it went. */
+  #leave() {
+    if (!this.open) return;
+    this.#focusLeft = true;
+    this.open = false;
+  }
+
+  get open(): boolean {
+    return this.hasAttribute("open");
+  }
+
+  set open(value: boolean) {
+    this.toggleAttribute("open", Boolean(value));
+  }
+
+  override connectedCallback(): void {
+    upgradeProperty(this, "open");
+    super.connectedCallback();
+    this.#syncTrigger();
+    this.#syncPanel();
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    // A popover that leaves the page closes without `beforetoggle` in Firefox and WebKit.
+    this.#syncOpen(false);
+    this.open = false;
+  }
+
+  protected override update(name: string): void {
+    if (name === "aria-label") this.#syncLabel();
+    if (name === "open") this.#syncPanel();
+  }
+
+  get #panel(): HTMLElement {
+    return this.shadowRoot?.querySelector('[part="panel"]') as HTMLElement;
+  }
+
+  get #trigger(): HTMLElement | null {
+    return this.querySelector<HTMLElement>(':scope > [slot="trigger"]');
+  }
+
+  #syncLabel() {
+    const label = this.getAttribute("aria-label");
+    if (label) this.#panel.setAttribute("aria-label", label);
+    else this.#panel.removeAttribute("aria-label");
+  }
+
+  /** Shows or hides the panel to match `open`; the panel's `beforetoggle` does the rest. */
+  #syncPanel() {
+    if (!this.isConnected || this.#toggling) return;
+    const shown = this.#panel.matches(":popover-open");
+    if (this.open && !shown) this.#panel.showPopover();
+    else if (!this.open && shown) this.#panel.hidePopover();
+    if (this.open) this.#place();
+  }
+
+  #syncOpen(open: boolean) {
+    this.#unfollow?.();
+    this.#unfollow = open ? follow(this.#place) : undefined;
+    this.#syncTrigger(open);
+  }
+
+  #syncTrigger(open = this.open) {
+    this.#trigger?.setAttribute("aria-expanded", String(open));
+  }
+
+  /** Forgets the press on the trigger once its click, if any, has run. */
+  #release = () => {
+    removeEventListener("pointerup", this.#release, { capture: true });
+    removeEventListener("pointercancel", this.#release, { capture: true });
+    setTimeout(() => (this.#openOnPress = undefined));
+  };
+
+  /** Places the panel under the trigger, or above it when there is more room there; the class picks the entrance's side. */
+  #place = () => {
+    const panel = this.#panel;
+    panel.classList.toggle("above", place(this.#trigger ?? this, panel, this));
+  };
+}
+
+defineElement("swell-popover", SwellPopover);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "swell-popover": SwellPopover;
+  }
+}
