@@ -227,7 +227,7 @@ swell-textarea:state(floating):has(
     .swell-textarea-control:not(:placeholder-shown)
   )
   .swell-textarea-label {
-  font-size: 12px;
+  font-size: var(--swell-font-footnote-size);
   font-weight: 500;
   line-height: 16px;
   transform: translateY(calc(-50% - 10px));

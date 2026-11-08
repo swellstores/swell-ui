@@ -46,6 +46,15 @@ export const unknownToken: Config = {
   },
 };
 
+export const pillRadius: Config = {
+  components: {
+    badge: {
+      // @ts-expect-error: badges are pills on every host
+      border: { radius: "0px" },
+    },
+  },
+};
+
 export const badSetting: Config = {
   components: {
     button: {

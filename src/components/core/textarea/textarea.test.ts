@@ -120,6 +120,15 @@ describe("swell-textarea", () => {
     );
   });
 
+  it("takes the raised label's size from font.footnote.size", () => {
+    configure({ font: { type: { footnote: { size: "11px" } } } });
+    const el = mount('<swell-textarea label="Note"></swell-textarea>');
+    control(el).focus();
+    const label = part(el, "label");
+    for (const animation of label.getAnimations()) animation.finish();
+    expect(getComputedStyle(label).fontSize).toBe("11px");
+  });
+
   it("shows its error while invalid and rings the field", () => {
     const el = mount(
       '<swell-textarea label="Note" error="Too long" invalid></swell-textarea>',

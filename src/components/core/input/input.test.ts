@@ -348,6 +348,11 @@ describe("swell-input", () => {
       expect(style.color).toBe(
         probe("var(--swell-control-field-label-color-foreground)", "color"),
       );
+      configure({
+        font: { type: { caption: { size: "15px" } } },
+        control: { field: { label: { position: "above" } } },
+      });
+      expect(getComputedStyle(label).fontSize).toBe("15px");
     });
 
     it("draws the border in the focus color while focused", () => {
@@ -602,6 +607,15 @@ describe("swell-input", () => {
         label.getBoundingClientRect().top -
         frame(el).getBoundingClientRect().top;
       expect(Math.abs(top - 6)).toBeLessThanOrEqual(0.5);
+    });
+
+    it("takes the raised label's size from font.footnote.size", () => {
+      configure({ font: { type: { footnote: { size: "11px" } } } });
+      const el = mount('<swell-input label="City"></swell-input>');
+      control(el).focus();
+      const label = part(el, "label");
+      for (const animation of label.getAnimations()) animation.finish();
+      expect(getComputedStyle(label).fontSize).toBe("11px");
     });
 
     it("animates the size of its label", () => {

@@ -7,7 +7,7 @@
   height: var(--swell-chip-height);
   padding-inline: 12px 2px;
   border: 1px solid var(--swell-chip-color-border);
-  border-radius: var(--swell-chip-border-radius);
+  border-radius: 999px;
   font: var(--swell-chip-font-weight) var(--swell-chip-font-size) / 1
     var(--swell-font-family);
   letter-spacing: var(--swell-chip-font-tracking);

@@ -515,6 +515,15 @@ describe("swell-button", () => {
       expect(style.fontSize).toBe("13px");
     });
 
+    it("takes the xsmall label's size from font.caption.size", () => {
+      configure({ font: { type: { caption: { size: "15px" } } } });
+      expect(
+        getComputedStyle(
+          mount('<swell-button size="xsmall">Sign in</swell-button>'),
+        ).fontSize,
+      ).toBe("15px");
+    });
+
     it("leaves the xsmall size to buttons: a field keeps its height", () => {
       mount('<swell-input size="xsmall" label="Email"></swell-input>');
       const frame = document

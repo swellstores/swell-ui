@@ -287,7 +287,7 @@ swell-input:state(floating):has(
     .swell-input-control:not(:placeholder-shown)
   )
   .swell-input-label {
-  font-size: 12px;
+  font-size: var(--swell-font-footnote-size);
   font-weight: 500;
   line-height: 16px;
   transform: translateY(-10px);
