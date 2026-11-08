@@ -75,6 +75,15 @@ describe("swell-text", () => {
     expect(own.getAttribute("role")).toBe("note");
   });
 
+  it("leaves a role the host put in place of its heading role", () => {
+    const el = mount('<swell-text level="2">Billing</swell-text>');
+    el.setAttribute("role", "none");
+    el.removeAttribute("level");
+    expect(el.getAttribute("role")).toBe("none");
+    el.setAttribute("level", "3");
+    expect(el.getAttribute("role")).toBe("none");
+  });
+
   it("makes a subheading of level 3", async () => {
     mount('<swell-text type="subheading">Shipping address</swell-text>');
     await expect
@@ -188,6 +197,16 @@ describe("swell-text", () => {
     expect(
       getComputedStyle(outer.querySelector("swell-text") as Element).color,
     ).toBe(FOREGROUND);
+  });
+
+  it("keeps the case of its text inside an eyebrow", () => {
+    const outer = mount(
+      '<swell-text type="eyebrow">Paid with <swell-text>Visa</swell-text></swell-text>',
+    );
+    expect(
+      getComputedStyle(outer.querySelector("swell-text") as Element)
+        .textTransform,
+    ).toBe("none");
   });
 
   it("follows the configured heading size", () => {

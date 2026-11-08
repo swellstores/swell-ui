@@ -5,7 +5,7 @@ import styles from "./link.css?inline";
 const PASSED = ["href", "target", "rel"];
 
 /**
- * A link. Its anchor lives in the shadow root and takes the focus for the element.
+ * A link. Its anchor, or its button without `href`, lives in the shadow root and takes the focus for the element.
  *
  * Without `href` the element is a button that looks like the link: it fires `click` and never submits a form.
  *
@@ -73,27 +73,28 @@ export class SwellLink extends SwellShadowElement {
 
   /** Renders an anchor with the passed attributes while the element has `href`, and a button without it; the slots move along. */
   #syncLink() {
-    let link = this.shadowRoot?.querySelector('[part="link"]');
+    const link = this.shadowRoot?.querySelector<HTMLElement>('[part="link"]');
     if (!link) return;
     const tag = this.hasAttribute("href") ? "a" : "button";
-    if (link.localName !== tag) {
-      const next = document.createElement(tag);
-      next.setAttribute("part", "link");
-      if (next instanceof HTMLButtonElement) {
-        next.type = "button";
-        // An explicit tabindex keeps the button in WebKit's Tab order, which skips native buttons as Safari does.
-        next.tabIndex = 0;
+    const next =
+      link.localName === tag ? link : this.ownerDocument.createElement(tag);
+    if (tag === "a")
+      for (const name of PASSED) {
+        const value = this.getAttribute(name);
+        if (value === null) next.removeAttribute(name);
+        else next.setAttribute(name, value);
       }
-      next.append(...link.childNodes);
-      link.replaceWith(next);
-      link = next;
+    if (next === link) return;
+    next.setAttribute("part", "link");
+    if (tag === "button") {
+      next.setAttribute("type", "button");
+      // An explicit tabindex keeps the button in WebKit's Tab order, which skips native buttons as Safari does.
+      next.setAttribute("tabindex", "0");
     }
-    if (tag === "button") return;
-    for (const name of PASSED) {
-      const value = this.getAttribute(name);
-      if (value === null) link.removeAttribute(name);
-      else link.setAttribute(name, value);
-    }
+    const focused = this.shadowRoot?.activeElement === link;
+    next.append(...link.childNodes);
+    link.replaceWith(next);
+    if (focused) next.focus({ preventScroll: true });
   }
 }
 

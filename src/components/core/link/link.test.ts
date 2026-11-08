@@ -151,6 +151,18 @@ describe("swell-link", () => {
       await expect
         .element(page.getByRole("button", { name: "Back" }))
         .toBeInTheDocument();
+      el.querySelector("svg")?.remove();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(el.matches(":state(start-content)")).toBe(false);
+    });
+
+    it("keeps the focus when its href comes or goes while it has the focus", () => {
+      const el = mount("<swell-link>Sign in</swell-link>");
+      el.focus();
+      el.setAttribute("href", "/sign-in");
+      expect(el.shadowRoot?.activeElement).toBe(anchor(el));
+      el.removeAttribute("href");
+      expect(el.shadowRoot?.activeElement).toBe(button(el));
     });
 
     it("looks like a link in the text around it", () => {

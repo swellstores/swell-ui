@@ -3,6 +3,7 @@
   font: var(--swell-text-font-weight) var(--swell-text-font-size) /
     var(--swell-text-font-leading) var(--swell-text-font-family);
   letter-spacing: var(--swell-text-font-tracking);
+  text-transform: none;
   color: var(--swell-text-color-foreground);
 }
 
