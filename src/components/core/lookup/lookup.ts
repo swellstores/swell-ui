@@ -4,7 +4,7 @@ import inputStyles from "../input/input.css?inline";
 import { SwellInput } from "../input/input.ts";
 import { linkSelect, syncOption } from "../select/select-option.ts";
 import { ownId } from "./lookup-list.ts";
-import { SwellLookupOption } from "./lookup-option.ts";
+import { activate, SwellLookupOption } from "./lookup-option.ts";
 import styles from "./lookup.css?inline";
 
 /** A CSS time, such as `250ms` or `0.25s`, in milliseconds. */
@@ -48,6 +48,8 @@ export class SwellLookup extends SwellInput {
   #writing = false;
   #open = false;
   #unfollow: (() => void) | undefined;
+  /** The suggestion the keyboard points at, while the focus stays in the input. */
+  #active: SwellLookupOption | undefined;
 
   constructor() {
     super();
@@ -73,14 +75,16 @@ export class SwellLookup extends SwellInput {
   }
 
   protected override setUpControl(control: HTMLInputElement): void {
+    // Enter on a suggestion chooses it before the input's implicit submission sees the key.
+    control.addEventListener("keydown", this.#onKeyDown);
     super.setUpControl(control);
     this.#control = control;
     control.addEventListener("input", () => {
       if (this.#writing) return;
       this.#wanted = true;
+      this.#point(undefined);
       this.#update();
     });
-    control.addEventListener("keydown", this.#onKeyDown);
   }
 
   protected override render(): void {
@@ -151,7 +155,39 @@ export class SwellLookup extends SwellInput {
         control.removeAttribute(name);
     for (const option of this.#options())
       syncOption(option, { selected: false, disabled: option.disabled });
+    if (this.#active && !this.#enabled().includes(this.#active))
+      this.#point(undefined);
     this.#update();
+  }
+
+  #enabled(): SwellLookupOption[] {
+    return this.#options().filter((option) => !option.disabled);
+  }
+
+  /** Points the keyboard at `option`, or at no suggestion. */
+  #point(option: SwellLookupOption | undefined) {
+    if (this.#active && this.#active !== option) activate(this.#active, false);
+    this.#active = option;
+    const control = this.#control as HTMLInputElement;
+    if (option) {
+      activate(option, true);
+      control.setAttribute("aria-activedescendant", option.id);
+      option.scrollIntoView({ block: "nearest" });
+    } else control.removeAttribute("aria-activedescendant");
+  }
+
+  /** Points at the next enabled suggestion in the direction of `step`, around the ends; from none, at the first or the last. */
+  #move(step: 1 | -1) {
+    const enabled = this.#enabled();
+    if (enabled.length === 0) return;
+    const index = this.#active ? enabled.indexOf(this.#active) : -1;
+    const next =
+      index < 0
+        ? step > 0
+          ? 0
+          : enabled.length - 1
+        : (index + step + enabled.length) % enabled.length;
+    this.#point(enabled[next]);
   }
 
   /** Opens the list while the user is typing into the focused field and it has something to show; closes it otherwise. */
@@ -180,8 +216,11 @@ export class SwellLookup extends SwellInput {
       this.#popup.showPopover();
       this.#enter(this.#place());
       this.#unfollow = follow(this.#place);
-    } else if (this.#popup.isConnected && this.#popup.matches(":popover-open"))
-      this.#popup.hidePopover();
+    } else {
+      if (this.#popup.isConnected && this.#popup.matches(":popover-open"))
+        this.#popup.hidePopover();
+      this.#point(undefined);
+    }
     if (this.#list())
       this.#control?.setAttribute("aria-expanded", String(open));
   }
@@ -216,11 +255,25 @@ export class SwellLookup extends SwellInput {
   }
 
   #onKeyDown = (event: KeyboardEvent) => {
-    if (event.defaultPrevented || !this.#open) return;
-    if (event.key === "Escape") {
+    if (event.defaultPrevented || event.isComposing) return;
+    if (this.disabled || this.readOnly || !this.#list()) return;
+    const { key } = event;
+    if (key === "ArrowDown" || key === "ArrowUp") {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!this.#filled()) return;
+      event.preventDefault();
+      // The arrows open the list as typing does; Alt+Down opens it without pointing at a suggestion.
+      this.#wanted = true;
+      this.#update();
+      if (!event.altKey) this.#move(key === "ArrowDown" ? 1 : -1);
+    } else if (key === "Enter" && this.#open && this.#active) {
+      event.preventDefault();
+      this.#active.click();
+    } else if (key === "Escape" && this.#open) {
       event.preventDefault();
       this.#close();
-    }
+    } else if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(key))
+      this.#point(undefined);
   };
 
   #onFocusOut = (event: FocusEvent) => {
