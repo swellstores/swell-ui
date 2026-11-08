@@ -43,12 +43,18 @@ export class SwellStatus extends SwellShadowElement {
   static override group = "status";
   static override appearance = "status";
   static override styles = styles;
-  static override template = `<div part="message"><span class="icon" aria-hidden="true" hidden><slot name="start"><span class="type"></span></slot></span><slot></slot></div>`;
+  static override template = `<div part="message"><span class="icon" aria-hidden="true" hidden><span class="type"></span><slot name="start"></slot></span><slot></slot></div>`;
 
-  #observer = new MutationObserver(() => this.#announce());
+  #observer = new MutationObserver((records) => {
+    this.#render();
+    if (records.some((record) => this.#changesMessage(record)))
+      this.#announce();
+  });
   #region: HTMLElement | undefined;
   #timers: ReturnType<typeof setTimeout>[] = [];
   #connectedBefore = false;
+  /** The markup of the type's icon now shown, so a change elsewhere leaves it in place. */
+  #typeIcon = "";
 
   constructor() {
     super();
@@ -63,6 +69,7 @@ export class SwellStatus extends SwellShadowElement {
       childList: true,
       subtree: true,
       characterData: true,
+      attributeFilter: ["hidden"],
     });
     if (!this.#connectedBefore && document.readyState === "complete")
       this.#announce();
@@ -117,6 +124,18 @@ export class SwellStatus extends SwellShadowElement {
     this.#region = undefined;
   }
 
+  /** Whether a change reaches the message: anything but the slotted content, such as a start icon, and the `hidden` attribute. */
+  #changesMessage(record: MutationRecord): boolean {
+    if (record.type === "attributes") return false;
+    let node = record.target;
+    while (node.parentNode && node.parentNode !== this) node = node.parentNode;
+    const nodes =
+      record.target === this
+        ? [...record.addedNodes, ...record.removedNodes]
+        : [node];
+    return nodes.some((child) => !(child instanceof Element && child.slot));
+  }
+
   #render() {
     const type = this.getAttribute("type");
     const known =
@@ -124,11 +143,15 @@ export class SwellStatus extends SwellShadowElement {
     const icon = this.shadowRoot?.querySelector<HTMLElement>(".icon");
     const start =
       this.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="start"]');
-    if (icon && start) {
-      icon.hidden = !known && start.assignedElements().length === 0;
-      (icon.querySelector(".type") as HTMLElement).innerHTML = known
-        ? (ICONS[type] ?? "")
-        : "";
+    const typeIcon = icon?.querySelector<HTMLElement>(".type");
+    if (icon && start && typeIcon) {
+      const own = start
+        .assignedElements()
+        .some((element) => !element.hasAttribute("hidden"));
+      icon.hidden = !known && !own;
+      typeIcon.hidden = !known || own;
+      const svg = known ? (ICONS[type] ?? "") : "";
+      if (svg !== this.#typeIcon) typeIcon.innerHTML = this.#typeIcon = svg;
     }
     if (known) this.internals.states.add("typed");
     else this.internals.states.delete("typed");

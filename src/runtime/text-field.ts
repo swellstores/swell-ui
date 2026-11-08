@@ -15,6 +15,10 @@ const FLAGS = ["disabled", "readonly", "required"];
 
 const counts = new Map<string, number>();
 
+/** Content that takes a press itself: the native control, and a host's links, buttons and fields in `start` or `end`. */
+const INTERACTIVE =
+  "a[href], button, input, select, textarea, label, [tabindex], [contenteditable]";
+
 /**
  * A text field: a native control with its label, hint and error, rendered into light DOM.
  * Its shadow root only lays them out: the label above, the frame that draws the field around the control, and the hint and error under it.
@@ -53,13 +57,15 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
     super();
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = this.#field.template;
-    // A press on the frame or an icon focuses the control, as on a native field; the host's own content keeps its press.
+    // A press anywhere in the frame focuses the control, as on a native field; the control and interactive content keep their press.
     root
       .querySelector('[part="frame"]')
       ?.addEventListener("mousedown", (event) => {
-        const target = event.composedPath()[0];
-        if (this.disabled || !(target instanceof Node)) return;
-        if (target.getRootNode() !== root) return;
+        if (this.disabled) return;
+        for (const node of event.composedPath()) {
+          if (node === this) break;
+          if (node instanceof Element && node.matches(INTERACTIVE)) return;
+        }
         event.preventDefault();
         this.#control?.focus();
       });

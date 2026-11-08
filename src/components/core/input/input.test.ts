@@ -846,6 +846,14 @@ describe("swell-input", () => {
       expect(document.activeElement).not.toBe(control(el));
     });
 
+    it("focuses its input when other content in end is clicked", async () => {
+      const el = mount(
+        '<swell-input label="Card number"><span slot="end">VISA</span></swell-input>',
+      );
+      await userEvent.click(host(el, "end"));
+      expect(document.activeElement).toBe(control(el));
+    });
+
     it("leaves a button in end its own click and Tab stop", async () => {
       const start = tabFromField();
       const el = mount(

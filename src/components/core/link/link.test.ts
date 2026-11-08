@@ -144,6 +144,17 @@ describe("swell-link", () => {
       expect(anchor(el).getClientRects().length).toBeGreaterThan(1);
     });
 
+    it("ignores a hidden icon", async () => {
+      const el = mount(
+        `<div style="width: 120px"><swell-link href="/terms">Read the terms of service before you pay${icon("end").replace('slot="end"', 'slot="end" hidden')}</swell-link></div>`,
+      ).firstElementChild as HTMLElement;
+      expect(el.matches(":state(end-content)")).toBe(false);
+      expect(anchor(el).getClientRects().length).toBeGreaterThan(1);
+      el.querySelector("svg")?.removeAttribute("hidden");
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(el.matches(":state(end-content)")).toBe(true);
+    });
+
     it("puts an end icon on the left in RTL", () => {
       const el = mount(
         `<div dir="rtl"><swell-link href="/next">Next${icon("end")}</swell-link></div>`,

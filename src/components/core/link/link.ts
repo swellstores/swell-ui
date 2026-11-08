@@ -36,6 +36,11 @@ export class SwellLink extends SwellShadowElement {
     super();
     for (const slot of this.shadowRoot?.querySelectorAll("slot[name]") ?? [])
       slot.addEventListener("slotchange", () => this.#syncSlots());
+    // Showing or hiding an icon fires no `slotchange`.
+    new MutationObserver(() => this.#syncSlots()).observe(this, {
+      attributeFilter: ["hidden"],
+      subtree: true,
+    });
   }
 
   override connectedCallback(): void {
@@ -48,13 +53,14 @@ export class SwellLink extends SwellShadowElement {
     if (PASSED.includes(name)) this.#sync(name);
   }
 
-  /** Marks whether the link has `start` and `end` content; on connect too, since `slotchange` comes after the current task. */
+  /** Marks whether the link shows `start` and `end` content; on connect too, since `slotchange` comes after the current task. */
   #syncSlots() {
     for (const slot of this.shadowRoot?.querySelectorAll<HTMLSlotElement>(
       "slot[name]",
     ) ?? []) {
       const state = `${slot.name}-content`;
-      if (slot.assignedNodes().length > 0) this.internals.states.add(state);
+      if (slot.assignedElements().some((icon) => !icon.hasAttribute("hidden")))
+        this.internals.states.add(state);
       else this.internals.states.delete(state);
     }
   }

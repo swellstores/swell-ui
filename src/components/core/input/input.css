@@ -143,11 +143,6 @@ swell-input > :where(svg[slot="start"], svg[slot="end"]) {
   height: 18px;
 }
 
-/* An icon lets the pointer through to the frame, which focuses the input. */
-swell-input > :where(svg, img):where([slot="start"], [slot="end"]) {
-  pointer-events: none;
-}
-
 swell-input[invalid]::part(frame) {
   border-color: var(--swell-color-danger);
   animation: swell-input-shake var(--swell-motion-duration-slow)
