@@ -1,0 +1,259 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { configure } from "../../../runtime/config.ts";
+import { mount, tabFromField } from "../../../testing/probe.ts";
+import "../chip/chip.ts";
+import "../input/input.ts";
+import "../link/link.ts";
+import "../select/select-option.ts";
+import "../select/select.ts";
+import type { SwellDisclosure } from "./disclosure.ts";
+import "./disclosure.ts";
+
+const TRIGGER =
+  '<swell-link slot="trigger" appearance="plain">Add apartment</swell-link>';
+const FIELD = '<swell-input label="Apartment"></swell-input>';
+const disclosure = (content = FIELD, attributes = "") =>
+  mount<SwellDisclosure>(
+    `<swell-disclosure ${attributes}>${TRIGGER}${content}</swell-disclosure>`,
+  );
+
+const trigger = (el: Element) =>
+  el.querySelector('[slot="trigger"]') as HTMLElement;
+const content = (el: Element) =>
+  el.shadowRoot?.querySelector('[part="content"]') as HTMLElement;
+const input = (el: Element) => el.querySelector("input") as HTMLInputElement;
+const triggerButton = () => page.getByRole("button", { name: "Add apartment" });
+/** The transitions that run on the content's rows. */
+const rows = (el: Element) =>
+  content(el)
+    .getAnimations()
+    .filter(
+      (animation) =>
+        animation instanceof CSSTransition &&
+        animation.transitionProperty === "grid-template-rows",
+    ) as CSSTransition[];
+
+afterEach(() => {
+  document.body.replaceChildren();
+  configure({});
+});
+
+describe("swell-disclosure", () => {
+  it("keeps its content hidden and out of the Tab order while closed", async () => {
+    tabFromField();
+    const el = disclosure();
+    const after = mount<HTMLInputElement>('<input aria-label="After">');
+    expect(el.open).toBe(false);
+    expect(content(el).getBoundingClientRect().height).toBe(0);
+    expect(getComputedStyle(input(el)).visibility).toBe("hidden");
+    await userEvent.tab();
+    expect(document.activeElement).toBe(trigger(el));
+    await userEvent.tab();
+    expect(document.activeElement).toBe(after);
+  });
+
+  it("opens on a click: hides the trigger, shows the content and focuses its first field", async () => {
+    const el = disclosure();
+    await userEvent.click(triggerButton());
+    expect(el.open).toBe(true);
+    expect(el.hasAttribute("open")).toBe(true);
+    expect(trigger(el).getBoundingClientRect().width).toBe(0);
+    expect(getComputedStyle(input(el)).visibility).toBe("visible");
+    expect(document.activeElement).toBe(input(el));
+  });
+
+  it.each(["{Enter}", " "])("opens on %s", async (key) => {
+    tabFromField();
+    const el = disclosure();
+    await userEvent.tab();
+    await userEvent.keyboard(key);
+    expect(el.open).toBe(true);
+    expect(document.activeElement).toBe(input(el));
+  });
+
+  it.each([
+    [
+      "a select",
+      '<swell-select label="Country"><swell-select-option value="US">United States</swell-select-option></swell-select>',
+      "swell-select",
+    ],
+    ["a button", '<button type="button">Apply</button>', "button"],
+  ])("focuses %s", async (_, html, selector) => {
+    const el = disclosure(html);
+    await userEvent.click(triggerButton());
+    expect(document.activeElement).toBe(el.querySelector(selector));
+  });
+
+  it.each([
+    [
+      "a hidden field",
+      '<swell-input label="State" hidden></swell-input><swell-input label="City"></swell-input>',
+      "swell-input:not([hidden]) input",
+    ],
+    [
+      "a disabled select",
+      '<swell-select label="Country" disabled><swell-select-option value="US">United States</swell-select-option></swell-select><swell-input label="City"></swell-input>',
+      "input",
+    ],
+    [
+      "a closed disclosure's field",
+      '<swell-disclosure><swell-link slot="trigger" appearance="plain">Add a note</swell-link><swell-input label="Note"></swell-input></swell-disclosure>',
+      ":scope > swell-disclosure > swell-link",
+    ],
+  ])("skips %s it can't focus", async (_, html, selector) => {
+    const el = disclosure(html);
+    await userEvent.click(triggerButton());
+    expect(document.activeElement).toBe(el.querySelector(selector));
+  });
+
+  it.each([
+    [
+      "a link",
+      '<swell-link href="#terms">Terms</swell-link>',
+      "swell-link[href]",
+    ],
+    [
+      "a chip",
+      '<swell-chip remove-label="Remove WELCOME10">WELCOME10</swell-chip>',
+      "swell-chip",
+    ],
+  ])("focuses %s", async (_, html, selector) => {
+    const el = disclosure(html);
+    await userEvent.click(triggerButton());
+    expect(document.activeElement).toBe(el.querySelector(selector));
+  });
+
+  it("doesn't scroll its content while it expands to the focused field", async () => {
+    configure({ motion: { duration: { slow: "20s" } } });
+    const el = disclosure();
+    await userEvent.click(triggerButton());
+    expect(
+      (el.shadowRoot?.querySelector(".clip") as HTMLElement).scrollTop,
+    ).toBe(0);
+  });
+
+  it("stays closed when the host cancels the press", async () => {
+    const el = disclosure();
+    trigger(el).addEventListener("click", (event) => event.preventDefault());
+    await userEvent.click(triggerButton());
+    expect(el.open).toBe(false);
+  });
+
+  it("leaves the focus alone when the host closes it with the focus outside", async () => {
+    const el = disclosure();
+    await userEvent.click(triggerButton());
+    const outside = mount<HTMLInputElement>('<input aria-label="Outside">');
+    outside.focus();
+    el.open = false;
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("closes with the transition and keeps its closing content out of the Tab order", async () => {
+    configure({ motion: { duration: { slow: "20s" } } });
+    const el = disclosure(FIELD, "open");
+    const after = mount<HTMLInputElement>('<input aria-label="After">');
+    input(el).focus();
+    // WebKit transitions only from a style it has computed, and getAnimations() doesn't compute one.
+    void getComputedStyle(content(el)).gridTemplateRows;
+    el.open = false;
+    void getComputedStyle(content(el)).gridTemplateRows;
+    expect(rows(el)).toHaveLength(1);
+    expect(getComputedStyle(input(el)).visibility).toBe("visible");
+    expect(document.activeElement).toBe(trigger(el));
+    await userEvent.tab();
+    expect(document.activeElement).toBe(after);
+  });
+
+  it("leaves the focus alone when its text is clicked", async () => {
+    const el = disclosure("<p>Your order ships in a gift box.</p>", "open");
+    await userEvent.click(page.getByText("Your order ships in a gift box."));
+    expect(el.shadowRoot?.activeElement ?? null).toBeNull();
+  });
+
+  it("keeps room for the focus outline the tokens draw", () => {
+    configure({ focus: { width: "3px", offset: "3px" } });
+    const el = disclosure(FIELD, "open");
+    const clip = getComputedStyle(
+      el.shadowRoot?.querySelector(".clip") as HTMLElement,
+    );
+    expect([clip.paddingTop, clip.marginTop]).toEqual(["6px", "-6px"]);
+  });
+
+  it("focuses its content when nothing in it takes the focus", async () => {
+    const el = disclosure("<p>Your order ships in a gift box.</p>");
+    await userEvent.click(triggerButton());
+    expect(el.shadowRoot?.activeElement).toBe(content(el));
+  });
+
+  it("expands its rows at the slow duration with the motion easing", async () => {
+    configure({
+      motion: {
+        duration: { slow: "20s" },
+        easing: "cubic-bezier(0.1, 0.2, 0.3, 0.4)",
+      },
+    });
+    const el = disclosure();
+    await userEvent.click(triggerButton());
+    const [expand] = rows(el);
+    expect(expand?.effect?.getTiming().duration).toBe(20000);
+    expect(getComputedStyle(content(el)).transitionTimingFunction).toContain(
+      "cubic-bezier(0.1, 0.2, 0.3, 0.4)",
+    );
+  });
+
+  it("opens at once under reduced motion", async () => {
+    configure({ motion: { duration: { slow: "0ms" } } });
+    const el = disclosure();
+    await userEvent.click(triggerButton());
+    expect(rows(el)).toHaveLength(0);
+    expect(content(el).getBoundingClientRect().height).toBeGreaterThan(40);
+  });
+
+  it("is open at once, with the focus left alone, when it has open on connect", () => {
+    configure({ motion: { duration: { slow: "20s" } } });
+    const field = tabFromField();
+    const el = disclosure(FIELD, "open");
+    expect(rows(el)).toHaveLength(0);
+    expect(content(el).getBoundingClientRect().height).toBeGreaterThan(40);
+    expect(trigger(el).getBoundingClientRect().width).toBe(0);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("opens from script without moving the focus", () => {
+    const field = tabFromField();
+    const el = disclosure();
+    el.open = true;
+    expect(getComputedStyle(input(el)).visibility).toBe("visible");
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("closes when open is removed, brings the trigger back and gives it the focus", async () => {
+    configure({ motion: { duration: { slow: "0ms" } } });
+    const el = disclosure();
+    await userEvent.click(triggerButton());
+    expect(document.activeElement).toBe(input(el));
+    el.open = false;
+    expect(trigger(el).getBoundingClientRect().width).toBeGreaterThan(0);
+    expect(document.activeElement).toBe(trigger(el));
+    expect(getComputedStyle(input(el)).visibility).toBe("hidden");
+  });
+
+  it("keeps a field's focus ring inside its clip", async () => {
+    configure({ motion: { duration: { slow: "0ms" } } });
+    const el = disclosure();
+    await userEvent.click(triggerButton());
+    const clip = (
+      el.shadowRoot?.querySelector(".clip") as HTMLElement
+    ).getBoundingClientRect();
+    const frame = (
+      el
+        .querySelector("swell-input")
+        ?.shadowRoot?.querySelector('[part="frame"]') as HTMLElement
+    ).getBoundingClientRect();
+    expect(frame.left - clip.left).toBeGreaterThanOrEqual(3);
+    expect(clip.right - frame.right).toBeGreaterThanOrEqual(3);
+    expect(frame.top - clip.top).toBeGreaterThanOrEqual(3);
+    expect(clip.bottom - frame.bottom).toBeGreaterThanOrEqual(3);
+  });
+});
