@@ -11,8 +11,8 @@ import styles from "./lookup.css?inline";
 const milliseconds = (time: string) =>
   parseFloat(time) * (time.trim().endsWith("ms") ? 1 : 1000) || 0;
 
-/** The popup in the shadow root: the host's list, then its action. */
-const POPUP = `<div part="list" popover="manual"><slot></slot><slot name="action"></slot></div>`;
+/** The popup in the shadow root: the host's list, then its action. It scrolls, but takes no Tab stop: the keyboard moves through it from the input. */
+const POPUP = `<div part="list" popover="manual" tabindex="-1"><slot></slot><slot name="action"></slot></div>`;
 
 /**
  * A text field with suggestions: a combobox in ARIA terms. The host loads the suggestions, such as addresses,
@@ -24,7 +24,7 @@ const POPUP = `<div part="list" popover="manual"><slot></slot><slot name="action
  * into the input and fires `input`, with `inputType` `insertReplacementText`, and `change`; the list stays closed until the user types again.
  *
  * @tag swell-lookup
- * @slot - The list of suggestions, a `<swell-lookup-list>`; while it is there, the input is a combobox.
+ * @slot - The list of suggestions, a `<swell-lookup-list>`. While it is there, the input is a combobox and the list can open: keep it in the field, even empty, for as long as the field takes suggestions.
  * @slot action - A row at the end of the list, such as a `<button type="button">` that opens a manual form; the list opens for it alone, and a click on it closes the list.
  * @csspart list - The popup that holds the list and the action.
  */
@@ -39,13 +39,13 @@ export class SwellLookup extends SwellInput {
   #label: HTMLElement | undefined;
   #frame: HTMLElement;
   #popup: HTMLElement;
-  /** The list the options report their changes through. */
-  #linked: Element | undefined;
   #scheduled = false;
   /** Whether the user typed since the list last closed: only typing opens it. */
   #wanted = false;
   /** Set while the field fires its own `input` for a choice, which isn't typing. */
   #writing = false;
+  /** The text the field wrote for a choice and announced with its own `change`, until the user edits it. */
+  #committed: string | undefined;
   #open = false;
   #unfollow: (() => void) | undefined;
   /** The suggestion the keyboard points at, while the focus stays in the input. */
@@ -70,6 +70,7 @@ export class SwellLookup extends SwellInput {
     );
     this.addEventListener("click", this.#onClick);
     this.addEventListener("focusout", this.#onFocusOut);
+    this.addEventListener("keydown", this.#onActionKeyDown);
   }
 
   override disconnectedCallback(): void {
@@ -84,8 +85,15 @@ export class SwellLookup extends SwellInput {
     control.addEventListener("keydown", this.#onKeyDown);
     super.setUpControl(control);
     this.#control = control;
+    // The browser fires its own change when the focus leaves after a choice; the field already announced that one.
+    control.addEventListener("change", (event) => {
+      if (!event.isTrusted) return;
+      if (control.value === this.#committed) event.stopImmediatePropagation();
+      this.#committed = undefined;
+    });
     control.addEventListener("input", () => {
       if (this.#writing) return;
+      this.#committed = undefined;
       this.#wanted = true;
       this.#point(undefined);
       this.#update();
@@ -127,9 +135,26 @@ export class SwellLookup extends SwellInput {
     return this.querySelector(':scope > [slot="action"]:not([hidden])');
   }
 
-  /** Whether the list has anything to show: a suggestion, even a disabled one that says nothing was found, or the action. */
+  /**
+   * Whether the popup has anything to show: a suggestion, even a disabled one that says nothing was found, or the action.
+   * It shows only with a list, so the input is a combobox whenever it does.
+   */
   #filled(): boolean {
-    return this.#options().length > 0 || this.#action() !== null;
+    return (
+      this.#list() !== undefined &&
+      (this.#options().length > 0 || this.#action() !== null)
+    );
+  }
+
+  /** The focused element in the field's own tree: the document, or a host's shadow root. */
+  #focused(): Element | null {
+    return (this.getRootNode() as Document | ShadowRoot).activeElement;
+  }
+
+  /** Whether the focus is inside the field: in the input, or on the host's action or other content. */
+  #focusedWithin(): boolean {
+    const focused = this.#focused();
+    return focused !== null && this.contains(focused);
   }
 
   /** Syncs once after a burst of changes, such as a framework replacing every option. */
@@ -146,11 +171,9 @@ export class SwellLookup extends SwellInput {
     const control = this.#control;
     if (!control) return;
     const list = this.#list();
-    if (list && list !== this.#linked) {
-      linkSelect(list, { choose: () => {}, refresh: () => this.#schedule() });
-      this.#linked = list;
-    }
     if (list) {
+      // Linked on every pass, so a list moved from another lookup reports to this one.
+      linkSelect(list, { choose: () => {}, refresh: () => this.#schedule() });
       ownId(list, "swell-lookup-list");
       list.setAttribute("aria-labelledby", (this.#label as HTMLElement).id);
       control.setAttribute("role", "combobox");
@@ -169,6 +192,7 @@ export class SwellLookup extends SwellInput {
       syncOption(option, { selected: false, disabled: option.disabled });
     if (this.#active && !this.#enabled().includes(this.#active))
       this.#point(undefined);
+    else if (this.#active) activate(this.#active, true);
     this.#update();
   }
 
@@ -211,7 +235,7 @@ export class SwellLookup extends SwellInput {
         !this.disabled &&
         !this.readOnly &&
         control !== undefined &&
-        control.matches(":focus") &&
+        this.#focusedWithin() &&
         this.#filled(),
     );
   }
@@ -224,17 +248,18 @@ export class SwellLookup extends SwellInput {
     this.#open = open;
     this.#unfollow?.();
     this.#unfollow = undefined;
+    if (this.#list())
+      this.#control?.setAttribute("aria-expanded", String(open));
     if (open) {
       this.#popup.showPopover();
-      this.#enter(this.#place());
+      const above = this.#place();
       this.#unfollow = follow(this.#place);
+      this.#enter(above);
     } else {
       if (this.#popup.isConnected && this.#popup.matches(":popover-open"))
         this.#popup.hidePopover();
       this.#point(undefined);
     }
-    if (this.#list())
-      this.#control?.setAttribute("aria-expanded", String(open));
   }
 
   /** Places the list under the field, or above it when there is more room there; returns whether it went above. */
@@ -254,16 +279,20 @@ export class SwellLookup extends SwellInput {
       style.getPropertyValue("--swell-motion-duration-base"),
     );
     if (!duration) return;
-    this.#popup.animate(
-      [
-        {
-          opacity: 0,
-          transform: `scale(0.96) translateY(${above ? 6 : -6}px)`,
-        },
-        { opacity: 1, transform: "none" },
-      ],
-      { duration, easing: style.getPropertyValue("--swell-motion-easing") },
-    );
+    try {
+      this.#popup.animate(
+        [
+          {
+            opacity: 0,
+            transform: `scale(0.96) translateY(${above ? 6 : -6}px)`,
+          },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration, easing: style.getPropertyValue("--swell-motion-easing") },
+      );
+    } catch {
+      // An easing the browser can't parse throws; the list then shows at once, as a CSS transition would ignore it.
+    }
   }
 
   #onKeyDown = (event: KeyboardEvent) => {
@@ -274,7 +303,11 @@ export class SwellLookup extends SwellInput {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (!this.#filled()) return;
       event.preventDefault();
-      // The arrows open the list as typing does; Alt+Down opens it without pointing at a suggestion.
+      // Alt+Up closes the list; Alt+Down opens it without pointing at a suggestion; the arrows open it as typing does.
+      if (event.altKey && key === "ArrowUp") {
+        this.#close();
+        return;
+      }
       this.#wanted = true;
       this.#update();
       if (!event.altKey) this.#move(key === "ArrowDown" ? 1 : -1);
@@ -300,12 +333,28 @@ export class SwellLookup extends SwellInput {
     this.#show(false);
   }
 
+  /** The host's action that `target` sits in, if any. */
+  #actionOf(target: EventTarget | null): Element | undefined {
+    const action =
+      target instanceof Element ? target.closest('[slot="action"]') : null;
+    return action?.parentElement === this ? action : undefined;
+  }
+
+  /** Escape on the focused action closes the list too, and brings the focus back to the input. */
+  #onActionKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !this.#open) return;
+    if (!this.#actionOf(event.target)) return;
+    event.preventDefault();
+    this.#control?.focus();
+    this.#close();
+  };
+
   #onClick = (event: MouseEvent) => {
     const target = event.target as Element;
-    const action = target.closest?.('[slot="action"]');
-    if (action?.parentElement === this) {
+    const action = this.#actionOf(target);
+    if (action) {
       // The action is done with the list. Its focus goes back to the input, unless the host moved it.
-      if (action.contains(document.activeElement)) this.#control?.focus();
+      if (action.contains(this.#focused())) this.#control?.focus();
       this.#close();
       return;
     }
@@ -318,16 +367,20 @@ export class SwellLookup extends SwellInput {
       this.readOnly
     )
       return;
+    // The list is about to close: focus on the action would go with it.
+    if (this.#focusedWithin()) this.#control?.focus();
     this.#close();
     // The default comes after the click has reached every handler, so a framework's handler on the page can still prevent it.
+    // The label is read now: a host may remove the suggestions in its handler.
+    const label = option.label;
     setTimeout(() => {
-      if (!event.defaultPrevented && option.isConnected) this.#write(option);
+      if (!event.defaultPrevented && this.isConnected) this.#write(label);
     });
   };
 
-  #write(option: SwellLookupOption) {
+  #write(label: string) {
     const control = this.#control as HTMLInputElement;
-    control.value = option.label;
+    control.value = label;
     this.#writing = true;
     try {
       control.dispatchEvent(
@@ -335,12 +388,13 @@ export class SwellLookup extends SwellInput {
           bubbles: true,
           composed: true,
           inputType: "insertReplacementText",
-          data: option.label,
+          data: label,
         }),
       );
     } finally {
       this.#writing = false;
     }
+    this.#committed = label;
     control.dispatchEvent(new Event("change", { bubbles: true }));
   }
 }

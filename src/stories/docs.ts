@@ -60,7 +60,7 @@ export function componentDocs(
   const tokens = Object.entries(tokenFiles).find(([path]) =>
     path.endsWith(`/${folder}/tokens.json`),
   )?.[1];
-  const part = (name: string) => {
+  const child = (name: string) => {
     const child = declarationOf(manifest, name);
     return child
       ? [
@@ -77,8 +77,8 @@ export function componentDocs(
   return [
     element?.description ?? "",
     element ? states(element) : "",
-    part(`${tag}-list`),
-    part(`${tag}-option`),
+    child(`${tag}-list`),
+    child(`${tag}-option`),
     tokensMarkdown(tokens),
   ]
     .filter(Boolean)
