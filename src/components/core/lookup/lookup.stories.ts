@@ -25,6 +25,11 @@ const options = (
     )}
   </swell-lookup-list>`;
 
+/** The action a checkout puts at the end of the list. */
+const manual = html`<button slot="action" type="button">
+  Enter the address manually
+</button>`;
+
 interface Args {
   label: string;
   placeholder: string;
@@ -113,7 +118,7 @@ export const Playground: Story = {
       autocomplete="off"
       ?invalid=${invalid}
       ?disabled=${disabled}
-      >${start === "search" ? search("start") : nothing}${options()}</swell-lookup
+      >${start === "search" ? search("start") : nothing}${options()}${manual}</swell-lookup
     >
   `,
 };
@@ -173,40 +178,68 @@ export const Overview: Story = {
             ),
           ),
         )}`,
-        "The field is a swell-input: every appearance, size and state it has, the lookup has too.",
+        "The field is a swell-input: every appearance, size and state it has, the lookup has too. The open list is in the Open, Pointed and Nothing Found stories: only the focused field shows its list.",
       ),
     ),
 };
 
-const openList = () => html`
-  <div style="max-width: 360px; min-height: 280px">
+const openList = (listed = options()) => html`
+  <div style="max-width: 360px; min-height: 340px">
     <swell-lookup label="Address" autocomplete="off"
-      >${search("start")}${options()}</swell-lookup
+      >${search("start")}${listed}${manual}</swell-lookup
     >
   </div>
 `;
 
-/** Types into the lookup of one theme: the decorator shows both, and the focus can be in one field only. */
+/**
+ * Types into the lookup of one theme, and presses `keys` after it: the decorator shows both themes,
+ * and the focus can be in one field only.
+ */
 const typeIn =
-  (theme: number) =>
+  (theme: number, text = "1", keys: string[] = []) =>
   ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const lookups = canvasElement.querySelectorAll("swell-lookup");
     const input =
       lookups[Math.min(theme, lookups.length - 1)]?.querySelector("input");
     if (!input) return;
     input.focus();
-    input.value = "1";
+    input.value = text;
     input.dispatchEvent(new Event("input", { bubbles: true }));
+    for (const key of keys)
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+      );
   };
 
 export const Open: Story = {
   parameters: { controls: { disable: true } },
-  render: openList,
+  render: () => openList(),
   play: typeIn(0),
 };
 
 export const OpenDark: Story = {
   parameters: { controls: { disable: true } },
-  render: openList,
+  render: () => openList(),
   play: typeIn(1),
+};
+
+/** The keyboard points at the second suggestion: it shows the focus look, while the focus stays in the input. */
+export const Pointed: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => openList(),
+  play: typeIn(0, "1", ["ArrowDown", "ArrowDown"]),
+};
+
+/** The host found nothing: a disabled suggestion says so, and the action stays. */
+export const NothingFound: Story = {
+  parameters: { controls: { disable: true } },
+  render: () =>
+    openList(
+      html`<swell-lookup-list
+        ><swell-lookup-option disabled
+          >No addresses match</swell-lookup-option
+        ></swell-lookup-list
+      >`,
+    ),
+  play: typeIn(0, "zzz"),
 };
