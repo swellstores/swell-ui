@@ -58,6 +58,12 @@ export class SwellLookup extends SwellInput {
     this.#popup = root.querySelector('[part="list"]') as HTMLElement;
     for (const slot of this.#popup.querySelectorAll("slot"))
       slot.addEventListener("slotchange", () => this.#schedule());
+    // A host may hide or show the action or a suggestion instead of removing it.
+    new MutationObserver(() => this.#schedule()).observe(this, {
+      attributes: true,
+      attributeFilter: ["hidden"],
+      subtree: true,
+    });
     // A press anywhere in the popup keeps the focus, and the caret, in the input.
     this.#popup.addEventListener("mousedown", (event) =>
       event.preventDefault(),
@@ -108,9 +114,11 @@ export class SwellLookup extends SwellInput {
     );
   }
 
+  /** The suggestions on show: the options of the list that aren't hidden. */
   #options(): SwellLookupOption[] {
     return [...(this.#list()?.children ?? [])].filter(
-      (child): child is SwellLookupOption => child instanceof SwellLookupOption,
+      (child): child is SwellLookupOption =>
+        child instanceof SwellLookupOption && !child.hidden,
     );
   }
 
