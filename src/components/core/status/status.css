@@ -79,6 +79,11 @@
   height: 18px;
 }
 
+/* The browser hides only HTML elements with `hidden`, so a hidden svg icon is hidden here. */
+:host slot[name="start"]::slotted([hidden]) {
+  display: none;
+}
+
 :host(:not(:state(typed))) .icon {
   color: inherit;
 }

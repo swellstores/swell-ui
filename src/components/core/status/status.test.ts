@@ -252,6 +252,39 @@ describe("swell-status", () => {
       el.querySelector('[slot="start"]') as SVGElement;
     const typeIcon = (el: Element) =>
       el.shadowRoot?.querySelector(".type") as HTMLElement;
+    const hidden = PERSON.replace('slot="start"', 'slot="start" hidden');
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const width = (node: Element | null | undefined) =>
+      node?.getBoundingClientRect().width ?? 0;
+
+    it("shows the type's icon while its start icon is hidden", async () => {
+      const el = mount(
+        `<swell-status type="danger">${hidden}Card declined</swell-status>`,
+      );
+      expect(width(start(el))).toBe(0);
+      expect(width(typeIcon(el).querySelector("svg"))).toBe(18);
+      start(el).removeAttribute("hidden");
+      await tick();
+      expect(width(start(el))).toBe(18);
+      expect(width(typeIcon(el).querySelector("svg"))).toBe(0);
+    });
+
+    it("keeps no icon box for a hidden start icon on a message without a type", () => {
+      const el = mount(`<swell-status>${hidden}Signed in</swell-status>`);
+      expect(width(icon(el))).toBe(0);
+    });
+
+    it("doesn't announce again when a start icon is added", async () => {
+      vi.useFakeTimers();
+      const el = mount("<swell-status>Signed in</swell-status>");
+      await vi.advanceTimersByTimeAsync(100);
+      const first = regions(el)[0];
+      el.insertAdjacentHTML("afterbegin", PERSON);
+      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(regions(el)).toHaveLength(1);
+      expect(regions(el)[0]).toBe(first);
+    });
 
     it("shows a start icon on a message without a type, in the text color", () => {
       const el = mount(
