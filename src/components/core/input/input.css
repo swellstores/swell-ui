@@ -15,14 +15,13 @@ swell-input .swell-input-label {
   color: var(--swell-control-field-label-color-foreground);
 }
 
-/* The frame in the shadow root draws the field; the native input and a floating label share its cell. It clips an autofill background to its corners. */
+/* The frame in the shadow root draws the field; the native input and a floating label share its cell. */
 swell-input::part(frame) {
   display: grid;
   grid-template: minmax(0, 1fr) / auto minmax(0, 1fr) auto;
   align-items: center;
   box-sizing: border-box;
   height: var(--swell-control-height);
-  overflow: clip;
   border: 1px solid var(--swell-control-color-border);
   border-radius: var(--swell-control-border-radius);
   background: transparent;
@@ -39,7 +38,9 @@ swell-input .swell-input-control {
   margin: 0;
   padding: 0 14px;
   border: 0;
-  border-radius: 0;
+
+  /* The input rounds the corners it shares with the frame, so an autofill tint keeps them. */
+  border-radius: calc(var(--swell-control-border-radius) - 1px);
   outline: none;
   font: var(--swell-font-weight) var(--swell-control-font-size) / normal
     var(--swell-font-family);
@@ -81,8 +82,14 @@ swell-input:state(underline)::part(frame) {
   border-radius: 0;
 }
 
+swell-input:state(filled) .swell-input-control {
+  border-radius: var(--swell-control-border-radius)
+    var(--swell-control-border-radius) 0 0;
+}
+
 swell-input:state(underline) .swell-input-control {
   padding-inline: 0;
+  border-radius: 0;
 }
 
 /* Start and end hold the host's content, such as an icon or a card logo, in the quiet color. */
@@ -119,10 +126,14 @@ swell-input:has(> [slot="end"]:not([hidden]))::part(end) {
 
 swell-input:has(> [slot="start"]:not([hidden])) .swell-input-control {
   padding-inline-start: 10px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
 
 swell-input:has(> [slot="end"]:not([hidden])) .swell-input-control {
   padding-inline-end: 10px;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
 
 swell-input > :where(svg[slot="start"], svg[slot="end"]) {

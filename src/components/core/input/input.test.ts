@@ -760,6 +760,43 @@ describe("swell-input", () => {
       );
     });
 
+    it("doesn't clip a button in end or its focus ring", () => {
+      const el = mount(
+        '<swell-input label="Code"><swell-button slot="end" size="small">Apply</swell-button></swell-input>',
+      );
+      const style = getComputedStyle(frame(el));
+      expect([style.overflowX, style.overflowY]).toEqual([
+        "visible",
+        "visible",
+      ]);
+    });
+
+    it("rounds the input's free corners with the frame, so an autofill tint keeps them", () => {
+      const radius = (el: Element, corner: string) =>
+        getComputedStyle(control(el)).getPropertyValue(
+          `border-${corner}-radius`,
+        );
+      const inner = probe(
+        "calc(var(--swell-control-border-radius) - 1px)",
+        "border-top-left-radius",
+      );
+      const plain = mount('<swell-input label="A"></swell-input>');
+      expect(radius(plain, "top-left")).toBe(inner);
+      expect(radius(plain, "bottom-right")).toBe(inner);
+      const both = mount(
+        `<swell-input label="A">${icon("start")}${icon("end")}</swell-input>`,
+      );
+      expect(radius(both, "top-left")).toBe("0px");
+      expect(radius(both, "bottom-right")).toBe("0px");
+      const filled = mount(
+        '<swell-input label="A" appearance="filled"></swell-input>',
+      );
+      expect(radius(filled, "top-left")).toBe(
+        probe("var(--swell-control-border-radius)", "border-top-left-radius"),
+      );
+      expect(radius(filled, "bottom-left")).toBe("0px");
+    });
+
     it("keeps no room for hidden content", () => {
       const el = mount(
         `<swell-input label="Email">${icon("end", " hidden")}</swell-input>`,
