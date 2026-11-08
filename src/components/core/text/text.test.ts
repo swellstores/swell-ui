@@ -29,6 +29,52 @@ describe("swell-text", () => {
     expect(getComputedStyle(el).fontSize).toBe("20px");
   });
 
+  it("makes a title of level 1", async () => {
+    mount('<swell-text type="title">Thank you, Ada!</swell-text>');
+    await expect
+      .element(page.getByRole("heading", { level: 1, name: "Thank you, Ada!" }))
+      .toBeInTheDocument();
+  });
+
+  it.each([
+    ['type="strong" level="3"', 3],
+    ['type="eyebrow" level="2"', 2],
+    ['level="4"', 4],
+  ])(
+    "makes a heading of any type with a level: %s",
+    async (attributes, level) => {
+      mount(`<swell-text ${attributes}>Delivery date</swell-text>`);
+      await expect
+        .element(page.getByRole("heading", { level, name: "Delivery date" }))
+        .toBeInTheDocument();
+    },
+  );
+
+  it("ignores an invalid level: a type without a default level isn't a heading", async () => {
+    mount('<swell-text type="strong" level="9">Delivery date</swell-text>');
+    mount('<swell-text type="title" level="x">Thank you</swell-text>');
+    await expect
+      .element(page.getByRole("heading", { level: 1, name: "Thank you" }))
+      .toBeInTheDocument();
+    await expect
+      .element(page.getByRole("heading", { name: "Delivery date" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("removes the heading role a level gave when the level goes, and keeps the host's own role", () => {
+    const el = mount(
+      '<swell-text type="strong" level="3">Billing</swell-text>',
+    );
+    expect(el.getAttribute("role")).toBe("heading");
+    el.removeAttribute("level");
+    expect(el.hasAttribute("role")).toBe(false);
+    expect(el.hasAttribute("aria-level")).toBe(false);
+    const own = mount(
+      '<swell-text type="strong" level="3" role="note">Note</swell-text>',
+    );
+    expect(own.getAttribute("role")).toBe("note");
+  });
+
   it("makes a subheading of level 3", async () => {
     mount('<swell-text type="subheading">Shipping address</swell-text>');
     await expect
@@ -72,6 +118,31 @@ describe("swell-text", () => {
       getComputedStyle(mount('<swell-text type="caption">Caption</swell-text>'))
         .fontSize,
     ).toBe("13px");
+  });
+
+  it.each([
+    ["title", "32px", "650", "35.2px", -0.8, "none"],
+    ["strong", "14px", "600", "21px", 0, "none"],
+    ["footnote", "12px", "400", "18px", 0, "none"],
+    ["eyebrow", "12px", "700", "18px", 0.96, "uppercase"],
+  ])(
+    "draws the %s type at %s, weight %s, line height %s, tracking %spx, case %s",
+    (type, size, weight, leading, tracking, transform) => {
+      const style = getComputedStyle(
+        mount(`<swell-text type="${type}">Contact</swell-text>`),
+      );
+      expect([style.fontSize, style.fontWeight]).toEqual([size, weight]);
+      expect(parseFloat(style.lineHeight)).toBeCloseTo(parseFloat(leading), 2);
+      expect(parseFloat(style.letterSpacing) || 0).toBeCloseTo(tracking, 2);
+      expect(style.textTransform).toBe(transform);
+    },
+  );
+
+  it("keeps the case of its text in the other types", () => {
+    expect(
+      getComputedStyle(mount('<swell-text type="caption">Hint</swell-text>'))
+        .textTransform,
+    ).toBe("none");
   });
 
   it("takes the line height of its type", () => {

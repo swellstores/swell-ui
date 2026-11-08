@@ -120,6 +120,14 @@ export interface Config {
         };
       };
       type?: {
+        title?: {
+          font?: {
+            size?: string;
+            weight?: number | string;
+            tracking?: number;
+            leading?: number;
+          };
+        };
         heading?: {
           font?: {
             size?: string;
@@ -136,9 +144,26 @@ export interface Config {
             leading?: number;
           };
         };
+        strong?: {
+          font?: {
+            weight?: number | string;
+          };
+        };
         caption?: {
           font?: {
             size?: string;
+          };
+        };
+        footnote?: {
+          font?: {
+            size?: string;
+          };
+        };
+        eyebrow?: {
+          font?: {
+            size?: string;
+            weight?: number | string;
+            tracking?: number;
           };
         };
       };
@@ -419,6 +444,19 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "text.secondary.color.foreground": {
     "type": "color"
   },
+  "text.title.font.size": {
+    "type": "dimension"
+  },
+  "text.title.font.weight": {
+    "type": "fontWeight"
+  },
+  "text.title.font.tracking": {
+    "type": "number",
+    "unit": "em"
+  },
+  "text.title.font.leading": {
+    "type": "number"
+  },
   "text.heading.font.size": {
     "type": "dimension"
   },
@@ -445,8 +483,24 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "text.subheading.font.leading": {
     "type": "number"
   },
+  "text.strong.font.weight": {
+    "type": "fontWeight"
+  },
   "text.caption.font.size": {
     "type": "dimension"
+  },
+  "text.footnote.font.size": {
+    "type": "dimension"
+  },
+  "text.eyebrow.font.size": {
+    "type": "dimension"
+  },
+  "text.eyebrow.font.weight": {
+    "type": "fontWeight"
+  },
+  "text.eyebrow.font.tracking": {
+    "type": "number",
+    "unit": "em"
   },
   "link.font.size": {
     "type": "dimension"
@@ -632,9 +686,13 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "secondary"
     ],
     "type": [
+      "title",
       "heading",
       "subheading",
-      "caption"
+      "strong",
+      "caption",
+      "footnote",
+      "eyebrow"
     ]
   },
   "link": {

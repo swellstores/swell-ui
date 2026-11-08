@@ -2,16 +2,16 @@ import { defineElement } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
 import styles from "./text.css?inline";
 
-const LEVELS: Record<string, number> = { heading: 2, subheading: 3 };
+const LEVELS: Record<string, number> = { title: 1, heading: 2, subheading: 3 };
 
 /**
- * Text: body text, a heading, a subheading or a caption.
+ * Text: a title, a heading, a subheading, strong text, body text, a caption, a footnote or an eyebrow.
  *
  * @tag swell-text
  * @slot - The text.
  * @attr {"primary" | "secondary"} variant - Which color the text takes; `secondary` is quiet text.
- * @attr {"body" | "heading" | "subheading" | "caption"} type - What the text is; body text by default.
- * @attr {number} level - The heading level, 1 to 6; 2 for a heading and 3 for a subheading by default.
+ * @attr {"title" | "heading" | "subheading" | "strong" | "body" | "caption" | "footnote" | "eyebrow"} type - What the text is; body text by default. An eyebrow is uppercase.
+ * @attr {number} level - The heading level, 1 to 6: it makes text of any type a heading. A title, a heading and a subheading are headings of level 1, 2 and 3 by default.
  */
 export class SwellText extends SwellShadowElement {
   static override group = "text";
@@ -34,8 +34,14 @@ export class SwellText extends SwellShadowElement {
 
   #syncRole() {
     const type = this.getAttribute("type") ?? "";
-    const defaultLevel = Object.hasOwn(LEVELS, type) ? LEVELS[type] : undefined;
-    if (defaultLevel === undefined) {
+    const own = Number(this.getAttribute("level"));
+    const level =
+      Number.isInteger(own) && own >= 1 && own <= 6
+        ? own
+        : Object.hasOwn(LEVELS, type)
+          ? LEVELS[type]
+          : undefined;
+    if (level === undefined) {
       if (this.#ownRole) {
         this.removeAttribute("role");
         this.removeAttribute("aria-level");
@@ -44,16 +50,8 @@ export class SwellText extends SwellShadowElement {
       return;
     }
     if (this.hasAttribute("role") && !this.#ownRole) return;
-    const level = Number(this.getAttribute("level"));
     this.setAttribute("role", "heading");
-    this.setAttribute(
-      "aria-level",
-      String(
-        Number.isInteger(level) && level >= 1 && level <= 6
-          ? level
-          : defaultLevel,
-      ),
-    );
+    this.setAttribute("aria-level", String(level));
     this.#ownRole = true;
   }
 }

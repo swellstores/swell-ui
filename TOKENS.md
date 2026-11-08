@@ -42,7 +42,7 @@ Each attribute of an element answers one question:
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain` | the default, as a setting |
 | `size` | how large it is | `small`, `medium`, `large` | the size tokens |
-| `type` | what it is | `text`: `body`, `heading`, `subheading`, `caption`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
+| `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
 
@@ -91,7 +91,7 @@ The lists of a select and a lookup take `overlay.color.background`, `overlay.col
 
 ### Type
 
-- On `text`, `type` picks the fonts. `heading` and `subheading` also give the element the heading role, with level 2 and 3; the `level` attribute changes the level and nothing else.
+- On `text`, `type` picks the fonts, and `eyebrow` is uppercase. `title`, `heading` and `subheading` also give the element the heading role, with level 1, 2 and 3. The `level` attribute sets the level and gives text of any type the heading role.
 - On `status`, `type` picks the color with the same name for the icon and the border, the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success`, `warning` and a status without a type.
 
 ## Themes
