@@ -97,6 +97,50 @@ describe("swell-badge", () => {
     expect(el.matches(":state(filled)")).toBe(true);
   });
 
+  it("draws each look from its own color token", () => {
+    configure({
+      components: {
+        badge: {
+          color: {
+            background: "#101010",
+            foreground: "#202020",
+            border: "#303030",
+            accent: "#404040",
+          },
+          variant: {
+            secondary: { color: { border: "#505050", accent: "#606060" } },
+          },
+        },
+      },
+    });
+    const filled = getComputedStyle(
+      mount('<swell-badge appearance="filled">2</swell-badge>'),
+    );
+    expect([filled.backgroundColor, filled.color]).toEqual([
+      "rgb(16, 16, 16)",
+      "rgb(32, 32, 32)",
+    ]);
+    const outline = getComputedStyle(mount("<swell-badge>New</swell-badge>"));
+    expect([outline.borderTopColor, outline.color]).toEqual([
+      "rgb(48, 48, 48)",
+      "rgb(64, 64, 64)",
+    ]);
+    const secondary = getComputedStyle(
+      mount('<swell-badge variant="secondary">New</swell-badge>'),
+    );
+    expect([secondary.borderTopColor, secondary.color]).toEqual([
+      "rgb(80, 80, 80)",
+      "rgb(96, 96, 96)",
+    ]);
+  });
+
+  it("keeps the kit's tracking inside a tracked parent", () => {
+    const el = mount(
+      '<div style="letter-spacing: 3px"><swell-badge>New</swell-badge></div>',
+    ).querySelector("swell-badge") as Element;
+    expect(parseFloat(getComputedStyle(el).letterSpacing) || 0).toBe(0);
+  });
+
   it("follows configured colors", () => {
     configure({
       components: {

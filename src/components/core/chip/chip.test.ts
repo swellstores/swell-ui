@@ -84,12 +84,47 @@ describe("swell-chip", () => {
   });
 
   it("takes its colors from the chip tokens", () => {
-    const style = getComputedStyle(mount(CHIP));
-    expect(style.backgroundColor).toBe(probe("var(--swell-color-background)"));
-    expect(style.borderTopColor).toBe(
-      probe("var(--swell-color-border)", "border-top-color"),
-    );
-    expect(style.color).toBe(probe("var(--swell-color-foreground)", "color"));
+    configure({
+      components: {
+        chip: {
+          color: {
+            background: "#101010",
+            foreground: "#202020",
+            border: "#303030",
+            accent: "#404040",
+          },
+        },
+      },
+    });
+    const el = mount(CHIP);
+    const style = getComputedStyle(el);
+    expect([
+      style.backgroundColor,
+      style.color,
+      style.borderTopColor,
+      getComputedStyle(remove(el)).color,
+    ]).toEqual([
+      "rgb(16, 16, 16)",
+      "rgb(32, 32, 32)",
+      "rgb(48, 48, 48)",
+      "rgb(64, 64, 64)",
+    ]);
+  });
+
+  it("drops the button's name with remove-label", () => {
+    const el = mount(CHIP);
+    el.removeAttribute("remove-label");
+    expect(remove(el).hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("keeps the focus off its remove button and fires nothing when its text is clicked", async () => {
+    const el = settled(CHIP);
+    const removed = vi.fn();
+    el.addEventListener("remove", removed);
+    await userEvent.click(page.getByText("WELCOME10", { exact: true }));
+    expect(el.shadowRoot?.activeElement ?? null).toBeNull();
+    await userEvent.keyboard("{Enter}");
+    expect(removed).not.toHaveBeenCalled();
   });
 
   it("draws a 24px remove button with a 15px × in the accent, 2px from the end", () => {

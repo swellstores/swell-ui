@@ -8,8 +8,8 @@ import styles from "./badge.css?inline";
  *
  * @tag swell-badge
  * @slot - The label.
- * @slot start - An icon before the label, drawn at 13px.
- * @attr {"primary" | "secondary"} variant - Which colors the badge takes; `secondary` is quiet.
+ * @slot start - An icon before the label, drawn at 13px, 5px from it.
+ * @attr {"primary" | "secondary"} variant - Which colors the badge takes; `secondary` is quiet when filled.
  * @attr {"filled" | "outline"} appearance - How the badge is drawn; the configured setting by default.
  * @attr {"small" | "medium"} size - How large the badge is; a small one fits a count.
  * @cssstate filled - The badge is filled.

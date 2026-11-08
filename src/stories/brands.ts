@@ -39,7 +39,7 @@ export const BRANDS: Record<string, Config> = {
           secondary: {
             color: {
               background: { light: "#e4e7ec", dark: "#1c1f25" },
-              foreground: { light: "#0e1117", dark: "#e8eaef" },
+              foreground: { light: "#0e1117", dark: "#979a9f" },
             },
           },
         },

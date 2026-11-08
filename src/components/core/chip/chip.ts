@@ -20,10 +20,6 @@ export class SwellChip extends SwellShadowElement {
   static override group = "chip";
   static override styles = styles;
   static override template = TEMPLATE;
-  static override shadowOptions: ShadowRootInit = {
-    mode: "open",
-    delegatesFocus: true,
-  };
   static override observedAttributes = [
     ...SwellShadowElement.observedAttributes,
     "remove-label",
@@ -34,6 +30,11 @@ export class SwellChip extends SwellShadowElement {
     this.#button.addEventListener("click", () =>
       this.dispatchEvent(new Event("remove", { bubbles: true })),
     );
+  }
+
+  /** Focuses the remove button, the chip's only stop, so a host can hand the focus to a chip; a click on the text leaves the focus alone. */
+  override focus(options?: FocusOptions): void {
+    this.#button.focus(options);
   }
 
   get #button(): HTMLButtonElement {

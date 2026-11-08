@@ -12,6 +12,7 @@
   border-radius: var(--swell-badge-border-radius);
   font: var(--swell-badge-font-weight) var(--swell-badge-font-size) / 1
     var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
   white-space: nowrap;
   background: transparent;
   color: var(--swell-badge-color-accent);
