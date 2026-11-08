@@ -11,9 +11,9 @@ export interface OptionState {
 /** What an option asks of its select. */
 export interface SelectLink {
   /** The user chose the option. */
-  choose(option: SwellSelectOption): void;
+  choose(option: SwellOptionElement): void;
   /** `option` joined or left the select, or its value, state or content changed. */
-  refresh(option: SwellSelectOption): void;
+  refresh(option: SwellOptionElement): void;
 }
 
 const links = new WeakMap<Element, SelectLink>();
@@ -29,11 +29,11 @@ export function selectOf(option: Element): HTMLElement | undefined {
   return parent && links.has(parent) ? parent : undefined;
 }
 
-let apply: (option: SwellSelectOption, state: OptionState) => void;
+let apply: (option: SwellOptionElement, state: OptionState) => void;
 
 /** Applies the select's state to an option. */
 export function syncOption(
-  option: SwellSelectOption,
+  option: SwellOptionElement,
   state: OptionState,
 ): void {
   apply(option, state);
@@ -50,18 +50,16 @@ const TEMPLATE = `
   <span class="check" aria-hidden="true">${CHECK}</span>`;
 
 /**
- * One option of a select. It lives only as a direct child of `<swell-select>`, which holds the choice.
+ * An option of a list: its label, a `start` before it and a hint under it, with the look of the list's rows.
+ * The element that holds the options links itself with `linkSelect` and applies their state with `syncOption`.
  *
- * @tag swell-select-option
  * @slot - The label of the option.
  * @slot start - Content before the label, such as an icon or an image.
- * @attr {string} value - The value the select takes when the option is chosen; the option's label by default.
  * @attr {string} hint - A second line under the label.
  * @attr {boolean} disabled - Disables the option.
- * @cssstate selected - The option is chosen.
  * @cssstate disabled - The option is disabled.
  */
-export class SwellSelectOption extends SwellShadowElement {
+export abstract class SwellOptionElement extends SwellShadowElement {
   static override styles = styles;
   static override template = TEMPLATE;
   static override observedAttributes = [
@@ -70,6 +68,8 @@ export class SwellSelectOption extends SwellShadowElement {
     "hint",
     "disabled",
   ];
+  /** Whether the option takes the focus itself; a lookup's options leave it in the field. */
+  static focusable = true;
 
   static {
     apply = (option, state) => option.#apply(state);
@@ -130,7 +130,11 @@ export class SwellSelectOption extends SwellShadowElement {
     upgradeProperty(this, "value");
     upgradeProperty(this, "disabled");
     if (!this.hasAttribute("role")) this.setAttribute("role", "option");
-    if (!this.hasAttribute("tabindex")) this.setAttribute("tabindex", "-1");
+    if (
+      (this.definition as typeof SwellOptionElement).focusable &&
+      !this.hasAttribute("tabindex")
+    )
+      this.setAttribute("tabindex", "-1");
     if (!this.hasAttribute("aria-selected"))
       this.setAttribute("aria-selected", "false");
     super.connectedCallback();
@@ -180,6 +184,15 @@ export class SwellSelectOption extends SwellShadowElement {
     }
   }
 }
+
+/**
+ * One option of a select. It lives only as a direct child of `<swell-select>`, which holds the choice.
+ *
+ * @tag swell-select-option
+ * @attr {string} value - The value the select takes when the option is chosen; the option's label by default.
+ * @cssstate selected - The option is chosen.
+ */
+export class SwellSelectOption extends SwellOptionElement {}
 
 defineElement("swell-select-option", SwellSelectOption);
 

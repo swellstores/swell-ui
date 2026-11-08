@@ -48,7 +48,7 @@ const entries = (title: string, head: string, list: Entry[] = []) =>
 
 /**
  * The description of a component's Docs page, drawn from the manifest and the token files: the element,
- * its CSS states, its option element when it has one, and its tokens. A new component needs nothing written by hand.
+ * its CSS states, its list and option elements when it has them, and its tokens. A new component needs nothing written by hand.
  */
 export function componentDocs(
   tag: string,
@@ -56,25 +56,29 @@ export function componentDocs(
   tokenFiles: Record<string, object>,
 ): string {
   const element = declarationOf(manifest, tag);
-  const option = declarationOf(manifest, `${tag}-option`);
   const folder = tag.replace(/^swell-/, "");
   const tokens = Object.entries(tokenFiles).find(([path]) =>
     path.endsWith(`/${folder}/tokens.json`),
   )?.[1];
-  return [
-    element?.description ?? "",
-    element ? states(element) : "",
-    option
+  const part = (name: string) => {
+    const child = declarationOf(manifest, name);
+    return child
       ? [
-          `### \`<${tag}-option>\``,
-          option.description ?? "",
-          entries("Attributes", "Attribute", option.attributes),
-          entries("Slots", "Slot", option.slots),
-          states(option),
+          `### \`<${name}>\``,
+          child.description ?? "",
+          entries("Attributes", "Attribute", child.attributes),
+          entries("Slots", "Slot", child.slots),
+          states(child),
         ]
           .filter(Boolean)
           .join("\n\n")
-      : "",
+      : "";
+  };
+  return [
+    element?.description ?? "",
+    element ? states(element) : "",
+    part(`${tag}-list`),
+    part(`${tag}-option`),
     tokensMarkdown(tokens),
   ]
     .filter(Boolean)
