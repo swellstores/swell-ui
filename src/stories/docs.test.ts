@@ -29,6 +29,19 @@ const manifest = {
           ],
         },
         { tagName: "swell-input", description: "A text field." },
+        {
+          tagName: "swell-lookup",
+          description: "A text field with suggestions.",
+        },
+        {
+          tagName: "swell-lookup-list",
+          description: "The list of a lookup's suggestions.",
+          slots: [{ name: "", description: "The suggestions." }],
+        },
+        {
+          tagName: "swell-lookup-option",
+          description: "One suggestion of a lookup.",
+        },
       ],
     },
   ],
@@ -60,6 +73,15 @@ describe("componentDocs", () => {
     expect(docs).toContain(
       "| `radio.padding` | `--swell-radio-padding` | `16px` | Padding. |",
     );
+  });
+
+  it("describes a list element before the option element", () => {
+    const docs = componentDocs("swell-lookup", manifest, tokens);
+    const list = docs.indexOf("### `<swell-lookup-list>`");
+    expect(list).toBeGreaterThan(-1);
+    expect(docs).toContain("The list of a lookup's suggestions.");
+    expect(docs).toContain("| `(default)` | The suggestions. |");
+    expect(docs.indexOf("### `<swell-lookup-option>`")).toBeGreaterThan(list);
   });
 
   it("says when an element reads only global tokens", () => {

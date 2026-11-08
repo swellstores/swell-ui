@@ -51,12 +51,12 @@ Each folder in `src/components/` is a module, and each module becomes one file o
 
 One folder per component, named after its tag without `swell-`: the element, its styles, its story, its tests and its token files.
 
-**Architecture Invariant:** every component is a custom element named `swell-<name>`. A component whose options are elements of their own adds `swell-<name>-option`, in the same folder and with the same token group: `swell-radio` and `swell-radio-option`.
+**Architecture Invariant:** every component is a custom element named `swell-<name>`. A component whose options are elements of their own adds `swell-<name>-option`, in the same folder and with the same token group: `swell-radio` and `swell-radio-option`. A field component whose options sit in a listbox of their own also adds `swell-<name>-list`, which holds them: `swell-lookup-list`.
 
-- A field component (input, textarea, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML. A text field also has a shadow root that only lays them out: the label above the field, the frame that draws the field around the native control, and the hint and error under it.
+- A field component (input, textarea, lookup, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML. A text field also has a shadow root that only lays them out: the label above the field, the frame that draws the field around the native control, and the hint and error under it. A lookup is an input with a list of suggestions: it extends the input and takes the input's stylesheet with its own tag.
 - Every other component renders into shadow DOM and shows its content through slots. A button, a radio group and a select take part in their form through `ElementInternals`.
 
-**Architecture Invariant:** a component leaves its children as they are. A shadow DOM component shows them through slots; a field component builds its own markup from its attributes, and a text field keeps the host's `start` and `end` children next to its own markup and shows them through slots.
+**Architecture Invariant:** a component leaves its children as they are. A shadow DOM component shows them through slots; a field component builds its own markup from its attributes, and a text field keeps the host's `start` and `end` children next to its own markup and shows them through slots. A lookup keeps its list and its action the same way, and gives the list the id and the name its input refers to.
 
 **Architecture Invariant:** every CSS selector of a field component starts with the component's tag, including the rules for the parts of a text field's shadow root, such as `swell-input::part(frame)`, and the styles of every other component live in its shadow root. The rest of the page keeps the host's styles.
 

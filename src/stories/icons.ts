@@ -37,3 +37,6 @@ export const arrowLeft = icon(
 export const arrowRight = icon(
   svg`<path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>`,
 );
+export const pin = icon(
+  svg`<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle>`,
+);

@@ -147,8 +147,12 @@ export class SwellSelect extends SwellShadowElement {
     this.addEventListener("keydown", this.#onKeyDown);
     this.addEventListener("focusout", this.#onFocusOut);
     linkSelect(this, {
-      choose: (option) => this.#choose(option),
-      refresh: (option) => this.#refresh(option),
+      choose: (option) => {
+        if (option instanceof SwellSelectOption) this.#choose(option);
+      },
+      refresh: (option) => {
+        if (option instanceof SwellSelectOption) this.#refresh(option);
+      },
     });
   }
 

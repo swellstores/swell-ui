@@ -1,0 +1,17 @@
+/* A suggestion is never chosen in the list, so it has no check; the field's keyboard points at it as at a focused select option. */
+:host .check {
+  display: none;
+}
+
+:host(:state(focused)) {
+  background: var(--swell-color-secondary-background);
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: calc(var(--swell-focus-width) * -1);
+}
+
+@media (forced-colors: active) {
+  :host(:state(focused)) {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
