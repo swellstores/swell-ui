@@ -129,6 +129,20 @@ describe("swell-text", () => {
     ).toBe("13px");
   });
 
+  it("takes the small sizes from the font group", () => {
+    configure({
+      font: { type: { caption: { size: "15px" }, footnote: { size: "11px" } } },
+    });
+    const size = (type: string) =>
+      getComputedStyle(mount(`<swell-text type="${type}">Note</swell-text>`))
+        .fontSize;
+    expect([size("caption"), size("footnote"), size("eyebrow")]).toEqual([
+      "15px",
+      "11px",
+      "11px",
+    ]);
+  });
+
   it.each([
     ["title", "32px", "650", "35.2px", -0.8, "none"],
     ["strong", "14px", "600", "21px", 0, "none"],

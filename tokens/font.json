@@ -1,6 +1,13 @@
 {
   "font": {
-    "$description": "What every text shares.",
+    "$description": "What every text shares, and the two small sizes that captions, labels, footnotes, badges and chips share.",
+    "$extensions": {
+      "is.swell.ui": {
+        "attributes": {
+          "type": ["caption", "footnote"]
+        }
+      }
+    },
     "family": {
       "$type": "fontFamily",
       "$value": [
@@ -42,6 +49,26 @@
       "$type": "number",
       "$value": 1.5,
       "$description": "Base line height, as a multiple of the font size."
+    },
+    "caption": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 13,
+          "unit": "px"
+        },
+        "$description": "Small font size: captions, field labels, plain links and extra small buttons."
+      }
+    },
+    "footnote": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        },
+        "$description": "Smallest font size: footnotes, eyebrows, badges, chips and the raised floating label."
+      }
     }
   }
 }

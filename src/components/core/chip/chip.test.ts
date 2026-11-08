@@ -93,6 +93,11 @@ describe("swell-chip", () => {
     expect(style.borderTopLeftRadius).toBe("999px");
   });
 
+  it("takes its size from font.footnote.size", () => {
+    configure({ font: { type: { footnote: { size: "11px" } } } });
+    expect(getComputedStyle(mount(CHIP)).fontSize).toBe("11px");
+  });
+
   it("takes its colors from the chip tokens", () => {
     configure({
       components: {

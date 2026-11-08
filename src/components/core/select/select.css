@@ -249,7 +249,7 @@
 
 :host(:state(floating):is(:not(:state(empty)), :state(open), :focus-within))
   .label {
-  font-size: 12px;
+  font-size: var(--swell-font-footnote-size);
   font-weight: 500;
   line-height: 16px;
   transform: translateY(calc(-50% - 10px));

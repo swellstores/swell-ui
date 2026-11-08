@@ -644,6 +644,19 @@ describe("swell-select", () => {
       );
     });
 
+    it("takes the label sizes from the font group", () => {
+      configure({
+        font: { type: { caption: { size: "15px" } } },
+        control: { field: { label: { position: "above" } } },
+      });
+      expect(style(mount(COUNTRY), "label").fontSize).toBe("15px");
+      document.body.replaceChildren();
+      configure({ font: { type: { footnote: { size: "11px" } } } });
+      const select = mount<SwellSelect>(COUNTRY);
+      settle(select);
+      expect(style(select, "label").fontSize).toBe("11px");
+    });
+
     it("draws an outline field with four borders", () => {
       const box = getComputedStyle(field(mount(COUNTRY)));
       expect([

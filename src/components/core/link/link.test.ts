@@ -303,6 +303,20 @@ describe("swell-link", () => {
         `<p style="font: 16px / 30px serif">Shipping to Ada. <swell-link ${attributes}>Change</swell-link></p>`,
       ).querySelector("swell-link") as HTMLElement;
 
+    it("takes a plain link's size from font.caption.size, unless the link has its own", () => {
+      configure({ font: { type: { caption: { size: "15px" } } } });
+      expect(
+        getComputedStyle(link(inText('appearance="plain"'))).fontSize,
+      ).toBe("15px");
+      configure({
+        font: { type: { caption: { size: "15px" } } },
+        components: { link: { font: { size: "16px" } } },
+      });
+      expect(
+        getComputedStyle(link(inText('appearance="plain"'))).fontSize,
+      ).toBe("16px");
+    });
+
     it("draws a plain link without an underline, in the link font, at least 24px high", () => {
       for (const attributes of [
         'href="/a" appearance="plain"',

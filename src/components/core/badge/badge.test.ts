@@ -45,6 +45,14 @@ describe("swell-badge", () => {
     expect([style.fontSize, style.fontWeight]).toEqual(["12px", "700"]);
   });
 
+  it("takes its size from font.footnote.size", () => {
+    configure({ font: { type: { footnote: { size: "11px" } } } });
+    const size = (attributes: string) =>
+      getComputedStyle(mount(`<swell-badge ${attributes}>2</swell-badge>`))
+        .fontSize;
+    expect([size(""), size('size="small"')]).toEqual(["11px", "11px"]);
+  });
+
   it("makes a circle of a one-digit count", () => {
     const box = mount(
       '<swell-badge appearance="filled" size="small">2</swell-badge>',

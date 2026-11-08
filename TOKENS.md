@@ -10,6 +10,7 @@ Tokens are the design values of the components. The kit has a default for each t
 | Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
 - `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, and the quieter `secondary` palette.
+- `font` holds the body font that every text starts from, such as `font.family` and `font.size`, and the two small sizes that components share: `font.caption.size`, such as the label above a field, and `font.footnote.size`, such as the text of a badge.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
 - `control` holds what every control shares: the heights and font sizes of buttons and fields, their corner radius, and the boundary of fields. `control.field` holds what text fields share: the fill, the text, the appearance and the label.
@@ -42,7 +43,7 @@ Each attribute of an element answers one question:
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card` | the default, as a setting |
 | `size` | how large it is | `small`, `medium`, `large`; `button` also `xsmall`; `badge`: `small`, `medium` | the size tokens |
-| `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
+| `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning`; `font`: `caption`, `footnote` | `text`: fonts; `status`: colors; `font`: the small sizes |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
 
@@ -93,11 +94,12 @@ The lists of a select and a lookup take `overlay.color.background`, `overlay.col
 
 ### Size
 
-`size` picks the size tokens: `control.small.height`, `button.large.font.size`. A button of each size takes the height and font size of the control of the same size, so a button next to a field has its height. Its side padding is half its height less 4px, and the gap between its icon and label is its font size less 6px. `xsmall`, for an action inside a status message, belongs to the button alone: its tokens hold their own values, and fields have no such size.
+`size` picks the size tokens: `control.small.height`, `button.large.font.size`. A button of each size takes the height and font size of the control of the same size, so a button next to a field has its height. Its side padding is half its height less 4px, and the gap between its icon and label is its font size less 6px. `xsmall`, for an action inside a status message, belongs to the button alone: it has a height of its own and the font size `font.caption.size`, and fields have no such size.
 
 ### Type
 
 - On `text`, `type` picks the fonts, and `eyebrow` is uppercase. `title`, `heading` and `subheading` also give the element the heading role, with level 1, 2 and 3. The `level` attribute sets the level and gives text of any type the heading role.
+- In `font`, `caption` and `footnote` hold the two small sizes. No element picks them with its `type` attribute: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size`.
 - On `status`, `type` picks the color with the same name for the icon and the border, the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success`, `warning` and a status without a type.
 
 ## Themes
@@ -145,7 +147,7 @@ A default written as `{name}` is a reference: the token takes the value of the t
 Concrete defaults belong to:
 
 - the base values, the ones most sites change: `color.background`, `color.foreground`, `color.accent`, `color.danger`, `font.family`, `font.size`, `border.radius`, `control.height`;
-- other global values that no token expresses: `focus.width`, `motion.easing`;
+- other global values that no token expresses: `focus.width`, `motion.easing`, `font.caption.size`;
 - values that only one component has: `text.heading.font.size`, `status.padding`, `status.warning.color.accent`.
 
 A derived color defaults to a share of `color.foreground` mixed into `color.background`, so it follows the background and the text in both themes: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `control.color.border`, `control.field.label.color.foreground`.
