@@ -155,6 +155,16 @@ swell-textarea .swell-textarea-error:not([hidden]) {
   }
 }
 
+/* The optional marker after the label is quiet, at the body weight above the field and at the label's weight inside it. */
+swell-textarea .swell-textarea-optional {
+  font-weight: var(--swell-font-weight);
+  color: var(--swell-color-secondary-foreground);
+}
+
+swell-textarea:state(floating) .swell-textarea-optional {
+  font-weight: inherit;
+}
+
 /* The label rests where the middle of a one-line field would be, above the frame's 25px top row; raised, it moves 10px up, so its top is 6px from the field's top. */
 swell-textarea:state(floating) .swell-textarea-label {
   grid-area: 1 / 1;

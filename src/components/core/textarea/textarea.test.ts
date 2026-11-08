@@ -63,6 +63,15 @@ describe("swell-textarea", () => {
     expect(new FormData(form).get("note")).toBe("Ring twice");
   });
 
+  it("ends its label with the optional marker", async () => {
+    mount(
+      '<swell-textarea label="Note" optional="(optional)"></swell-textarea>',
+    );
+    await expect
+      .element(page.getByRole("textbox", { name: "Note (optional)" }))
+      .toBeInTheDocument();
+  });
+
   it("is 80px tall with a floating label", () => {
     const el = mount('<swell-textarea label="Note"></swell-textarea>');
     expect(el.matches(":state(floating)")).toBe(true);

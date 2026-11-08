@@ -242,6 +242,61 @@ describe("swell-input", () => {
     expect(control(el).disabled).toBe(true);
   });
 
+  describe("optional marker", () => {
+    it("ends the label with the marker, which joins the field's name", async () => {
+      const el = mount(
+        '<swell-input label="Phone" optional="(optional)"></swell-input>',
+      );
+      expect(part(el, "optional").textContent).toBe(" (optional)");
+      await expect
+        .element(page.getByRole("textbox", { name: "Phone (optional)" }))
+        .toBeInTheDocument();
+    });
+
+    it("follows the attribute and keeps the marker when the label changes", () => {
+      const el = mount(
+        '<swell-input label="Phone" optional="(optional)"></swell-input>',
+      );
+      el.setAttribute("optional", "(необязательно)");
+      el.setAttribute("label", "Телефон");
+      expect(part(el, "label").textContent).toBe("Телефон (необязательно)");
+      el.removeAttribute("optional");
+      expect(part(el, "label").textContent).toBe("Телефон");
+      expect(part(el, "optional")).toBeNull();
+    });
+
+    it("shows nothing with an empty marker or without a label", () => {
+      const empty = mount('<swell-input label="Phone" optional></swell-input>');
+      expect(part(empty, "optional")).toBeNull();
+      const unlabelled = mount(
+        '<swell-input optional="(optional)" aria-label="Phone"></swell-input>',
+      );
+      expect(part(unlabelled, "label").hidden).toBe(true);
+    });
+
+    it("draws the marker quiet and at the body weight above the field", () => {
+      configure({ control: { field: { label: { position: "above" } } } });
+      const el = mount(
+        '<swell-input label="Phone" optional="(optional)"></swell-input>',
+      );
+      const style = getComputedStyle(part(el, "optional"));
+      expect(style.color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+      expect(style.fontWeight).toBe("400");
+    });
+
+    it("gives the marker the weight of a raised floating label", () => {
+      const el = mount(
+        '<swell-input label="Phone" optional="(optional)"></swell-input>',
+      );
+      control(el).focus();
+      for (const animation of part(el, "label").getAnimations())
+        animation.finish();
+      expect(getComputedStyle(part(el, "optional")).fontWeight).toBe("500");
+    });
+  });
+
   describe("Enter in the field", () => {
     it("submits through the form's swell-button, with two fields", async () => {
       const submit = form(

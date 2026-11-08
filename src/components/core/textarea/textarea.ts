@@ -10,6 +10,7 @@ const PASSED = ["name", "autocomplete", "minlength", "maxlength", "rows"];
  *
  * @tag swell-textarea
  * @attr {string} label - The label of the field.
+ * @attr {string} optional - A marker after the label, such as `(optional)`, in the host's language; it joins the field's name.
  * @attr {string} hint - Help text under the field.
  * @attr {string} error - The error shown while the field is invalid.
  * @attr {boolean} invalid - Marks the field invalid and shows the error.

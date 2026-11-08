@@ -9,7 +9,15 @@ import { SwellFieldElement } from "./element.ts";
 type Control = HTMLInputElement | HTMLTextAreaElement;
 
 /** The attributes a text field keeps on itself or turns into its label, hint and error. */
-const OWN = ["label", "hint", "error", "invalid", "value", "placeholder"];
+const OWN = [
+  "label",
+  "optional",
+  "hint",
+  "error",
+  "invalid",
+  "value",
+  "placeholder",
+];
 /** The attributes a text field sets on its native control as they are. */
 const FLAGS = ["disabled", "readonly", "required"];
 
@@ -206,9 +214,21 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
     } else if (this.#field.own.includes(name)) this.syncControl(name, control);
     else if (name === "value") control.defaultValue = value ?? "";
     else if (name === "placeholder") control.placeholder = value ?? " ";
-    else if (name === "label") {
-      (this.#label as HTMLLabelElement).textContent = value ?? "";
-      (this.#label as HTMLLabelElement).hidden = !value;
-    } else describe(this, control, this.#description as Description);
+    else if (name === "label" || name === "optional") this.#syncLabel();
+    else describe(this, control, this.#description as Description);
+  }
+
+  /** Writes the label and, after a space, the host's optional marker, which joins the field's name. */
+  #syncLabel() {
+    const label = this.#label as HTMLLabelElement;
+    const text = this.getAttribute("label") ?? "";
+    const optional = this.getAttribute("optional");
+    label.textContent = text;
+    label.hidden = !text;
+    if (!text || !optional) return;
+    const marker = document.createElement("span");
+    marker.className = `${this.#field.prefix}-optional`;
+    marker.textContent = ` ${optional}`;
+    label.append(marker);
   }
 }
