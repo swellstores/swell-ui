@@ -30,6 +30,7 @@ const CLEAR_MS = 7000;
  *
  * @tag swell-status
  * @slot - The message.
+ * @slot start - An icon before the message, drawn at 18px; it replaces the type's icon and is hidden from screen readers.
  * @attr {"danger" | "success" | "warning"} type - What the message means: its color, icon and how it is announced.
  * @attr {"filled" | "outline" | "plain"} appearance - How the message is drawn; the configured setting by default.
  * @csspart message - The message box.
@@ -42,12 +43,19 @@ export class SwellStatus extends SwellShadowElement {
   static override group = "status";
   static override appearance = "status";
   static override styles = styles;
-  static override template = `<div part="message"><span class="icon" aria-hidden="true" hidden></span><slot></slot></div>`;
+  static override template = `<div part="message"><span class="icon" aria-hidden="true" hidden><slot name="start"><span class="type"></span></slot></span><slot></slot></div>`;
 
   #observer = new MutationObserver(() => this.#announce());
   #region: HTMLElement | undefined;
   #timers: ReturnType<typeof setTimeout>[] = [];
   #connectedBefore = false;
+
+  constructor() {
+    super();
+    this.shadowRoot
+      ?.querySelector('slot[name="start"]')
+      ?.addEventListener("slotchange", () => this.#render());
+  }
 
   override connectedCallback(): void {
     this.#render();
@@ -77,7 +85,12 @@ export class SwellStatus extends SwellShadowElement {
   /** Replaces the region with a fresh one and puts the message into it a moment later. */
   #announce() {
     this.#clear();
-    const message = (this.textContent ?? "").replace(/\s+/g, " ").trim();
+    const message = [...this.childNodes]
+      .filter((node) => !(node instanceof Element && node.slot))
+      .map((node) => node.textContent)
+      .join("")
+      .replace(/\s+/g, " ")
+      .trim();
     if (!message || !this.shadowRoot) return;
     const region = document.createElement("div");
     region.className = "announcement";
@@ -107,9 +120,13 @@ export class SwellStatus extends SwellShadowElement {
     const known =
       type !== null && (ATTRIBUTES.status?.type ?? []).includes(type);
     const icon = this.shadowRoot?.querySelector<HTMLElement>(".icon");
-    if (icon) {
-      icon.hidden = !known;
-      icon.innerHTML = known ? (ICONS[type] ?? "") : "";
+    const start =
+      this.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="start"]');
+    if (icon && start) {
+      icon.hidden = !known && start.assignedElements().length === 0;
+      (icon.querySelector(".type") as HTMLElement).innerHTML = known
+        ? (ICONS[type] ?? "")
+        : "";
     }
     if (known) this.internals.states.add("typed");
     else this.internals.states.delete("typed");
