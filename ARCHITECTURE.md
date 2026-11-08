@@ -29,7 +29,7 @@ Shared by every module. It ships in `ui.js`, and every other module uses it.
 - `configure` writes the host's values as `--swell-*` CSS variables on the page root, after the defaults.
 - `configure` and `setTheme` set the theme: light, dark or the system setting. Until the host sets one, the kit follows the page's `color-scheme` and writes none.
 - Provides the base element class for both kinds of components, and attaches each component's stylesheet: to the shadow root of a shadow DOM component, and to the root that holds a field component, the document or a shadow root.
-- Provides the class that text fields share: an input and a textarea build the same label, hint and error, and differ in their native control, the attributes they pass to it, and the frame a textarea draws around its control.
+- Provides the class that text fields share: an input and a textarea build the same label, hint and error, lay them out in the same shadow root, and differ in their native control and the attributes they pass to it.
 - Loads on-demand modules.
 
 **Architecture Invariant:** references between tokens are compiled into the components' CSS as chains of fallback values that end at a global variable, such as `var(--swell-button-color-background, var(--swell-button-color-accent, var(--swell-color-accent)))`. The runtime writes the defaults and the values it is given, on the page root only, and resolves no references.
@@ -53,12 +53,12 @@ One folder per component, named after its tag without `swell-`: the element, its
 
 **Architecture Invariant:** every component is a custom element named `swell-<name>`. A component whose options are elements of their own adds `swell-<name>-option`, in the same folder and with the same token group: `swell-radio` and `swell-radio-option`.
 
-- A field component (input, textarea, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML.
+- A field component (input, textarea, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML. A text field also has a shadow root that only lays them out: the label above the field, the frame that draws the field around the native control, and the hint and error under it.
 - Every other component renders into shadow DOM and shows its content through slots. A button, a radio group and a select take part in their form through `ElementInternals`.
 
 **Architecture Invariant:** a component leaves its children as they are. A shadow DOM component shows them through slots; a field component builds its own markup from its attributes and has no children.
 
-**Architecture Invariant:** every CSS selector of a field component starts with the component's tag, and the styles of every other component live in its shadow root. The rest of the page keeps the host's styles.
+**Architecture Invariant:** every CSS selector of a field component starts with the component's tag, including the rules for the parts of a text field's shadow root, such as `swell-input::part(frame)`, and the styles of every other component live in its shadow root. The rest of the page keeps the host's styles.
 
 **Architecture Invariant:** every value that can differ between hosts comes from a `--swell-*` variable. Values that are the same on every host are constants of the component.
 

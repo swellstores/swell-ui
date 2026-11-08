@@ -17,10 +17,13 @@ const counts = new Map<string, number>();
 
 /**
  * A text field: a native control with its label, hint and error, rendered into light DOM.
+ * Its shadow root only lays them out: the label above, the frame that draws the field around the control, and the hint and error under it.
  * A subclass names its control and the attributes it passes to it.
  */
 export abstract class SwellTextFieldElement extends SwellFieldElement {
   static override appearance = "control.field";
+  /** The shadow root's markup; a floating label goes into the frame's `control` slot, a label above into `label`. */
+  static template = `<slot name="label"></slot><div part="frame"><slot name="control"></slot></div><slot name="description"></slot>`;
   /** The tag of the native control. */
   static control: "input" | "textarea" = "input";
   /** The prefix of the classes and ids of the field's parts, such as `swell-input`. */
@@ -45,6 +48,11 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
   #label: HTMLLabelElement | undefined;
   #description: Description | undefined;
   #pending: string | undefined;
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" }).innerHTML = this.#field.template;
+  }
 
   get #field(): typeof SwellTextFieldElement {
     return this.definition as typeof SwellTextFieldElement;
@@ -122,11 +130,6 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
   /** Sets up the native control once it is created, such as its listeners. */
   protected setUpControl(_control: Control): void {}
 
-  /** The element that holds the native control in the field's box: the control itself, or a wrapper around it. */
-  protected wrapControl(control: Control): Element {
-    return control;
-  }
-
   /** Applies an attribute from the subclass's `own` list to the native control. */
   protected syncControl(_name: string, _control: Control): void {}
 
@@ -138,23 +141,36 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
     const count = (counts.get(prefix) ?? 0) + 1;
     counts.set(prefix, count);
     const id = `${prefix}-${count}`;
-    const box = document.createElement("div");
-    box.className = `${prefix}-box`;
     this.#label = document.createElement("label");
     this.#label.className = `${prefix}-label`;
     this.#label.htmlFor = id;
     this.#control = document.createElement(tag);
     this.#control.className = `${prefix}-control`;
     this.#control.id = id;
+    this.#control.slot = "control";
     this.setUpControl(this.#control);
     this.#description = createDescription(prefix, id);
-    box.append(this.#label, this.wrapControl(this.#control));
-    this.replaceChildren(box, this.#description.hint, this.#description.error);
+    this.#description.hint.slot = "description";
+    this.#description.error.slot = "description";
+    this.replaceChildren(
+      this.#label,
+      this.#control,
+      this.#description.hint,
+      this.#description.error,
+    );
     for (const name of this.#names()) this.#sync(name);
     if (this.#pending !== undefined) {
       this.#control.value = this.#pending;
       this.#pending = undefined;
     }
+  }
+
+  protected override updateStates(): void {
+    super.updateStates();
+    if (this.#label)
+      this.#label.slot = this.internals.states.has("floating")
+        ? "control"
+        : "label";
   }
 
   protected override update(name: string): void {

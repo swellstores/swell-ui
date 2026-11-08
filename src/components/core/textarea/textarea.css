@@ -7,12 +7,6 @@ swell-textarea [hidden] {
   display: none;
 }
 
-swell-textarea .swell-textarea-box {
-  display: grid;
-  gap: 6px;
-  position: relative;
-}
-
 swell-textarea .swell-textarea-label {
   font: var(--swell-control-field-label-font-weight)
     var(--swell-control-field-label-font-size) / var(--swell-font-leading)
@@ -21,9 +15,12 @@ swell-textarea .swell-textarea-label {
   color: var(--swell-control-field-label-color-foreground);
 }
 
-/* The frame draws the field around the native textarea, which scrolls inside it. The height follows the rows: two rows under a floating label make an 80px field. */
-swell-textarea .swell-textarea-frame {
+/* The frame in the shadow root draws the field around the native textarea, which scrolls inside it; a floating label shares the textarea's cell. The height follows the rows: two rows under a floating label make an 80px field. */
+swell-textarea::part(frame) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   box-sizing: border-box;
+  overflow: clip;
   border: 1px solid var(--swell-control-color-border);
   border-radius: var(--swell-control-border-radius);
   background: transparent;
@@ -34,6 +31,7 @@ swell-textarea .swell-textarea-frame {
 
 swell-textarea .swell-textarea-control {
   display: block;
+  grid-area: 1 / 1;
   box-sizing: border-box;
   width: 100%;
   margin: 0;
@@ -49,7 +47,7 @@ swell-textarea .swell-textarea-control {
   resize: vertical;
 }
 
-swell-textarea[disabled] .swell-textarea-frame {
+swell-textarea[disabled]::part(frame) {
   opacity: 0.5;
 }
 
@@ -57,7 +55,7 @@ swell-textarea[disabled] .swell-textarea-control {
   cursor: not-allowed;
 }
 
-swell-textarea .swell-textarea-frame:hover {
+swell-textarea::part(frame):hover {
   border-color: color-mix(
     in srgb,
     var(--swell-control-color-border) 60%,
@@ -70,14 +68,14 @@ swell-textarea .swell-textarea-control::placeholder {
   opacity: 1;
 }
 
-swell-textarea:state(filled) .swell-textarea-frame {
+swell-textarea:state(filled)::part(frame) {
   border-width: 0 0 1px;
   border-radius: var(--swell-control-border-radius)
     var(--swell-control-border-radius) 0 0;
   background: var(--swell-control-field-color-background);
 }
 
-swell-textarea:state(underline) .swell-textarea-frame {
+swell-textarea:state(underline)::part(frame) {
   border-width: 0 0 1px;
   border-radius: 0;
 }
@@ -86,29 +84,29 @@ swell-textarea:state(underline) .swell-textarea-control {
   padding-inline: 0;
 }
 
-swell-textarea[invalid] .swell-textarea-frame {
+swell-textarea[invalid]::part(frame) {
   border-color: var(--swell-color-danger);
   animation: swell-textarea-shake var(--swell-motion-duration-slow)
     var(--swell-motion-easing);
 }
 
-swell-textarea .swell-textarea-frame:has(.swell-textarea-control:focus) {
+swell-textarea:has(.swell-textarea-control:focus)::part(frame) {
   border-color: var(--swell-focus-color);
 }
 
-swell-textarea:state(outline)[invalid] .swell-textarea-frame {
+swell-textarea:state(outline)[invalid]::part(frame) {
   box-shadow: 0 0 0 3px
     color-mix(in srgb, var(--swell-color-danger) 9%, transparent);
 }
 
-swell-textarea:state(outline)
-  .swell-textarea-frame:has(.swell-textarea-control:focus) {
+swell-textarea:state(outline):has(.swell-textarea-control:focus)::part(frame) {
   box-shadow: 0 0 0 3px
     color-mix(in srgb, var(--swell-focus-color) 16%, transparent);
 }
 
-swell-textarea:is(:state(filled), :state(underline))
-  .swell-textarea-frame:has(.swell-textarea-control:focus) {
+swell-textarea:is(:state(filled), :state(underline)):has(
+    .swell-textarea-control:focus
+  )::part(frame) {
   box-shadow: inset 0 -1px 0 var(--swell-focus-color);
 }
 
@@ -157,15 +155,18 @@ swell-textarea .swell-textarea-error:not([hidden]) {
   }
 }
 
-swell-textarea:state(floating) .swell-textarea-box {
-  display: block;
-}
-
-/* The label rests where the middle of a one-line field would be; raised, it moves 10px up, so its top is 6px from the field's top. */
+/* The label rests where the middle of a one-line field would be, above the frame's 25px top row; raised, it moves 10px up, so its top is 6px from the field's top. */
 swell-textarea:state(floating) .swell-textarea-label {
-  position: absolute;
-  inset-inline-start: 15px;
-  top: calc(var(--swell-control-height) / 2);
+  grid-area: 1 / 1;
+  z-index: 1;
+  place-self: start;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-block-start: calc(var(--swell-control-height) / 2 - 25px);
+  padding-inline: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
   line-height: 20px;
@@ -179,20 +180,20 @@ swell-textarea:state(floating) .swell-textarea-label {
 }
 
 swell-textarea:state(underline):state(floating) .swell-textarea-label {
-  inset-inline-start: 0;
+  padding-inline: 0;
 }
 
 /* The frame keeps a row for the raised label, so the text scrolls below it. */
-swell-textarea:state(floating):has(.swell-textarea-label:not([hidden]))
-  .swell-textarea-frame {
+swell-textarea:state(floating):has(.swell-textarea-label:not([hidden]))::part(
+    frame
+  ) {
   padding-top: 24px;
 }
 
 /* A frame without a top border takes its width as padding, so the text sits where it does in an outline field. */
 swell-textarea:is(:state(filled), :state(underline)):state(floating):has(
     .swell-textarea-label:not([hidden])
-  )
-  .swell-textarea-frame {
+  )::part(frame) {
   padding-top: 25px;
 }
 
@@ -224,12 +225,12 @@ swell-textarea:state(floating):has(
 }
 
 @media (forced-colors: active) {
-  swell-textarea .swell-textarea-frame {
+  swell-textarea::part(frame) {
     border-color: FieldText;
     box-shadow: none;
   }
 
-  swell-textarea .swell-textarea-frame:has(.swell-textarea-control:focus) {
+  swell-textarea:has(.swell-textarea-control:focus)::part(frame) {
     outline: 2px solid Highlight;
   }
 }

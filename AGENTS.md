@@ -37,7 +37,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 - Give a property its own token when hosts change it for all instances, and an attribute when it varies per element.
 - Write the values of the element without attributes; the build points each variant, size and type to its tokens.
 - Style each appearance through the custom state the base element sets: `:state(outline)`.
-- In a field component, start every selector with its tag (`swell-input input`). Style every other component in its shadow root, starting from `:host`.
+- In a field component, start every selector with its tag (`swell-input input`), and reach the parts of a text field's shadow root through `::part()` (`swell-input::part(frame)`). Style every other component in its shadow root, starting from `:host`.
 - Animate only with the `--swell-motion-*` tokens, so reduced motion turns every animation off.
 
 Example:

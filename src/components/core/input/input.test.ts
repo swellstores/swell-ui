@@ -11,6 +11,14 @@ const TRANSPARENT = "rgba(0, 0, 0, 0)";
 const control = (el: Element) => el.querySelector("input") as HTMLInputElement;
 const part = (el: Element, name: string) =>
   el.querySelector(`.swell-input-${name}`) as HTMLElement;
+/** The visible field: the frame in the shadow root around the native input. */
+const frame = (el: Element) =>
+  el.shadowRoot?.querySelector('[part="frame"]') as HTMLElement;
+/** Finishes the frame's transitions, so its colors are final. */
+const settled = (el: Element) => {
+  for (const animation of frame(el).getAnimations()) animation.finish();
+  return getComputedStyle(frame(el));
+};
 
 /** Waits one task: the button runs its form action after the click finishes dispatching. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -26,6 +34,27 @@ afterEach(() => {
   document.body.replaceChildren();
   configure({});
 });
+
+/** Where the label's text starts or ends: its box without its inline padding. */
+function textEdge(el: Element, side: "left" | "right"): number {
+  const label = part(el, "label");
+  const box = label.getBoundingClientRect();
+  const style = getComputedStyle(label);
+  return side === "left"
+    ? box.left + parseFloat(style.paddingLeft)
+    : box.right - parseFloat(style.paddingRight);
+}
+
+/** Where the native input's text starts. */
+function controlTextLeft(el: Element): number {
+  const input = control(el);
+  const style = getComputedStyle(input);
+  return (
+    input.getBoundingClientRect().left +
+    parseFloat(style.borderLeftWidth) +
+    parseFloat(style.paddingLeft)
+  );
+}
 
 describe("swell-input", () => {
   it("labels its native input and describes it with the hint", async () => {
@@ -49,7 +78,7 @@ describe("swell-input", () => {
     await expect
       .element(page.getByLabelText("Email"))
       .toHaveAccessibleDescription("For the receipt Enter an email");
-    expect(getComputedStyle(input).borderTopColor).toBe(DANGER);
+    expect(settled(el).borderTopColor).toBe(DANGER);
     el.removeAttribute("invalid");
     expect(input.hasAttribute("aria-invalid")).toBe(false);
     expect(part(el, "error").hidden).toBe(true);
@@ -111,16 +140,39 @@ describe("swell-input", () => {
     expect(document.querySelectorAll("swell-input input")).toHaveLength(2);
   });
 
+  it("keeps its parts in light DOM and lays them out in its shadow root", () => {
+    const el = mount(
+      '<swell-input label="City" hint="Where we deliver" error="Required" invalid></swell-input>',
+    );
+    for (const name of ["label", "control", "hint", "error"])
+      expect(part(el, name).parentElement).toBe(el);
+    expect(frame(el)).not.toBeNull();
+    expect(control(el).assignedSlot?.closest('[part="frame"]')).toBe(frame(el));
+    expect(part(el, "hint").assignedSlot?.closest('[part="frame"]')).toBeNull();
+  });
+
+  it("puts a floating label inside the frame and a label above it outside", () => {
+    const el = mount('<swell-input label="City"></swell-input>');
+    const label = part(el, "label");
+    expect(label.assignedSlot?.closest('[part="frame"]')).toBe(frame(el));
+    configure({ control: { field: { label: { position: "above" } } } });
+    expect(label.assignedSlot?.closest('[part="frame"]')).toBeNull();
+    expect(label.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      frame(el).getBoundingClientRect().top,
+    );
+  });
+
   it("is styled inside a host's shadow root", () => {
     const outside = mount('<swell-input label="A"></swell-input>');
     const host = mount("<div></div>");
     host.attachShadow({ mode: "open" }).innerHTML =
       '<swell-input label="B"></swell-input>';
     const inside = host.shadowRoot?.querySelector("swell-input") as Element;
-    expect(getComputedStyle(control(inside)).borderTopColor).toBe(
-      getComputedStyle(control(outside)).borderTopColor,
+    expect(getComputedStyle(frame(inside)).borderTopColor).toBe(
+      getComputedStyle(frame(outside)).borderTopColor,
     );
-    expect(getComputedStyle(control(inside)).height).toBe("48px");
+    expect(getComputedStyle(frame(inside)).height).toBe("48px");
+    expect(getComputedStyle(control(inside)).borderTopWidth).toBe("0px");
   });
 
   it("passes its attributes to the native input and its focus", async () => {
@@ -243,20 +295,18 @@ describe("swell-input", () => {
     });
 
     it("draws the border in the focus color while focused", () => {
-      const input = control(mount('<swell-input label="Email"></swell-input>'));
-      input.focus();
-      for (const animation of input.getAnimations()) animation.finish();
-      expect(getComputedStyle(input).borderTopColor).toBe(
+      const el = mount('<swell-input label="Email"></swell-input>');
+      control(el).focus();
+      expect(settled(el).borderTopColor).toBe(
         probe("var(--swell-focus-color)", "border-top-color"),
       );
     });
 
     it("shows focus with its border and a ring, without an outline", () => {
-      const input = control(mount('<swell-input label="Email"></swell-input>'));
-      input.focus();
-      for (const animation of input.getAnimations()) animation.finish();
-      expect(getComputedStyle(input).outlineStyle).toBe("none");
-      expect(getComputedStyle(input).boxShadow).not.toBe("none");
+      const el = mount('<swell-input label="Email"></swell-input>');
+      control(el).focus();
+      expect(getComputedStyle(control(el)).outlineStyle).toBe("none");
+      expect(settled(el).boxShadow).not.toBe("none");
     });
 
     it("keeps the focus visible on an invalid field", () => {
@@ -264,18 +314,32 @@ describe("swell-input", () => {
         '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
       );
       control(el).focus();
-      for (const animation of control(el).getAnimations()) animation.finish();
-      expect(getComputedStyle(control(el)).borderTopColor).toBe(
+      expect(settled(el).borderTopColor).toBe(
         probe("var(--swell-focus-color)", "border-top-color"),
       );
+    });
+
+    it("darkens the border on hover", async () => {
+      const el = mount('<swell-input label="Email"></swell-input>');
+      await userEvent.hover(control(el));
+      expect(settled(el).borderTopColor).toBe(
+        probe(
+          "color-mix(in srgb, var(--swell-control-color-border) 60%, var(--swell-control-field-color-foreground))",
+          "border-top-color",
+        ),
+      );
+    });
+
+    it("dims a disabled field", () => {
+      const el = mount('<swell-input label="Email" disabled></swell-input>');
+      expect(getComputedStyle(frame(el)).opacity).toBe("0.5");
     });
 
     it("rings an invalid field at 9% and shows its error without an icon", () => {
       const el = mount(
         '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
       );
-      for (const animation of control(el).getAnimations()) animation.finish();
-      expect(getComputedStyle(control(el)).boxShadow).toContain(
+      expect(settled(el).boxShadow).toContain(
         probe("color-mix(in srgb, var(--swell-color-danger) 9%, transparent)"),
       );
       expect(part(el, "error").querySelector("svg")).toBeNull();
@@ -296,7 +360,9 @@ describe("swell-input", () => {
 
     it("shakes an invalid field like the prototype", () => {
       const el = mount('<swell-input label="Email" invalid></swell-input>');
-      const [shake] = control(el).getAnimations();
+      const [shake] = frame(el)
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSAnimation);
       const frames =
         (shake?.effect as KeyframeEffect | null)?.getKeyframes() ?? [];
       const at = (offset: number) =>
@@ -322,8 +388,9 @@ describe("swell-input", () => {
     });
 
     it("draws an outline field with four borders", () => {
-      const input = control(mount('<swell-input label="A"></swell-input>'));
-      const style = getComputedStyle(input);
+      const style = getComputedStyle(
+        frame(mount('<swell-input label="A"></swell-input>')),
+      );
       expect([
         style.borderTopWidth,
         style.borderLeftWidth,
@@ -337,7 +404,7 @@ describe("swell-input", () => {
 
     it("draws a filled field with a fill and a bottom border", () => {
       const style = getComputedStyle(
-        control(
+        frame(
           mount('<swell-input label="A" appearance="filled"></swell-input>'),
         ),
       );
@@ -352,7 +419,7 @@ describe("swell-input", () => {
 
     it("draws an underline field with a bottom border only", () => {
       const style = getComputedStyle(
-        control(
+        frame(
           mount('<swell-input label="A" appearance="underline"></swell-input>'),
         ),
       );
@@ -366,7 +433,7 @@ describe("swell-input", () => {
     it("takes the height of the control of its size", () => {
       expect(
         getComputedStyle(
-          control(mount('<swell-input label="A" size="large"></swell-input>')),
+          frame(mount('<swell-input label="A" size="large"></swell-input>')),
         ).height,
       ).toBe("52px");
     });
@@ -477,7 +544,7 @@ describe("swell-input", () => {
       ]);
       const top =
         label.getBoundingClientRect().top -
-        control(el).getBoundingClientRect().top;
+        frame(el).getBoundingClientRect().top;
       expect(Math.abs(top - 6)).toBeLessThanOrEqual(0.5);
     });
 
@@ -497,11 +564,16 @@ describe("swell-input", () => {
       );
       const style = getComputedStyle(input);
       const box = input.getBoundingClientRect();
+      const field = frame(
+        input.parentElement as Element,
+      ).getBoundingClientRect();
       const top =
         parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop);
       const bottom =
         parseFloat(style.borderBottomWidth) + parseFloat(style.paddingBottom);
-      expect(top + (box.height - top - bottom) / 2).toBeCloseTo(32, 0);
+      expect(
+        box.top - field.top + top + (box.height - top - bottom) / 2,
+      ).toBeCloseTo(32, 0);
     });
 
     it("puts the floating label at the inline start", () => {
@@ -509,8 +581,7 @@ describe("swell-input", () => {
         '<div dir="rtl"><swell-input label="City"></swell-input></div>',
       ).firstElementChild as HTMLElement;
       const gap =
-        control(el).getBoundingClientRect().right -
-        part(el, "label").getBoundingClientRect().right;
+        frame(el).getBoundingClientRect().right - textEdge(el, "right");
       expect(Math.abs(gap - 15)).toBeLessThanOrEqual(0.5);
     });
 
@@ -519,10 +590,16 @@ describe("swell-input", () => {
       const el = mount(
         '<swell-input label="City" appearance="underline"></swell-input>',
       );
-      const offset =
-        part(el, "label").getBoundingClientRect().left -
-        control(el).getBoundingClientRect().left;
-      expect(offset).toBe(0);
+      expect(textEdge(el, "left") - controlTextLeft(el)).toBe(0);
+    });
+
+    it("lines the floating label up with the text in a filled field", () => {
+      const el = mount(
+        '<swell-input label="City" appearance="filled"></swell-input>',
+      );
+      expect(
+        Math.abs(textEdge(el, "left") - controlTextLeft(el)),
+      ).toBeLessThanOrEqual(0.5);
     });
 
     it("keeps no room for a label it doesn't have", () => {
@@ -550,6 +627,7 @@ describe("swell-input", () => {
         const input = control(el);
         const style = getComputedStyle(input);
         const box = input.getBoundingClientRect();
+        const field = frame(el).getBoundingClientRect();
         const label = part(el, "label").getBoundingClientRect();
         const contentTop =
           box.top +
@@ -564,7 +642,7 @@ describe("swell-input", () => {
         const textBottom = textTop + line;
         expect(label.bottom).toBeLessThanOrEqual(textTop + 0.5);
         expect(
-          Math.abs(label.top - box.top - (box.bottom - textBottom)),
+          Math.abs(label.top - field.top - (field.bottom - textBottom)),
           // The prototype's block sits 1.5px below the middle: 6px above the label, 7.5px under the text.
         ).toBeLessThanOrEqual(2);
       },
