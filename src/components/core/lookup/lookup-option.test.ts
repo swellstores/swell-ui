@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mount } from "../../../testing/probe.ts";
+import { mount, probe } from "../../../testing/probe.ts";
 import {
   SwellOptionElement,
   SwellSelectOption,
@@ -42,6 +42,20 @@ describe("swell-lookup-option", () => {
     expect(part(option, "hint").textContent).toBe("Mountain View, CA 94043");
     expect(getComputedStyle(part(option, "check")).display).toBe("none");
     expect(option.querySelector("svg")?.assignedSlot?.name).toBe("start");
+  });
+
+  it("draws an svg in its start at 15px in the quiet color", () => {
+    const el = mount(LOOKUP);
+    const input = el.querySelector("input") as HTMLInputElement;
+    input.focus();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const icon = options(el)[0]?.querySelector("svg") as SVGElement;
+    const style = getComputedStyle(icon);
+    expect([style.width, style.height]).toEqual(["15px", "15px"]);
+    expect(icon.getBoundingClientRect().width).toBeGreaterThan(0);
+    expect(getComputedStyle(icon).color).toBe(
+      probe("var(--swell-color-secondary-foreground)", "color"),
+    );
   });
 
   it("marks a disabled option", () => {

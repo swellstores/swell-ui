@@ -177,3 +177,36 @@ export const Overview: Story = {
       ),
     ),
 };
+
+const openList = () => html`
+  <div style="max-width: 360px; min-height: 280px">
+    <swell-lookup label="Address" autocomplete="off"
+      >${search("start")}${options()}</swell-lookup
+    >
+  </div>
+`;
+
+/** Types into the lookup of one theme: the decorator shows both, and the focus can be in one field only. */
+const typeIn =
+  (theme: number) =>
+  ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const lookups = canvasElement.querySelectorAll("swell-lookup");
+    const input =
+      lookups[Math.min(theme, lookups.length - 1)]?.querySelector("input");
+    if (!input) return;
+    input.focus();
+    input.value = "1";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+
+export const Open: Story = {
+  parameters: { controls: { disable: true } },
+  render: openList,
+  play: typeIn(0),
+};
+
+export const OpenDark: Story = {
+  parameters: { controls: { disable: true } },
+  render: openList,
+  play: typeIn(1),
+};
