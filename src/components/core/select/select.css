@@ -137,6 +137,14 @@
   display: none;
 }
 
+/* The chosen option's svg is a field icon here, as in the start of an input: 18px in the quiet color. */
+:host .start svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  color: var(--swell-color-secondary-foreground);
+}
+
 :host .text,
 :host .placeholder {
   flex: 1;
@@ -253,6 +261,7 @@
   color: var(--swell-control-field-color-foreground);
   box-shadow: 0 20px 40px -18px rgb(0 0 0 / 35%);
   transform-origin: top;
+  overscroll-behavior: contain;
 }
 
 /*

@@ -7,6 +7,9 @@ import { ownId } from "./lookup-list.ts";
 import { activate, SwellLookupOption } from "./lookup-option.ts";
 import styles from "./lookup.css?inline";
 
+/** The name each list took from a lookup's label, so a name the host gave stays. */
+const named = new WeakMap<Element, string>();
+
 /** A CSS time, such as `250ms` or `0.25s`, in milliseconds. */
 const milliseconds = (time: string) =>
   parseFloat(time) * (time.trim().endsWith("ms") ? 1 : 1000) || 0;
@@ -175,7 +178,16 @@ export class SwellLookup extends SwellInput {
       // Linked on every pass, so a list moved from another lookup reports to this one.
       linkSelect(list, { choose: () => {}, refresh: () => this.#schedule() });
       ownId(list, "swell-lookup-list");
-      list.setAttribute("aria-labelledby", (this.#label as HTMLElement).id);
+      // The list takes the field's label as its name, unless the host named it.
+      const label = (this.#label as HTMLElement).id;
+      const names = list.getAttribute("aria-labelledby");
+      if (
+        !list.hasAttribute("aria-label") &&
+        (names === null || named.get(list) === names)
+      ) {
+        list.setAttribute("aria-labelledby", label);
+        named.set(list, label);
+      }
       control.setAttribute("role", "combobox");
       control.setAttribute("aria-autocomplete", "list");
       control.setAttribute("aria-expanded", String(this.#open));

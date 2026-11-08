@@ -46,13 +46,18 @@ swell-lookup > [slot="action"]:not([hidden]) {
     var(--swell-motion-easing);
 }
 
-swell-lookup > [slot="action"]:hover {
-  background: var(--swell-color-secondary-background);
+swell-lookup > [slot="action"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 swell-lookup > [slot="action"]:focus-visible {
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
   outline-offset: calc(var(--swell-focus-width) * -1);
+}
+
+swell-lookup > [slot="action"]:hover:not(:disabled) {
+  background: var(--swell-color-secondary-background);
 }
 
 /* A divider sets the action apart from the suggestions above it. */

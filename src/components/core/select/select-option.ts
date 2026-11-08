@@ -54,7 +54,7 @@ const TEMPLATE = `
  * The element that holds the options links itself with `linkSelect` and applies their state with `syncOption`.
  *
  * @slot - The label of the option.
- * @slot start - Content before the label, such as an icon or an image.
+ * @slot start - Content before the label, such as an icon or an image; an svg is drawn at 15px in the quiet color.
  * @attr {string} hint - A second line under the label.
  * @attr {boolean} disabled - Disables the option.
  * @cssstate disabled - The option is disabled.

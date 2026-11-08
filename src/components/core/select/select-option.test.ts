@@ -44,6 +44,17 @@ afterEach(() => {
 });
 
 describe("swell-select-option", () => {
+  it("draws an svg in its start at 15px in the quiet color", () => {
+    const option = mount(
+      '<swell-select-option><svg slot="start" viewBox="0 0 24 24"></svg>Canada</swell-select-option>',
+    );
+    const style = getComputedStyle(option.querySelector("svg") as SVGElement);
+    expect([style.width, style.height]).toEqual(["15px", "15px"]);
+    expect(style.color).toBe(
+      probe("var(--swell-color-secondary-foreground)", "color"),
+    );
+  });
+
   it("takes its label from its text, without the comments a framework leaves", () => {
     const option = mount("<swell-select-option></swell-select-option>");
     option.append(

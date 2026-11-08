@@ -919,6 +919,24 @@ describe("swell-select", () => {
       expect(style(select, "chevron").transform).not.toBe("none");
     });
 
+    it("keeps a scrolled list from scrolling the page", async () => {
+      const select = mount<SwellSelect>(COUNTRY);
+      await userEvent.click(combobox());
+      expect(style(select, "list").overscrollBehaviorY).toBe("contain");
+    });
+
+    it("draws the chosen option's svg in the field at 18px in the quiet color", () => {
+      const select = mount<SwellSelect>(
+        `<swell-select label="Country" value="CA"><swell-select-option value="CA"><svg slot="start" viewBox="0 0 24 24"></svg>Canada</swell-select-option></swell-select>`,
+      );
+      const icon = select.shadowRoot?.querySelector(".start svg") as SVGElement;
+      const box = icon.getBoundingClientRect();
+      expect([box.width, box.height]).toEqual([18, 18]);
+      expect(getComputedStyle(icon).color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+    });
+
     it("draws its list from the overlay tokens", async () => {
       configure({
         overlay: {

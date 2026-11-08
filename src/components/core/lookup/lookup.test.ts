@@ -132,6 +132,22 @@ describe("swell-lookup", () => {
     expect(list(el).getAttribute("role")).toBe("listbox");
   });
 
+  it("keeps a name and an id the host gave its list", () => {
+    const named = mount(
+      `<swell-lookup label="Address"><swell-lookup-list id="swell-lookup-list-billing" aria-label="Places"></swell-lookup-list></swell-lookup>`,
+    );
+    expect(list(named).id).toBe("swell-lookup-list-billing");
+    expect(list(named).hasAttribute("aria-labelledby")).toBe(false);
+    expect(control(named).getAttribute("aria-controls")).toBe(
+      "swell-lookup-list-billing",
+    );
+    const pointed = mount(
+      `<span id="places">Places</span><swell-lookup label="Address"><swell-lookup-list aria-labelledby="places"></swell-lookup-list></swell-lookup>`,
+    );
+    const el = pointed.parentElement?.querySelector("swell-lookup") as Element;
+    expect(list(el).getAttribute("aria-labelledby")).toBe("places");
+  });
+
   it("gives each lookup its own ids", () => {
     const one = mount(LOOKUP);
     const two = mount(LOOKUP);
@@ -434,6 +450,12 @@ describe("swell-lookup popup", () => {
       target.dispatchEvent(down);
       expect(down.defaultPrevented).toBe(true);
     }
+    expect(document.activeElement).toBe(control(el));
+    expect(isOpen(el)).toBe(true);
+    // A real press on the list's left border, halfway down, where no suggestion takes it: the position counts from inside the border.
+    await userEvent.click(popup(el), {
+      position: { x: -1, y: Math.round(box.height / 2) },
+    });
     expect(document.activeElement).toBe(control(el));
     expect(isOpen(el)).toBe(true);
   });
@@ -837,6 +859,19 @@ describe("swell-lookup action", () => {
     (options(full)[0] as HTMLElement).hidden = true;
     await tick();
     expect(control(full).hasAttribute("aria-activedescendant")).toBe(false);
+  });
+
+  it("draws a disabled action dimmed, without the pointer's highlight", async () => {
+    const el = mount(withAction());
+    action(el).disabled = true;
+    await userEvent.type(control(el), "1");
+    rest(el);
+    await userEvent.hover(action(el), { force: true });
+    for (const animation of action(el).getAnimations()) animation.finish();
+    const style = getComputedStyle(action(el));
+    expect(style.backgroundColor).toBe(TRANSPARENT);
+    expect(style.cursor).toBe("not-allowed");
+    expect(style.opacity).toBe("0.5");
   });
 
   it("highlights the action under the pointer", async () => {
