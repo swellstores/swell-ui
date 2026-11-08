@@ -72,10 +72,15 @@
   display: none;
 }
 
-:host .icon svg {
+:host .icon svg,
+:host slot[name="start"]::slotted(svg) {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 18px;
+  height: 18px;
+}
+
+:host(:not(:state(typed))) .icon {
+  color: inherit;
 }
 
 @media (forced-colors: active) {

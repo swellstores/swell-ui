@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { search, user } from "../../../stories/icons.ts";
 import { example, grid, section, sections } from "../../../stories/sections.ts";
 import "../button/button.ts";
 import "./status.ts";
@@ -79,6 +80,25 @@ export const Overview: Story = {
             ),
           ),
         ),
+      ),
+      section(
+        "Start icon",
+        grid(
+          example(
+            "Without a type",
+            html`<swell-status
+              >${user("start")}Sign in to use your saved
+              addresses.</swell-status
+            >`,
+          ),
+          example(
+            "Danger",
+            html`<swell-status type="danger"
+              >${search("start")}We couldn't find this address.</swell-status
+            >`,
+          ),
+        ),
+        "The host's icon replaces the type's icon and takes the type's color; without a type it takes the text color.",
       ),
     ),
 };

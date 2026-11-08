@@ -244,4 +244,54 @@ describe("swell-status", () => {
       expect(regions(el)).toHaveLength(0);
     });
   });
+
+  describe("start icon", () => {
+    const PERSON =
+      '<svg slot="start" viewBox="0 0 24 24" aria-hidden="true"><title>Person</title><circle cx="12" cy="7" r="4"></circle></svg>';
+    const start = (el: Element) =>
+      el.querySelector('[slot="start"]') as SVGElement;
+    const typeIcon = (el: Element) =>
+      el.shadowRoot?.querySelector(".type") as HTMLElement;
+
+    it("shows a start icon on a message without a type, in the text color", () => {
+      const el = mount(
+        `<swell-status>${PERSON}Sign in to use your saved addresses.</swell-status>`,
+      );
+      const box = start(el).getBoundingClientRect();
+      expect([box.width, box.height]).toEqual([18, 18]);
+      expect(getComputedStyle(start(el)).color).toBe(
+        getComputedStyle(message(el)).color,
+      );
+    });
+
+    it("replaces the type's icon with its start icon, in the type's color", () => {
+      const el = mount(
+        `<swell-status type="danger">${PERSON}Card declined</swell-status>`,
+      );
+      expect(typeIcon(el).getBoundingClientRect().width).toBe(0);
+      expect(start(el).getBoundingClientRect().width).toBe(18);
+      expect(getComputedStyle(start(el)).color).toBe(DANGER);
+    });
+
+    it("hides the start icon from screen readers", () => {
+      const el = mount(`<swell-status>${PERSON}Signed in</swell-status>`);
+      const slot = start(el).assignedSlot as HTMLSlotElement;
+      expect(slot.closest('[aria-hidden="true"]')).not.toBeNull();
+    });
+
+    it("follows a start icon added after it connects", async () => {
+      const el = mount("<swell-status>Signed in</swell-status>");
+      expect(icon(el).getBoundingClientRect().width).toBe(0);
+      el.insertAdjacentHTML("afterbegin", PERSON);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(start(el).getBoundingClientRect().width).toBe(18);
+    });
+
+    it("leaves the start icon out of the announcement", async () => {
+      vi.useFakeTimers();
+      const el = mount(`<swell-status>${PERSON}Signed in</swell-status>`);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(regions(el)[0]?.textContent).toBe("Signed in");
+    });
+  });
 });
