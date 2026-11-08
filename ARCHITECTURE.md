@@ -56,6 +56,7 @@ One folder per component, named after its tag without `swell-`: the element, its
 
 - A field component (input, textarea, lookup, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML. A text field also has a shadow root that only lays them out: the label above the field, the frame that draws the field around the native control, and the hint and error under it. A lookup is an input with a list of suggestions: it extends the input and takes the input's stylesheet with its own tag.
 - Every other component renders into shadow DOM and shows its content through slots. A button, a radio group and a select take part in their form through `ElementInternals`.
+- The `hidden` attribute hides every component, as it hides a native element, whatever display the component's own styles give it.
 
 **Architecture Invariant:** a component leaves its children as they are. A shadow DOM component shows them through slots; a field component builds its own markup from its attributes, and a text field keeps the host's `start` and `end` children next to its own markup and shows them through slots. A lookup keeps its list and its action the same way, and gives the list the id and the name its input refers to.
 
