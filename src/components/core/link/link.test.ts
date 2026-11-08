@@ -75,4 +75,94 @@ describe("swell-link", () => {
     el.focus();
     expect(document.activeElement).not.toBe(el);
   });
+
+  describe("icons", () => {
+    const icon = (slot: string) =>
+      `<svg slot="${slot}" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg>`;
+    const box = (node: Element) => node.getBoundingClientRect();
+    const middle = (node: Element) => (box(node).top + box(node).bottom) / 2;
+    const text = (el: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(
+        [...el.childNodes].find(
+          (node) => node.nodeType === Node.TEXT_NODE,
+        ) as Node,
+      );
+      return range.getBoundingClientRect();
+    };
+
+    it("draws its icons at 15px, 6px from the text, centered on it", () => {
+      const el = mount(
+        `<swell-link href="/back" style="font-size: 13px">${icon("start")}Back${icon("end")}</swell-link>`,
+      );
+      const start = el.querySelector('[slot="start"]') as SVGElement;
+      const end = el.querySelector('[slot="end"]') as SVGElement;
+      for (const svg of [start, end]) {
+        expect([box(svg).width, box(svg).height]).toEqual([15, 15]);
+        expect(Math.abs(middle(svg) - middle(anchor(el)))).toBeLessThanOrEqual(
+          0.5,
+        );
+      }
+      expect(
+        Math.abs(text(el).left - box(start).right - 6),
+      ).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(box(end).left - text(el).right - 6)).toBeLessThanOrEqual(
+        0.5,
+      );
+    });
+
+    it("sets start-content and end-content while it has that content", async () => {
+      const el = mount(
+        `<swell-link href="/back">${icon("start")}Back</swell-link>`,
+      );
+      expect(el.matches(":state(start-content)")).toBe(true);
+      expect(el.matches(":state(end-content)")).toBe(false);
+      el.insertAdjacentHTML("beforeend", icon("end"));
+      el.querySelector('[slot="start"]')?.remove();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(el.matches(":state(start-content)")).toBe(false);
+      expect(el.matches(":state(end-content)")).toBe(true);
+    });
+
+    it("keeps its text on the baseline of the text around it", () => {
+      const line = mount(
+        `<p style="font-size: 13px">Before <swell-link href="/back">${icon("start")}Back</swell-link></p>`,
+      );
+      const link = line.querySelector("swell-link") as HTMLElement;
+      const around = document.createRange();
+      around.selectNodeContents(line.firstChild as Node);
+      expect(
+        Math.abs(text(link).bottom - around.getBoundingClientRect().bottom),
+      ).toBeLessThanOrEqual(0.5);
+    });
+
+    it("lets a link without icons wrap with its text", () => {
+      const el = mount(
+        '<div style="width: 120px"><swell-link href="/terms">Read the terms of service before you pay</swell-link></div>',
+      ).firstElementChild as HTMLElement;
+      expect(getComputedStyle(anchor(el)).display).toBe("inline");
+      expect(anchor(el).getClientRects().length).toBeGreaterThan(1);
+    });
+
+    it("puts an end icon on the left in RTL", () => {
+      const el = mount(
+        `<div dir="rtl"><swell-link href="/next">Next${icon("end")}</swell-link></div>`,
+      ).firstElementChild as HTMLElement;
+      const svg = el.querySelector('[slot="end"]') as SVGElement;
+      expect(box(svg).width).toBe(15);
+      expect(box(svg).right).toBeLessThanOrEqual(text(el).left + 0.5);
+    });
+
+    it.skipIf(!tabReachesLinks)(
+      "takes focus with Tab with its icons",
+      async () => {
+        tabFromField();
+        const el = mount(
+          `<swell-link href="/back">${icon("start")}Back</swell-link>`,
+        );
+        await userEvent.tab();
+        expect(document.activeElement).toBe(el);
+      },
+    );
+  });
 });

@@ -12,6 +12,20 @@
   transition: color var(--swell-motion-duration-fast) var(--swell-motion-easing);
 }
 
+/* With an icon the link is one row: its text keeps the baseline of the line, and the icon sits in the middle. */
+:host(:is(:state(start-content), :state(end-content))) [part="link"] {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+:host slot:is([name="start"], [name="end"])::slotted(svg) {
+  flex: none;
+  align-self: center;
+  width: 15px;
+  height: 15px;
+}
+
 :host [part="link"]:not([href]) {
   color: inherit;
   text-decoration: none;
