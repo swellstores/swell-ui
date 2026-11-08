@@ -31,7 +31,7 @@ A palette names its colors by role:
 - Every group names its colors with these roles: `color.accent`, `button.color.background`, `status.color.accent`.
 - A color that several components use belongs to the global palette. A color that one component uses belongs to that component: `status.warning.color.accent`.
 - The global palette has a `secondary` variant with the same roles, the quieter palette. A component's `secondary` variant takes its colors from it by default, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
-- `color.danger` colors errors: invalid fields, error messages and danger status messages. `color.success` colors success messages.
+- `color.danger` colors errors: invalid fields, error messages and danger status messages. `color.success` colors success messages and fills a successful button, whose text takes `color.background`.
 
 ## Attributes
 

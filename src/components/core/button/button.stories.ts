@@ -11,6 +11,7 @@ interface Args {
   size: "xsmall" | "small" | "medium" | "large";
   disabled: boolean;
   loading: boolean;
+  success: boolean;
   arrow: boolean;
 }
 
@@ -31,6 +32,7 @@ export const Playground: Story = {
     size: "medium",
     disabled: false,
     loading: false,
+    success: false,
     arrow: true,
   },
   argTypes: {
@@ -52,6 +54,7 @@ export const Playground: Story = {
     size,
     disabled,
     loading,
+    success,
     arrow,
   }) => html`
     <swell-button
@@ -60,6 +63,7 @@ export const Playground: Story = {
       size=${size}
       ?disabled=${disabled}
       ?loading=${loading}
+      ?success=${success}
     >
       ${label}${arrow ? icon("end", ARROW) : nothing}
     </swell-button>
@@ -162,7 +166,7 @@ export const Overview: Story = {
         "Icons in the start and end slots are drawn at 18px; the end icon moves toward the end on hover.",
       ),
       section(
-        "Loading",
+        "Loading and success",
         grid(
           ...VARIANTS.map((variant) =>
             example(
@@ -172,8 +176,12 @@ export const Overview: Story = {
               >`,
             ),
           ),
+          example(
+            "Success",
+            html`<swell-button size="large" success>Paid</swell-button>`,
+          ),
         ),
-        "A loading button shows a spinner, ignores clicks and keeps its focus.",
+        "A loading button shows a spinner; a successful one takes the success color and draws a check, whatever its variant. Both ignore clicks and keep their focus.",
       ),
       section(
         "Shake",

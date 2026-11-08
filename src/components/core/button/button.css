@@ -52,6 +52,13 @@
   border-radius: 50%;
 }
 
+:host .check {
+  display: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
 /* A fill that sweeps across a loading button once, under its content. */
 :host .sweep {
   position: absolute;
@@ -152,12 +159,43 @@
   }
 }
 
+/* A successful button takes the success color whatever its variant and appearance. It is inactive but doesn't fade: the check draws in once. */
+:host([success]),
+:host([success]:hover) {
+  border-color: var(--swell-color-success);
+  background: var(--swell-color-success);
+  color: var(--swell-color-background);
+  box-shadow: 0 12px 24px -16px var(--swell-color-success);
+  cursor: default;
+  transform: none;
+}
+
+:host([success]) :is(slot[name="start"], slot[name="end"], .spinner, .sweep) {
+  display: none;
+}
+
+:host([success]) .check {
+  display: block;
+}
+
+:host([success]) .check path {
+  stroke-dasharray: 26;
+  animation: swell-button-draw var(--swell-motion-duration-slow)
+    var(--swell-motion-easing);
+}
+
+@keyframes swell-button-draw {
+  from {
+    stroke-dashoffset: 26;
+  }
+}
+
 :host(:focus-visible) {
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
   outline-offset: var(--swell-focus-offset);
 }
 
-:host([aria-disabled="true"]) {
+:host([aria-disabled="true"]:not([success])) {
   cursor: not-allowed;
   opacity: 0.5;
   background-image: none;
