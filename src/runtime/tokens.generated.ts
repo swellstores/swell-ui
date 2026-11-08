@@ -144,6 +144,10 @@ export interface Config {
       };
     };
     link?: {
+      font?: {
+        size?: string;
+        weight?: number | string;
+      };
       color?: {
         accent?: Color;
       };
@@ -443,6 +447,12 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "text.caption.font.size": {
     "type": "dimension"
+  },
+  "link.font.size": {
+    "type": "dimension"
+  },
+  "link.font.weight": {
+    "type": "fontWeight"
   },
   "link.color.accent": {
     "type": "color"

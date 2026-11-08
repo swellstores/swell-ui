@@ -26,6 +26,18 @@
   align-items: baseline;
 }
 
+/* A plain link stands on its own: no underline, its own font, and at least 24px to press. */
+:host(:state(plain)) [part="link"] {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 24px;
+  font: var(--swell-link-font-weight) var(--swell-link-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  text-decoration: none;
+}
+
 :host slot:is([name="start"], [name="end"])::slotted(svg) {
   flex: none;
   align-self: center;
