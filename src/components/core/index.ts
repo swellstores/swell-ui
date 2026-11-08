@@ -3,6 +3,7 @@ import "./button/button.ts";
 import "./checkbox/checkbox.ts";
 import "./chip/chip.ts";
 import "./disclosure/disclosure.ts";
+import "./divider/divider.ts";
 import "./input/input.ts";
 import "./link/link.ts";
 import "./lookup/lookup-list.ts";
