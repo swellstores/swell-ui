@@ -202,6 +202,12 @@ export const Overview: Story = {
               ${countries()}
             </swell-select>`,
           ),
+          example(
+            "Optional marker",
+            html`<swell-select label="Country" optional="(optional)">
+              ${countries()}
+            </swell-select>`,
+          ),
         ),
       ),
       section(

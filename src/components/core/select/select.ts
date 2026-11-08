@@ -49,6 +49,7 @@ function requiredMessage(): string {
  * @tag swell-select
  * @slot - The options, `<swell-select-option>` elements.
  * @attr {string} label - The label of the field. Without it, the select takes its name from its own `aria-label`.
+ * @attr {string} optional - A marker after the label, such as `(optional)`, in the host's language; it joins the select's name.
  * @attr {string} hint - Help text under the field.
  * @attr {string} error - The error shown while the select is invalid.
  * @attr {boolean} invalid - Marks the select invalid and shows the error.
@@ -77,6 +78,7 @@ export class SwellSelect extends SwellShadowElement {
   static override observedAttributes = [
     ...SwellShadowElement.observedAttributes,
     "label",
+    "optional",
     "hint",
     "error",
     "invalid",
@@ -499,8 +501,15 @@ export class SwellSelect extends SwellShadowElement {
     this.#placeholder.textContent = this.getAttribute("placeholder") ?? "";
     const label = this.getAttribute("label") ?? "";
     const name = this.getAttribute("aria-label");
+    const optional = this.getAttribute("optional");
     this.#label.textContent = label;
     this.#label.hidden = !label;
+    if (label && optional) {
+      const marker = document.createElement("span");
+      marker.className = "optional";
+      marker.textContent = ` ${optional}`;
+      this.#label.append(marker);
+    }
     for (const element of [this.#field, this.#list]) {
       if (label) element.setAttribute("aria-labelledby", "label");
       else element.removeAttribute("aria-labelledby");
