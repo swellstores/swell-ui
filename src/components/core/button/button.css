@@ -147,12 +147,14 @@
   transform: scale(0.98);
 }
 
-/* An arrow at the end moves toward where the button leads; the chevron of a button that opens something, which has aria-expanded, stays. */
-:host(:hover:not([aria-expanded])) slot[name="end"]::slotted(*) {
+/* An arrow at the end moves toward where the button leads; the chevron of a button that opens something, which has aria-expanded, stays, and so does the arrow of an inactive button. */
+:host(:hover:not([aria-expanded], [aria-disabled="true"]))
+  slot[name="end"]::slotted(*) {
   transform: translateX(4px);
 }
 
-:host(:dir(rtl):hover:not([aria-expanded])) slot[name="end"]::slotted(*) {
+:host(:dir(rtl):hover:not([aria-expanded], [aria-disabled="true"]))
+  slot[name="end"]::slotted(*) {
   transform: translateX(-4px);
 }
 

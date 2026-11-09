@@ -103,6 +103,16 @@ describe("swell-button", () => {
       expect(getComputedStyle(icon(el, "end")).transform).toBe("none");
     });
 
+    it("keeps the end icon of a disabled button in place on hover", async () => {
+      const el = mount(
+        `<swell-button disabled>Continue${ICON("end")}</swell-button>`,
+      );
+      await userEvent.hover(el, { force: true });
+      for (const animation of icon(el, "end").getAnimations())
+        animation.finish();
+      expect(getComputedStyle(icon(el, "end")).transform).toBe("none");
+    });
+
     it("nudges the end icon 4px toward the end on hover", async () => {
       const ltr = mount(`<swell-button>Continue${ICON("end")}</swell-button>`);
       const rtl = mount(
