@@ -120,9 +120,10 @@ export class SwellPopover extends SwellShadowElement {
 
   protected override update(name: string): void {
     if (name === "aria-label") this.#syncLabel();
+    // The panel shows first: a popover it pushes out announces its close before this one's open.
     if (name === "open") {
-      this.#announce();
       this.#syncPanel();
+      this.#announce();
     }
   }
 

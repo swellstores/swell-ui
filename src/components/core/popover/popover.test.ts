@@ -323,6 +323,26 @@ describe("swell-popover", () => {
       expect(states).toEqual(["closed→open", "open→closed"]);
     });
 
+    it("fires the close of the popover it pushes out before its own open, as native popovers do", async () => {
+      const [a, b] = [
+        mount<SwellPopover>(popover()),
+        mount<SwellPopover>(popover()),
+      ];
+      b.open = true;
+      await tick();
+      const order: string[] = [];
+      for (const [name, el] of [
+        ["a", a],
+        ["b", b],
+      ] as const)
+        el.addEventListener("toggle", (event) =>
+          order.push(`${name} ${event.newState}`),
+        );
+      a.open = true;
+      await tick();
+      expect(order).toEqual(["b closed", "a open"]);
+    });
+
     it("fires one more toggle when a listener changes open", async () => {
       const el = mount<SwellPopover>(popover());
       const states = toggles(el);
