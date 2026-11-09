@@ -4,12 +4,12 @@ interface ArgType {
   [key: string]: unknown;
 }
 
-/** Categories the reference of a Docs page lists from the manifest, where a slot and a part of the same name stay apart. */
-const IN_REFERENCE = new Set(["slots", "events", "css shadow parts"]);
+/** Categories the reference of a Docs page lists from the manifest, where a slot and a part of the same name stay apart; events reach it only, see `publicManifest`. */
+const IN_REFERENCE = new Set(["slots", "css shadow parts"]);
 
 /**
  * The arg types of a story with controls only on the args it declares, since a story renders only those.
- * Other attributes stay in the table without a control; other slots, events and parts leave the table for the reference.
+ * Other attributes stay in the table without a control; other slots and parts leave the table for the reference.
  * It runs before Storybook infers controls, which keeps `control.disable`.
  */
 export function declaredControls<T extends Record<string, ArgType>>({

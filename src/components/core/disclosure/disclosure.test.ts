@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, tabFromField } from "../../../testing/probe.ts";
+import { mount, tabFromField, toggles } from "../../../testing/probe.ts";
 import "../chip/chip.ts";
 import "../input/input.ts";
 import "../link/link.ts";
@@ -331,6 +331,40 @@ describe("swell-disclosure", () => {
     expect(clip.right - frame.right).toBeGreaterThanOrEqual(3);
     expect(frame.top - clip.top).toBeGreaterThanOrEqual(3);
     expect(clip.bottom - frame.bottom).toBeGreaterThanOrEqual(3);
+  });
+
+  describe("toggle event", () => {
+    const tick = () => new Promise((resolve) => setTimeout(resolve));
+
+    it("fires toggle as its trigger opens it and, with toggle, closes it", async () => {
+      const el = disclosure(FIELD, "toggle");
+      const states = toggles(el);
+      await userEvent.click(triggerButton());
+      await tick();
+      await userEvent.click(triggerButton());
+      await tick();
+      expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+
+    it("fires toggle when script changes open, once for the changes of one task", async () => {
+      const el = disclosure();
+      const states = toggles(el);
+      el.open = true;
+      await tick();
+      el.open = false;
+      el.open = true;
+      await tick();
+      el.open = false;
+      await tick();
+      expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+
+    it("fires toggle as it starts open", async () => {
+      const el = disclosure(FIELD, "open");
+      const states = toggles(el);
+      await tick();
+      expect(states).toEqual(["closed→open"]);
+    });
   });
 
   describe("toggle", () => {

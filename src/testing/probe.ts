@@ -54,3 +54,16 @@ export async function inForcedColors(
     await session.send("Emulation.setEmulatedMedia", { features: [] });
   }
 }
+
+/** The `toggle` events `el` fires from now on, as `old→new`; one that isn't a `ToggleEvent`, or that bubbles or cancels, shows as `not a native toggle`. */
+export function toggles(el: Element): string[] {
+  const states: string[] = [];
+  el.addEventListener("toggle", (event) => {
+    states.push(
+      event instanceof ToggleEvent && !event.bubbles && !event.cancelable
+        ? `${event.oldState}→${event.newState}`
+        : "not a native toggle",
+    );
+  });
+  return states;
+}

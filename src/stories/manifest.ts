@@ -23,7 +23,10 @@ const isPublic = (member: Member) =>
   member.privacy !== "protected" &&
   !member.name.endsWith("Callback");
 
-/** The manifest with only the public API of every element, for the Docs pages. */
+/**
+ * The manifest with only the public members of every element, for Storybook's controls.
+ * Events stay in the reference, which reads the whole manifest: Storybook keys an event's entry by its name, over an attribute of the same name, such as the disclosure's `toggle`.
+ */
 export function publicManifest<T extends Manifest>(manifest: T): T {
   return {
     ...manifest,
@@ -32,6 +35,7 @@ export function publicManifest<T extends Manifest>(manifest: T): T {
       declarations: module.declarations?.map((declaration) => ({
         ...declaration,
         members: declaration.members?.filter(isPublic),
+        events: undefined,
       })),
     })),
   };

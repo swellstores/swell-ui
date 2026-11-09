@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import { mount, probe, tabFromField, toggles } from "../../../testing/probe.ts";
 import "../button/button.ts";
 import "../link/link.ts";
 import "../radio/radio.ts";
@@ -264,6 +264,94 @@ describe("swell-popover", () => {
       expect(el.open).toBe(false);
       document.body.append(el);
       expect(isOpen(el)).toBe(false);
+    });
+  });
+
+  describe("toggle event", () => {
+    it("fires toggle as its trigger, Escape and a press outside open and close it", async () => {
+      const outside = mount<HTMLInputElement>('<input aria-label="Outside">');
+      const el = mount<SwellPopover>(popover());
+      const states = toggles(el);
+      await userEvent.click(trigger(el));
+      await tick();
+      await userEvent.keyboard("{Escape}");
+      await tick();
+      await userEvent.click(trigger(el));
+      await tick();
+      await userEvent.click(outside);
+      await tick();
+      expect(states).toEqual([
+        "closed→open",
+        "open→closed",
+        "closed→open",
+        "open→closed",
+      ]);
+    });
+
+    it("fires toggle when the focus leaves it", async () => {
+      const el = mount<SwellPopover>(popover());
+      mount('<input aria-label="After">');
+      const states = toggles(el);
+      await userEvent.click(trigger(el));
+      await tick();
+      button(el, "Last").focus();
+      await userEvent.tab();
+      await tick();
+      expect(el.open).toBe(false);
+      expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+
+    it("fires toggle when script changes open, once for the changes of one task", async () => {
+      const el = mount<SwellPopover>(popover());
+      const states = toggles(el);
+      el.open = true;
+      await tick();
+      el.open = false;
+      el.open = true;
+      await tick();
+      el.open = false;
+      await tick();
+      expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+
+    it("fires toggle as it starts open and as it leaves the page open", async () => {
+      const el = mount<SwellPopover>(popover(undefined, "open"));
+      const states = toggles(el);
+      await tick();
+      el.remove();
+      await tick();
+      expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+
+    it("fires the close of the popover it pushes out before its own open, as native popovers do", async () => {
+      const [a, b] = [
+        mount<SwellPopover>(popover()),
+        mount<SwellPopover>(popover()),
+      ];
+      b.open = true;
+      await tick();
+      const order: string[] = [];
+      for (const [name, el] of [
+        ["a", a],
+        ["b", b],
+      ] as const)
+        el.addEventListener("toggle", (event) =>
+          order.push(`${name} ${event.newState}`),
+        );
+      a.open = true;
+      await tick();
+      expect(order).toEqual(["b closed", "a open"]);
+    });
+
+    it("fires one more toggle when a listener changes open", async () => {
+      const el = mount<SwellPopover>(popover());
+      const states = toggles(el);
+      el.addEventListener("toggle", () => (el.open = false), { once: true });
+      el.open = true;
+      await tick();
+      expect(el.open).toBe(false);
+      expect(isOpen(el)).toBe(false);
+      expect(states).toEqual(["closed→open", "open→closed"]);
     });
   });
 
