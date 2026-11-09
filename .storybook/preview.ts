@@ -7,6 +7,7 @@ import { html } from "lit";
 import manifest from "../custom-elements.json";
 import { configure } from "../src/components/core/index.ts";
 import { BRANDS } from "../src/stories/brands.ts";
+import { declaredControls } from "../src/stories/controls.ts";
 import { componentDescription } from "../src/stories/docs.ts";
 import { frameSettings } from "../src/stories/frame.ts";
 import { publicManifest } from "../src/stories/manifest.ts";
@@ -36,6 +37,7 @@ const withFrame: Decorator = (story, context) => {
 
 const preview: Preview = {
   decorators: [withFrame],
+  argTypesEnhancers: [declaredControls],
   tags: ["autodocs"],
   globalTypes: {
     theme: {
