@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg } from "lit";
+import { plus } from "../../../stories/icons.ts";
 import {
   example,
   grid,
@@ -16,6 +17,7 @@ interface Args {
   variant: "primary" | "secondary";
   appearance: "" | "filled" | "outline" | "plain";
   size: "xsmall" | "small" | "medium" | "large" | "xlarge";
+  shape: "" | "pill";
   disabled: boolean;
   loading: boolean;
   success: boolean;
@@ -37,6 +39,7 @@ export const Playground: Story = {
     variant: "primary",
     appearance: "filled",
     size: "medium",
+    shape: "",
     disabled: false,
     loading: false,
     success: false,
@@ -61,6 +64,10 @@ export const Playground: Story = {
       options: ["filled", "outline", "plain"],
     },
     size: SIZE_CONTROL,
+    shape: {
+      control: { type: "inline-radio", labels: { "": "none (default)" } },
+      options: ["", "pill"],
+    },
     arrow: { name: "end arrow", description: "An arrow in the `end` slot." },
   },
   render: ({
@@ -68,6 +75,7 @@ export const Playground: Story = {
     variant,
     appearance,
     size,
+    shape,
     disabled,
     loading,
     success,
@@ -77,6 +85,7 @@ export const Playground: Story = {
       variant=${variant}
       appearance=${appearance || nothing}
       size=${size}
+      shape=${shape || nothing}
       ?disabled=${disabled}
       ?loading=${loading}
       ?success=${success}
@@ -155,6 +164,26 @@ export const Overview: Story = {
             ),
           ),
         )}`,
+      ),
+      section(
+        "Shape",
+        grid(
+          ...APPEARANCES.map((appearance) =>
+            example(
+              `Pill · ${appearance}`,
+              html`<swell-button shape="pill" appearance=${appearance}
+                >Continue</swell-button
+              >`,
+            ),
+          ),
+          example(
+            "Pill · xsmall · start icon",
+            html`<swell-button shape="pill" size="xsmall" type="button"
+              >${plus("start")}Add</swell-button
+            >`,
+          ),
+        ),
+        "A pill's corners are fully round in every variant, appearance and size, whatever the corner radius of the host's buttons. It pads its sides by its size, as every button does.",
       ),
       section(
         "States",

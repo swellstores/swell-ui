@@ -95,6 +95,7 @@ const picker = (open = false, label = "Language and currency") => html`
       slot="trigger"
       class="locale"
       type="button"
+      shape="pill"
       size="xsmall"
       variant="secondary"
       appearance="outline"

@@ -28,6 +28,11 @@
     transform var(--swell-motion-duration-base) var(--swell-motion-easing);
 }
 
+/* A pill is fully round on every host, whatever its corner radius. */
+:host([shape="pill"]) {
+  border-radius: 999px;
+}
+
 :host slot[name="start"]::slotted(:is(svg, img)),
 :host slot[name="end"]::slotted(:is(svg, img)) {
   flex: none;

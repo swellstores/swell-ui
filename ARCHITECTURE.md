@@ -96,7 +96,7 @@ The host passes:
 - its configuration, through `configure`: values of any tokens and settings, with colors for each theme;
 - the theme, through `configure` or `setTheme`;
 - font files: the host loads them, and the configuration carries the family names;
-- the variant, appearance, size and type of a single element, as its attributes.
+- the variant, appearance, size, type and shape of a single element, as its attributes.
 
 **Architecture Invariant:** hosts change how components look only through tokens and attributes. When a host needs a difference, the kit gains a token, a setting, an attribute or an attribute value.
 
