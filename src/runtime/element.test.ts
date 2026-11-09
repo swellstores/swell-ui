@@ -8,12 +8,12 @@ class TestShadow extends SwellShadowElement {
   static override appearance = "button";
   static override styles = `
     :host { --_swell-button-color-accent: var(--swell-button-color-accent, var(--swell-color-accent)); color: var(--_swell-button-color-accent); }
-    :host([variant="secondary"]) { --_swell-button-color-accent: var(--swell-button-secondary-color-accent, var(--swell-color-secondary-accent)); }
+    :host([variant="secondary"]) { --_swell-button-color-accent: var(--swell-button-secondary-color-accent, var(--swell-color-foreground)); }
   `;
 }
 
 class TestField extends SwellFieldElement {
-  static override appearance = "control.field";
+  static override appearance = "field";
   static override styles =
     "swell-test-field input { color: var(--swell-color-accent); }";
   protected override render() {
@@ -135,7 +135,7 @@ describe("label position state", () => {
   it("follows the configuration", () => {
     const el = mount("<swell-test-field></swell-test-field>");
     expect(el.matches(":state(floating)")).toBe(true);
-    configure({ control: { field: { label: { position: "above" } } } });
+    configure({ field: { label: { position: "above" } } });
     expect(el.matches(":state(above)")).toBe(true);
     expect(el.matches(":state(floating)")).toBe(false);
   });

@@ -40,7 +40,7 @@ const CLEAR_MS = 7000;
  * @cssstate plain - The message has its icon only and the font of a field error.
  * @cssstate quiet - The message is a note in the quiet palette, without a border or the type's icon.
  * @cssstate end-content - The message has content in its `end` slot: its items are centered.
- * @cssstate typed - The message has a known type and isn't quiet: a filled message tints its background and border with the type's color.
+ * @cssstate typed - The message has a known type and isn't quiet: it takes the colors of its type.
  */
 export class SwellStatus extends SwellShadowElement {
   static override group = "status";

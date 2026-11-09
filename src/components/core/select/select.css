@@ -14,11 +14,11 @@
 }
 
 :host .label {
-  font: var(--swell-control-field-label-font-weight)
-    var(--swell-control-field-label-font-size) / var(--swell-font-leading)
-    var(--swell-control-field-label-font-family);
-  letter-spacing: var(--swell-control-field-label-font-tracking);
-  color: var(--swell-control-field-label-color-foreground);
+  font: var(--swell-field-label-font-weight)
+    var(--swell-field-label-font-size) / var(--swell-font-leading)
+    var(--swell-field-label-font-family);
+  letter-spacing: var(--swell-field-label-font-tracking);
+  color: var(--swell-field-label-color-foreground);
 }
 
 :host .field {
@@ -28,13 +28,13 @@
   align-items: center;
   height: var(--swell-control-height);
   padding-inline: 14px 12px;
-  border: 1px solid var(--swell-control-color-border);
-  border-radius: var(--swell-control-border-radius);
+  border: 1px solid var(--swell-field-color-border);
+  border-radius: var(--swell-border-radius);
   font: var(--swell-font-weight) var(--swell-control-font-size) / normal
     var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   background: transparent;
-  color: var(--swell-control-field-color-foreground);
+  color: var(--swell-field-color-foreground);
   cursor: pointer;
   user-select: none;
   transition:
@@ -43,11 +43,7 @@
 }
 
 :host .field:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--swell-control-color-border) 60%,
-    var(--swell-control-field-color-foreground)
-  );
+  border-color: var(--swell-field-hover-color-border);
 }
 
 :host(:disabled) .field {
@@ -57,9 +53,8 @@
 
 :host(:state(filled)) .field {
   border-width: 0 0 1px;
-  border-radius: var(--swell-control-border-radius)
-    var(--swell-control-border-radius) 0 0;
-  background: var(--swell-control-field-color-background);
+  border-radius: var(--swell-border-radius) var(--swell-border-radius) 0 0;
+  background: var(--swell-field-color-background);
 }
 
 :host(:state(underline)) .field {
@@ -81,14 +76,12 @@
 }
 
 :host(:state(outline)[invalid]) .field {
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--swell-color-danger) 9%, transparent);
+  box-shadow: 0 0 0 3px var(--swell-field-invalid-color-ring);
 }
 
 :host(:state(outline)) .field:focus,
 :host(:state(outline):state(open)) .field {
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--swell-focus-color) 16%, transparent);
+  box-shadow: 0 0 0 3px var(--swell-field-focus-color-ring);
 }
 
 :host(:is(:state(filled), :state(underline))) .field:focus,
@@ -179,10 +172,10 @@
 
 :host .swell-select-hint,
 :host .swell-select-error {
-  font: var(--swell-text-font-weight) var(--swell-text-caption-font-size) /
-    var(--swell-text-font-leading) var(--swell-text-font-family);
-  letter-spacing: var(--swell-text-font-tracking);
-  color: var(--swell-text-secondary-color-foreground);
+  font: var(--swell-font-weight) var(--swell-font-caption-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  color: var(--swell-color-secondary-foreground);
 }
 
 :host .swell-select-error:not([hidden]) {
@@ -268,8 +261,8 @@
     var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-overlay-color-background);
-  color: var(--swell-control-field-color-foreground);
-  box-shadow: 0 20px 40px -18px rgb(0 0 0 / 35%);
+  color: var(--swell-field-color-foreground);
+  box-shadow: 0 20px 40px -18px var(--swell-overlay-color-shadow);
   transform-origin: top;
   overscroll-behavior: contain;
 }

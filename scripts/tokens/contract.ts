@@ -29,7 +29,6 @@ export interface Token {
   dark?: unknown;
   description: string;
   unit?: string;
-  mix?: { of: string; amount: number; into: string };
 }
 
 export interface Setting {
@@ -45,7 +44,9 @@ export interface Group {
   layer: Layer;
   file: string;
   attributes: Partial<Record<Attribute, string[]>>;
-  /** Keys of the group's own level: parts, properties and attribute subgroups. */
+  /** The states with their own tokens, such as `hover`: `field.hover.color.border`. */
+  states: string[];
+  /** Keys of the group's own level: parts, properties, attribute and state subgroups. */
   keys: string[];
 }
 
@@ -203,8 +204,16 @@ function loadBase(
           : [];
       }
     }
+    for (const key of Object.keys(swell(node))) {
+      if (!["attributes", "states", "settings"].includes(key))
+        contract.problems.push(`${name}: the "${key}" extension is unknown`);
+    }
+    const declaredStates = swell(node).states;
+    const states = Array.isArray(declaredStates)
+      ? declaredStates.map(String)
+      : [];
     const keys = Object.keys(node).filter((key) => !key.startsWith("$"));
-    const group: Group = { name, layer, file, attributes, keys };
+    const group: Group = { name, layer, file, attributes, states, keys };
     contract.groups.set(name, group);
     walkBase(contract, group, node, [name]);
   }
@@ -269,13 +278,12 @@ function addToken(
     );
   }
   const own = swell(node);
-  const mix = isObject(own.mix)
-    ? {
-        of: String(own.mix.of),
-        amount: Number(own.mix.amount),
-        into: String(own.mix.into),
-      }
-    : undefined;
+  for (const key of Object.keys(own)) {
+    if (key !== "unit")
+      contract.problems.push(
+        `${name}: the "${key}" extension is unknown; a default is a value or a reference`,
+      );
+  }
   const attribute = attributeOf(group, trail[1]);
   contract.tokens.set(name, {
     name,
@@ -292,7 +300,6 @@ function addToken(
             typeof own.unit === "string" ? own.unit : JSON.stringify(own.unit),
         }
       : {}),
-    ...(mix ? { mix } : {}),
   });
 }
 

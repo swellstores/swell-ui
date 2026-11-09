@@ -1,0 +1,65 @@
+{
+  "field": {
+    "$description": "Dark theme values of field.",
+    "color": {
+      "border": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4784, 0.4863, 0.5098],
+          "hex": "#7a7c82"
+        }
+      }
+    },
+    "hover": {
+      "color": {
+        "border": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.651, 0.6588, 0.6784],
+            "hex": "#a6a8ad"
+          }
+        }
+      }
+    },
+    "focus": {
+      "color": {
+        "ring": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.3569, 0.549, 1.0],
+            "hex": "#5b8cff",
+            "alpha": 0.16
+          }
+        }
+      }
+    },
+    "invalid": {
+      "color": {
+        "ring": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.949, 0.3333, 0.3529],
+            "hex": "#f2555a",
+            "alpha": 0.09
+          }
+        }
+      }
+    },
+    "label": {
+      "color": {
+        "foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.7098, 0.7176, 0.7412],
+            "hex": "#b5b7bd"
+          }
+        }
+      }
+    }
+  }
+}

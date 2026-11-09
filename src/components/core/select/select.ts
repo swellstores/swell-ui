@@ -71,7 +71,7 @@ function requiredMessage(): string {
  * @cssstate open - The list is open.
  */
 export class SwellSelect extends SwellShadowElement {
-  static override appearance = "control.field";
+  static override appearance = "field";
   static override styles = styles;
   static override template = TEMPLATE;
   static formAssociated = true;
@@ -258,7 +258,7 @@ export class SwellSelect extends SwellShadowElement {
   }
 
   protected override extraStates(): string[] {
-    const position = resolveSetting("control.field.label", "position");
+    const position = resolveSetting("field.label", "position");
     return [
       ...(position ? [position] : []),
       ...(this.#empty ? ["empty"] : []),

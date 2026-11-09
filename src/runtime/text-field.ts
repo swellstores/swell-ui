@@ -33,7 +33,7 @@ const INTERACTIVE =
  * A subclass names its control and the attributes it passes to it.
  */
 export abstract class SwellTextFieldElement extends SwellFieldElement {
-  static override appearance = "control.field";
+  static override appearance = "field";
   /** The shadow root's markup; a floating label goes into the frame's `control` slot, a label above into `label`. */
   static template = `<slot name="label"></slot><div part="frame"><slot name="control"></slot></div><slot name="description"></slot>`;
   /** The tag of the native control. */

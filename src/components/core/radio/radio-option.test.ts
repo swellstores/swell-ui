@@ -69,7 +69,7 @@ describe("swell-radio-option", () => {
       "50%",
     );
     expect(style(express as Element, "indicator").borderTopColor).toBe(
-      color("--swell-control-color-border"),
+      color("--swell-field-color-border"),
     );
     settle(standard as Element);
     expect(style(standard as Element, "indicator").backgroundColor).toBe(
@@ -142,7 +142,7 @@ describe("swell-radio-option", () => {
     await userEvent.hover(part(express as Element, "row"));
     settle(express as Element);
     expect(style(express as Element, "frame").borderTopColor).toBe(
-      color("--swell-control-color-border"),
+      color("--swell-field-color-border"),
     );
   });
 
@@ -391,14 +391,10 @@ describe("swell-radio-option", () => {
       ).toBeGreaterThanOrEqual(24);
   });
 
-  it("takes the hint font from text", () => {
+  it("takes the hint font from the base font and the quiet color", () => {
     configure({
-      components: {
-        text: {
-          font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
-          variant: { secondary: { color: { foreground: "#008000" } } },
-        },
-      },
+      font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
+      color: { variant: { secondary: { foreground: "#008000" } } },
     });
     const element = mount(
       group().replace(
@@ -421,11 +417,11 @@ describe("swell-radio-option", () => {
   it("draws the group's label like a field label", () => {
     const label = style(mount(group()), "label");
     expect(label.fontSize).toBe(
-      color("--swell-control-field-label-font-size", "font-size"),
+      color("--swell-field-label-font-size", "font-size"),
     );
     expect(label.fontWeight).toBe("600");
     expect(label.color).toBe(
-      color("--swell-control-field-label-color-foreground", "color"),
+      color("--swell-field-label-color-foreground", "color"),
     );
   });
 
@@ -492,10 +488,10 @@ describe("swell-radio-option", () => {
 
     it("draws the marker and the text from the tokens", () => {
       configure({
-        control: { border: { radius: "6px" } },
+        border: { radius: "6px" },
         components: {
           radio: {
-            color: { background: "#fafafa" },
+            color: { background: "#fafafa", shadow: "#112233" },
             border: { radius: "12px" },
           },
         },
@@ -504,6 +500,7 @@ describe("swell-radio-option", () => {
       const [ship, pickup] = options(element);
       const mark = getComputedStyle(marker(element));
       expect(mark.backgroundColor).toBe("rgb(250, 250, 250)");
+      expect(mark.boxShadow).toContain("rgb(17, 34, 51)");
       expect(mark.borderTopLeftRadius).toBe("6px");
       expect(getComputedStyle(track(element)).borderTopLeftRadius).toBe("10px");
       expect(style(ship as Element, "frame").borderTopLeftRadius).toBe("6px");
@@ -615,7 +612,7 @@ describe("swell-radio-option", () => {
     it("draws the marker's ring in the control border, at 3:1", () => {
       const element = mount(segmented());
       expect(getComputedStyle(marker(element)).boxShadow).toContain(
-        color("--swell-control-color-border"),
+        color("--swell-field-color-border"),
       );
     });
 
@@ -727,7 +724,7 @@ describe("swell-radio-option", () => {
 
     it("draws each option as a button: a 1px frame, the control's corners, a centered 13px label", () => {
       configure({
-        control: { border: { radius: "6px" } },
+        border: { radius: "6px" },
         components: { radio: { color: { background: "#fafafa" } } },
       });
       const [, de] = options(groupOf(buttons()));
@@ -754,17 +751,22 @@ describe("swell-radio-option", () => {
       expect(style(de as Element, "start").display).toBe("flex");
     });
 
-    it("marks the chosen option with an accent border and ring, a 7% accent fill and weight 700", () => {
+    it("marks the chosen option with an accent border and ring, the checked fill and weight 700", () => {
       const [en, de] = options(groupOf(buttons()));
       settle(en as Element);
       const frame = style(en as Element, "frame");
       expect(frame.borderTopColor).toBe(ACCENT);
       expect(frame.boxShadow).toContain(ACCENT);
       expect(frame.boxShadow).toContain("inset");
-      expect(frame.backgroundColor).toBe(
-        probe(
-          "color-mix(in srgb, var(--swell-color-accent) 7%, var(--swell-color-background))",
-        ),
+      expect(frame.backgroundColor).toBe(probe("#f1f4fe"));
+      configure({
+        components: {
+          radio: { state: { checked: { color: { background: "#112233" } } } },
+        },
+      });
+      settle(en as Element);
+      expect(style(en as Element, "frame").backgroundColor).toBe(
+        "rgb(17, 34, 51)",
       );
       expect(style(en as Element, "label").fontWeight).toBe("700");
       expect(style(de as Element, "frame").boxShadow).toBe("none");
@@ -790,7 +792,7 @@ describe("swell-radio-option", () => {
       await userEvent.hover(part(de as Element, "row"));
       settle(de as Element);
       expect(style(de as Element, "frame").borderTopColor).toBe(
-        color("--swell-control-color-border"),
+        color("--swell-field-color-border"),
       );
     });
 

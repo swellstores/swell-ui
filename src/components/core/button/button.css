@@ -16,8 +16,7 @@
   white-space: nowrap;
   background: var(--swell-button-color-background);
   color: var(--swell-button-color-foreground);
-  box-shadow: 0 12px 24px -16px
-    color-mix(in srgb, var(--swell-button-color-background) 60%, transparent);
+  box-shadow: 0 12px 24px -16px var(--swell-button-color-shadow);
   cursor: pointer;
   user-select: none;
   transition:
@@ -103,8 +102,7 @@
 }
 
 :host(:state(filled):hover) {
-  box-shadow: 0 16px 30px -16px
-    color-mix(in srgb, var(--swell-button-color-background) 60%, transparent);
+  box-shadow: 0 16px 30px -16px var(--swell-button-color-shadow);
 }
 
 :host(:state(plain):hover) {

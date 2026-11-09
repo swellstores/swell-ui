@@ -112,6 +112,39 @@ describe("swellTokens transform", () => {
     ).toThrow(/button\.css.*--swell-nope/);
   });
 
+  it("rejects a mix of a token: colors come from tokens as they are", () => {
+    expect(() =>
+      transform(
+        ":host { background: color-mix(in srgb, var(--swell-color-accent) 7%, transparent); }",
+        BUTTON,
+      ),
+    ).toThrow(/button\.css.*mix/);
+    expect(
+      transform(
+        ":host { background: color-mix(in srgb, currentcolor 6%, transparent); }",
+        BUTTON,
+      ),
+    ).not.toBeNull();
+    expect(
+      transform(
+        ":host { box-shadow: 0 0 0 1px color-mix(in srgb, currentcolor 6%, transparent), 0 1px 3px var(--swell-button-color-shadow); }",
+        BUTTON,
+      ),
+    ).not.toBeNull();
+    expect(
+      transform(
+        ":host { /* no color-mix() here */ color: var(--swell-button-color-accent); }",
+        BUTTON,
+      ),
+    ).not.toBeNull();
+    expect(() =>
+      transform(
+        ":host { background: rgb(from var(--swell-color-accent) r g b / 16%); }",
+        BUTTON,
+      ),
+    ).toThrow(/button\.css.*mix/);
+  });
+
   it("rejects a written fallback", () => {
     expect(() =>
       transform(":host { color: var(--swell-color-accent, red); }", BUTTON),

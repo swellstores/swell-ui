@@ -116,7 +116,7 @@ describe("swell-checkbox", () => {
       '<swell-checkbox label="News"></swell-checkbox>',
     );
     expect(getComputedStyle(box(el)).borderTopColor).toBe(
-      probe("var(--swell-control-color-border)", "border-top-color"),
+      probe("var(--swell-field-color-border)", "border-top-color"),
     );
     expect(getComputedStyle(box(el)).borderTopLeftRadius).toBe("3px");
     el.checked = true;
@@ -195,14 +195,10 @@ describe("swell-checkbox", () => {
     expect([rect.width, rect.height]).toEqual([24, 24]);
   });
 
-  it("draws the hint and the error from the text tokens", () => {
+  it("draws the hint and the error from the base font and the quiet color", () => {
     configure({
-      components: {
-        text: {
-          font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
-          variant: { secondary: { color: { foreground: "#008000" } } },
-        },
-      },
+      font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
+      color: { variant: { secondary: { foreground: "#008000" } } },
     });
     const el = mount(
       '<swell-checkbox label="A" hint="Optional" error="Required" invalid></swell-checkbox>',
@@ -218,14 +214,15 @@ describe("swell-checkbox", () => {
     expect(error.fontWeight).toBe("600");
   });
 
-  it("takes the hint font from text, not from the base font", () => {
+  it("takes the hint font from the base font, not from text", () => {
     configure({
       font: { family: "Georgia" },
       components: { text: { font: { family: "Courier" } } },
     });
+    // The hint is not text: the component reads the base font.
     const el = mount(
       '<swell-checkbox label="A" hint="Optional"></swell-checkbox>',
     );
-    expect(getComputedStyle(part(el, "hint")).fontFamily).toBe("Courier");
+    expect(getComputedStyle(part(el, "hint")).fontFamily).toBe("Georgia");
   });
 });

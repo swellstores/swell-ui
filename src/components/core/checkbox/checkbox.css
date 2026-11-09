@@ -45,7 +45,7 @@ swell-checkbox .swell-checkbox-box {
   width: 16px;
   height: 16px;
   padding: 2px;
-  border: 1px solid var(--swell-control-color-border);
+  border: 1px solid var(--swell-field-color-border);
   border-radius: var(--swell-checkbox-border-radius);
   background: transparent;
   color: transparent;
@@ -72,11 +72,7 @@ swell-checkbox[invalid] .swell-checkbox-box {
 }
 
 swell-checkbox .swell-checkbox-control:hover + .swell-checkbox-box {
-  border-color: color-mix(
-    in srgb,
-    var(--swell-control-color-border) 60%,
-    var(--swell-text-color-foreground)
-  );
+  border-color: var(--swell-field-hover-color-border);
 }
 
 swell-checkbox .swell-checkbox-control:checked + .swell-checkbox-box {
@@ -97,10 +93,10 @@ swell-checkbox .swell-checkbox-control:focus-visible + .swell-checkbox-box {
 
 swell-checkbox .swell-checkbox-label {
   padding-top: 2px;
-  font: var(--swell-text-font-weight) var(--swell-text-font-size) /
-    var(--swell-text-font-leading) var(--swell-text-font-family);
-  letter-spacing: var(--swell-text-font-tracking);
-  color: var(--swell-text-color-foreground);
+  font: var(--swell-font-weight) var(--swell-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  color: var(--swell-color-foreground);
   cursor: pointer;
 }
 
@@ -116,10 +112,10 @@ swell-checkbox[disabled] .swell-checkbox-label {
 swell-checkbox .swell-checkbox-hint,
 swell-checkbox .swell-checkbox-error {
   padding-inline-start: 28px;
-  font: var(--swell-text-font-weight) var(--swell-text-caption-font-size) /
-    var(--swell-text-font-leading) var(--swell-text-font-family);
-  letter-spacing: var(--swell-text-font-tracking);
-  color: var(--swell-text-secondary-color-foreground);
+  font: var(--swell-font-weight) var(--swell-font-caption-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  color: var(--swell-color-secondary-foreground);
 }
 
 swell-checkbox .swell-checkbox-error:not([hidden]) {

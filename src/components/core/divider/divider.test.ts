@@ -51,15 +51,16 @@ describe("swell-divider", () => {
     expect(Math.abs(first.width - second.width)).toBeLessThan(1);
   });
 
-  it("draws its label from the text tokens: the caption font and the secondary color, centered", () => {
+  it("draws its label in the caption font and the quiet color, centered", () => {
     configure({
-      components: {
-        text: {
-          font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
-          type: { caption: { font: { size: "15px" } } },
-          variant: { secondary: { color: { foreground: "#008000" } } },
-        },
+      font: {
+        family: "Georgia",
+        weight: 300,
+        tracking: 0.05,
+        leading: 2,
+        type: { caption: { size: "15px" } },
       },
+      color: { variant: { secondary: { foreground: "#008000" } } },
     });
     const el = divider("or pay another way");
     const style = getComputedStyle(

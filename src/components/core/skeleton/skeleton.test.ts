@@ -34,6 +34,18 @@ describe("swell-skeleton", () => {
     expect(style.backgroundSize).toBe("300% 100%");
   });
 
+  it("shimmers between the border color and the quiet background", () => {
+    configure({
+      color: {
+        border: "#112233",
+        variant: { secondary: { background: "#445566" } },
+      },
+    });
+    const image = getComputedStyle(skeleton()).backgroundImage;
+    expect(image).toContain("rgb(17, 34, 51)");
+    expect(image).toContain("rgb(68, 85, 102)");
+  });
+
   it("fills a flex row too", () => {
     const el = mount(
       '<div style="display: flex; width: 300px"><swell-skeleton></swell-skeleton></div>',

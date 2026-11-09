@@ -6,15 +6,16 @@ Tokens are the design values of the components. The kit has a default for each t
 
 | Layer | What it holds | Groups | In the configuration |
 |---|---|---|---|
-| Global | values that several components share | `color`, `font`, `border`, `focus`, `motion`, `control`, `overlay` | top level |
+| Global | values that several components share | `color`, `font`, `border`, `focus`, `motion`, `control`, `field`, `overlay` | top level |
 | Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
-- `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, and the quieter `secondary` palette.
+- `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, `warning`, and `secondary`, a quieter background and text.
 - `font` holds the body font that every text starts from, such as `font.family` and `font.size`, and the two small sizes that components share: `font.caption.size`, such as the label above a field, and `font.footnote.size`, such as the text of a badge.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
-- `control` holds what every control shares: the heights and font sizes of buttons and fields, their corner radius, and the boundary of fields. `control.field` holds what text fields share: the fill, the text, the appearance and the label.
-- `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border and corner radius.
+- `control` holds the sizes of every interactive element: the height and font size of each size, which buttons, fields, radio cards and options share.
+- `field` holds the look of text fields — input, textarea, select and lookup: their appearance, fill, text and border, the colors of their states, and their label. Checkboxes and radios take its border, and a radio group takes its label.
+- `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border, shadow and corner radius.
 
 A global group and a component always have different names. Global tokens are always defined on the page, so apps style their own markup with them; component tokens are read by their components.
 
@@ -28,11 +29,18 @@ A palette names its colors by role:
 | `foreground` | text and icons on it |
 | `border` | borders |
 | `accent` | the color where there is no fill: links, outlines, icons |
+| `ring` | a soft outline around a control, such as the ring of a focused field |
+| `shadow` | the color of a shadow |
 
 - Every group names its colors with these roles: `color.accent`, `button.color.background`, `status.color.accent`.
-- A color that several components use belongs to the global palette. A color that one component uses belongs to that component: `status.warning.color.accent`.
-- The global palette has a `secondary` variant with the same roles, the quieter palette. A component's `secondary` variant takes its colors from it by default, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
-- `color.danger` colors errors: invalid fields, error messages and danger status messages. `color.success` colors success messages and fills a successful button, whose text takes `color.background`.
+- A color that several components use belongs to a global group. A color that one component uses belongs to that component: `status.danger.color.background`.
+- The global palette has a `secondary` variant: a quieter background and text. A component's `secondary` variant takes its colors from the palette, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
+- `color.danger` colors errors: invalid fields, error messages and danger status messages. `color.success` colors success messages and fills a successful button, whose text takes `color.background`. `color.warning` colors warning messages.
+- Every color is the value of a token as it is: a concrete color, with alpha when it is translucent, or a reference to another color. A color follows another one when its default references it, as `button.color.background` follows `color.accent`; a concrete color keeps its value. A host that changes a base color also sets the concrete colors drawn from it:
+  - `color.background` and `color.foreground`: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `field.label.color.foreground`;
+  - `color.accent` and `focus.color`: `field.focus.color.ring`, `radio.checked.color.background`, `button.color.shadow`;
+  - `color.danger`: `field.invalid.color.ring`, `status.danger.color.background`, `status.danger.color.border`;
+  - `color.success` and `color.warning`: the background and border of their status type.
 
 ## Attributes
 
@@ -64,22 +72,26 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `outline` | transparent | `border` | `accent` |
 | `plain` | transparent | — | `accent` |
 
+A filled button casts a shadow in `button.color.shadow`.
+
 | Text field and select | Background | Border |
 |---|---|---|
-| `outline` | transparent | `control.color.border`, all sides |
-| `filled` | `control.field.color.background` | `control.color.border`, bottom |
-| `underline` | transparent | `control.color.border`, bottom |
+| `outline` | transparent | `field.color.border`, all sides |
+| `filled` | `field.color.background` | `field.color.border`, bottom |
+| `underline` | transparent | `field.color.border`, bottom |
+
+Under the pointer the border takes `field.hover.color.border`. A focused field draws it in `focus.color`, an invalid one in `color.danger`, and an outline field adds a ring outside it: `field.focus.color.ring` or `field.invalid.color.ring`. A checkbox and the circle of a radio option take the same border and hover.
 
 | `radio` option | Frame | Circle |
 |---|---|---|
-| `plain` | none | `control.color.border`; chosen: filled with `color.accent` |
+| `plain` | none | `field.color.border`; chosen: filled with `color.accent` |
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
-| `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `control.color.border`, which marks the choice at 3:1; the marker takes `control.border.radius`, the track 4px more | none |
-| `button` | `radio.color.background`, a 1px `radio.color.border`, `control.border.radius`, the options in equal columns; chosen: the border and an inner ring in `color.accent`, a 7% tint of it and a bold label | none |
+| `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `field.color.border`, which marks the choice at 3:1, and a shadow in `radio.color.shadow`; the marker takes `border.radius`, the track 4px more | none |
+| `button` | `radio.color.background`, a 1px `radio.color.border`, `border.radius`, the options in equal columns; chosen: the border and an inner ring in `color.accent`, the fill `radio.checked.color.background` and a bold label | none |
 
 A badge: `filled` takes `background` and `foreground` and has no border; `outline`, the default, takes `border` and `accent` on a transparent background.
 
-A skeleton is a bar that shimmers in `color.foreground` at 9% and 3%; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border`, `radio.border.radius` and `radio.padding`, with its bars at its ends.
+A skeleton is a bar that shimmers between `color.border` and `color.secondary.background`; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border`, `radio.border.radius` and `radio.padding`, with its bars at its ends.
 
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 
@@ -89,13 +101,13 @@ Badges, chips and quantities are pills on every host: their corners are fully ro
 
 A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes `link.font.size` and `link.font.weight` and is at least 24px high.
 
-A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon and the font of a field error, with the text of a danger message in `status.danger.color.accent`; `quiet`, a note, the background `color.secondary.background`, the text `color.secondary.foreground`, no border and no type's icon. A filled message with a type takes its background and border as 9% and 35% of its type's color. An action in the `end` slot centers the message on it. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
+A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon and the font of a field error, with the text of a danger message in `status.danger.color.accent`; `quiet`, a note, the background `color.secondary.background`, the text `color.secondary.foreground`, no border and no type's icon. A message without a type takes `status.color.background` and `status.color.border`; a message with a type takes the background and border of its type, translucent tints of its color, and an outline one draws its border in the type's `accent`. An action in the `end` slot centers the message on it. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
 
 An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` and `button` from its `appearance` attribute only: the setting leaves them out, so a configuration doesn't turn every group, such as the payment methods, into a switch or a row of buttons. A link takes `plain` from its `appearance` attribute only and has no setting, so a link in text keeps the underline that marks it. A status message takes `quiet` from its attribute only, so a configuration doesn't strip errors of their icon and border. A secondary badge has no setting of its own and takes `badge.appearance`. A skeleton takes `card` from its attribute only and has no setting, so a configuration doesn't turn every bar into a card.
 
-The frame of an outline radio option is decorative: its circle, in `control.color.border`, marks the control and its state. So is the frame of a button option: its label marks the option, and the accent border and ring mark the choice.
+The frame of an outline radio option is decorative: its circle, in `field.color.border`, marks the control and its state. So is the frame of a button option: its label marks the option, and the accent border and ring mark the choice.
 
-The lists of a select and a lookup and the panel of a popover take `overlay.color.background`, `overlay.color.border` and `overlay.border.radius`; the option under the pointer or the focus takes `color.secondary.background`, the chosen option of a select shows a check in `color.accent`, and the action at the end of a lookup's list takes `color.accent`.
+The lists of a select and a lookup and the panel of a popover take `overlay.color.background`, `overlay.color.border`, `overlay.color.shadow` and `overlay.border.radius`; the option under the pointer or the focus takes `color.secondary.background`, the chosen option of a select shows a check in `color.accent`, and the action at the end of a lookup's list takes `color.accent`.
 
 ### Size
 
@@ -105,7 +117,7 @@ The lists of a select and a lookup and the panel of a popover take `overlay.colo
 
 - On `text`, `type` picks the fonts, and `eyebrow` is uppercase. `title`, `heading` and `subheading` also give the element the heading role, with level 1, 2 and 3. The `level` attribute sets the level and gives text of any type the heading role.
 - In `font`, `caption` and `footnote` hold the two small sizes. No element picks them with its `type` attribute: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size`.
-- On `status`, `type` picks the color with the same name for the icon and the border, the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success`, `warning` and a status without a type.
+- On `status`, `type` picks the type's colors — its accent for the icon, its background and border — the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success`, `warning` and a status without a type.
 
 ## Themes
 
@@ -116,23 +128,24 @@ The token files hold the values of the light theme. A token whose dark value dif
 A token's name is its path from the general to the specific, and the last part is the property:
 
 ```
-<group>[.<attribute value>][.<part>].<property>
+<group>[.<attribute value> | .<state>][.<part>].<property>
 ```
 
 - **group**: a global group or a component: `color`, `control`, `button`;
 - **attribute value**: a value of `variant`, `size` or `type` other than the default: `secondary`, `small`, `heading`;
-- **part**: `color`, `border`, `font`, `field` (in `control`), `label` (in `control.field`), `indicator` (in `radio`);
+- **state**: a state with colors of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`;
+- **part**: `color`, `border`, `font`, `label` (in `field`), `indicator` (in `radio`);
 - **property**: `radius`, `height`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, and, in a `color` part, a role.
 
-Examples: `border.radius`, `control.small.height`, `button.secondary.color.background`, `text.heading.font.size`, `control.field.label.position`.
+Examples: `border.radius`, `control.small.height`, `button.secondary.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
 
-Within a group, each attribute value is a word of its own, different from the other attributes' values, the parts and the properties.
+Within a group, each attribute value and state is a word of its own, different from the other attributes' values, the states, the parts and the properties.
 
 In CSS, each token is available as `--swell-` followed by its name, with dots replaced by hyphens: `--swell-button-secondary-color-background`.
 
 | Token type | CSS value |
 |---|---|
-| `color` | `light-dark()` of the light and dark `hex` values, with `alpha` when present; a derived color is a `color-mix()` |
+| `color` | `light-dark()` of the light and dark `hex` values, with `alpha` when present |
 | `dimension` | a pixel length |
 | `fontFamily` | a font family list |
 | `fontWeight` | a number |
@@ -146,16 +159,14 @@ In CSS, each token is available as `--swell-` followed by its name, with dots re
 A default written as `{name}` is a reference: the token takes the value of the token `name` until the host passes its own value.
 
 - A component token references a global token or a token of its own group: `button.height` → `control.height`, `button.color.background` → `button.color.accent`.
-- A global token references another global token: `focus.color` → `color.accent`, `color.secondary.border` → `color.border`.
+- A global token references another global token: `focus.color` → `color.accent`, `field.color.foreground` → `color.foreground`.
 - A component token under an attribute value references the palette or another global token, so it keeps its value when the host changes the group's own token: `button.secondary.color.background` → `color.secondary.background`.
 
 Concrete defaults belong to:
 
 - the base values, the ones most sites change: `color.background`, `color.foreground`, `color.accent`, `color.danger`, `font.family`, `font.size`, `border.radius`, `control.height`;
-- other global values that no token expresses: `focus.width`, `motion.easing`, `font.caption.size`, `font.footnote.size`;
-- values that only one component has: `text.heading.font.size`, `status.padding`, `status.warning.color.accent`.
-
-A derived color defaults to a share of `color.foreground` mixed into `color.background`, so it follows the background and the text in both themes: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `control.color.border`, `control.field.label.color.foreground`.
+- other global values that no token expresses: `color.border`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `focus.width`, `motion.easing`, `font.caption.size`, `font.footnote.size`;
+- values that only one component has: `text.heading.font.size`, `status.padding`, `status.danger.color.background`.
 
 ## Contract files
 
@@ -170,7 +181,7 @@ The contract is written in the [W3C Design Tokens format 2025.10](https://www.de
 | `resolver.json` | at the repository root; combines the global groups and the components, then the `theme` modifier (`light`, `dark`) |
 
 - Each file holds exactly one group, named after the file or the component folder.
-- Attribute values and the palette's `secondary` are subgroups in the file of their group.
+- Attribute values, states and the palette's `secondary` are subgroups in the file of their group.
 - A dark file changes tokens that exist in the base file.
 - `resolver.json` lists every token file by path.
 
@@ -181,8 +192,8 @@ Swell UI keeps its own data in `$extensions` under the key `is.swell.ui`, built 
 | Key | On | Holds |
 |---|---|---|
 | `attributes` | a group | the values of each attribute that have a subgroup: `{ "variant": ["secondary"], "size": ["small", "large"] }` |
+| `states` | a group | its states with colors of their own, each a subgroup: `["hover", "focus", "invalid"]` |
 | `settings` | a group or a subgroup | its settings, each with its `description`, its allowed `values` and its `default` |
-| `mix` | a derived color token | `{ "of": "color.foreground", "amount": 0.11, "into": "color.background" }`: the default mixes that share of `of` into `into`; `$value` and the dark value hold the result |
 | `unit` | a `number` token | the CSS unit: `em` for `tracking` |
 
 ## Settings
@@ -195,8 +206,8 @@ Settings hold the choices of a component that no value expresses:
 | `button.secondary.appearance` | `filled`, `outline`, `plain` | `outline` |
 | `status.appearance` | `filled`, `outline`, `plain` | `filled` |
 | `badge.appearance` | `filled`, `outline` | `outline` |
-| `control.field.appearance` | `outline`, `filled`, `underline` | `outline` |
-| `control.field.label.position` | `above`, `floating` | `floating` |
+| `field.appearance` | `outline`, `filled`, `underline` | `outline` |
+| `field.label.position` | `above`, `floating` | `floating` |
 | `radio.appearance` | `plain`, `outline` | `plain` |
 | `radio.indicator.position` | `start`, `end` | `start` |
 
@@ -214,10 +225,8 @@ SwellUI.configure({
     accent: { light: "#0a7c4a", dark: "#3ecf8e" },
   },
   font: { family: "Inter", size: "15px" },
-  control: {
-    height: "40px",
-    field: { appearance: "filled", label: { position: "above" } },
-  },
+  control: { height: "40px" },
+  field: { appearance: "filled", label: { position: "above" } },
   components: {
     button: {
       border: { radius: "12px" },
@@ -231,8 +240,8 @@ SwellUI.configure({
 SwellUI.setTheme("dark");
 ```
 
-- **The keys follow the token names.** `button.border.radius` is `components: { button: { border: { radius } } }`. Settings sit at their names: `control: { field: { appearance } }`.
-- **Service keys group the configuration and are not part of any name.** Global groups and `theme` sit at the top level and components under `components`; inside a group, attribute values sit under `variant`, `size` and `type`: `color: { variant: { secondary: { … } } }` sets `color.secondary.*`, `control: { size: { small: { height } } }` sets `control.small.height`.
+- **The keys follow the token names.** `button.border.radius` is `components: { button: { border: { radius } } }`. Settings sit at their names: `field: { appearance }`.
+- **Service keys group the configuration and are not part of any name.** Global groups and `theme` sit at the top level and components under `components`; inside a group, attribute values sit under `variant`, `size` and `type`, and states under `state`: `color: { variant: { secondary: { … } } }` sets `color.secondary.*`, `control: { size: { small: { height } } }` sets `control.small.height`, `field: { state: { hover: { color: { border } } } }` sets `field.hover.color.border`.
 - **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
 - **Font families are names.** The host loads the font files.
 - **`configure` replaces the whole configuration,** the theme included, on each call; a token the host leaves out takes its default, and `configure()` with no configuration restores every default.
@@ -242,11 +251,13 @@ SwellUI.setTheme("dark");
 
 ## Adding a token
 
-**A global token** is added for a value that several components share. It goes into the file of its group, and a new group gets its own file in `tokens/`. Its default is a concrete value, a reference to another global token, or a mix.
+**A global token** is added for a value that several components share. It goes into the file of its group, and a new group gets its own file in `tokens/`. Its default is a concrete value or a reference to another global token.
 
 **A component token** goes into the component's `tokens.json`. Its default is a reference to a global token or to a token of its group, or a value that only this component has.
 
 **A dark value** goes into the dark file next to the token.
+
+**A state's colors** go into a subgroup named after the state, listed in the group's `states`: `field.hover.color.border`.
 
 **An attribute value**, such as a new variant, is a subgroup of the component listed in its `attributes`. A variant holds colors and its `appearance` setting, and its defaults reference the palette.
 

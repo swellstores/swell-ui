@@ -62,10 +62,6 @@ function defaultExpression(
   token: Token,
   follow: (name: string) => string,
 ): string {
-  if (token.mix) {
-    const percent = `${+(token.mix.amount * 100).toFixed(4)}%`;
-    return `color-mix(in srgb, ${follow(token.mix.of)} ${percent}, ${follow(token.mix.into)})`;
-  }
   const expression = (theme: Theme) => {
     const value = themed(token, theme);
     const target = referenceOf(value);

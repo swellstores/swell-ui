@@ -1,0 +1,17 @@
+{
+  "radio": {
+    "$description": "Dark theme values of radio.",
+    "checked": {
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.098, 0.1216, 0.1765],
+            "hex": "#191f2d"
+          }
+        }
+      }
+    }
+  }
+}

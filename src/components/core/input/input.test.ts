@@ -155,7 +155,7 @@ describe("swell-input", () => {
     const el = mount('<swell-input label="City"></swell-input>');
     const label = part(el, "label");
     expect(label.assignedSlot?.closest('[part="frame"]')).toBe(frame(el));
-    configure({ control: { field: { label: { position: "above" } } } });
+    configure({ field: { label: { position: "above" } } });
     expect(label.assignedSlot?.closest('[part="frame"]')).toBeNull();
     expect(label.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       frame(el).getBoundingClientRect().top,
@@ -276,7 +276,7 @@ describe("swell-input", () => {
     });
 
     it("draws the marker quiet and at the body weight above the field", () => {
-      configure({ control: { field: { label: { position: "above" } } } });
+      configure({ field: { label: { position: "above" } } });
       const el = mount(
         '<swell-input label="Phone" optional="(optional)"></swell-input>',
       );
@@ -338,7 +338,7 @@ describe("swell-input", () => {
 
   describe("appearance and size", () => {
     it("styles the label from the field label tokens", () => {
-      configure({ control: { field: { label: { position: "above" } } } });
+      configure({ field: { label: { position: "above" } } });
       const label = part(
         mount('<swell-input label="Email"></swell-input>'),
         "label",
@@ -346,11 +346,11 @@ describe("swell-input", () => {
       const style = getComputedStyle(label);
       expect([style.fontSize, style.fontWeight]).toEqual(["13px", "600"]);
       expect(style.color).toBe(
-        probe("var(--swell-control-field-label-color-foreground)", "color"),
+        probe("var(--swell-field-label-color-foreground)", "color"),
       );
       configure({
         font: { type: { caption: { size: "15px" } } },
-        control: { field: { label: { position: "above" } } },
+        field: { label: { position: "above" } },
       });
       expect(getComputedStyle(label).fontSize).toBe("15px");
     });
@@ -384,11 +384,28 @@ describe("swell-input", () => {
       const el = mount('<swell-input label="Email"></swell-input>');
       await userEvent.hover(control(el));
       expect(settled(el).borderTopColor).toBe(
-        probe(
-          "color-mix(in srgb, var(--swell-control-color-border) 60%, var(--swell-control-field-color-foreground))",
-          "border-top-color",
-        ),
+        probe("var(--swell-field-hover-color-border)", "border-top-color"),
       );
+    });
+
+    it("takes its hover border and its rings from the field states", async () => {
+      configure({
+        field: {
+          state: {
+            hover: { color: { border: "#112233" } },
+            focus: { color: { ring: "#445566" } },
+            invalid: { color: { ring: "#778899" } },
+          },
+        },
+      });
+      const el = mount('<swell-input label="Email"></swell-input>');
+      await userEvent.hover(control(el));
+      expect(settled(el).borderTopColor).toBe("rgb(17, 34, 51)");
+      control(el).focus();
+      expect(settled(el).boxShadow).toContain("rgb(68, 85, 102)");
+      control(el).blur();
+      el.setAttribute("invalid", "");
+      expect(settled(el).boxShadow).toContain("rgb(119, 136, 153)");
     });
 
     it("dims a disabled field", () => {
@@ -401,7 +418,7 @@ describe("swell-input", () => {
         '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
       );
       expect(settled(el).boxShadow).toContain(
-        probe("color-mix(in srgb, var(--swell-color-danger) 9%, transparent)"),
+        probe("var(--swell-field-invalid-color-ring)"),
       );
       expect(part(el, "error").querySelector("svg")).toBeNull();
       expect(part(el, "error").textContent).toBe("Enter an email");
@@ -458,7 +475,7 @@ describe("swell-input", () => {
         style.borderBottomWidth,
       ]).toEqual(["1px", "1px", "1px"]);
       expect(style.borderTopColor).toBe(
-        probe("var(--swell-control-color-border)", "border-top-color"),
+        probe("var(--swell-field-color-border)", "border-top-color"),
       );
       expect(style.backgroundColor).toBe(TRANSPARENT);
     });
@@ -470,7 +487,7 @@ describe("swell-input", () => {
         ),
       );
       expect(style.backgroundColor).toBe(
-        probe("var(--swell-control-field-color-background)"),
+        probe("var(--swell-field-color-background)"),
       );
       expect([style.borderTopWidth, style.borderBottomWidth]).toEqual([
         "0px",
@@ -510,19 +527,10 @@ describe("swell-input", () => {
       expect(getComputedStyle(hint).fontSize).toBe("13px");
     });
 
-    it("draws the hint and the error from the text tokens", () => {
+    it("draws the hint and the error from the base font and the quiet color", () => {
       configure({
-        components: {
-          text: {
-            font: {
-              family: "Georgia",
-              weight: 300,
-              tracking: 0.05,
-              leading: 2,
-            },
-            variant: { secondary: { color: { foreground: "#008000" } } },
-          },
-        },
+        font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
+        color: { variant: { secondary: { foreground: "#008000" } } },
       });
       const el = mount(
         '<swell-input label="A" hint="Optional" error="Required" invalid></swell-input>',
@@ -538,19 +546,19 @@ describe("swell-input", () => {
       expect(error.fontWeight).toBe("600");
     });
 
-    it("takes the hint font from text, not from the base font", () => {
+    it("takes the hint font from the base font, not from text", () => {
       configure({
         font: { family: "Georgia" },
         components: { text: { font: { family: "Courier" } } },
       });
       const el = mount('<swell-input label="A" hint="Optional"></swell-input>');
-      expect(getComputedStyle(part(el, "hint")).fontFamily).toBe("Courier");
+      expect(getComputedStyle(part(el, "hint")).fontFamily).toBe("Georgia");
     });
   });
 
   describe("floating label", () => {
     const floating = () =>
-      configure({ control: { field: { label: { position: "floating" } } } });
+      configure({ field: { label: { position: "floating" } } });
 
     it("floats its label without a configuration", () => {
       const el = mount('<swell-input label="City"></swell-input>');
@@ -582,7 +590,7 @@ describe("swell-input", () => {
 
     it("keeps the quiet label color while raised", async () => {
       configure({
-        control: { field: { label: { color: { foreground: "#123456" } } } },
+        field: { label: { color: { foreground: "#123456" } } },
       });
       const el = mount('<swell-input label="City"></swell-input>');
       await userEvent.type(page.getByLabelText("City"), "Oslo");
@@ -719,7 +727,7 @@ describe("swell-input", () => {
     );
 
     it("raises the label when the field has a value", async () => {
-      configure({ control: { field: { label: { position: "floating" } } } });
+      configure({ field: { label: { position: "floating" } } });
       const el = mount('<swell-input label="City"></swell-input>');
       expect(el.matches(":state(floating)")).toBe(true);
       expect(getComputedStyle(part(el, "label")).fontSize).toBe("14px");
@@ -847,7 +855,7 @@ describe("swell-input", () => {
           `border-${corner}-radius`,
         );
       const inner = probe(
-        "calc(var(--swell-control-border-radius) - 1px)",
+        "calc(var(--swell-border-radius) - 1px)",
         "border-top-left-radius",
       );
       const plain = mount('<swell-input label="A"></swell-input>');
@@ -862,7 +870,7 @@ describe("swell-input", () => {
         '<swell-input label="A" appearance="filled"></swell-input>',
       );
       expect(radius(filled, "top-left")).toBe(
-        probe("var(--swell-control-border-radius)", "border-top-left-radius"),
+        probe("var(--swell-border-radius)", "border-top-left-radius"),
       );
       expect(radius(filled, "bottom-left")).toBe("0px");
     });
@@ -950,10 +958,7 @@ describe("swell-input", () => {
       );
       await userEvent.hover(host(el, "start"), { force: true });
       expect(settled(el).borderTopColor).toBe(
-        probe(
-          "color-mix(in srgb, var(--swell-control-color-border) 60%, var(--swell-control-field-color-foreground))",
-          "border-top-color",
-        ),
+        probe("var(--swell-field-hover-color-border)", "border-top-color"),
       );
     });
   });

@@ -8,16 +8,28 @@ export const fromTokens: Config = {
     accent: { light: "#0a7c4a", dark: "#3ecf8e" },
   },
   font: { family: "Inter", size: "15px" },
-  control: {
-    height: "40px",
-    field: { appearance: "filled", label: { position: "floating" } },
-  },
+  control: { height: "40px" },
+  field: { appearance: "filled", label: { position: "floating" } },
   components: {
     button: {
       border: { radius: "12px" },
       variant: { secondary: { appearance: "filled" } },
     },
     text: { type: { heading: { font: { size: "22px", weight: 700 } } } },
+  },
+};
+
+export const fieldInControl: Config = {
+  control: {
+    // @ts-expect-error: the look of fields is a group of its own
+    field: { appearance: "filled" },
+  },
+};
+
+export const withState: Config = {
+  field: { state: { hover: { color: { border: "#595b5f" } } } },
+  components: {
+    radio: { state: { checked: { color: { background: "#f1f4fe" } } } },
   },
 };
 

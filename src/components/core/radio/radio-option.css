@@ -1,9 +1,9 @@
 :host {
   display: block;
-  font: var(--swell-text-font-weight) var(--swell-text-font-size) /
-    var(--swell-text-font-leading) var(--swell-text-font-family);
-  letter-spacing: var(--swell-text-font-tracking);
-  color: var(--swell-text-color-foreground);
+  font: var(--swell-font-weight) var(--swell-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  color: var(--swell-color-foreground);
 }
 
 :host [hidden] {
@@ -18,12 +18,12 @@
     var(--swell-motion-easing);
 }
 
-/* An option drawn as a button: a 1px frame with the control's corners; the chosen one adds an inner ring and a tint of the accent. */
+/* An option drawn as a button: a 1px frame with the corners of border.radius; the chosen one adds an inner ring and the checked fill. */
 :host(:state(button)) .frame {
   box-sizing: border-box;
   height: 36px;
   border: 1px solid var(--swell-radio-color-border);
-  border-radius: var(--swell-control-border-radius);
+  border-radius: var(--swell-border-radius);
   background: var(--swell-radio-color-background);
   transition:
     border-color var(--swell-motion-duration-base) var(--swell-motion-easing),
@@ -86,10 +86,10 @@
 }
 
 :host .hint {
-  font: var(--swell-text-font-weight) var(--swell-text-caption-font-size) /
-    var(--swell-text-font-leading) var(--swell-text-font-family);
-  letter-spacing: var(--swell-text-font-tracking);
-  color: var(--swell-text-secondary-color-foreground);
+  font: var(--swell-font-weight) var(--swell-font-caption-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  color: var(--swell-color-secondary-foreground);
 }
 
 :host .end {
@@ -111,7 +111,7 @@
   width: 20px;
   height: 20px;
   margin: 2px;
-  border: 1.5px solid var(--swell-control-color-border);
+  border: 1.5px solid var(--swell-field-color-border);
   border-radius: 50%;
   background: transparent;
   color: var(--swell-color-background);
@@ -176,11 +176,7 @@
 
 :host(:state(button):state(checked)) .frame {
   border-color: var(--swell-color-accent);
-  background: color-mix(
-    in srgb,
-    var(--swell-color-accent) 7%,
-    var(--swell-radio-color-background)
-  );
+  background: var(--swell-radio-checked-color-background);
   box-shadow: inset 0 0 0 1px var(--swell-color-accent);
 }
 
@@ -204,11 +200,7 @@
 :host(:not(:state(checked), :state(disabled), :state(invalid)))
   .row:hover
   .indicator {
-  border-color: color-mix(
-    in srgb,
-    var(--swell-control-color-border) 60%,
-    var(--swell-text-color-foreground)
-  );
+  border-color: var(--swell-field-hover-color-border);
 }
 
 :host(
@@ -219,7 +211,7 @@
       ):hover
   )
   .frame {
-  border-color: var(--swell-control-color-border);
+  border-color: var(--swell-field-color-border);
 }
 
 :host(:state(disabled)) .row {
@@ -304,7 +296,7 @@
 :host(:state(segmented)) :is(.frame, .row) {
   box-sizing: border-box;
   height: 100%;
-  border-radius: var(--swell-control-border-radius);
+  border-radius: var(--swell-border-radius);
 }
 
 :host(:state(segmented)) .row {
@@ -323,7 +315,7 @@
 
 :host(:state(segmented):state(checked)) .radio,
 :host(:state(segmented):not(:state(disabled)):hover) .radio {
-  color: var(--swell-text-color-foreground);
+  color: var(--swell-color-foreground);
 }
 
 :host(:state(segmented)) .text {

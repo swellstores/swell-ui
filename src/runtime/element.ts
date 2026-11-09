@@ -28,7 +28,7 @@ function hiddenSheet(): CSSStyleSheet {
 export abstract class SwellElement extends HTMLElement {
   /** The token group whose attribute values the element supports, such as `button`. */
   static group: string | null = null;
-  /** The settings node of the element's appearance, such as `button` or `control.field`. */
+  /** The settings node of the element's appearance, such as `button` or `field`. */
   static appearance: string | null = null;
   /** Appearances the element takes from its `appearance` attribute only, beyond the values of its setting, such as the radio's `segmented`. */
   static appearances: string[] = [];
@@ -166,7 +166,7 @@ export abstract class SwellFieldElement extends SwellElement {
 
   protected override extraStates(): string[] {
     if (!(this.definition as typeof SwellFieldElement).labelPosition) return [];
-    const position = resolveSetting("control.field.label", "position");
+    const position = resolveSetting("field.label", "position");
     return position ? [position] : [];
   }
 }

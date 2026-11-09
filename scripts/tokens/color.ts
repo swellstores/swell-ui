@@ -25,23 +25,3 @@ export function contrastRatio(a: string, b: string): number {
   ];
   return (light + 0.05) / (dark + 0.05);
 }
-
-/** `amount` of `of` mixed into `into`, per sRGB channel, as `color-mix(in srgb, of amount, into)`. */
-export function mixSrgb(of: string, amount: number, into: string): string {
-  const a = channels(of);
-  const b = channels(into);
-  return (
-    "#" +
-    a
-      .map((c, i) => Math.round(c * amount + (b[i] ?? 0) * (1 - amount)))
-      .map((c) => c.toString(16).padStart(2, "0"))
-      .join("")
-  );
-}
-
-/** Largest difference between two colors on one channel. */
-export function channelDistance(a: string, b: string): number {
-  const x = channels(a);
-  const y = channels(b);
-  return Math.max(...x.map((c, i) => Math.abs(c - (y[i] ?? 0))));
-}

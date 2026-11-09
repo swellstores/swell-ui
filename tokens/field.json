@@ -1,0 +1,131 @@
+{
+  "field": {
+    "$description": "The look of text fields: input, textarea, select and lookup. Checkboxes and radios take its border, and a radio group takes its label.",
+    "$extensions": {
+      "is.swell.ui": {
+        "settings": {
+          "appearance": {
+            "description": "How text fields are drawn when the element has no appearance attribute: outline (border on all sides), filled (fill and a bottom border), underline (bottom border).",
+            "values": ["outline", "filled", "underline"],
+            "default": "outline"
+          }
+        },
+        "states": ["hover", "focus", "invalid"]
+      }
+    },
+    "color": {
+      "background": {
+        "$type": "color",
+        "$value": "{color.secondary.background}",
+        "$description": "Fill of filled fields."
+      },
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.foreground}",
+        "$description": "Text of fields."
+      },
+      "border": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5451, 0.5529, 0.5647],
+          "hex": "#8b8d90"
+        },
+        "$description": "Border of fields, checkboxes and radio circles, at 3:1 against the background."
+      }
+    },
+    "hover": {
+      "color": {
+        "border": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.349, 0.3569, 0.3725],
+            "hex": "#595b5f"
+          },
+          "$description": "Border of fields, checkboxes and radio circles under the pointer."
+        }
+      }
+    },
+    "focus": {
+      "color": {
+        "ring": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.2275, 0.4, 0.9608],
+            "hex": "#3a66f5",
+            "alpha": 0.16
+          },
+          "$description": "Soft ring around a focused outline field, outside its border in focus.color."
+        }
+      }
+    },
+    "invalid": {
+      "color": {
+        "ring": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.8431, 0.2157, 0.2392],
+            "hex": "#d7373d",
+            "alpha": 0.09
+          },
+          "$description": "Soft ring around an invalid outline field, outside its border in color.danger."
+        }
+      }
+    },
+    "label": {
+      "$description": "Labels above fields and radio groups.",
+      "$extensions": {
+        "is.swell.ui": {
+          "settings": {
+            "position": {
+              "description": "Where the label of a text field sits: above it, or floating inside it.",
+              "values": ["above", "floating"],
+              "default": "floating"
+            }
+          }
+        }
+      },
+      "font": {
+        "family": {
+          "$type": "fontFamily",
+          "$value": "{font.family}",
+          "$description": "Font family of field labels."
+        },
+        "size": {
+          "$type": "dimension",
+          "$value": "{font.caption.size}",
+          "$description": "Font size of labels above fields; a floating label takes the field's font size at rest and font.footnote.size raised."
+        },
+        "weight": {
+          "$type": "fontWeight",
+          "$value": 600,
+          "$description": "Font weight of labels above fields; a floating label takes the base font weight at rest and is 500 raised."
+        },
+        "tracking": {
+          "$type": "number",
+          "$value": "{font.tracking}",
+          "$description": "Letter spacing of field labels, in em.",
+          "$extensions": {
+            "is.swell.ui": {
+              "unit": "em"
+            }
+          }
+        }
+      },
+      "color": {
+        "foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.2824, 0.2902, 0.3098],
+            "hex": "#484a4f"
+          },
+          "$description": "Color of labels above fields; a floating label takes color.secondary.foreground."
+        }
+      }
+    }
+  }
+}

@@ -23,6 +23,22 @@ describe("flatten", () => {
     expect(tokens.get("control.small.height")).toBe("36px");
   });
 
+  it("drops the state service key", () => {
+    const { tokens, warnings } = flatten({
+      field: { state: { hover: { color: { border: "#112233" } } } },
+    });
+    expect(tokens.get("field.hover.color.border")).toBe("#112233");
+    expect(warnings).toEqual([]);
+  });
+
+  it("puts a state under its service key", () => {
+    const { tokens, warnings } = flatten({
+      field: { hover: { color: { border: "#112233" } } },
+    });
+    expect(tokens.size).toBe(0);
+    expect(warnings).toEqual([expect.stringContaining("field.state.hover")]);
+  });
+
   it("keeps a color pair as one value", () => {
     const { tokens } = flatten({
       color: { accent: { light: "#0a7c4a", dark: "#3ecf8e" } },
@@ -41,13 +57,22 @@ describe("flatten", () => {
           variant: { secondary: { appearance: "filled" } },
         },
       },
-      control: { field: { label: { position: "floating" } } },
+      field: { appearance: "filled", label: { position: "floating" } },
     });
     expect(Object.fromEntries(settings)).toEqual({
       "button.appearance": "plain",
       "button.secondary.appearance": "filled",
-      "control.field.label.position": "floating",
+      "field.appearance": "filled",
+      "field.label.position": "floating",
     });
+  });
+
+  it("keeps the look of fields out of control, which holds sizes", () => {
+    const { tokens, warnings } = flatten({
+      control: { height: "44px", field: { appearance: "filled" } },
+    });
+    expect(Object.fromEntries(tokens)).toEqual({ "control.height": "44px" });
+    expect(warnings).toEqual([expect.stringContaining("control.field")]);
   });
 
   it("warns about an unknown key and skips it", () => {

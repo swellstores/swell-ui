@@ -6,9 +6,9 @@
   border-radius: 999px;
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--swell-color-foreground) 9%, transparent) 30%,
-    color-mix(in srgb, var(--swell-color-foreground) 3%, transparent) 50%,
-    color-mix(in srgb, var(--swell-color-foreground) 9%, transparent) 70%
+    var(--swell-color-border) 30%,
+    var(--swell-color-secondary-background) 50%,
+    var(--swell-color-border) 70%
   );
   background-size: 300% 100%;
   animation: swell-skeleton-shimmer calc(var(--swell-motion-duration-slow) * 3)

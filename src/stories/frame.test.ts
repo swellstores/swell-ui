@@ -21,7 +21,8 @@ describe("frameSettings", () => {
   it("lays the story's configuration over the brand's, deeply", () => {
     BRANDS.test = {
       color: { accent: "#ff0000" },
-      control: { height: "40px", field: { appearance: "filled" } },
+      control: { height: "40px" },
+      field: { appearance: "filled" },
     };
     try {
       expect(
@@ -29,16 +30,14 @@ describe("frameSettings", () => {
           { brand: "test" },
           {
             swellConfig: {
-              control: { field: { label: { position: "floating" } } },
+              field: { label: { position: "floating" } },
             },
           },
         ).config,
       ).toEqual({
         color: { accent: "#ff0000" },
-        control: {
-          height: "40px",
-          field: { appearance: "filled", label: { position: "floating" } },
-        },
+        control: { height: "40px" },
+        field: { appearance: "filled", label: { position: "floating" } },
       });
     } finally {
       delete BRANDS.test;
