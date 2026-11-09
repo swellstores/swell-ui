@@ -1,7 +1,5 @@
-import { channelDistance, mixSrgb } from "./color.ts";
 import { cssVar } from "../../src/runtime/css.ts";
 import {
-  hexOf,
   referenceOf,
   resolve,
   type Contract,
@@ -33,6 +31,8 @@ const PART_AND_PROPERTY_WORDS = new Set([
   "background",
   "foreground",
   "accent",
+  "ring",
+  "shadow",
 ]);
 
 const THEMES: Theme[] = ["light", "dark"];
@@ -46,10 +46,10 @@ export function validateContract(
     ...contract.problems,
     ...checkCssNames(contract),
     ...checkAttributes(contract),
+    ...checkStates(contract),
     ...[...contract.tokens.values()].flatMap((token) => [
       ...checkReferences(contract, token),
       ...checkCycles(contract, token),
-      ...checkMix(contract, token),
       ...checkUnit(token),
     ]),
     ...checkSettings(contract),
@@ -92,6 +92,30 @@ function checkAttributes(contract: Contract): string[] {
             `${group.name}: attribute value "${value}" of ${attribute} has no subgroup`,
           );
         }
+      }
+    }
+  }
+  return problems;
+}
+
+function checkStates(contract: Contract): string[] {
+  const problems: string[] = [];
+  for (const group of contract.groups.values()) {
+    const attributeValues = Object.values(group.attributes).flat();
+    for (const state of group.states) {
+      if (PART_AND_PROPERTY_WORDS.has(state)) {
+        problems.push(
+          `${group.name}: state "${state}" is a part or property name`,
+        );
+      } else if (attributeValues.includes(state)) {
+        problems.push(
+          `${group.name}: state "${state}" is also an attribute value`,
+        );
+      } else if (
+        !group.keys.includes(state) ||
+        contract.tokens.has(`${group.name}.${state}`)
+      ) {
+        problems.push(`${group.name}: state "${state}" has no subgroup`);
       }
     }
   }
@@ -151,43 +175,6 @@ function checkCycles(contract: Contract, token: Token): string[] {
     }
   }
   return [...problems];
-}
-
-function colorIn(
-  contract: Contract,
-  name: string,
-  theme: Theme,
-): string | null {
-  try {
-    return hexOf(resolve(contract, name, theme));
-  } catch {
-    return null;
-  }
-}
-
-function checkMix(contract: Contract, token: Token): string[] {
-  if (!token.mix) return [];
-  const problems: string[] = [];
-  for (const theme of THEMES) {
-    const of = colorIn(contract, token.mix.of, theme);
-    const into = colorIn(contract, token.mix.into, theme);
-    const actual = hexOf(
-      theme === "dark" && token.dark !== undefined ? token.dark : token.value,
-    );
-    if (!of || !into || !actual) {
-      problems.push(
-        `${token.name}: the mix needs concrete colors in the ${theme} theme`,
-      );
-      continue;
-    }
-    const expected = mixSrgb(of, token.mix.amount, into);
-    if (channelDistance(expected, actual) > 1) {
-      problems.push(
-        `${token.name}: the mix gives ${expected} in the ${theme} theme, the value is ${actual}`,
-      );
-    }
-  }
-  return problems;
 }
 
 function checkUnit(token: Token): string[] {

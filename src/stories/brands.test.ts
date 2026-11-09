@@ -23,10 +23,7 @@ const COLORS: [string, string][] = [
     "--swell-badge-secondary-color-foreground",
     "var(--swell-color-secondary-foreground)",
   ],
-  [
-    "--swell-color-secondary-background",
-    "color-mix(in srgb, var(--swell-color-foreground) 4%, var(--swell-color-background))",
-  ],
+  ["--swell-color-secondary-background", "light-dark(#f5f5f6, #1c1f25)"],
 ];
 
 /** The sRGB channels of a CSS color, drawn on a canvas, so any color syntax compares. */

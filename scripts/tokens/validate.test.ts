@@ -43,17 +43,7 @@ function fixture(): Files {
       color: {
         background: token("color", color("#ffffff")),
         foreground: token("color", color("#0e1117")),
-        border: token(
-          "color",
-          color("#87888b"),
-          ext({
-            mix: {
-              of: "color.foreground",
-              amount: 0.5,
-              into: "color.background",
-            },
-          }),
-        ),
+        border: token("color", color("#87888b")),
       },
     },
     "tokens/color.dark.json": {
@@ -73,6 +63,7 @@ function fixture(): Files {
       button: {
         ...ext({
           attributes: { variant: ["secondary"] },
+          states: ["hover"],
           settings: {
             appearance: {
               description: "How it is drawn.",
@@ -87,6 +78,7 @@ function fixture(): Files {
           foreground: token("color", "{color.background}"),
         },
         secondary: { color: { background: token("color", "{color.border}") } },
+        hover: { color: { background: token("color", "{color.border}") } },
       },
     },
   };
@@ -284,17 +276,71 @@ describe("validateContract", () => {
     );
   });
 
-  it("9: a mix reproduces its concrete values", () => {
+  it("9: states are listed, present and distinct words", () => {
     expectMessage(
       edit((f) => {
-        f["tokens/color.dark.json"].color.border = dark(
-          "color",
-          color("#000000"),
-        );
+        f[BUTTON].button.$extensions["is.swell.ui"].states = ["hover", "press"];
+      }),
+      "button",
+      "state",
+      "press",
+      "subgroup",
+    );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.$extensions["is.swell.ui"].states = [
+          "hover",
+          "radius",
+        ];
+        f[BUTTON].button.radius = { color: {} };
+      }),
+      "button",
+      "state",
+      "radius",
+      "part or property",
+    );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.$extensions["is.swell.ui"].states = [
+          "hover",
+          "secondary",
+        ];
+      }),
+      "button",
+      "secondary",
+      "attribute value",
+    );
+  });
+
+  it("9a: ring and shadow are color roles, not attribute values or states", () => {
+    for (const word of ["ring", "shadow"]) {
+      expectMessage(
+        edit((f) => {
+          f[BUTTON].button.$extensions["is.swell.ui"].states = ["hover", word];
+          f[BUTTON].button[word] = { color: {} };
+        }),
+        "button",
+        word,
+        "part or property",
+      );
+    }
+  });
+
+  it("9b: a default is a value or a reference, never a mix", () => {
+    expectMessage(
+      edit((f) => {
+        f["tokens/color.json"].color.border.$extensions = {
+          "is.swell.ui": {
+            mix: {
+              of: "color.foreground",
+              amount: 0.5,
+              into: "color.background",
+            },
+          },
+        };
       }),
       "color.border",
       "mix",
-      "dark",
     );
   });
 

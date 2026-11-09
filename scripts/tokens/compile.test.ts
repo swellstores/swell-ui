@@ -34,7 +34,7 @@ describe("defaultsCss", () => {
 
   it.each([
     "--swell-color-accent: light-dark(#3a66f5, #5b8cff);",
-    "--swell-color-secondary-background: color-mix(in srgb, var(--swell-color-foreground) 4%, var(--swell-color-background));",
+    "--swell-color-secondary-background: light-dark(#f5f5f6, #1c1f25);",
     '--swell-font-family: -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;',
     "--swell-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);",
     "--swell-control-small-height: 40px;",
