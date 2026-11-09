@@ -259,4 +259,20 @@ describe("swell-textarea", () => {
     (field.querySelector("textarea") as HTMLElement).focus();
     expect(field.getBoundingClientRect().width).toBe(resting);
   });
+
+  it("shows the host's hint content in place of its hint text", async () => {
+    mount(
+      '<swell-textarea label="Note" hint="For the courier"><span slot="hint">Up to <b>200</b> characters</span></swell-textarea>',
+    );
+    await expect
+      .element(page.getByLabelText("Note"))
+      .toHaveAccessibleDescription("Up to 200 characters");
+  });
+
+  it("fills an outline field with field.outline.color.background", () => {
+    configure({ field: { outline: { color: { background: "#1b1916" } } } });
+    const el = mount('<swell-textarea label="Note"></swell-textarea>');
+    const frame = el.shadowRoot?.querySelector('[part="frame"]') as Element;
+    expect(getComputedStyle(frame).backgroundColor).toBe("rgb(27, 25, 22)");
+  });
 });

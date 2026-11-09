@@ -12,6 +12,7 @@ const PASSED = ["name", "autocomplete", "minlength", "maxlength", "rows"];
  * @attr {string} label - The label of the field.
  * @attr {string} optional - A marker after the label, such as `(optional)`, in the host's language; it joins the field's name.
  * @attr {string} hint - Help text under the field.
+ * @slot hint - Help content under the field in place of the `hint` text; it describes the textarea, and hiding it with `hidden` brings the `hint` text back.
  * @attr {string} error - The error shown while the field is invalid.
  * @attr {boolean} invalid - Marks the field invalid and shows the error.
  * @attr {string} value - The default value.

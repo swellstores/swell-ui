@@ -35,6 +35,10 @@ export interface Config {
       footnote?: {
         size?: string;
       };
+      heading?: {
+        family?: string | readonly string[];
+        weight?: number | string;
+      };
     };
   };
   border?: {
@@ -120,6 +124,11 @@ export interface Config {
       };
       position?: "above" | "floating";
     };
+    outline?: {
+      color?: {
+        background?: Color;
+      };
+    };
     appearance?: "outline" | "filled" | "underline";
   };
   overlay?: {
@@ -154,6 +163,7 @@ export interface Config {
       type?: {
         title?: {
           font?: {
+            family?: string | readonly string[];
             size?: string;
             weight?: number | string;
             tracking?: number;
@@ -162,6 +172,7 @@ export interface Config {
         };
         heading?: {
           font?: {
+            family?: string | readonly string[];
             size?: string;
             weight?: number | string;
             tracking?: number;
@@ -170,6 +181,7 @@ export interface Config {
         };
         subheading?: {
           font?: {
+            family?: string | readonly string[];
             size?: string;
             weight?: number | string;
             tracking?: number;
@@ -426,10 +438,49 @@ export interface Config {
         accent?: Color;
       };
     };
+    thumbnail?: {
+      border?: {
+        radius?: string;
+      };
+      color?: {
+        background?: Color;
+        foreground?: Color;
+        border?: Color;
+      };
+      variant?: {
+        secondary?: {
+          color?: {
+            background?: Color;
+            foreground?: Color;
+            border?: Color;
+          };
+        };
+      };
+    };
+    card?: {
+      border?: {
+        radius?: string;
+      };
+      color?: {
+        background?: Color;
+        border?: Color;
+      };
+      appearance?: "outline" | "filled";
+    };
+    tabs?: {
+      border?: {
+        radius?: string;
+      };
+      color?: {
+        background?: Color;
+        shadow?: Color;
+      };
+      appearance?: "underline" | "segmented";
+    };
   };
 }
 
-export const DEFAULTS_CSS: string = ":root {\n  --swell-color-background: light-dark(#ffffff, #14171d);\n  --swell-color-foreground: light-dark(#0e1117, #e8eaef);\n  --swell-color-border: light-dark(#e4e5e5, #2b2e34);\n  --swell-color-accent: light-dark(#3a66f5, #5b8cff);\n  --swell-color-danger: light-dark(#d7373d, #f2555a);\n  --swell-color-success: light-dark(#12945e, #3ecf8e);\n  --swell-color-warning: light-dark(#b9700a, #f0aa3c);\n  --swell-color-secondary-background: light-dark(#f5f5f6, #1c1f25);\n  --swell-color-secondary-foreground: light-dark(#6a6b6f, #979a9f);\n  --swell-font-family: -apple-system, BlinkMacSystemFont, Inter, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  --swell-font-size: 14px;\n  --swell-font-weight: 400;\n  --swell-font-tracking: 0em;\n  --swell-font-leading: 1.5;\n  --swell-font-caption-size: 13px;\n  --swell-font-footnote-size: 12px;\n  --swell-border-radius: 8px;\n  --swell-focus-color: var(--swell-color-accent);\n  --swell-focus-width: 2px;\n  --swell-focus-offset: 2px;\n  --swell-motion-duration-fast: 200ms;\n  --swell-motion-duration-base: 250ms;\n  --swell-motion-duration-slow: 450ms;\n  --swell-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);\n  --swell-motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);\n  --swell-control-height: 48px;\n  --swell-control-font-size: var(--swell-font-size);\n  --swell-control-xsmall-height: 32px;\n  --swell-control-xsmall-font-size: 12px;\n  --swell-control-small-height: 40px;\n  --swell-control-small-font-size: 13px;\n  --swell-control-large-height: 56px;\n  --swell-control-large-font-size: 16px;\n  --swell-control-xlarge-height: 64px;\n  --swell-control-xlarge-font-size: 18px;\n  --swell-field-color-background: var(--swell-color-secondary-background);\n  --swell-field-color-foreground: var(--swell-color-foreground);\n  --swell-field-color-border: light-dark(#8b8d90, #7a7c82);\n  --swell-field-hover-color-border: light-dark(#595b5f, #a6a8ad);\n  --swell-field-focus-color-ring: light-dark(#3a66f529, #5b8cff29);\n  --swell-field-invalid-color-ring: light-dark(#d7373d17, #f2555a17);\n  --swell-field-label-font-family: var(--swell-font-family);\n  --swell-field-label-font-weight: 600;\n  --swell-field-label-font-tracking: var(--swell-font-tracking);\n  --swell-field-label-color-foreground: light-dark(#484a4f, #b5b7bd);\n  --swell-overlay-border-radius: var(--swell-border-radius);\n  --swell-overlay-color-background: var(--swell-color-background);\n  --swell-overlay-color-border: var(--swell-color-border);\n  --swell-overlay-color-shadow: #00000059;\n}\n";
+export const DEFAULTS_CSS: string = ":root {\n  --swell-color-background: light-dark(#ffffff, #14171d);\n  --swell-color-foreground: light-dark(#0e1117, #e8eaef);\n  --swell-color-border: light-dark(#e4e5e5, #2b2e34);\n  --swell-color-accent: light-dark(#3a66f5, #5b8cff);\n  --swell-color-danger: light-dark(#d7373d, #f2555a);\n  --swell-color-success: light-dark(#12945e, #3ecf8e);\n  --swell-color-warning: light-dark(#b9700a, #f0aa3c);\n  --swell-color-secondary-background: light-dark(#f5f5f6, #1c1f25);\n  --swell-color-secondary-foreground: light-dark(#6a6b6f, #979a9f);\n  --swell-font-family: -apple-system, BlinkMacSystemFont, Inter, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  --swell-font-size: 14px;\n  --swell-font-weight: 400;\n  --swell-font-tracking: 0em;\n  --swell-font-leading: 1.5;\n  --swell-font-caption-size: 13px;\n  --swell-font-footnote-size: 12px;\n  --swell-font-heading-family: var(--swell-font-family);\n  --swell-font-heading-weight: 650;\n  --swell-border-radius: 8px;\n  --swell-focus-color: var(--swell-color-accent);\n  --swell-focus-width: 2px;\n  --swell-focus-offset: 2px;\n  --swell-motion-duration-fast: 200ms;\n  --swell-motion-duration-base: 250ms;\n  --swell-motion-duration-slow: 450ms;\n  --swell-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);\n  --swell-motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);\n  --swell-control-height: 48px;\n  --swell-control-font-size: var(--swell-font-size);\n  --swell-control-xsmall-height: 32px;\n  --swell-control-xsmall-font-size: 12px;\n  --swell-control-small-height: 40px;\n  --swell-control-small-font-size: 13px;\n  --swell-control-large-height: 56px;\n  --swell-control-large-font-size: 16px;\n  --swell-control-xlarge-height: 64px;\n  --swell-control-xlarge-font-size: 18px;\n  --swell-field-color-background: var(--swell-color-secondary-background);\n  --swell-field-color-foreground: var(--swell-color-foreground);\n  --swell-field-color-border: light-dark(#8b8d90, #7a7c82);\n  --swell-field-hover-color-border: light-dark(#595b5f, #a6a8ad);\n  --swell-field-focus-color-ring: light-dark(#3a66f529, #5b8cff29);\n  --swell-field-invalid-color-ring: light-dark(#d7373d17, #f2555a17);\n  --swell-field-label-font-family: var(--swell-font-family);\n  --swell-field-label-font-weight: 600;\n  --swell-field-label-font-tracking: var(--swell-font-tracking);\n  --swell-field-label-color-foreground: light-dark(#484a4f, #b5b7bd);\n  --swell-field-outline-color-background: #00000000;\n  --swell-overlay-border-radius: var(--swell-border-radius);\n  --swell-overlay-color-background: var(--swell-color-background);\n  --swell-overlay-color-border: var(--swell-color-border);\n  --swell-overlay-color-shadow: #00000059;\n}\n";
 
 export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "color": "global",
@@ -447,7 +498,10 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "radio": "components",
   "status": "components",
   "badge": "components",
-  "chip": "components"
+  "chip": "components",
+  "thumbnail": "components",
+  "card": "components",
+  "tabs": "components"
 };
 
 export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonly unit?: string }>> = {
@@ -499,6 +553,12 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "font.footnote.size": {
     "type": "dimension"
+  },
+  "font.heading.family": {
+    "type": "fontFamily"
+  },
+  "font.heading.weight": {
+    "type": "fontWeight"
   },
   "border.radius": {
     "type": "dimension"
@@ -588,6 +648,9 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "field.label.color.foreground": {
     "type": "color"
   },
+  "field.outline.color.background": {
+    "type": "color"
+  },
   "overlay.border.radius": {
     "type": "dimension"
   },
@@ -622,6 +685,9 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "text.secondary.color.foreground": {
     "type": "color"
   },
+  "text.title.font.family": {
+    "type": "fontFamily"
+  },
   "text.title.font.size": {
     "type": "dimension"
   },
@@ -635,6 +701,9 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "text.title.font.leading": {
     "type": "number"
   },
+  "text.heading.font.family": {
+    "type": "fontFamily"
+  },
   "text.heading.font.size": {
     "type": "dimension"
   },
@@ -647,6 +716,9 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "text.heading.font.leading": {
     "type": "number"
+  },
+  "text.subheading.font.family": {
+    "type": "fontFamily"
   },
   "text.subheading.font.size": {
     "type": "dimension"
@@ -935,6 +1007,45 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "chip.color.accent": {
     "type": "color"
+  },
+  "thumbnail.border.radius": {
+    "type": "dimension"
+  },
+  "thumbnail.color.background": {
+    "type": "color"
+  },
+  "thumbnail.color.foreground": {
+    "type": "color"
+  },
+  "thumbnail.color.border": {
+    "type": "color"
+  },
+  "thumbnail.secondary.color.background": {
+    "type": "color"
+  },
+  "thumbnail.secondary.color.foreground": {
+    "type": "color"
+  },
+  "thumbnail.secondary.color.border": {
+    "type": "color"
+  },
+  "card.border.radius": {
+    "type": "dimension"
+  },
+  "card.color.background": {
+    "type": "color"
+  },
+  "card.color.border": {
+    "type": "color"
+  },
+  "tabs.border.radius": {
+    "type": "dimension"
+  },
+  "tabs.color.background": {
+    "type": "color"
+  },
+  "tabs.color.shadow": {
+    "type": "color"
   }
 };
 
@@ -998,6 +1109,20 @@ export const SETTINGS: Readonly<Record<string, { readonly values: readonly strin
       "outline"
     ],
     "default": "outline"
+  },
+  "card.appearance": {
+    "values": [
+      "outline",
+      "filled"
+    ],
+    "default": "outline"
+  },
+  "tabs.appearance": {
+    "values": [
+      "underline",
+      "segmented"
+    ],
+    "default": "underline"
   }
 };
 
@@ -1010,7 +1135,8 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
   "font": {
     "type": [
       "caption",
-      "footnote"
+      "footnote",
+      "heading"
     ]
   },
   "border": {},
@@ -1083,7 +1209,14 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "large",
       "xlarge"
     ]
-  }
+  },
+  "thumbnail": {
+    "variant": [
+      "secondary"
+    ]
+  },
+  "card": {},
+  "tabs": {}
 };
 
 export const STATES: Readonly<Record<string, readonly string[]>> = {

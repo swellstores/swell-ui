@@ -3,7 +3,7 @@
   display: block;
 }
 
-:host([open]) slot[name="trigger"] {
+:host([open]:not([toggle])) slot[name="trigger"] {
   display: none;
 }
 
@@ -13,7 +13,7 @@
     var(--swell-motion-easing);
 }
 
-:host(:state(closing)) slot[name="trigger"]::slotted(*) {
+:host(:state(closing):not([toggle])) slot[name="trigger"]::slotted(*) {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;

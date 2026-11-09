@@ -8,29 +8,43 @@ import {
 
 let current: Config = {};
 let settings = new Map<string, string>();
+/** The configuration of each area, by its id. */
+const areas = new Map<string, Config>();
 const listeners = new Set<() => void>();
 
 /** The kit's defaults of every global token, on the page root. */
 export const defaultsSheet = new CSSStyleSheet();
 defaultsSheet.replaceSync(DEFAULTS_CSS);
 
-/** The host's values and theme, on the page root, after the defaults. */
+/** The host's values and theme, on the page root after the defaults, and each area's on its `<swell-ui>`. */
 export const configSheet = new CSSStyleSheet();
 configSheet.replaceSync(buildConfigCss(current));
 
 document.adoptedStyleSheets.push(defaultsSheet, configSheet);
 
 function apply() {
-  configSheet.replaceSync(buildConfigCss(current));
+  configSheet.replaceSync(buildConfigCss(current, areas));
   for (const listener of listeners) listener();
 }
 
-/** Replaces the whole configuration, its theme included; with no configuration, restores the defaults. */
-export function configure(config?: Config | null): void {
-  const flattened = flatten(config);
+/**
+ * Replaces the whole configuration, its theme included; with no configuration, restores the defaults.
+ * With `id`, replaces the configuration of that area instead: its tokens and theme apply inside every `<swell-ui config="id">`, and no configuration removes it.
+ */
+export function configure(config?: Config | null, id?: string): void {
+  if (id !== undefined && (typeof id !== "string" || !id)) {
+    console.warn(
+      `Swell UI: an area's id is a non-empty string, not ${JSON.stringify(id)}`,
+    );
+    return;
+  }
+  const flattened = flatten(config, id);
   for (const warning of flattened.warnings) console.warn(warning);
-  current = flattened.config;
-  settings = flattened.settings;
+  if (id === undefined) {
+    current = flattened.config;
+    settings = flattened.settings;
+  } else if (config === undefined || config === null) areas.delete(id);
+  else areas.set(id, flattened.config);
   apply();
 }
 
@@ -54,8 +68,9 @@ function pageTheme(): Theme {
   return dark ? "dark" : "light";
 }
 
-/** A copy of the applied configuration with the theme in effect, for app frames. */
-export function getConfig(): Config {
+/** A copy of the applied configuration with the theme in effect, for app frames; with `id`, a copy of that area's own configuration. */
+export function getConfig(id?: string): Config {
+  if (id !== undefined) return structuredClone(areas.get(id) ?? {});
   const config = structuredClone(current);
   return { ...config, theme: config.theme ?? pageTheme() };
 }

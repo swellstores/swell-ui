@@ -1,5 +1,6 @@
 import "./badge/badge.ts";
 import "./button/button.ts";
+import "./card/card.ts";
 import "./checkbox/checkbox.ts";
 import "./chip/chip.ts";
 import "./disclosure/disclosure.ts";
@@ -17,8 +18,12 @@ import "./select/select-option.ts";
 import "./select/select.ts";
 import "./skeleton/skeleton.ts";
 import "./status/status.ts";
+import "./tabs/tab.ts";
+import "./tabs/tabs.ts";
 import "./text/text.ts";
 import "./textarea/textarea.ts";
+import "./thumbnail/thumbnail.ts";
+import "./ui/ui.ts";
 
 export { configure, getConfig, setTheme } from "../../runtime/index.ts";
 export type { Color, Config, Theme } from "../../runtime/index.ts";

@@ -1,0 +1,20 @@
+/* The padding follows the text of the size (TOKENS.md → Size), as the side padding of an outline radio option; the host can set its own. */
+:host {
+  display: block;
+  box-sizing: border-box;
+  padding: calc(var(--swell-control-font-size) + 2px);
+  border: 1px solid var(--swell-card-color-border);
+  border-radius: var(--swell-card-border-radius);
+  background: var(--swell-card-color-background);
+}
+
+:host(:state(filled)) {
+  border: none;
+  background: var(--swell-color-secondary-background);
+}
+
+@media (forced-colors: active) {
+  :host {
+    border: 1px solid CanvasText;
+  }
+}

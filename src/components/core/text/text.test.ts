@@ -234,4 +234,19 @@ describe("swell-text", () => {
   it("isn't focusable", () => {
     expect(mount("<swell-text>Body</swell-text>").tabIndex).toBe(-1);
   });
+
+  it("sets titles, headings and subheadings in the heading font", () => {
+    configure({
+      font: { type: { heading: { family: "Georgia", weight: 400 } } },
+    });
+    for (const type of ["title", "heading", "subheading"]) {
+      const style = getComputedStyle(
+        mount(`<swell-text type="${type}">Order</swell-text>`),
+      );
+      expect(style.fontFamily).toBe("Georgia");
+      expect(style.fontWeight).toBe("400");
+    }
+    const body = getComputedStyle(mount("<swell-text>Order</swell-text>"));
+    expect(body.fontFamily).not.toBe("Georgia");
+  });
 });

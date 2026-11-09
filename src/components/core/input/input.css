@@ -93,6 +93,10 @@ swell-input .swell-input-control::placeholder {
   opacity: 1;
 }
 
+swell-input:state(outline)::part(frame) {
+  background: var(--swell-field-outline-color-background);
+}
+
 swell-input:state(filled)::part(frame) {
   border-width: 0 0 1px;
   border-radius: var(--swell-border-radius) var(--swell-border-radius) 0 0;
@@ -212,6 +216,7 @@ swell-input:is(:state(filled), :state(underline)):has(
 }
 
 swell-input .swell-input-hint,
+swell-input > [slot="hint"],
 swell-input .swell-input-error {
   font: var(--swell-font-weight) var(--_swell-input-small-text) /
     var(--swell-font-leading) var(--swell-font-family);

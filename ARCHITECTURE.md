@@ -26,7 +26,7 @@ The global groups of the token contract, in the W3C Design Tokens format (2025.1
 Shared by every module. It ships in `ui.js`, and every other module uses it.
 
 - Adopts the global defaults into the document: the default of every global token on the page root.
-- `configure` writes the host's values as `--swell-*` CSS variables on the page root, after the defaults.
+- `configure` writes the host's values as `--swell-*` CSS variables on the page root, after the defaults, and the values of each area it is given an id for on every `<swell-ui config="id">`.
 - `configure` and `setTheme` set the theme: light, dark or the system setting. Until the host sets one, the kit follows the page's `color-scheme` and writes none.
 - Provides the base element class for both kinds of components, and attaches each component's stylesheet: to the shadow root of a shadow DOM component, and to the root that holds a field component, the document or a shadow root.
 - Provides the class that text fields share: an input and a textarea build the same label, hint and error, lay them out in the same shadow root, and differ in their native control and the attributes they pass to it.
@@ -34,7 +34,7 @@ Shared by every module. It ships in `ui.js`, and every other module uses it.
 - Places a popup at its anchor, such as the list of a select under its field or the panel of a popover under its trigger: below the anchor, or above it when there is more room there; at the anchor's start edge, or at its end edge when the popup would leave the window there; and with the page as it scrolls.
 - Loads on-demand modules.
 
-**Architecture Invariant:** references between tokens are compiled into the components' CSS as chains of fallback values that end at a global variable, such as `var(--swell-button-color-background, var(--swell-button-color-accent, var(--swell-color-accent)))`. The runtime writes the defaults and the values it is given, on the page root only, and resolves no references.
+**Architecture Invariant:** references between tokens are compiled into the components' CSS as chains of fallback values that end at a global variable, such as `var(--swell-button-color-background, var(--swell-button-color-accent, var(--swell-color-accent)))`. The runtime writes the defaults and the page's values on the page root and an area's values on its `<swell-ui>`, and resolves no references: inside an area, a global token whose default references another one is declared again with that reference, so it follows the area's values.
 
 **Architecture Invariant:** a color is written as `light-dark(light, dark)`, so switching the theme changes only `color-scheme`.
 
@@ -53,10 +53,13 @@ Each folder in `src/components/` is a module, and each module becomes one file o
 
 One folder per component, named after its tag without `swell-`: the element, its styles, its story, its tests and its token files.
 
-**Architecture Invariant:** every component is a custom element named `swell-<name>`. A component whose options are elements of their own adds `swell-<name>-option`, in the same folder and with the same token group: `swell-radio` and `swell-radio-option`. A field component whose options sit in a listbox of their own also adds `swell-<name>-list`, which holds them: `swell-lookup-list`.
+**Architecture Invariant:** every component is a custom element named `swell-<name>`. A component whose children are elements of their own keeps them in its folder, with its token group.
+
+The names of child elements follow the component's: the options of a choice are `swell-<name>-option`, as `swell-radio-option`, and the listbox that holds a field's options is `swell-<name>-list`, as `swell-lookup-list`. A child takes another name when it reads better for what it is, as `swell-tab` in `swell-tabs`.
 
 - A field component (input, textarea, lookup, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML. A text field also has a shadow root that only lays them out: the label above the field, the frame that draws the field around the native control, and the hint and error under it. A lookup is an input with a list of suggestions: it extends the input and takes the input's stylesheet with its own tag.
 - Every other component renders into shadow DOM and shows its content through slots. A button, a radio group, a select and a quantity take part in their form through `ElementInternals`.
+- `swell-ui` renders nothing and keeps the layout of its content: it marks the area of the page that its configuration applies to.
 - The `hidden` attribute hides every component, as it hides a native element, whatever display the component's own styles give it.
 
 **Architecture Invariant:** a component leaves its children as they are. A shadow DOM component shows them through slots; a field component builds its own markup from its attributes, and a text field keeps the host's `start` and `end` children next to its own markup and shows them through slots. A lookup keeps its list and its action the same way, and gives the list the id and the name its input refers to.
@@ -67,9 +70,9 @@ One folder per component, named after its tag without `swell-`: the element, its
 
 **Architecture Invariant:** every color a component draws is the value of a token as it is. A component's CSS takes each color from a token with `var()`; a color of a state, such as the border of a field under the pointer, is a token of its own, and a translucent color is a token value with alpha. A translucent layer of the current text color, such as the hover tint of a plain button, is `color-mix()` of `currentcolor` and `transparent`.
 
-**Architecture Invariant:** the `variant`, `appearance`, `size` and `type` attributes change only the element they are set on; an element of the same kind inside it keeps its own values. The options of a radio group, a select and a lookup are parts of their group and take its size. A component's CSS reads the values of the element without attributes, and the build adds, for each attribute value its group lists, the rule that points the element to that value's tokens.
+**Architecture Invariant:** the `variant`, `appearance`, `size` and `type` attributes change only the element they are set on; an element of the same kind inside it keeps its own values. The options of a radio group, a select and a lookup, and the tabs of a tab group, are parts of their group and take its size. A component's CSS reads the values of the element without attributes, and the build adds, for each attribute value its group lists, the rule that points the element to that value's tokens.
 
-**Architecture Invariant:** the base element reads the `appearance` attribute, or the appearance setting of the element's variant when it has none, and exposes it as a custom state, such as `:state(outline)`; an element's attribute may also take values its setting leaves out, such as the radio's `segmented`; a radio option reads them from its group; a field component and a select expose their label position the same way, as `:state(floating)`. A component's CSS styles appearances through these states.
+**Architecture Invariant:** the base element reads the `appearance` attribute, or the appearance setting of the element's variant when it has none, and exposes it as a custom state, such as `:state(outline)`; an element's attribute may also take values its setting leaves out, such as the radio's `segmented`; a radio option and a tab read them from their group; a field component and a select expose their label position the same way, as `:state(floating)`. A component's CSS styles appearances through these states.
 
 ### `custom-elements.json`
 
@@ -84,7 +87,7 @@ The stories of every component; the visual check runs on them. The sidebar start
 The build tooling, run by Node:
 
 - `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, states, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings, attribute values and states, and the TypeScript type of the configuration.
-- Its Vite plugin rewrites each component stylesheet: every component token is read through an alias declared on the element, with one rule per attribute value, so an attribute changes only its element. An option stylesheet reads the `control` tokens through the aliases its group declares, so the options take the group's size. It stops a stylesheet that mixes a token in `color-mix()`. Only `npm run tokens` writes the generated module: a build stops when the module is stale, and the dev server warns.
+- Its Vite plugin rewrites each component stylesheet: every component token is read through an alias declared on the element, with one rule per attribute value, so an attribute changes only its element. A child element's stylesheet, such as an option's, reads the `control` tokens through the aliases its group declares, so the options take the group's size. It stops a stylesheet that mixes a token in `color-mix()`. Only `npm run tokens` writes the generated module: a build stops when the module is stale, and the dev server warns.
 - `scripts/stylelint/` holds the rule that starts every selector of a component stylesheet with its tag or with `:host`.
 
 ## Boundaries
@@ -94,6 +97,7 @@ The build tooling, run by Node:
 The host passes:
 
 - its configuration, through `configure`: values of any tokens and settings, with colors for each theme;
+- the values of an area of the page, such as an order summary in the brand's colors: tokens and a theme, through `configure(config, id)`, applied inside `<swell-ui config="id">`;
 - the theme, through `configure` or `setTheme`;
 - font files: the host loads them, and the configuration carries the family names;
 - the variant, appearance, size, type and shape of a single element, as its attributes.
@@ -129,10 +133,10 @@ Every component works in both themes. By default the kit follows the page's `col
 
 Every component meets WCAG 2.2 at level AA:
 
-- Everything works from the keyboard: Tab moves between components, Enter and Space activate them, the arrow keys move between the options of a radio group and choose them, through the open list of a select, and through the suggestions of a lookup while the focus stays in its input, where Enter chooses one; the up and down arrows change a quantity, and Home and End move it to its limits; Escape closes what is above the page.
-- Focus is always visible: buttons, links, checkboxes, radio options, the options of a select, the suggestion a lookup points at, the remove button of a chip and a quantity show an outline from the `focus` tokens on keyboard focus, and text fields and selects draw their border in `focus.color` with a soft ring. The indicator has a contrast of at least 3:1 against the background.
-- The focus follows revealed content: a disclosure or a popover opened by its trigger focuses the first control of its content, and gives the focus back to the trigger when it closes with the focus inside; closed content is inert. A popover also closes when the focus leaves it, and the focus stays where it went.
-- Screen readers get roles and states: `aria-invalid`, `aria-describedby` for hints and errors, `alert` and `status` for status messages, `heading` for headings, `separator` for a divider without a label, `spinbutton` for a quantity, which the host names with `aria-label` or `aria-labelledby`, `dialog` for the panel of a popover, named by the popover's `aria-label`, with `aria-expanded` on its trigger. Skeletons are hidden from them, and the host marks the region they fill with `aria-busy`.
+- Everything works from the keyboard: Tab moves between components, Enter and Space activate them, the arrow keys move between the options of a radio group and choose them, between tabs, which choose underlined and segmented tabs as they move and leave steps to Enter and Space, with Home and End going to the first and last tab, while Tab moves between the buttons of vertical steps, through the open list of a select, and through the suggestions of a lookup while the focus stays in its input, where Enter chooses one; the up and down arrows change a quantity, and Home and End move it to its limits; Escape closes what is above the page.
+- Focus is always visible: buttons, links, tabs, checkboxes, radio options, the options of a select, the suggestion a lookup points at, the remove button of a chip and a quantity show an outline from the `focus` tokens on keyboard focus, and text fields and selects draw their border in `focus.color` with a soft ring. The indicator has a contrast of at least 3:1 against the background.
+- The focus follows revealed content: a disclosure or a popover opened by its trigger focuses the first control of its content, and gives the focus back to the trigger when it closes with the focus inside; closed content is inert. A disclosure whose trigger stays, with `toggle`, keeps the focus on its trigger. A popover also closes when the focus leaves it, and the focus stays where it went.
+- Screen readers get roles and states: `aria-invalid`, `aria-describedby` for hints and errors, `alert` and `status` for status messages, `heading` for headings, `separator` for a divider without a label, `spinbutton` for a quantity, which the host names with `aria-label` or `aria-labelledby`, `tablist` for tabs, named by their `aria-label`, with a `tab` and a `tabpanel` for each one, named by its label, and a `heading` for each vertical step, holding a button with `aria-expanded` that controls the step's content; a done step's name ends with the group's `done-label`, `dialog` for the panel of a popover, named by the popover's `aria-label`, with `aria-expanded` on its trigger, as on the trigger of a disclosure with `toggle`. Skeletons are hidden from them, and the host marks the region they fill with `aria-busy`.
 - Screen readers announce a status message when it is added after the page loads and when its text or type changes. A message that is on the page while it loads is read with the rest of the page.
 - Text has a contrast of at least 4.5:1, interface parts at least 3:1. An inactive control is exempt, as WCAG 2.2 allows: a disabled button, and a successful one, which ignores clicks while the page moves on; a disabled quantity, and the step of a quantity at its limit. For the kit's defaults, axe checks every story in both themes and the token tests check the interface parts; the checkout editor checks the merchant's values.
 - Every target is at least 24×24px.

@@ -1,0 +1,224 @@
+/* Every measure follows the control of the size (TOKENS.md → Size): a tab takes its height and text, a step's circle the text + 10px. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--swell-control-font-size) + 2px);
+}
+
+:host .list {
+  position: relative;
+  display: flex;
+}
+
+:host :is(.marker, .line, .node) {
+  display: none;
+}
+
+:host .tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--swell-control-font-size) - 6px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  font: 600 var(--swell-control-font-size) / 1 var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  white-space: nowrap;
+  background: none;
+  color: var(--swell-color-secondary-foreground);
+  cursor: pointer;
+  transition: color var(--swell-motion-duration-base) var(--swell-motion-easing);
+}
+
+:host .tab:focus-visible {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: var(--swell-focus-offset);
+}
+
+:host .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Underline: the chosen tab stands on a 2px line in the accent, over the list's own line. */
+:host(:state(underline)) .list {
+  gap: calc(var(--swell-control-font-size) + 10px);
+  border-bottom: 1px solid var(--swell-color-border);
+}
+
+:host(:state(underline)) .tab {
+  position: relative;
+  height: var(--swell-control-height);
+}
+
+:host(:state(underline)) .tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--swell-color-accent);
+}
+
+/* Segmented: the tabs share a track in equal columns, and a marker under the chosen one slides between them, as on a segmented radio group. */
+:host(:state(segmented)) .list {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  box-sizing: border-box;
+  height: var(--swell-control-height);
+  padding: 4px;
+  border-radius: calc(var(--swell-tabs-border-radius) + 4px);
+  background: var(--swell-color-secondary-background);
+}
+
+:host(:state(segmented)) .tab {
+  position: relative;
+  height: 100%;
+  padding-inline: calc(var(--swell-control-font-size) - 2px);
+  border-radius: var(--swell-tabs-border-radius);
+}
+
+:host(:state(segmented)) .marker {
+  display: block;
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: calc(
+    4px + var(--marker-index) * (100% - 8px) / var(--marker-count)
+  );
+  box-sizing: border-box;
+  width: calc((100% - 8px) / var(--marker-count));
+  border-radius: var(--swell-tabs-border-radius);
+  background: var(--swell-tabs-color-background);
+  box-shadow:
+    0 1px 3px var(--swell-tabs-color-shadow),
+    0 0 0 1px var(--swell-field-color-border);
+  transition:
+    left var(--swell-motion-duration-slow) var(--swell-motion-easing),
+    right var(--swell-motion-duration-slow) var(--swell-motion-easing);
+}
+
+/* Steps: a numbered circle per step, a check once done, and a line to the next step that fills when the step is done. */
+:host(:state(steps)) .list {
+  align-items: center;
+  gap: 10px;
+}
+
+:host(:state(steps)) .tab {
+  gap: 8px;
+  min-height: 24px;
+  font-size: max(12px, calc(var(--swell-control-font-size) - 1px));
+}
+
+:host(:state(steps)) .node {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(var(--swell-control-font-size) + 10px);
+  height: calc(var(--swell-control-font-size) + 10px);
+  border: 1.5px solid var(--swell-field-color-border);
+  border-radius: 999px;
+  font: 700 max(11px, calc(var(--swell-control-font-size) - 2px)) / 1
+    var(--swell-font-family);
+  background: var(--swell-color-background);
+  color: var(--swell-color-secondary-foreground);
+  transition:
+    background-color var(--swell-motion-duration-base)
+      var(--swell-motion-easing),
+    border-color var(--swell-motion-duration-base) var(--swell-motion-easing),
+    color var(--swell-motion-duration-base) var(--swell-motion-easing);
+}
+
+:host(:state(steps)) .tab[aria-selected="true"] .node {
+  border-color: var(--swell-color-accent);
+  color: var(--swell-color-accent);
+  box-shadow: 0 0 0 3px var(--swell-field-focus-color-ring);
+}
+
+:host(:state(steps)) .tab[data-done] .node {
+  border-color: var(--swell-color-accent);
+  background: var(--swell-color-accent);
+  color: var(--swell-color-background);
+}
+
+:host .done-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The number and the check share the circle's one cell. */
+:host .node > * {
+  grid-area: 1 / 1;
+}
+
+:host .check {
+  display: none;
+  width: calc(var(--swell-control-font-size) - 2px);
+  height: calc(var(--swell-control-font-size) - 2px);
+}
+
+:host(:state(steps)) .tab[data-done] .check {
+  display: block;
+}
+
+:host(:state(steps)) .line {
+  display: block;
+  flex: 1;
+  min-width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--swell-color-border);
+  transition: background-color var(--swell-motion-duration-slow)
+    var(--swell-motion-easing);
+}
+
+:host(:state(steps)) .line[data-done] {
+  background: var(--swell-color-accent);
+}
+
+/* Vertical steps draw no tab list; the steps stand one under another, as far apart as a step's circle is high. */
+:host(:state(vertical)) {
+  gap: calc(var(--swell-control-font-size) * 2);
+}
+
+:host(:state(vertical)) .list {
+  display: none;
+}
+
+/* The chosen and done tabs and a tab under the pointer take the text color; a disabled one fades. */
+:host .tab:is([aria-selected="true"], [data-done]) {
+  color: var(--swell-color-foreground);
+}
+
+:host .tab[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+:host .tab:not([aria-disabled]):hover {
+  color: var(--swell-color-foreground);
+}
+
+:host(:state(segmented)) .tab:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  :host(:state(underline)) .tab[aria-selected="true"]::after,
+  :host(:state(segmented)) .marker {
+    background: Highlight;
+  }
+
+  :host(:state(steps)) .node {
+    border-color: CanvasText;
+  }
+}

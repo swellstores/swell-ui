@@ -74,6 +74,10 @@
   opacity: 0.5;
 }
 
+:host(:state(outline)) .field {
+  background: var(--swell-field-outline-color-background);
+}
+
 :host(:state(filled)) .field {
   border-width: 0 0 1px;
   border-radius: var(--swell-border-radius) var(--swell-border-radius) 0 0;

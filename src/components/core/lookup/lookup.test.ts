@@ -1169,4 +1169,13 @@ describe("swell-lookup focus and updates", () => {
     await userEvent.type(control(el), "zz");
     expect(isOpen(el)).toBe(false);
   });
+
+  it("shows the host's hint content in place of its hint text", async () => {
+    mount(
+      '<swell-lookup label="Address" hint="Start typing"><swell-lookup-list></swell-lookup-list><span slot="hint">Or <b>enter it by hand</b></span></swell-lookup>',
+    );
+    await expect
+      .element(page.getByRole("combobox", { name: "Address" }))
+      .toHaveAccessibleDescription("Or enter it by hand");
+  });
 });

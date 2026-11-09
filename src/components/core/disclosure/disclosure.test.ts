@@ -332,4 +332,49 @@ describe("swell-disclosure", () => {
     expect(frame.top - clip.top).toBeGreaterThanOrEqual(3);
     expect(clip.bottom - frame.bottom).toBeGreaterThanOrEqual(3);
   });
+
+  describe("toggle", () => {
+    const tick = () => new Promise((resolve) => setTimeout(resolve));
+
+    it("keeps its trigger, which tells whether it is open and closes it too, with the focus left on it", async () => {
+      const el = disclosure(FIELD, "toggle");
+      expect(trigger(el).getAttribute("aria-expanded")).toBe("false");
+      trigger(el).focus();
+      await userEvent.keyboard("{Enter}");
+      await tick();
+      expect(el.open).toBe(true);
+      expect(trigger(el).getAttribute("aria-expanded")).toBe("true");
+      expect(trigger(el).checkVisibility()).toBe(true);
+      expect(document.activeElement).toBe(trigger(el));
+      await userEvent.click(triggerButton());
+      await tick();
+      expect(el.open).toBe(false);
+      expect(trigger(el).getAttribute("aria-expanded")).toBe("false");
+      expect(document.activeElement).toBe(trigger(el));
+    });
+
+    it("stays as it is when the host cancels the press", async () => {
+      const el = disclosure(FIELD, "toggle open");
+      trigger(el).addEventListener("click", (event) => event.preventDefault());
+      await userEvent.click(triggerButton());
+      await tick();
+      expect(el.open).toBe(true);
+    });
+
+    it("gives the focus back to its trigger when it closes with the focus inside", () => {
+      const el = disclosure(FIELD, "toggle open");
+      input(el).focus();
+      el.open = false;
+      expect(document.activeElement).toBe(trigger(el));
+    });
+
+    it("tells the state from script and drops aria-expanded without toggle", () => {
+      const el = disclosure(FIELD, "toggle");
+      el.open = true;
+      expect(trigger(el).getAttribute("aria-expanded")).toBe("true");
+      el.removeAttribute("toggle");
+      expect(trigger(el).hasAttribute("aria-expanded")).toBe(false);
+      expect(disclosure().querySelector("[aria-expanded]")).toBeNull();
+    });
+  });
 });

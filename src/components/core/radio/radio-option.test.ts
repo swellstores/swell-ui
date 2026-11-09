@@ -910,4 +910,39 @@ describe("swell-radio-option", () => {
       },
     );
   });
+
+  it("clips its details above its bottom padding while they close, so a field never enters it or crosses the border", () => {
+    const group = mount(
+      '<swell-radio value="card" appearance="outline"><swell-radio-option value="card">Card<div slot="details" style="height: 48px"></div></swell-radio-option><swell-radio-option value="paypal">PayPal</swell-radio-option></swell-radio>',
+    );
+    const option = group.querySelector("swell-radio-option") as HTMLElement;
+    const root = option.shadowRoot as ShadowRoot;
+    const frame = root.querySelector(".frame") as Element;
+    const clip = root.querySelector(".details > div") as Element;
+    expect(getComputedStyle(frame).overflow).toBe("clip");
+    const border = parseFloat(getComputedStyle(frame).borderBottomWidth);
+    // The clip reaches below the content by the room of a focus ring: its negative margin.
+    const ring = -parseFloat(getComputedStyle(clip).marginBottom);
+    const bottomRoom = () =>
+      frame.getBoundingClientRect().bottom -
+      border -
+      clip.getBoundingClientRect().bottom;
+    // Open: the padding below the content lies outside the clip, which keeps only the room of a focus ring.
+    expect(bottomRoom()).toBeCloseTo(16 - ring, 0);
+    (group as HTMLElement & { value: string }).value = "paypal";
+    const animations = root.getAnimations();
+    for (const animation of animations) animation.pause();
+    for (const t of [0.25, 0.5, 0.75]) {
+      for (const animation of animations)
+        animation.currentTime =
+          Number(animation.effect?.getTiming().duration) * t;
+      const padding = parseFloat(
+        getComputedStyle(root.querySelector(".details") as Element)
+          .paddingBottom,
+      );
+      expect(padding).toBeGreaterThan(0);
+      // The clip ends above the padding, give or take a ring's room: its own least height can keep it higher still.
+      expect(bottomRoom()).toBeGreaterThanOrEqual(padding - ring - 0.5);
+    }
+  });
 });

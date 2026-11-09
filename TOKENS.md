@@ -10,10 +10,10 @@ Tokens are the design values of the components. The kit has a default for each t
 | Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
 - `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, `warning`, and `secondary`, a quieter background and text.
-- `font` holds the body font that every text starts from, such as `font.family` and `font.size`, and the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge.
+- `font` holds the body font that every text starts from, such as `font.family` and `font.size`, the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge, and the heading font: `font.heading.family` and `font.heading.weight`, for titles, headings, subheadings and the labels of vertical steps.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
-- `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links and skeletons share; see [Size](#size).
+- `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links, skeletons, thumbnails and cards share; see [Size](#size).
 - `field` holds the look of text fields — input, textarea, select and lookup: their appearance, fill, text and border, the colors of their states, and their label. Checkboxes and radios take its border, and a radio group takes its label.
 - `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border, shadow and corner radius.
 
@@ -49,10 +49,10 @@ Each attribute of an element answers one question:
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
-| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card` | the default, as a setting |
-| `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure` and `popover`; the options of a radio group, a select and a lookup take the group's | the size tokens |
-| `shape` | which corners | `button`: `pill` | none |
-| `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning`; `font`: `caption`, `footnote` | `text`: fonts; `status`: colors; `font`: the small sizes |
+| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card`; `card`: `outline`, `filled`; `tabs`: `underline`, `segmented`, `steps` | the default, as a setting |
+| `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure`, `popover` and `ui`; the options of a radio group, a select and a lookup and the tabs of a tab group take the group's | the size tokens |
+| `shape` | which corners | `button`: `pill`; `thumbnail`: `circle` | none |
+| `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning`; `font`: `caption`, `footnote`, `heading` | `text`: fonts; `status`: colors; `font`: the small sizes and the heading font |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, the group's corner radius, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
 
@@ -77,7 +77,7 @@ A filled button casts a shadow in `button.color.shadow`.
 
 | Text field and select | Background | Border |
 |---|---|---|
-| `outline` | transparent | `field.color.border`, all sides |
+| `outline` | `field.outline.color.background`, transparent by default | `field.color.border`, all sides |
 | `filled` | `field.color.background` | `field.color.border`, bottom |
 | `underline` | transparent | `field.color.border`, bottom |
 
@@ -94,6 +94,12 @@ A badge: `filled` takes `background` and `foreground` and has no border; `outlin
 
 A skeleton is a bar that shimmers between `color.border` and `color.secondary.background`; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border`, `radio.border.radius` and the side padding of an outline option, text + 2, with its bars at its ends.
 
+Tabs: `underline`, the default, marks the chosen tab with a 2px line in `color.accent` over a line in `color.border` under the list; `segmented` puts the tabs on a track in `color.secondary.background` and the chosen one on a marker in `tabs.color.background`, with a ring in `field.color.border` and a shadow in `tabs.color.shadow`, rounded by `tabs.border.radius` and the track 4px more; `steps`, from the attribute only, numbers each tab in a circle with a `field.color.border` ring, draws the chosen one's circle in `color.accent` with the ring `field.focus.color.ring`, fills a done one's circle with `color.accent` and a check, and joins the steps with lines in `color.border` that turn `color.accent` after a done step. With `orientation="vertical"` the steps stand one under another: each takes its circle at its start, its label as a heading in `color.foreground`, and its line down to the next circle.
+
+A card: `outline`, the default, takes `card.color.background` and a 1px `card.color.border`; `filled` takes `color.secondary.background` without a border. Both take `card.border.radius`.
+
+A thumbnail: primary fills its box with `thumbnail.color.background`, the accent, and draws initials and icons in `thumbnail.color.foreground`; `secondary` takes `color.secondary.background` and `color.secondary.foreground` with a border in `color.border`, drawn over a photo too. A circle is fully round; any other thumbnail takes `thumbnail.border.radius`.
+
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 
 A quantity takes its colors from the palette: `color.border`, `color.background`, `color.foreground`, and `color.secondary.background` under the pointer. Its border is decorative: − and + and the count mark the control.
@@ -104,7 +110,7 @@ A link: `underline`, the default, takes the font of the text around it and draws
 
 A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon and the font of a field error, with the text of a danger message in `status.danger.color.accent`; `quiet`, a note, the background `color.secondary.background`, the text `color.secondary.foreground`, no border and no type's icon. A message without a type takes `status.color.background` and `status.color.border`; a message with a type takes the background and border of its type, translucent tints of its color, and an outline one draws its border in the type's `accent`. An action in the `end` slot centers the message on it. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
 
-An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` and `button` from its `appearance` attribute only: the setting leaves them out, so a configuration doesn't turn every group, such as the payment methods, into a switch or a row of buttons. A link takes `plain` from its `appearance` attribute only and has no setting, so a link in text keeps the underline that marks it. A status message takes `quiet` from its attribute only, so a configuration doesn't strip errors of their icon and border. A secondary badge has no setting of its own and takes `badge.appearance`. A skeleton takes `card` from its attribute only and has no setting, so a configuration doesn't turn every bar into a card.
+An element's appearance comes from its `appearance` attribute, else its variant's `appearance` setting, else the kit's default for that variant. The options of a radio group take the group's appearance. A radio group takes `segmented` and `button` from its `appearance` attribute only: the setting leaves them out, so a configuration doesn't turn every group, such as the payment methods, into a switch or a row of buttons. A link takes `plain` from its `appearance` attribute only and has no setting, so a link in text keeps the underline that marks it. A status message takes `quiet` from its attribute only, so a configuration doesn't strip errors of their icon and border. A secondary badge has no setting of its own and takes `badge.appearance`. A skeleton takes `card` from its attribute only and has no setting, so a configuration doesn't turn every bar into a card. Tabs take `steps` from their attribute only, so a configuration doesn't number every set of tabs.
 
 The frame of an outline radio option is decorative: its circle, in `field.color.border`, marks the control and its state. So is the frame of a button option: its label marks the option, and the accent border and ring mark the choice.
 
@@ -118,8 +124,8 @@ Two scales hold the steps, in px:
 
 | Tokens | xsmall | small | medium | large | xlarge | Components |
 |---|---|---|---|---|---|---|
-| `control.<size>.height` | 32 | 40 | 48 | 56 | 64 | buttons, text fields, selects, lookups, quantities, segmented radio groups, skeleton cards |
-| `control.<size>.font.size` | 12 | 13 | 14 | 16 | 18 | the ones above, checkboxes, radio options, status messages, plain links and skeleton bars |
+| `control.<size>.height` | 32 | 40 | 48 | 56 | 64 | buttons, text fields, selects, lookups, quantities, segmented radio groups, skeleton cards, thumbnails, underlined and segmented tabs |
+| `control.<size>.font.size` | 12 | 13 | 14 | 16 | 18 | the ones above, checkboxes, radio options, status messages, plain links, skeleton bars and the padding of cards |
 | `badge.<size>.height` | 16 | 20 | 24 | 28 | 32 | badges |
 | `badge.<size>.font.size` | 10 | 11 | 12 | 13 | 14 | badges |
 | `chip.<size>.height` | 24 | 28 | 32 | 36 | 40 | chips |
@@ -140,11 +146,16 @@ The rules, with `text` and `height` from the component's step:
 | raised floating label | clamp(11, `text` − 2, 13) | 12 |
 | rise of the raised label above the middle of the field | 0.6 × `text` + 1.6, at most what keeps the label 2 inside the field | 10 |
 | padding above a status message and an outline radio option | `text` − 2 | 12 |
-| side padding of a status message, an outline radio option and a skeleton card | `text` + 2 | 16 |
+| side padding of a status message, an outline radio option and a skeleton card; padding of a card | `text` + 2 | 16 |
 | checkbox box | `text` + 2 | 16 |
 | radio circle | `text` + 6 | 20 |
 | radio option drawn as a button | max(24, `height` − 12) | 36 |
 | skeleton bar | `text` − 4 | 10 |
+| initials in a thumbnail | `height` × 0.36 | 17 |
+| circle of a step in a row | `text` + 10 | 24 |
+| circle of a vertical step, and the space between vertical steps | `text` × 2 | 28 |
+| label of a vertical step | `text` + 6 | 20 |
+| icon in a thumbnail | `height` ÷ 2 − 4 | 20 |
 
 A field of size `xsmall` puts its label above, whatever `field.label.position` says: a floating label needs about 40px. Every target stays at least 24px: a checkbox, a radio option, the steps of a quantity and the remove button of a chip, which is as high as the chip. A badge's side padding leaves room for a digit inside its height, so a filled one-digit count is a circle at every size.
 
@@ -152,8 +163,8 @@ The smaller measures inside a component, such as the gaps of a radio option or t
 
 ### Type
 
-- On `text`, `type` picks the fonts, and `eyebrow` is uppercase. `title`, `heading` and `subheading` also give the element the heading role, with level 1, 2 and 3. The `level` attribute sets the level and gives text of any type the heading role.
-- In `font`, `caption` and `footnote` hold the two small sizes. No element picks them with its `type` attribute: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size`.
+- On `text`, `type` picks the fonts, and `eyebrow` is uppercase. `text.font.family` sets the family of body text; `title`, `heading` and `subheading` take theirs from `font.heading.family`, which the labels of vertical steps share. `title`, `heading` and `subheading` also give the element the heading role, with level 1, 2 and 3. The `level` attribute sets the level and gives text of any type the heading role.
+- In `font`, `caption` and `footnote` hold the two small sizes and `heading` the font of headings. No element picks them with its `type` attribute: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size` and `text.heading.font.family` → `font.heading.family`.
 - On `status`, `type` picks the type's colors — its accent for the icon, its background and border — the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success`, `warning` and a status without a type.
 
 ## Themes
@@ -165,16 +176,17 @@ The token files hold the values of the light theme. A token whose dark value dif
 A token's name is its path from the general to the specific, and the last part is the property:
 
 ```
-<group>[.<attribute value> | .<state>][.<part>].<property>
+<group>[.<attribute value> | .<appearance> | .<state>][.<part>].<property>
 ```
 
 - **group**: a global group or a component: `color`, `control`, `button`;
 - **attribute value**: a value of `variant`, `size` or `type` other than the default: `secondary`, `small`, `heading`;
+- **appearance**: a value of the group's `appearance` setting whose look has a value of its own: `outline` in `field.outline.color.background`;
 - **state**: a state with colors of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`;
 - **part**: `color`, `border`, `font`, `label` (in `field`), `indicator` (in `radio`);
 - **property**: `radius`, `height`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, and, in a `color` part, a role.
 
-Examples: `border.radius`, `control.small.height`, `button.secondary.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
+Examples: `border.radius`, `control.small.height`, `button.secondary.color.background`, `field.outline.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
 
 Within a group, each attribute value and state is a word of its own, different from the other attributes' values, the states, the parts and the properties.
 
@@ -243,6 +255,8 @@ Settings hold the choices of a component that no value expresses:
 | `button.secondary.appearance` | `filled`, `outline`, `plain` | `outline` |
 | `status.appearance` | `filled`, `outline`, `plain` | `filled` |
 | `badge.appearance` | `filled`, `outline` | `outline` |
+| `card.appearance` | `outline`, `filled` | `outline` |
+| `tabs.appearance` | `underline`, `segmented` | `underline` |
 | `field.appearance` | `outline`, `filled`, `underline` | `outline` |
 | `field.label.position` | `above`, `floating` | `floating` |
 | `radio.appearance` | `plain`, `outline` | `plain` |
@@ -278,13 +292,23 @@ SwellUI.setTheme("dark");
 ```
 
 - **The keys follow the token names.** `button.border.radius` is `components: { button: { border: { radius } } }`. Settings sit at their names: `field: { appearance }`.
-- **Service keys group the configuration and are not part of any name.** Global groups and `theme` sit at the top level and components under `components`; inside a group, attribute values sit under `variant`, `size` and `type`, and states under `state`: `color: { variant: { secondary: { … } } }` sets `color.secondary.*`, `control: { size: { small: { height } } }` sets `control.small.height`, `field: { state: { hover: { color: { border } } } }` sets `field.hover.color.border`.
+- **Service keys group the configuration and are not part of any name.** Global groups and `theme` sit at the top level and components under `components`; inside a group, attribute values sit under `variant`, `size` and `type`, states under `state`, and an appearance's values at its name, `field: { outline: { color: { background } } }`: `color: { variant: { secondary: { … } } }` sets `color.secondary.*`, `control: { size: { small: { height } } }` sets `control.small.height`, `field: { state: { hover: { color: { border } } } }` sets `field.hover.color.border`.
 - **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
 - **Font families are names.** The host loads the font files.
 - **`configure` replaces the whole configuration,** the theme included, on each call; a token the host leaves out takes its default, and `configure()` with no configuration restores every default.
 - **Unknown keys and invalid values are reported in the console and skipped,** and so is a configuration that is not an object. The TypeScript type of the configuration is generated from the token files.
 - **The theme is `light`, `dark` or `system`,** set with the `theme` key or with `setTheme`, which keeps the rest of the configuration; `system` follows the system setting. Without a theme, the kit follows the `color-scheme` of the page and writes none.
-- **`getConfig()` returns the applied configuration with the theme in effect:** the keys and values `configure` accepted, and the theme read from the page's `color-scheme` when the host set none. The host passes it to app frames.
+- **An area of the page takes values of its own.** `configure(config, id)` registers the configuration of the area `id`, and `<swell-ui config="id">` applies it to everything inside, the host's own markup included; every value the area leaves out comes from the page. An area's configuration holds tokens and `theme`, which sets the area's `color-scheme`; settings apply to the whole page, so an area reports and skips them. A second call with the same id replaces the area's configuration, and `configure(undefined, id)` removes it. Inside an area, a global token whose default references another one, such as `focus.color` → `color.accent`, follows the area's value unless the page or the area gives it one.
+
+  ```js
+  SwellUI.configure({ theme: "light", color: { background: "#e7d7bc", accent: "#17130e" } }, "summary");
+  ```
+
+  ```html
+  <swell-ui config="summary"><aside class="summary">…</aside></swell-ui>
+  ```
+
+- **`getConfig()` returns the applied configuration with the theme in effect:** the keys and values `configure` accepted, and the theme read from the page's `color-scheme` when the host set none. The host passes it to app frames. `getConfig(id)` returns the area's own configuration.
 
 ## Adding a token
 
