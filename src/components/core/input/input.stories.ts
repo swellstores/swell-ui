@@ -55,15 +55,21 @@ export const Playground: Story = {
   },
   argTypes: {
     appearance: {
-      control: { type: "inline-radio", labels: { "": "default" } },
-      options: ["", "outline", "filled", "underline"],
+      control: { type: "inline-radio", labels: { "": "outline (default)" } },
+      options: ["", "filled", "underline"],
     },
-    size: { control: "inline-radio", options: ["small", "medium", "large"] },
+    size: {
+      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
+      options: ["small", "medium", "large"],
+    },
     labelPosition: {
       name: "label position",
       description:
         "The `field.label.position` setting; it applies to every field on the page.",
-      control: "inline-radio",
+      control: {
+        type: "inline-radio",
+        labels: { floating: "floating (default)" },
+      },
       options: ["above", "floating"],
     },
     start: {

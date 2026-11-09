@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BRANDS } from "./brands.ts";
-import { frameSettings } from "./frame.ts";
+import { frameSettings, stayInStory } from "./frame.ts";
 
 describe("frameSettings", () => {
   it("shows both themes by default and one when chosen", () => {
@@ -21,6 +21,24 @@ describe("frameSettings", () => {
     expect(
       frameSettings({ theme: "dark" }, { swellTheme: "light" }).themes,
     ).toEqual(["dark"]);
+  });
+
+  it("keeps a click on a story's link in the story", () => {
+    const host = document.createElement("div");
+    host.innerHTML = '<a href="#">Terms</a><button>Pay</button>';
+    document.body.append(host);
+    host.addEventListener("click", stayInStory);
+    const click = (target: Element) => {
+      const event = new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+      });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(click(host.querySelector("a") as Element)).toBe(true);
+    expect(click(host.querySelector("button") as Element)).toBe(false);
+    host.remove();
   });
 
   it("follows the direction", () => {

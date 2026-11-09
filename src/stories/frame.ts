@@ -34,6 +34,19 @@ function merge(under: Plain, over: Plain): Plain {
   return result;
 }
 
+/**
+ * Keeps a click on a link of a story in the story. Storybook opens the preview's links in its own window, which leaves the story
+ * and the sidebar; the links of a story are examples.
+ */
+export function stayInStory(event: Event): void {
+  const link = event
+    .composedPath()
+    .some(
+      (node) => node instanceof HTMLAnchorElement && node.hasAttribute("href"),
+    );
+  if (link) event.preventDefault();
+}
+
 /** What a story frame shows for the toolbar's choices and the story's own configuration. */
 export function frameSettings(
   globals: FrameGlobals,

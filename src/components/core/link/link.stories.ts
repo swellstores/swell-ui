@@ -29,8 +29,20 @@ export const Playground: Story = {
     appearance: "underline",
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["primary", "secondary"] },
-    appearance: { control: "inline-radio", options: ["underline", "plain"] },
+    variant: {
+      control: {
+        type: "inline-radio",
+        labels: { primary: "primary (default)" },
+      },
+      options: ["primary", "secondary"],
+    },
+    appearance: {
+      control: {
+        type: "inline-radio",
+        labels: { underline: "underline (default)" },
+      },
+      options: ["underline", "plain"],
+    },
   },
   render: ({ text, href, variant, appearance }) =>
     html`<swell-link

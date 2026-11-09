@@ -25,12 +25,12 @@ export const Playground: Story = {
   args: { text: "Your card was declined.", type: "danger", appearance: "" },
   argTypes: {
     type: {
-      control: { type: "inline-radio", labels: { "": "none" } },
+      control: { type: "inline-radio", labels: { "": "none (default)" } },
       options: ["", "danger", "success", "warning"],
     },
     appearance: {
-      control: { type: "inline-radio", labels: { "": "default" } },
-      options: ["", "filled", "outline", "plain", "quiet"],
+      control: { type: "inline-radio", labels: { "": "filled (default)" } },
+      options: ["", "outline", "plain", "quiet"],
     },
   },
   render: ({ text, type, appearance }) => html`

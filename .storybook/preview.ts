@@ -9,7 +9,7 @@ import { configure } from "../src/components/core/index.ts";
 import { BRANDS } from "../src/stories/brands.ts";
 import { declaredControls } from "../src/stories/controls.ts";
 import { componentDescription } from "../src/stories/docs.ts";
-import { frameSettings } from "../src/stories/frame.ts";
+import { frameSettings, stayInStory } from "../src/stories/frame.ts";
 import { publicManifest } from "../src/stories/manifest.ts";
 import DocsPage from "./docs-page.mdx";
 import "./preview.css";
@@ -21,7 +21,10 @@ const withFrame: Decorator = (story, context) => {
   const frame = frameSettings(context.globals, context.parameters);
   configure(frame.config);
   return html`
-    <div class="themes ${context.viewMode === "docs" ? "in-docs" : ""}">
+    <div
+      class="themes ${context.viewMode === "docs" ? "in-docs" : ""}"
+      @click=${stayInStory}
+    >
       ${frame.themes.map(
         (theme) =>
           html`<div

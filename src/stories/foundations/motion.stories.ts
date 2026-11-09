@@ -38,7 +38,8 @@ const playButton = html`<swell-button
 function play(event: Event) {
   const root = (event.currentTarget as HTMLElement).closest(".sb-section");
   for (const node of root?.querySelectorAll<HTMLElement>(".motion-dot") ?? [])
-    node.style.transform = node.style.transform ? "" : "translateX(216px)";
+    // The spring overshoots by about a tenth, so the dots stop short of the track's end.
+    node.style.transform = node.style.transform ? "" : "translateX(192px)";
 }
 
 export const Durations: StoryObj = {

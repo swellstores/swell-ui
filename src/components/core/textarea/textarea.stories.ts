@@ -36,8 +36,8 @@ export const Playground: Story = {
   },
   argTypes: {
     appearance: {
-      control: { type: "inline-radio", labels: { "": "default" } },
-      options: ["", "outline", "filled", "underline"],
+      control: { type: "inline-radio", labels: { "": "outline (default)" } },
+      options: ["", "filled", "underline"],
     },
     rows: { control: { type: "number", min: 1, max: 8 } },
   },

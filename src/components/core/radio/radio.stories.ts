@@ -138,11 +138,11 @@ export const Playground: Story = {
   },
   argTypes: {
     "indicator-position": {
-      control: { type: "inline-radio", labels: { "": "default" } },
-      options: ["", "start", "end"],
+      control: { type: "inline-radio", labels: { "": "start (default)" } },
+      options: ["", "end"],
     },
     appearance: {
-      control: "inline-radio",
+      control: { type: "inline-radio", labels: { plain: "plain (default)" } },
       options: ["plain", "outline", "segmented", "button"],
     },
     value: {
