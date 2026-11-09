@@ -32,6 +32,8 @@ const button = (el: Element, name: string) =>
     (each) => each.textContent === name,
   ) as HTMLButtonElement;
 const box = (element: Element) => element.getBoundingClientRect();
+/** Lets a deferred toggle run: the trigger's default waits for every click handler on the page. */
+const tick = () => new Promise((resolve) => setTimeout(resolve));
 /** Two edges within half a pixel: Firefox lays boxes out at fractions of a pixel. */
 const near = (a: number, b: number) => Math.abs(a - b) < 0.5;
 
@@ -178,6 +180,19 @@ describe("swell-popover", () => {
       expect(document.activeElement).toBe(trigger(el));
     });
 
+    it("stays closed when a handler on the page cancels the press, as a framework's delegated handler does", async () => {
+      const el = mount<SwellPopover>(popover());
+      const prevent = (event: Event) => event.preventDefault();
+      document.addEventListener("click", prevent);
+      try {
+        await userEvent.click(trigger(el));
+        await tick();
+        expect(isOpen(el)).toBe(false);
+      } finally {
+        document.removeEventListener("click", prevent);
+      }
+    });
+
     it("stays closed when a listener cancels the press", async () => {
       const el = mount<SwellPopover>(popover());
       trigger(el).addEventListener("click", (event) => event.preventDefault());
@@ -209,6 +224,14 @@ describe("swell-popover", () => {
       el.insertAdjacentHTML("afterbegin", TRIGGER);
       await new Promise((resolve) => setTimeout(resolve));
       expect(trigger(el).getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("takes aria-expanded off a trigger that leaves its slot", async () => {
+      const el = mount<SwellPopover>(popover());
+      const moved = trigger(el);
+      document.body.append(moved);
+      await tick();
+      expect(moved.hasAttribute("aria-expanded")).toBe(false);
     });
 
     it("closes when it leaves the page", () => {
@@ -292,6 +315,19 @@ describe("swell-popover", () => {
       expect(style.borderTopLeftRadius).toBe("12px");
       expect(style.paddingTop).toBe("16px");
       expect(style.boxShadow).toContain("56px");
+    });
+
+    it("grows from the middle of its trigger", () => {
+      const el = mount<SwellPopover>(
+        `<div style="display: flex; justify-content: flex-end; padding: 0 16px">${popover('<div style="width: 320px">Content</div>')}</div>`,
+      ).firstElementChild as SwellPopover;
+      show(el);
+      const [x = "", y = ""] = getComputedStyle(
+        panel(el),
+      ).transformOrigin.split(" ");
+      const middle = (box(trigger(el)).left + box(trigger(el)).right) / 2;
+      expect(near(box(panel(el)).left + parseFloat(x), middle)).toBe(true);
+      expect(parseFloat(y)).toBe(0);
     });
 
     it("pops in from .96 of its size, from its trigger's side", () => {

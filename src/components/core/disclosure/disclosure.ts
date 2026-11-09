@@ -10,7 +10,7 @@ import styles from "./disclosure.css?inline";
  * Closed content stays in the page and in the form: render it only while open, or disable its fields, so a required field doesn't block the submit.
  *
  * @tag swell-disclosure
- * @slot trigger - The host's button that opens the content, such as `<swell-link appearance="plain">`; a button, not a link with `href`. Inside a form a `<button>` or a `<swell-button>` needs `type="button"`. A listener that cancels the press keeps the content closed.
+ * @slot trigger - The host's button that opens the content, such as `<swell-link appearance="plain">`; a button, not a link with `href`. Inside a form a `<button>` or a `<swell-button>` needs `type="button"`. A listener that cancels the press, also a framework's handler on the page, keeps the content closed.
  * @slot - The content.
  * @attr {boolean} open - Shows the content and hides the trigger. Set on connect, the content shows at once.
  * @csspart content - The box that expands to show the content.
@@ -28,9 +28,13 @@ export class SwellDisclosure extends SwellShadowElement {
     this.shadowRoot
       ?.querySelector('slot[name="trigger"]')
       ?.addEventListener("click", (event) => {
-        if (this.open || event.defaultPrevented) return;
-        this.open = true;
-        focusFirst(this, this.#content);
+        if (this.open) return;
+        // The default comes after the click has reached every handler, so a framework's handler on the page can still cancel it.
+        setTimeout(() => {
+          if (event.defaultPrevented || this.open || !this.isConnected) return;
+          this.open = true;
+          focusFirst(this, this.#content);
+        });
       });
   }
 

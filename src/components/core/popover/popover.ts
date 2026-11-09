@@ -16,7 +16,7 @@ const TEMPLATE = `<slot name="trigger"></slot><div part="panel" role="dialog" po
  * Name it with `aria-label`, such as `Language and currency`.
  *
  * @tag swell-popover
- * @slot trigger - The host's button that opens and closes the panel: a `<button>` or a `<swell-button>`, with `type="button"` inside a form. The popover sets its `aria-expanded`. A listener that cancels the press keeps the panel closed.
+ * @slot trigger - The host's button that opens and closes the panel: a `<button>` or a `<swell-button>`, with `type="button"` inside a form. The popover sets its `aria-expanded`. A listener that cancels the press, also a framework's handler on the page, keeps the panel closed.
  * @slot - The content of the panel.
  * @attr {boolean} open - The panel is open. Set it to open the panel without moving the focus; remove it to close the panel, which gives the focus back to the trigger when the focus is inside.
  * @csspart panel - The floating panel.
@@ -50,9 +50,12 @@ export class SwellPopover extends SwellShadowElement {
     trigger?.addEventListener("click", (event) => {
       const wasOpen = this.#openOnPress ?? this.open;
       this.#openOnPress = undefined;
-      if (event.defaultPrevented) return;
-      this.open = !wasOpen;
-      if (this.open) focusFirst(this, this.#panel);
+      // The default comes after the click has reached every handler, so a framework's handler on the page can still cancel it.
+      setTimeout(() => {
+        if (event.defaultPrevented || !this.isConnected) return;
+        this.open = !wasOpen;
+        if (this.open) focusFirst(this, this.#panel);
+      });
     });
     this.#panel.addEventListener("beforetoggle", (event) => {
       const open = event.newState === "open";
@@ -146,8 +149,15 @@ export class SwellPopover extends SwellShadowElement {
     this.#syncTrigger(open);
   }
 
+  /** The element that carries `aria-expanded`; a trigger that leaves the slot loses it. */
+  #expanded: HTMLElement | undefined;
+
   #syncTrigger(open = this.open) {
-    this.#trigger?.setAttribute("aria-expanded", String(open));
+    const trigger = this.#trigger ?? undefined;
+    if (this.#expanded !== trigger)
+      this.#expanded?.removeAttribute("aria-expanded");
+    trigger?.setAttribute("aria-expanded", String(open));
+    this.#expanded = trigger;
   }
 
   /** Forgets the press on the trigger once its click, if any, has run. */
@@ -160,7 +170,13 @@ export class SwellPopover extends SwellShadowElement {
   /** Places the panel under the trigger, or above it when there is more room there; the class picks the entrance's side. */
   #place = () => {
     const panel = this.#panel;
-    panel.classList.toggle("above", place(this.#trigger ?? this, panel, this));
+    const anchor = this.#trigger ?? this;
+    const above = place(anchor, panel, this);
+    panel.classList.toggle("above", above);
+    // The panel grows from the middle of its trigger, wherever it lines up; its box is still scaled by the entrance, so `left` tells where it sits.
+    const trigger = anchor.getBoundingClientRect();
+    const x = (trigger.left + trigger.right) / 2 - parseFloat(panel.style.left);
+    panel.style.transformOrigin = `${x}px ${above ? "100%" : "0"}`;
   };
 }
 

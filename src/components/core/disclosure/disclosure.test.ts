@@ -134,6 +134,19 @@ describe("swell-disclosure", () => {
     ).toBe(0);
   });
 
+  it("stays closed when a handler on the page cancels the press, as a framework's delegated handler does", async () => {
+    const el = disclosure();
+    const prevent = (event: Event) => event.preventDefault();
+    document.addEventListener("click", prevent);
+    try {
+      await userEvent.click(triggerButton());
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(el.open).toBe(false);
+    } finally {
+      document.removeEventListener("click", prevent);
+    }
+  });
+
   it("stays closed when the host cancels the press", async () => {
     const el = disclosure();
     trigger(el).addEventListener("click", (event) => event.preventDefault());
