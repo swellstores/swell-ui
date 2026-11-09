@@ -183,10 +183,11 @@ function read(
     return;
   }
   if (TOKENS[name]) {
-    if (isTokenValue(name, value)) {
-      // A copy, so a host that changes its object later changes nothing it didn't pass through `configure`.
-      result.tokens.set(name, plain(value));
-      place(result, configPath, value);
+    // The copy is checked and kept, so a host that changes its object later, or a getter, changes nothing `configure` didn't check.
+    const copy = plain(value);
+    if (isTokenValue(name, copy)) {
+      result.tokens.set(name, copy);
+      place(result, configPath, copy);
     } else
       result.warnings.push(
         `Swell UI: ${configPath} takes a CSS value of its type without ; { } ! or comments, not ${JSON.stringify(value)}`,

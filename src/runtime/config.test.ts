@@ -162,12 +162,15 @@ describe("theme", () => {
     accent.light = "#ff0000";
     family.push("Comic Sans MS");
     setTheme("dark");
-    configure({ color: { accent: "#123456" } }, "summary");
-    const css = [...configSheet.cssRules].map((rule) => rule.cssText).join();
-    expect(css).toContain("#0a7c4a");
-    expect(css).not.toContain("#ff0000");
-    expect(css).not.toContain("Comic");
-    configure(undefined, "summary");
+    try {
+      configure({ color: { accent: "#123456" } }, "summary");
+      const css = [...configSheet.cssRules].map((rule) => rule.cssText).join();
+      expect(css).toContain("#0a7c4a");
+      expect(css).not.toContain("#ff0000");
+      expect(css).not.toContain("Comic");
+    } finally {
+      configure(undefined, "summary");
+    }
   });
 
   it("ignores an unknown theme", () => {

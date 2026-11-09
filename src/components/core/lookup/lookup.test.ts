@@ -556,7 +556,8 @@ describe("swell-lookup popup", () => {
     ).querySelector("swell-lookup") as SwellLookup;
     await userEvent.type(control(el), "1");
     rest(el);
-    options(el)[0]?.append(" and a much longer line that widens the list");
+    (options(el)[0]?.firstChild as Text).data +=
+      " and a much longer line that widens the list";
     await tick();
     rest(el);
     const field = frame(el).getBoundingClientRect();
