@@ -152,6 +152,26 @@ export class SwellSelect extends SwellShadowElement {
         if (option instanceof SwellSelectOption) this.#refresh(option);
       },
     });
+    // One observer for the content of every option, which their labels and values come from; an option's own attributes are its and the select's to set.
+    new MutationObserver((records) => {
+      const changed = new Set<SwellSelectOption>();
+      for (const record of records) {
+        if (record.target === this) continue;
+        let node: Node | null = record.target;
+        while (node && node.parentNode !== this) node = node.parentNode;
+        if (
+          node instanceof SwellSelectOption &&
+          !(record.type === "attributes" && node === record.target)
+        )
+          changed.add(node);
+      }
+      for (const option of changed) this.#refresh(option);
+    }).observe(this, {
+      childList: true,
+      characterData: true,
+      attributes: true,
+      subtree: true,
+    });
   }
 
   /** The value of the chosen option. */

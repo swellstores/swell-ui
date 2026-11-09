@@ -15,7 +15,7 @@ interface OptionState {
 interface SelectLink {
   /** The user chose the option. */
   choose(option: SwellOptionElement): void;
-  /** `option` joined or left the select, or its value, state or content changed. */
+  /** `option` joined or left the select, or its value or state changed. */
   refresh(option: SwellOptionElement): void;
 }
 
@@ -68,15 +68,6 @@ export abstract class SwellOptionElement extends SwellShadowElement {
   /** The link of the select the option last sat in, to tell it when the option leaves. */
   #link: SelectLink | undefined;
   #selected = false;
-  /** Watches the option's content; its own attributes are the select's to set. */
-  #observer = new MutationObserver((records) => {
-    if (
-      records.some(
-        (record) => record.type !== "attributes" || record.target !== this,
-      )
-    )
-      optionList.linkOf(this)?.refresh(this);
-  });
 
   constructor() {
     super();
@@ -131,19 +122,12 @@ export abstract class SwellOptionElement extends SwellShadowElement {
     if (!this.hasAttribute("aria-selected"))
       this.setAttribute("aria-selected", "false");
     super.connectedCallback();
-    this.#observer.observe(this, {
-      childList: true,
-      characterData: true,
-      attributes: true,
-      subtree: true,
-    });
     this.#link = optionList.linkOf(this);
     this.#link?.refresh(this);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.#observer.disconnect();
     this.#link?.refresh(this);
     this.#link = undefined;
   }
