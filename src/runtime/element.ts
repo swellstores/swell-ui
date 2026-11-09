@@ -131,6 +131,29 @@ export function syncTabStop(host: HTMLElement, inTabOrder: boolean): void {
   } else if (!host.hasAttribute("tabindex")) host.setAttribute("tabindex", "0");
 }
 
+/**
+ * Makes a host with the button role click on Enter, as the key goes down, and on Space, as it comes up, as a native button does.
+ * Keys pressed on a control in its shadow root, such as a link's anchor, keep their own action; an inactive host takes the keys and stays still.
+ */
+export function clickOnKeys(host: HTMLElement, inactive = () => false): void {
+  let spacePressed = false;
+  host.addEventListener("keydown", (event) => {
+    if (event.composedPath()[0] !== host) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (!inactive()) host.click();
+    } else if (event.key === " ") {
+      event.preventDefault();
+      spacePressed = true;
+    }
+  });
+  host.addEventListener("keyup", (event) => {
+    if (event.key !== " " || !spacePressed) return;
+    spacePressed = false;
+    if (!inactive()) host.click();
+  });
+}
+
 /** A component that renders into shadow DOM and shows its children through slots. */
 export abstract class SwellShadowElement extends SwellElement {
   static template = "<slot></slot>";

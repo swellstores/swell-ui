@@ -150,7 +150,7 @@ export const Overview: Story = {
             >`,
           ),
         ),
-        "Without href the link is a button: it fires click and never submits a form.",
+        "Without href the link itself is a button: its own aria-label and aria-expanded name and describe it, it fires click on Enter and Space, and it never submits a form.",
       ),
       section(
         "Icons",

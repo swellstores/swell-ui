@@ -1,13 +1,19 @@
 import { defineElement } from "../../../runtime/define.ts";
-import { SwellShadowElement } from "../../../runtime/element.ts";
+import {
+  clickOnKeys,
+  SwellShadowElement,
+  syncTabStop,
+} from "../../../runtime/element.ts";
 import styles from "./link.css?inline";
 
 const PASSED = ["href", "target", "rel"];
 
 /**
- * A link. Its anchor, or its button without `href`, lives in the shadow root and takes the focus for the element.
+ * A link. With `href`, its anchor lives in the shadow root and takes the focus for the element.
  *
- * Without `href` the element is a button that looks like the link: it fires `click` and never submits a form.
+ * Without `href` the element itself is a button that looks like the link: it takes the button role and the tab stop, fires `click` on Enter and Space, and never submits a form.
+ * Its own `aria-label`, `aria-expanded` and `aria-controls` name and describe that button, so it can open a popover or a disclosure.
+ * `role="button"` and `tabindex="0"` count as the kit's and leave when `href` comes; any other role or tabindex is the host's and stays.
  *
  * @tag swell-link
  * @slot - The text of the link.
@@ -19,7 +25,7 @@ const PASSED = ["href", "target", "rel"];
  * @attr {"primary" | "secondary"} variant - Which color the link takes; `secondary` is the text color.
  * @attr {"underline" | "plain"} appearance - How the link is drawn: `underline`, the default, in the font of the text around it; `plain`, for a link on its own, without an underline, in the text of a field hint, at least 24px high. Only the attribute sets it.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large a plain link is: its text is one step smaller than the text of the size, at least 12px; `medium` by default. A link in text takes the font around it.
- * @csspart link - The anchor, or the button without `href`.
+ * @csspart link - The anchor, or the content of the button without `href`.
  * @cssstate plain - The link is plain.
  * @cssstate start-content - The link has content in its `start` slot.
  * @cssstate end-content - The link has content in its `end` slot.
@@ -29,11 +35,7 @@ export class SwellLink extends SwellShadowElement {
   static override appearance = "link";
   static override appearances = ["plain"];
   static override styles = styles;
-  static override template = `<button type="button" tabindex="0" part="link"><slot name="start"></slot><slot></slot><slot name="end"></slot></button>`;
-  static override shadowOptions: ShadowRootInit = {
-    mode: "open",
-    delegatesFocus: true,
-  };
+  static override template = `<span part="link"><slot name="start"></slot><slot></slot><slot name="end"></slot></span>`;
   static override observedAttributes = [
     ...SwellShadowElement.observedAttributes,
     ...PASSED,
@@ -41,6 +43,7 @@ export class SwellLink extends SwellShadowElement {
 
   constructor() {
     super();
+    clickOnKeys(this);
     for (const slot of this.shadowRoot?.querySelectorAll("slot[name]") ?? [])
       slot.addEventListener("slotchange", () => this.#syncSlots());
     // Showing or hiding an icon fires no `slotchange`.
@@ -54,6 +57,13 @@ export class SwellLink extends SwellShadowElement {
     this.#syncSlots();
     this.#syncLink();
     super.connectedCallback();
+  }
+
+  /** Focuses the anchor with `href`, and the element itself without it. */
+  override focus(options?: FocusOptions): void {
+    if (this.hasAttribute("href"))
+      this.shadowRoot?.querySelector("a")?.focus(options);
+    else super.focus(options);
   }
 
   protected override update(name: string): void {
@@ -72,14 +82,22 @@ export class SwellLink extends SwellShadowElement {
     }
   }
 
-  /** Renders an anchor with the passed attributes while the element has `href`, and a button without it; the slots move along. */
+  /** Renders an anchor with the passed attributes while the element has `href`; without it the element is the button and its content sits in a span. The slots move along. */
   #syncLink() {
     const link = this.shadowRoot?.querySelector<HTMLElement>('[part="link"]');
     if (!link) return;
-    const tag = this.hasAttribute("href") ? "a" : "button";
+    const href = this.hasAttribute("href");
+    const focused =
+      (this.getRootNode() as Document | ShadowRoot).activeElement === this;
+    if (!href && !this.hasAttribute("role"))
+      this.setAttribute("role", "button");
+    else if (href && this.getAttribute("role") === "button")
+      this.removeAttribute("role");
+    syncTabStop(this, !href);
+    const tag = href ? "a" : "span";
     const next =
       link.localName === tag ? link : this.ownerDocument.createElement(tag);
-    if (tag === "a")
+    if (href)
       for (const name of PASSED) {
         const value = this.getAttribute(name);
         if (value === null) next.removeAttribute(name);
@@ -87,15 +105,9 @@ export class SwellLink extends SwellShadowElement {
       }
     if (next === link) return;
     next.setAttribute("part", "link");
-    if (tag === "button") {
-      next.setAttribute("type", "button");
-      // An explicit tabindex keeps the button in WebKit's Tab order, which skips native buttons as Safari does.
-      next.setAttribute("tabindex", "0");
-    }
-    const focused = this.shadowRoot?.activeElement === link;
     next.append(...link.childNodes);
     link.replaceWith(next);
-    if (focused) next.focus({ preventScroll: true });
+    if (focused) this.focus({ preventScroll: true });
   }
 }
 

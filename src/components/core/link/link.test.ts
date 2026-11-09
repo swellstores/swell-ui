@@ -72,35 +72,54 @@ describe("swell-link", () => {
   );
 
   describe("without an href", () => {
-    const button = (el: Element) =>
-      el.shadowRoot?.querySelector("button") as HTMLButtonElement;
+    const link = (el: Element) =>
+      el.shadowRoot?.querySelector('[part="link"]') as HTMLElement;
 
-    it("is a button named by its content", async () => {
+    it("is the button itself, named by its content", async () => {
       const el = mount("<swell-link>Sign in</swell-link>");
       await expect
         .element(page.getByRole("button", { name: "Sign in" }))
-        .toBeInTheDocument();
+        .toBe(el);
       await expect.element(page.getByRole("link")).not.toBeInTheDocument();
-      expect(button(el).type).toBe("button");
-      expect(button(el).part.contains("link")).toBe(true);
+      expect(el.shadowRoot?.querySelector("button, a")).toBeNull();
+      expect(link(el).localName).toBe("span");
+    });
+
+    it("takes its name and state from its own aria attributes", async () => {
+      const el = mount(
+        '<swell-link aria-label="Change the language" aria-expanded="false" aria-controls="languages">EN</swell-link><div id="languages"></div>',
+      );
+      await expect
+        .element(
+          page.getByRole("button", {
+            name: "Change the language",
+            expanded: false,
+          }),
+        )
+        .toBe(el);
     });
 
     it("takes focus with Tab", async () => {
       tabFromField();
       const el = mount("<swell-link>Sign in</swell-link>");
       await userEvent.tab();
-      expect(el.shadowRoot?.activeElement?.localName).toBe("button");
+      expect(document.activeElement).toBe(el);
+      expect(el.shadowRoot?.activeElement).toBeNull();
     });
 
-    it("fires one click on Enter and one on Space", async () => {
+    it("fires one click on Enter and one on Space, without scrolling the page", async () => {
+      document.body.style.height = "5000px";
       const el = mount("<swell-link>Sign in</swell-link>");
       let clicks = 0;
       el.addEventListener("click", () => clicks++);
-      el.focus();
+      el.focus({ preventScroll: true });
+      const before = window.scrollY;
       await userEvent.keyboard("{Enter}");
       expect(clicks).toBe(1);
       await userEvent.keyboard(" ");
       expect(clicks).toBe(2);
+      expect(window.scrollY).toBe(before);
+      document.body.style.height = "";
     });
 
     it("never submits the form around it", async () => {
@@ -113,6 +132,8 @@ describe("swell-link", () => {
         submits++;
       });
       await userEvent.click(page.getByRole("button", { name: "Change" }));
+      (form.querySelector("swell-link") as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(submits).toBe(0);
     });
@@ -121,12 +142,42 @@ describe("swell-link", () => {
       const el = mount(
         '<swell-link target="_blank" rel="noopener">Terms</swell-link>',
       );
-      expect(button(el).hasAttribute("target")).toBe(false);
-      expect(button(el).hasAttribute("rel")).toBe(false);
+      expect(link(el).hasAttribute("target")).toBe(false);
+      expect(link(el).hasAttribute("rel")).toBe(false);
       el.setAttribute("href", "/terms");
       expect([anchor(el).target, anchor(el).rel]).toEqual([
         "_blank",
         "noopener",
+      ]);
+    });
+
+    it("gives its role and tab stop to the anchor as its href comes, and takes them back as it goes", () => {
+      const el = mount("<swell-link>Sign in</swell-link>");
+      expect([el.getAttribute("role"), el.getAttribute("tabindex")]).toEqual([
+        "button",
+        "0",
+      ]);
+      el.setAttribute("href", "/sign-in");
+      expect([el.hasAttribute("role"), el.hasAttribute("tabindex")]).toEqual([
+        false,
+        false,
+      ]);
+      el.removeAttribute("href");
+      expect([el.getAttribute("role"), el.getAttribute("tabindex")]).toEqual([
+        "button",
+        "0",
+      ]);
+    });
+
+    it("keeps a role and a tabindex of the host's own", () => {
+      const el = mount(
+        '<swell-link role="menuitem" tabindex="-1">Sign in</swell-link>',
+      );
+      el.setAttribute("href", "/sign-in");
+      el.removeAttribute("href");
+      expect([el.getAttribute("role"), el.getAttribute("tabindex")]).toEqual([
+        "menuitem",
+        "-1",
       ]);
     });
 
@@ -135,7 +186,7 @@ describe("swell-link", () => {
         '<swell-link><svg slot="start" viewBox="0 0 24 24" aria-hidden="true"></svg>Back</swell-link>',
       );
       el.setAttribute("href", "/cart");
-      expect(button(el)).toBeNull();
+      expect(link(el)).toBe(anchor(el));
       expect(anchor(el).getAttribute("href")).toBe("/cart");
       await expect
         .element(page.getByRole("link", { name: "Back" }))
@@ -144,13 +195,11 @@ describe("swell-link", () => {
       expect(anchor(el)).toBeNull();
       expect(
         (
-          button(el).querySelector('slot[name="start"]') as HTMLSlotElement
+          link(el).querySelector('slot[name="start"]') as HTMLSlotElement
         ).assignedElements(),
       ).toEqual([el.querySelector("svg")]);
       expect(el.matches(":state(start-content)")).toBe(true);
-      await expect
-        .element(page.getByRole("button", { name: "Back" }))
-        .toBeInTheDocument();
+      await expect.element(page.getByRole("button", { name: "Back" })).toBe(el);
       el.querySelector("svg")?.remove();
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(el.matches(":state(start-content)")).toBe(false);
@@ -159,17 +208,19 @@ describe("swell-link", () => {
     it("keeps the focus when its href comes or goes while it has the focus", () => {
       const el = mount("<swell-link>Sign in</swell-link>");
       el.focus();
+      expect(document.activeElement).toBe(el);
       el.setAttribute("href", "/sign-in");
       expect(el.shadowRoot?.activeElement).toBe(anchor(el));
       el.removeAttribute("href");
-      expect(el.shadowRoot?.activeElement).toBe(button(el));
+      expect(document.activeElement).toBe(el);
+      expect(el.shadowRoot?.activeElement).toBeNull();
     });
 
     it("looks like a link in the text around it", () => {
       const el = mount(
         '<p style="font: 13px / 20px serif">Have an account? <swell-link>Sign in</swell-link></p>',
       ).querySelector("swell-link") as HTMLElement;
-      const style = getComputedStyle(button(el));
+      const style = getComputedStyle(link(el));
       expect(style.color).toBe(ACCENT);
       expect(style.textDecorationLine).toBe("underline");
       expect([style.fontSize, style.lineHeight, style.fontFamily]).toEqual([
@@ -185,12 +236,13 @@ describe("swell-link", () => {
       expect(style.cursor).toBe("pointer");
     });
 
-    it("shows the focus outline from the focus tokens", async () => {
+    it("shows the focus outline from the focus tokens around its text, not around the host", async () => {
       tabFromField();
       const el = mount("<swell-link>Sign in</swell-link>");
       await userEvent.tab();
-      expect(getComputedStyle(button(el)).outlineWidth).toBe("2px");
-      expect(getComputedStyle(button(el)).outlineColor).toBe(ACCENT);
+      expect(getComputedStyle(link(el)).outlineWidth).toBe("2px");
+      expect(getComputedStyle(link(el)).outlineColor).toBe(ACCENT);
+      expect(getComputedStyle(el).outlineStyle).toBe("none");
     });
   });
 
