@@ -8,6 +8,9 @@ const manifest = {
         {
           tagName: "swell-radio",
           description: "A radio group.",
+          slots: [{ name: "", description: "The options." }],
+          cssParts: [{ name: "options", description: "The row of options." }],
+          events: [{ name: "change", description: "The choice changed." }],
           cssStates: [
             {
               name: "outline",
@@ -71,6 +74,14 @@ describe("componentReference", () => {
   it("lists the element's states, its option element and its tokens", () => {
     const docs = componentReference("swell-radio", manifest, tokens);
     expect(docs).not.toContain("A radio group.");
+    expect(docs).toContain("### Slots\n| Slot | Description |");
+    expect(docs).toContain("| `(default)` | The options. |");
+    expect(docs).toContain("### CSS parts\n| Part | Description |");
+    expect(docs).toContain("| `options` | The row of options. |");
+    expect(docs).toContain("### Events\n| Event | Description |");
+    expect(docs).toContain("| `change` | The choice changed. |");
+    expect(docs).toContain("### CSS states");
+    expect(docs).toContain("#### Attributes");
     expect(docs).toContain(
       "| `:state(outline)` | Each option is drawn in a frame. |",
     );

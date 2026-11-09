@@ -230,7 +230,7 @@ const openList = () => html`
   </div>
 `;
 
-/** Opens the select of one theme: the decorator shows both, and one open list closes the other. */
+/** Opens the select of the theme with index `theme`, or of the last one when the story draws fewer. */
 const openIn =
   (theme: number) =>
   ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -240,18 +240,14 @@ const openIn =
   };
 
 export const Open: Story = {
-  // One popup opens at a time, so the story draws the light theme only.
-  globals: { theme: "light" },
-  parameters: { controls: { disable: true } },
+  parameters: { controls: { disable: true }, swellTheme: "light" },
   render: openList,
   play: openIn(0),
 };
 
 export const OpenDark: Story = {
   name: "Open dark",
-  // One popup opens at a time, so the story draws the dark theme only.
-  globals: { theme: "dark" },
-  parameters: { controls: { disable: true } },
+  parameters: { controls: { disable: true }, swellTheme: "dark" },
   render: openList,
   play: openIn(1),
 };

@@ -10,7 +10,7 @@ import "./popover.ts";
 
 interface Args {
   open: boolean;
-  label: string;
+  "aria-label": string;
 }
 
 const meta: Meta<Args> = {
@@ -127,11 +127,11 @@ const picker = (open = false, label = "Language and currency") => html`
 `;
 
 export const Playground: Story = {
-  args: { open: false, label: "Language and currency" },
+  args: { open: false, "aria-label": "Language and currency" },
   argTypes: {
-    label: { name: "aria-label", description: "The name of the dialog." },
+    "aria-label": { description: "The name of the dialog." },
   },
-  render: ({ open, label }) => html`
+  render: ({ open, "aria-label": label }) => html`
     <div style="min-height: 320px">${picker(open, label)}</div>
   `,
 };
@@ -176,7 +176,7 @@ export const Overview: Story = {
 
 const openPicker = () => html`<div style="min-height: 320px">${picker()}</div>`;
 
-/** Opens the popover of one theme: the decorator shows both, and one open panel closes the other. */
+/** Opens the popover of the theme with index `theme`, or of the last one when the story draws fewer. */
 const openIn =
   (theme: number) =>
   ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -186,18 +186,14 @@ const openIn =
   };
 
 export const Open: Story = {
-  // One popup opens at a time, so the story draws the light theme only.
-  globals: { theme: "light" },
-  parameters: { controls: { disable: true } },
+  parameters: { controls: { disable: true }, swellTheme: "light" },
   render: openPicker,
   play: openIn(0),
 };
 
 export const OpenDark: Story = {
   name: "Open dark",
-  // One popup opens at a time, so the story draws the dark theme only.
-  globals: { theme: "dark" },
-  parameters: { controls: { disable: true } },
+  parameters: { controls: { disable: true }, swellTheme: "dark" },
   render: openPicker,
   play: openIn(1),
 };

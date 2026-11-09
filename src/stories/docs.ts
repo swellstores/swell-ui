@@ -10,6 +10,8 @@ interface Declaration {
   description?: string;
   attributes?: Entry[];
   slots?: Entry[];
+  cssParts?: Entry[];
+  events?: Entry[];
   cssStates?: Entry[];
 }
 
@@ -22,13 +24,15 @@ const declarationOf = (manifest: Manifest, tag: string) =>
     .flatMap((module) => module.declarations ?? [])
     .find((declaration) => declaration.tagName === tag);
 
-const table = (title: string, head: string, rows: string[]) =>
+/** A table under a heading of `level`: `###` for the element, `####` for its list and option elements. */
+const table = (level: string, title: string, head: string, rows: string[]) =>
   rows.length
-    ? `#### ${title}\n| ${head} | Description |\n|---|---|\n${rows.join("\n")}`
+    ? `${level} ${title}\n| ${head} | Description |\n|---|---|\n${rows.join("\n")}`
     : "";
 
-const states = (declaration: Declaration) =>
+const states = (level: string, declaration: Declaration) =>
   table(
+    level,
     "CSS states",
     "State",
     (declaration.cssStates ?? []).map(
@@ -36,8 +40,14 @@ const states = (declaration: Declaration) =>
     ),
   );
 
-const entries = (title: string, head: string, list: Entry[] = []) =>
+const entries = (
+  level: string,
+  title: string,
+  head: string,
+  list: Entry[] = [],
+) =>
   table(
+    level,
     title,
     head,
     list.map(
@@ -59,7 +69,7 @@ export function componentDescription(tag: string, manifest: Manifest): string {
 
 /**
  * The reference under a component's attributes on its Docs page, drawn from the manifest and the token files:
- * its CSS states, its list and option elements when it has them, and its tokens. A new component needs nothing written by hand.
+ * its slots, parts, events and CSS states, its list and option elements when it has them, and its tokens. A new component needs nothing written by hand.
  */
 export function componentReference(
   tag: string,
@@ -77,16 +87,19 @@ export function componentReference(
       ? [
           `### \`<${name}>\``,
           child.description ?? "",
-          entries("Attributes", "Attribute", child.attributes),
-          entries("Slots", "Slot", child.slots),
-          states(child),
+          entries("####", "Attributes", "Attribute", child.attributes),
+          entries("####", "Slots", "Slot", child.slots),
+          states("####", child),
         ]
           .filter(Boolean)
           .join("\n\n")
       : "";
   };
   return [
-    element ? states(element) : "",
+    entries("###", "Slots", "Slot", element?.slots),
+    entries("###", "CSS parts", "Part", element?.cssParts),
+    entries("###", "Events", "Event", element?.events),
+    element ? states("###", element) : "",
     child(`${tag}-list`),
     child(`${tag}-option`),
     tokensMarkdown(tokens),

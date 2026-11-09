@@ -9,6 +9,8 @@ export interface FrameGlobals {
 
 export interface FrameParameters {
   swellConfig?: Config;
+  /** The one theme a story draws while the toolbar shows both, such as a story with an open popup: only one popup opens at a time. */
+  swellTheme?: "light" | "dark";
 }
 
 export interface Frame {
@@ -40,7 +42,9 @@ export function frameSettings(
   const themes: Frame["themes"] =
     globals.theme === "light" || globals.theme === "dark"
       ? [globals.theme]
-      : ["light", "dark"];
+      : parameters.swellTheme
+        ? [parameters.swellTheme]
+        : ["light", "dark"];
   const brand = BRANDS[globals.brand ?? "default"] ?? BRANDS.default ?? {};
   return {
     themes,

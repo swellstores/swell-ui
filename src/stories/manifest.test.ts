@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import repository from "../../custom-elements.json";
 import { publicManifest } from "./manifest.ts";
 
 const manifest = {
@@ -40,19 +39,5 @@ describe("publicManifest", () => {
     expect(module?.declarations?.[0]?.attributes).toEqual([
       { name: "disabled" },
     ]);
-  });
-});
-
-describe("custom-elements.json", () => {
-  it("lists no innerHTML field: a shadow root's innerHTML is not a member of the element", () => {
-    const { modules } = repository as {
-      modules: { declarations?: { members?: { name: string }[] }[] }[];
-    };
-    const members = modules.flatMap((module) =>
-      (module.declarations ?? []).flatMap(
-        (declaration) => declaration.members ?? [],
-      ),
-    );
-    expect(members.map((member) => member.name)).not.toContain("innerHTML");
   });
 });

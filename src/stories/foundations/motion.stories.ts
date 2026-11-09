@@ -18,6 +18,7 @@ const EASINGS = ["easing", "spring"];
 /** A dot on a 240px track; Play moves it to the other end. */
 const dot = (duration: string, easing = "easing") =>
   html`<div
+    dir="ltr"
     style="width: 240px; padding: 4px; box-sizing: border-box; border-radius: 999px; background: var(--swell-color-secondary-background)"
   >
     <div

@@ -13,6 +13,16 @@ describe("frameSettings", () => {
     expect(frameSettings({ theme: "light" }, {}).themes).toEqual(["light"]);
   });
 
+  it("draws one theme for a story that asks for it, unless the toolbar picks one", () => {
+    expect(frameSettings({}, { swellTheme: "dark" }).themes).toEqual(["dark"]);
+    expect(
+      frameSettings({ theme: "both" }, { swellTheme: "light" }).themes,
+    ).toEqual(["light"]);
+    expect(
+      frameSettings({ theme: "dark" }, { swellTheme: "light" }).themes,
+    ).toEqual(["dark"]);
+  });
+
   it("follows the direction", () => {
     expect(frameSettings({}, {}).dir).toBe("ltr");
     expect(frameSettings({ direction: "rtl" }, {}).dir).toBe("rtl");
