@@ -9,9 +9,15 @@
   outline-offset: calc(var(--swell-focus-width) * -1);
 }
 
+/* The suggestion the field points at takes the highlight colors and keeps them: the browser's backplate would hide its text. */
 @media (forced-colors: active) {
   :host(:state(focused)) {
+    forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
+  }
+
+  :host(:state(focused)) :is(.start, .hint) {
+    color: inherit;
   }
 }

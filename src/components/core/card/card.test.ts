@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe } from "../../../testing/probe.ts";
+import {
+  emulatesForcedColors,
+  inForcedColors,
+  mount,
+  probe,
+} from "../../../testing/probe.ts";
 import "./card.ts";
 
 afterEach(() => {
@@ -74,4 +79,15 @@ describe("swell-card", () => {
       "0px",
     );
   });
+
+  it.skipIf(!emulatesForcedColors)(
+    "keeps a border round a filled card in forced colors, where its fill is gone",
+    () =>
+      inForcedColors(() => {
+        const card = getComputedStyle(
+          mount('<swell-card appearance="filled">Save</swell-card>'),
+        );
+        expect(card.borderTopStyle).toBe("solid");
+      }),
+  );
 });

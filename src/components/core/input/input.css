@@ -300,7 +300,8 @@ swell-input:is(:state(filled), :state(underline)):state(floating):has(
 
 swell-input:state(floating):has(.swell-input-label:not([hidden]))
   .swell-input-control:not(:focus)::placeholder {
-  color: transparent;
+  /* Opacity, not a transparent color, which forced colors would paint over the label. */
+  opacity: 0;
 }
 
 swell-input:state(floating):has(

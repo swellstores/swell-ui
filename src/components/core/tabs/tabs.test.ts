@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import {
+  emulatesForcedColors,
+  inForcedColors,
+  mount,
+  probe,
+  tabFromField,
+} from "../../../testing/probe.ts";
 import "../link/link.ts";
 import "./tab.ts";
 import type { SwellTabs } from "./tabs.ts";
@@ -516,4 +522,16 @@ describe("swell-tabs", () => {
     expect(getComputedStyle(label).fontFamily).toBe("Georgia");
     expect(getComputedStyle(label).fontWeight).toBe("400");
   });
+
+  it.skipIf(!emulatesForcedColors)(
+    "draws the chosen segmented tab in the highlight colors, without a backplate",
+    () =>
+      inForcedColors(() => {
+        const el = mount<SwellTabs>(TABS('appearance="segmented"'));
+        const chosen = buttons(el)[0] as Element;
+        const style = getComputedStyle(chosen);
+        expect(style.forcedColorAdjust).toBe("none");
+        expect(style.color).toBe(probe("HighlightText", "color"));
+      }),
+  );
 });

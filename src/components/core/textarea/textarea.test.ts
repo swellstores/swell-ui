@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import {
+  emulatesForcedColors,
+  inForcedColors,
+  mount,
+  probe,
+  tabFromField,
+} from "../../../testing/probe.ts";
 import "../button/button.ts";
 import { SwellTextarea } from "./textarea.ts";
 
@@ -275,4 +281,16 @@ describe("swell-textarea", () => {
     const frame = el.shadowRoot?.querySelector('[part="frame"]') as Element;
     expect(getComputedStyle(frame).backgroundColor).toBe("rgb(27, 25, 22)");
   });
+
+  it.skipIf(!emulatesForcedColors)(
+    "hides its placeholder behind a resting label in forced colors too",
+    () =>
+      inForcedColors(() => {
+        const el = mount(
+          '<swell-textarea label="Note" placeholder="Leave at the door"></swell-textarea>',
+        );
+        const control = el.querySelector("textarea") as Element;
+        expect(getComputedStyle(control, "::placeholder").opacity).toBe("0");
+      }),
+  );
 });

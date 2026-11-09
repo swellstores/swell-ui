@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import {
+  emulatesForcedColors,
+  inForcedColors,
+  mount,
+  probe,
+  tabFromField,
+} from "../../../testing/probe.ts";
 import "../button/button.ts";
 import "../link/link.ts";
 import { SwellInput } from "./input.ts";
@@ -621,11 +627,9 @@ describe("swell-input", () => {
           '<swell-input label="Name" placeholder="Ada Lovelace"></swell-input>',
         ),
       );
-      expect(getComputedStyle(input, "::placeholder").color).toBe(TRANSPARENT);
+      expect(getComputedStyle(input, "::placeholder").opacity).toBe("0");
       input.focus();
-      expect(getComputedStyle(input, "::placeholder").color).not.toBe(
-        TRANSPARENT,
-      );
+      expect(getComputedStyle(input, "::placeholder").opacity).toBe("1");
     });
 
     it("keeps the quiet label color while raised", async () => {
@@ -1105,4 +1109,17 @@ describe("swell-input", () => {
       probe("var(--swell-field-color-background)"),
     );
   });
+
+  it.skipIf(!emulatesForcedColors)(
+    "hides its placeholder behind a resting label in forced colors too",
+    () =>
+      inForcedColors(() => {
+        const el = mount(
+          '<swell-input label="Name" placeholder="Ada Lovelace"></swell-input>',
+        );
+        expect(getComputedStyle(control(el), "::placeholder").opacity).toBe(
+          "0",
+        );
+      }),
+  );
 });

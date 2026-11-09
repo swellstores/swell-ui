@@ -221,4 +221,10 @@
   :host(:state(steps)) .node {
     border-color: CanvasText;
   }
+
+  /* The chosen tab stands on the highlight and keeps its text color: the browser's backplate would hide it. */
+  :host(:state(segmented)) .tab[aria-selected="true"] {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
 }

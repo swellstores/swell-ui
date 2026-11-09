@@ -87,9 +87,15 @@
   visibility: visible;
 }
 
+/* The option under the focus takes the highlight colors and keeps them: the browser's backplate would hide its text. */
 @media (forced-colors: active) {
   :host(:focus-visible) {
+    forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
+  }
+
+  :host(:focus-visible) :is(.start, .hint, .check) {
+    color: inherit;
   }
 }

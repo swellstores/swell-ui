@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mount, probe } from "../../../testing/probe.ts";
+import {
+  emulatesForcedColors,
+  inForcedColors,
+  mount,
+  probe,
+} from "../../../testing/probe.ts";
 import {
   SwellOptionElement,
   SwellSelectOption,
@@ -82,4 +87,21 @@ describe("swell-lookup-option", () => {
     const option = mount("<swell-select-option>Canada</swell-select-option>");
     expect(option.getAttribute("tabindex")).toBe("-1");
   });
+
+  it.skipIf(!emulatesForcedColors)(
+    "draws the suggestion it points at in the highlight colors, its hint too, without a backplate",
+    () =>
+      inForcedColors(() => {
+        const [first] = options(mount(LOOKUP));
+        activate(first as SwellLookupOption, true);
+        const style = getComputedStyle(first as Element);
+        expect(style.forcedColorAdjust).toBe("none");
+        expect(style.color).toBe(probe("HighlightText", "color"));
+        expect(style.backgroundColor).toBe(probe("Highlight"));
+        for (const name of ["hint", "start"])
+          expect(getComputedStyle(part(first as Element, name)).color).toBe(
+            probe("HighlightText", "color"),
+          );
+      }),
+  );
 });

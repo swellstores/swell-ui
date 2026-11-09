@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import {
+  emulatesForcedColors,
+  inForcedColors,
+  mount,
+  probe,
+  tabFromField,
+} from "../../../testing/probe.ts";
 import type { SwellRadio } from "./radio.ts";
 import type { SwellRadioOption } from "./radio-option.ts";
 import "./radio.ts";
@@ -945,4 +951,20 @@ describe("swell-radio-option", () => {
       expect(bottomRoom()).toBeGreaterThanOrEqual(padding - ring - 0.5);
     }
   });
+
+  it.skipIf(!emulatesForcedColors)(
+    "draws the label of the chosen segmented option in the highlight text color, without a backplate",
+    () =>
+      inForcedColors(() => {
+        const group = mount(
+          '<swell-radio value="ship" appearance="segmented" aria-label="Method"><swell-radio-option value="ship">Ship</swell-radio-option><swell-radio-option value="pickup">Pickup</swell-radio-option></swell-radio>',
+        );
+        const chosen = group
+          .querySelector("swell-radio-option")
+          ?.shadowRoot?.querySelector(".radio") as Element;
+        const style = getComputedStyle(chosen);
+        expect(style.forcedColorAdjust).toBe("none");
+        expect(style.color).toBe(probe("HighlightText", "color"));
+      }),
+  );
 });

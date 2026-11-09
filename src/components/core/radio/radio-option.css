@@ -406,7 +406,9 @@
     border-width: 2px;
   }
 
+  /* The chosen segmented option stands on the highlight and keeps its text color: the browser's backplate would hide it. */
   :host(:state(segmented):state(checked)) .radio {
+    forced-color-adjust: none;
     color: HighlightText;
   }
 }
