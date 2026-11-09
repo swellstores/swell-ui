@@ -27,6 +27,7 @@ Shared by every module. It ships in `ui.js`, and every other module uses it.
 
 - Adopts the global defaults into the document: the default of every global token on the page root.
 - `configure` writes the host's values as `--swell-*` CSS variables on the page root, after the defaults, and the values of each area it is given an id for on every `<swell-ui config="id">`.
+- Holds one configuration per page: a second copy of the kit loaded into the same page takes the configuration of the first one and warns in the console; its own defaults go before the first copy's, so they fill in only the tokens that copy lacks.
 - `configure` and `setTheme` set the theme: light, dark or the system setting. Until the host sets one, the kit follows the page's `color-scheme` and writes none.
 - Provides the base element class for both kinds of components, and attaches each component's stylesheet: to the shadow root of a shadow DOM component, and to the root that holds a field component, the document or a shadow root.
 - Provides the class that text fields share: an input and a textarea build the same label, hint and error, lay them out in the same shadow root, and differ in their native control and the attributes they pass to it.

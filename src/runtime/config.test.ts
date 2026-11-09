@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  configSheet,
   configure,
   getConfig,
   onChange,
@@ -226,5 +227,30 @@ describe("onChange", () => {
     off();
     configure({});
     expect(listener).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("a second copy of the kit on the page", () => {
+  type Copy = typeof import("./config.ts");
+  /** The runtime loaded once more, as a second copy of the kit loads it: a module of its own. */
+  async function second(): Promise<Copy> {
+    const path = "./config.ts?second-copy";
+    return (await import(/* @vite-ignore */ path)) as Copy;
+  }
+
+  it("takes the first copy's configuration, keeps it in force and warns once", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    configure({ color: { accent: "#112233" } });
+    const copy = await second();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("Swell UI"));
+    expect(root().getPropertyValue("--swell-color-accent").trim()).toBe(
+      "#112233",
+    );
+    copy.configure({ color: { accent: "#445566" } });
+    expect(root().getPropertyValue("--swell-color-accent").trim()).toBe(
+      "#445566",
+    );
+    expect(getConfig().color).toEqual({ accent: "#445566" });
+    expect(copy.configSheet).toBe(configSheet);
   });
 });
