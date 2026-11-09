@@ -13,7 +13,7 @@ Tokens are the design values of the components. The kit has a default for each t
 - `font` holds the body font that every text starts from, such as `font.family` and `font.size`, and the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
-- `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links and skeletons share; see [Size](#size).
+- `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links, skeletons, thumbnails and cards share; see [Size](#size).
 - `field` holds the look of text fields — input, textarea, select and lookup: their appearance, fill, text and border, the colors of their states, and their label. Checkboxes and radios take its border, and a radio group takes its label.
 - `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border, shadow and corner radius.
 
@@ -49,7 +49,7 @@ Each attribute of an element answers one question:
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
-| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card` | the default, as a setting |
+| `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card`; `card`: `outline`, `filled` | the default, as a setting |
 | `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure` and `popover`; the options of a radio group, a select and a lookup take the group's | the size tokens |
 | `shape` | which corners | `button`: `pill`; `thumbnail`: `circle` | none |
 | `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning`; `font`: `caption`, `footnote` | `text`: fonts; `status`: colors; `font`: the small sizes |
@@ -94,6 +94,8 @@ A badge: `filled` takes `background` and `foreground` and has no border; `outlin
 
 A skeleton is a bar that shimmers between `color.border` and `color.secondary.background`; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border`, `radio.border.radius` and the side padding of an outline option, text + 2, with its bars at its ends.
 
+A card: `outline`, the default, takes `card.color.background` and a 1px `card.color.border`; `filled` takes `color.secondary.background` without a border. Both take `card.border.radius`.
+
 A thumbnail: primary fills its box with `thumbnail.color.background`, the accent, and draws initials and icons in `thumbnail.color.foreground`; `secondary` takes `color.secondary.background` and `color.secondary.foreground` with a border in `color.border`, drawn over a photo too. A circle is fully round; any other thumbnail takes `thumbnail.border.radius`.
 
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
@@ -121,7 +123,7 @@ Two scales hold the steps, in px:
 | Tokens | xsmall | small | medium | large | xlarge | Components |
 |---|---|---|---|---|---|---|
 | `control.<size>.height` | 32 | 40 | 48 | 56 | 64 | buttons, text fields, selects, lookups, quantities, segmented radio groups, skeleton cards, thumbnails |
-| `control.<size>.font.size` | 12 | 13 | 14 | 16 | 18 | the ones above, checkboxes, radio options, status messages, plain links and skeleton bars |
+| `control.<size>.font.size` | 12 | 13 | 14 | 16 | 18 | the ones above, checkboxes, radio options, status messages, plain links, skeleton bars and the padding of cards |
 | `badge.<size>.height` | 16 | 20 | 24 | 28 | 32 | badges |
 | `badge.<size>.font.size` | 10 | 11 | 12 | 13 | 14 | badges |
 | `chip.<size>.height` | 24 | 28 | 32 | 36 | 40 | chips |
@@ -142,7 +144,7 @@ The rules, with `text` and `height` from the component's step:
 | raised floating label | clamp(11, `text` − 2, 13) | 12 |
 | rise of the raised label above the middle of the field | 0.6 × `text` + 1.6, at most what keeps the label 2 inside the field | 10 |
 | padding above a status message and an outline radio option | `text` − 2 | 12 |
-| side padding of a status message, an outline radio option and a skeleton card | `text` + 2 | 16 |
+| side padding of a status message, an outline radio option and a skeleton card; padding of a card | `text` + 2 | 16 |
 | checkbox box | `text` + 2 | 16 |
 | radio circle | `text` + 6 | 20 |
 | radio option drawn as a button | max(24, `height` − 12) | 36 |
@@ -247,6 +249,7 @@ Settings hold the choices of a component that no value expresses:
 | `button.secondary.appearance` | `filled`, `outline`, `plain` | `outline` |
 | `status.appearance` | `filled`, `outline`, `plain` | `filled` |
 | `badge.appearance` | `filled`, `outline` | `outline` |
+| `card.appearance` | `outline`, `filled` | `outline` |
 | `field.appearance` | `outline`, `filled`, `underline` | `outline` |
 | `field.label.position` | `above`, `floating` | `floating` |
 | `radio.appearance` | `plain`, `outline` | `plain` |

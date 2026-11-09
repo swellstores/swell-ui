@@ -445,6 +445,16 @@ export interface Config {
         };
       };
     };
+    card?: {
+      border?: {
+        radius?: string;
+      };
+      color?: {
+        background?: Color;
+        border?: Color;
+      };
+      appearance?: "outline" | "filled";
+    };
   };
 }
 
@@ -467,7 +477,8 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "status": "components",
   "badge": "components",
   "chip": "components",
-  "thumbnail": "components"
+  "thumbnail": "components",
+  "card": "components"
 };
 
 export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonly unit?: string }>> = {
@@ -976,6 +987,15 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "thumbnail.secondary.color.border": {
     "type": "color"
+  },
+  "card.border.radius": {
+    "type": "dimension"
+  },
+  "card.color.background": {
+    "type": "color"
+  },
+  "card.color.border": {
+    "type": "color"
   }
 };
 
@@ -1037,6 +1057,13 @@ export const SETTINGS: Readonly<Record<string, { readonly values: readonly strin
     "values": [
       "filled",
       "outline"
+    ],
+    "default": "outline"
+  },
+  "card.appearance": {
+    "values": [
+      "outline",
+      "filled"
     ],
     "default": "outline"
   }
@@ -1129,7 +1156,8 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
     "variant": [
       "secondary"
     ]
-  }
+  },
+  "card": {}
 };
 
 export const STATES: Readonly<Record<string, readonly string[]>> = {

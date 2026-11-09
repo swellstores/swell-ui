@@ -61,6 +61,9 @@
         },
         {
           "$ref": "src/components/core/thumbnail/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/card/tokens.json"
         }
       ]
     }

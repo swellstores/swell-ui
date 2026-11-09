@@ -1,5 +1,6 @@
 import "./badge/badge.ts";
 import "./button/button.ts";
+import "./card/card.ts";
 import "./checkbox/checkbox.ts";
 import "./chip/chip.ts";
 import "./disclosure/disclosure.ts";
