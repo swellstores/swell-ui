@@ -119,6 +119,7 @@ export const Overview: Story = {
             html`<swell-tabs
               aria-label="Checkout"
               appearance="steps"
+              done-label="Completed"
               value="delivery"
               style="width: 420px"
               >${checkout}</swell-tabs
@@ -135,6 +136,7 @@ export const Overview: Story = {
             html`<swell-tabs
               aria-label="Checkout"
               appearance="steps"
+              done-label="Completed"
               orientation="vertical"
               value="delivery"
               style="width: 420px"

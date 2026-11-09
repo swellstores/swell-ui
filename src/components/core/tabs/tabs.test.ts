@@ -299,6 +299,59 @@ describe("swell-tabs", () => {
     });
   });
 
+  describe("done steps", () => {
+    const DONE =
+      '<swell-tab value="a" label="Contact" done></swell-tab><swell-tab value="b" label="Delivery"></swell-tab>';
+    const middle = (node: Element) => {
+      const box = node.getBoundingClientRect();
+      return [box.left + box.width / 2, box.top + box.height / 2];
+    };
+
+    it("names a done step with its label and the group's done-label", async () => {
+      mount(TABS('appearance="steps" value="b" done-label="Completed"', DONE));
+      await expect
+        .element(page.getByRole("tab", { name: "Contact Completed" }))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByRole("tab", { name: "Delivery", exact: true }))
+        .toBeInTheDocument();
+    });
+
+    it("names a done vertical step the same way", async () => {
+      mount(
+        TABS(
+          'appearance="steps" orientation="vertical" value="b" done-label="Completed"',
+          DONE,
+        ),
+      );
+      await expect
+        .element(page.getByRole("button", { name: "Contact Completed" }))
+        .toBeInTheDocument();
+    });
+
+    it("centers the check in the circle of a done step, in a row and one under another", () => {
+      for (const orientation of ["horizontal", "vertical"]) {
+        const el = mount<SwellTabs>(
+          TABS(
+            `appearance="steps" orientation="${orientation}" value="b"`,
+            DONE,
+          ),
+        );
+        const root =
+          orientation === "vertical"
+            ? (panels(el)[0]?.shadowRoot as ShadowRoot)
+            : (el.shadowRoot as ShadowRoot);
+        const node = root.querySelector(".node") as Element;
+        const check = node.querySelector(".check") as Element;
+        const [nx = 0, ny = 0] = middle(node);
+        const [cx = 0, cy = 0] = middle(check);
+        expect(Math.abs(nx - cx)).toBeLessThanOrEqual(0.5);
+        expect(Math.abs(ny - cy)).toBeLessThanOrEqual(0.5);
+        el.remove();
+      }
+    });
+  });
+
   describe("vertical steps", () => {
     const STEPS = (attributes = "") =>
       `<swell-tabs aria-label="Checkout" appearance="steps" orientation="vertical" value="delivery" ${attributes}>

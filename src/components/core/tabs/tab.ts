@@ -12,6 +12,8 @@ export interface TabState {
   last: boolean;
   /** The heading level of a vertical step. */
   level: number;
+  /** The word that follows the label of a done step for screen readers. */
+  doneLabel: string;
 }
 
 /** What a tab asks of its group. */
@@ -37,7 +39,7 @@ export function syncTab(tab: SwellTab, state: TabState): void {
 export const CHECK = `<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
 /** The step's button has an explicit tabindex, so WebKit's Tab, which skips native buttons as Safari does, reaches it. */
-const TEMPLATE = `<span class="node" aria-hidden="true"><span class="number"></span>${CHECK}</span><span class="line" aria-hidden="true"></span><div class="head"><div class="heading" role="heading"><button type="button" class="toggle" id="toggle" tabindex="0" aria-controls="content"></button></div><slot name="end"></slot></div><div class="summary"><slot name="summary"></slot></div><div class="content" id="content"><div class="clip"><slot></slot></div></div>`;
+const TEMPLATE = `<span class="node" aria-hidden="true"><span class="number"></span>${CHECK}</span><span class="line" aria-hidden="true"></span><div class="head"><div class="heading" role="heading"><button type="button" class="toggle" id="toggle" tabindex="0" aria-controls="content"><span class="label"></span><span class="done-label"></span></button></div><slot name="end"></slot></div><div class="summary"><slot name="summary"></slot></div><div class="content" id="content"><div class="clip"><slot></slot></div></div>`;
 
 /**
  * A tab of a `<swell-tabs>` group: its label and its content, shown while it is chosen.
@@ -81,6 +83,7 @@ export class SwellTab extends SwellShadowElement {
     position: 1,
     last: true,
     level: 2,
+    doneLabel: "",
   };
   /** The name the tab gave its panel, so a name of the host's own stays. */
   #name: string | undefined;
@@ -167,13 +170,16 @@ export class SwellTab extends SwellShadowElement {
   #apply(state: TabState) {
     this.#state = state;
     this.updateStates();
-    const { selected, vertical, position, level } = state;
+    const { selected, vertical, position, level, doneLabel } = state;
     const root = this.shadowRoot as ShadowRoot;
     (root.querySelector(".number") as HTMLElement).textContent = this.done
       ? ""
       : String(position);
     const toggle = this.#part("toggle");
-    toggle.textContent = this.label;
+    (toggle.querySelector(".label") as HTMLElement).textContent = this.label;
+    (toggle.querySelector(".done-label") as HTMLElement).textContent = this.done
+      ? ` ${doneLabel}`
+      : "";
     toggle.setAttribute("aria-expanded", String(selected));
     // The open step stays open: its button opens it only.
     if (this.disabled || selected) toggle.setAttribute("aria-disabled", "true");

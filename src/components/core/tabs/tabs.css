@@ -146,6 +146,20 @@
   color: var(--swell-color-background);
 }
 
+:host .done-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The number and the check share the circle's one cell. */
+:host .node > * {
+  grid-area: 1 / 1;
+}
+
 :host .check {
   display: none;
   width: calc(var(--swell-control-font-size) - 2px);

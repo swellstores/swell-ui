@@ -14,6 +14,7 @@ import styles from "./tabs.css?inline";
  * @attr {"underline" | "segmented" | "steps"} appearance - How the tabs are drawn: a line under the chosen tab, a track with a marker under it, or numbered steps joined by lines, each a check once done. `steps` is set with this attribute only; the `tabs.appearance` setting gives the default.
  * @attr {"horizontal" | "vertical"} orientation - How steps line up: in a row above the chosen step's content, by default, or one under another, each a heading with its content under it. Other appearances stay in a row.
  * @attr {number} level - The heading level of vertical steps, 1 to 6; 2 by default.
+ * @attr {string} done-label - The word a screen reader hears after the label of a done step, in the host's language, such as `Completed`; the check shows it to the eye.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the tabs are: they take the height and the text of a control of the size; `medium` by default.
  * @fires change - The user chose another tab. A listener that cancels the click on a tab, also a framework's handler on the page, keeps the choice.
  * @cssstate underline - A line marks the chosen tab.
@@ -33,6 +34,7 @@ export class SwellTabs extends SwellShadowElement {
     "aria-label",
     "orientation",
     "level",
+    "done-label",
   ];
 
   #list: HTMLElement;
@@ -140,10 +142,11 @@ export class SwellTabs extends SwellShadowElement {
       button.type = "button";
       button.className = "tab";
       button.setAttribute("role", "tab");
-      button.innerHTML = `<span class="node" aria-hidden="true"><span class="number"></span>${CHECK}</span><span class="label"></span>`;
+      button.innerHTML = `<span class="node" aria-hidden="true"><span class="number"></span>${CHECK}</span><span class="label"></span><span class="done-label"></span>`;
       this.#list.append(button);
       buttons.push(button);
     }
+    const doneLabel = this.getAttribute("done-label") ?? "";
     const stop =
       selected && !selected.disabled
         ? selected
@@ -155,6 +158,8 @@ export class SwellTabs extends SwellShadowElement {
         ? ""
         : String(index + 1);
       button.toggleAttribute("data-done", tab.done);
+      (button.querySelector(".done-label") as HTMLElement).textContent =
+        tab.done ? ` ${doneLabel}` : "";
       button.setAttribute("aria-selected", String(tab === selected));
       // An explicit tabindex keeps the tab in WebKit's Tab order, which skips native buttons as Safari does.
       button.tabIndex = tab === stop ? 0 : -1;
@@ -173,9 +178,10 @@ export class SwellTabs extends SwellShadowElement {
         position: index + 1,
         last: index === tabs.length - 1,
         level: Math.min(
-          Math.max(Math.min(Number(this.getAttribute("level")) || 2, 6), 1),
+          Math.max(Number(this.getAttribute("level")) || 2, 1),
           6,
         ),
+        doneLabel,
       });
     });
     const name = this.getAttribute("aria-label");
