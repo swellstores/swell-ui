@@ -208,7 +208,8 @@ const COLOR_SCHEME: Record<Theme, string> = {
   system: "light dark",
 };
 
-const REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) { :root, swell-ui[config] { ${Object.entries(
+/** Zero for every duration under reduced motion, on the page root and in every area. */
+export const REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) { :root, swell-ui[config] { ${Object.entries(
   TOKENS,
 )
   .filter(([, token]) => token.type === "duration")
