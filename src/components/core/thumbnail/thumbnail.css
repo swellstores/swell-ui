@@ -1,0 +1,63 @@
+/* A square of the control height of its size (TOKENS.md → Size): initials at 0.36 of the height, an icon at half the height less 4px. */
+:host {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--swell-control-height);
+  height: var(--swell-control-height);
+  font: 650 calc(var(--swell-control-height) * 0.36) / 1
+    var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  text-transform: uppercase;
+  vertical-align: middle;
+  color: var(--swell-thumbnail-color-foreground);
+}
+
+:host .box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--swell-thumbnail-border-radius);
+  background: var(--swell-thumbnail-color-background);
+  overflow: clip;
+}
+
+/* The border is drawn over the content, so a photo covers the whole box and keeps its frame. */
+:host .box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--swell-thumbnail-color-border);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+:host([shape="circle"]) .box {
+  border-radius: 999px;
+}
+
+:host slot:not([name])::slotted(img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:host slot:not([name])::slotted(svg) {
+  width: calc(var(--swell-control-height) / 2 - 4px);
+  height: calc(var(--swell-control-height) / 2 - 4px);
+}
+
+:host slot[name="badge"]::slotted(*) {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+}
+
+@media (forced-colors: active) {
+  :host .box::after {
+    border-color: CanvasText;
+  }
+}

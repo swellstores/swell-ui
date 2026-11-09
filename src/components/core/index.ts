@@ -19,6 +19,7 @@ import "./skeleton/skeleton.ts";
 import "./status/status.ts";
 import "./text/text.ts";
 import "./textarea/textarea.ts";
+import "./thumbnail/thumbnail.ts";
 import "./ui/ui.ts";
 
 export { configure, getConfig, setTheme } from "../../runtime/index.ts";

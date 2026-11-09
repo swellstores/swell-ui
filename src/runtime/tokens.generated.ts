@@ -426,6 +426,25 @@ export interface Config {
         accent?: Color;
       };
     };
+    thumbnail?: {
+      border?: {
+        radius?: string;
+      };
+      color?: {
+        background?: Color;
+        foreground?: Color;
+        border?: Color;
+      };
+      variant?: {
+        secondary?: {
+          color?: {
+            background?: Color;
+            foreground?: Color;
+            border?: Color;
+          };
+        };
+      };
+    };
   };
 }
 
@@ -447,7 +466,8 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "radio": "components",
   "status": "components",
   "badge": "components",
-  "chip": "components"
+  "chip": "components",
+  "thumbnail": "components"
 };
 
 export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonly unit?: string }>> = {
@@ -935,6 +955,27 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "chip.color.accent": {
     "type": "color"
+  },
+  "thumbnail.border.radius": {
+    "type": "dimension"
+  },
+  "thumbnail.color.background": {
+    "type": "color"
+  },
+  "thumbnail.color.foreground": {
+    "type": "color"
+  },
+  "thumbnail.color.border": {
+    "type": "color"
+  },
+  "thumbnail.secondary.color.background": {
+    "type": "color"
+  },
+  "thumbnail.secondary.color.foreground": {
+    "type": "color"
+  },
+  "thumbnail.secondary.color.border": {
+    "type": "color"
   }
 };
 
@@ -1082,6 +1123,11 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "small",
       "large",
       "xlarge"
+    ]
+  },
+  "thumbnail": {
+    "variant": [
+      "secondary"
     ]
   }
 };

@@ -51,7 +51,7 @@ Each attribute of an element answers one question:
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card` | the default, as a setting |
 | `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure` and `popover`; the options of a radio group, a select and a lookup take the group's | the size tokens |
-| `shape` | which corners | `button`: `pill` | none |
+| `shape` | which corners | `button`: `pill`; `thumbnail`: `circle` | none |
 | `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning`; `font`: `caption`, `footnote` | `text`: fonts; `status`: colors; `font`: the small sizes |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, the group's corner radius, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
@@ -94,6 +94,8 @@ A badge: `filled` takes `background` and `foreground` and has no border; `outlin
 
 A skeleton is a bar that shimmers between `color.border` and `color.secondary.background`; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border`, `radio.border.radius` and the side padding of an outline option, text + 2, with its bars at its ends.
 
+A thumbnail: primary fills its box with `thumbnail.color.background`, the accent, and draws initials and icons in `thumbnail.color.foreground`; `secondary` takes `color.secondary.background` and `color.secondary.foreground` with a border in `color.border`, drawn over a photo too. A circle is fully round; any other thumbnail takes `thumbnail.border.radius`.
+
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 
 A quantity takes its colors from the palette: `color.border`, `color.background`, `color.foreground`, and `color.secondary.background` under the pointer. Its border is decorative: − and + and the count mark the control.
@@ -118,7 +120,7 @@ Two scales hold the steps, in px:
 
 | Tokens | xsmall | small | medium | large | xlarge | Components |
 |---|---|---|---|---|---|---|
-| `control.<size>.height` | 32 | 40 | 48 | 56 | 64 | buttons, text fields, selects, lookups, quantities, segmented radio groups, skeleton cards |
+| `control.<size>.height` | 32 | 40 | 48 | 56 | 64 | buttons, text fields, selects, lookups, quantities, segmented radio groups, skeleton cards, thumbnails |
 | `control.<size>.font.size` | 12 | 13 | 14 | 16 | 18 | the ones above, checkboxes, radio options, status messages, plain links and skeleton bars |
 | `badge.<size>.height` | 16 | 20 | 24 | 28 | 32 | badges |
 | `badge.<size>.font.size` | 10 | 11 | 12 | 13 | 14 | badges |
@@ -145,6 +147,8 @@ The rules, with `text` and `height` from the component's step:
 | radio circle | `text` + 6 | 20 |
 | radio option drawn as a button | max(24, `height` − 12) | 36 |
 | skeleton bar | `text` − 4 | 10 |
+| initials in a thumbnail | `height` × 0.36 | 17 |
+| icon in a thumbnail | `height` ÷ 2 − 4 | 20 |
 
 A field of size `xsmall` puts its label above, whatever `field.label.position` says: a floating label needs about 40px. Every target stays at least 24px: a checkbox, a radio option, the steps of a quantity and the remove button of a chip, which is as high as the chip. A badge's side padding leaves room for a digit inside its height, so a filled one-digit count is a circle at every size.
 
