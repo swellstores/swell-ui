@@ -28,7 +28,7 @@ const PASSED = [
  * @attr {string} value - The default value.
  * @attr {"text" | "email" | "tel" | "password" | "number" | "search" | "url"} type - The kind of value; `text` by default.
  * @attr {"outline" | "filled" | "underline"} appearance - How the field is drawn; the configured setting by default.
- * @attr {"small" | "medium" | "large"} size - How large the field is.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the field is; `medium` by default. At `xsmall` the label sits above the field.
  * @attr {boolean} disabled - Disables the field.
  * @attr {boolean} readonly - Makes the field read-only.
  * @attr {boolean} required - Makes the field required.

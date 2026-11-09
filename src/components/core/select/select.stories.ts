@@ -6,7 +6,7 @@ import "./select.ts";
 
 interface Args {
   appearance: "outline" | "filled" | "underline";
-  size: "small" | "medium" | "large";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   label: string;
   hint: string;
   error: string;

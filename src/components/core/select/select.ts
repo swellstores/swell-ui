@@ -58,7 +58,7 @@ function requiredMessage(): string {
  * @attr {boolean} required - The form can't be sent until an option is chosen.
  * @attr {boolean} disabled - Disables the select.
  * @attr {"outline" | "filled" | "underline"} appearance - How the field is drawn; the configured setting by default.
- * @attr {"small" | "medium" | "large"} size - How large the field is.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the field is; `medium` by default. At `xsmall` the label sits above the field.
  * @fires input - The user chose another option.
  * @fires change - The user chose another option, after `input`.
  * @cssstate outline - The field has a border on all sides.

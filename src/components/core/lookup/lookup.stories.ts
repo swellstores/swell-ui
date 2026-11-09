@@ -43,7 +43,7 @@ interface Args {
   invalid: boolean;
   disabled: boolean;
   appearance: "" | "outline" | "filled" | "underline";
-  size: "small" | "medium" | "large";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   labelPosition: "above" | "floating";
   start: "none" | "search";
 }

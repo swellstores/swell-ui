@@ -8,7 +8,7 @@ interface Args {
   label: string;
   variant: "primary" | "secondary";
   appearance: "" | "filled" | "outline" | "plain";
-  size: "xsmall" | "small" | "medium" | "large";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   disabled: boolean;
   loading: boolean;
   success: boolean;
