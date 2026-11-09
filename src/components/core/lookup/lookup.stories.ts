@@ -48,6 +48,10 @@ interface Args {
   start: "none" | "search";
 }
 
+const APPEARANCES = ["outline", "filled", "underline"] as const;
+
+const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
+
 const meta: Meta<Args> = {
   title: "Core/Lookup",
   component: "swell-lookup",
@@ -77,7 +81,7 @@ export const Playground: Story = {
     },
     size: {
       control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["xsmall", "small", "medium", "large", "xlarge"],
+      options: SIZES,
     },
     labelPosition: {
       name: "label position",
@@ -135,8 +139,6 @@ export const Playground: Story = {
   `,
 };
 
-const APPEARANCES = ["outline", "filled", "underline"] as const;
-
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 export const Overview: Story = {
@@ -191,6 +193,24 @@ export const Overview: Story = {
           ),
         )}`,
         "The field is a swell-input: every appearance, size and state it has, the lookup has too. The open list is in the Open, Pointed and Nothing found stories: only the focused field shows its list.",
+      ),
+      section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              size === "medium" ? "Medium (default)" : name(size),
+              html`<swell-lookup
+                size=${size}
+                label="Address"
+                value="1600 Amphitheatre Pkwy"
+                autocomplete="off"
+                >${search("start")}${options()}</swell-lookup
+              >`,
+            ),
+          ),
+        ),
+        "The list's options take the text of the field's size.",
       ),
     ),
 };
