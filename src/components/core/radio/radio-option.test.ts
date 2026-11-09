@@ -391,14 +391,10 @@ describe("swell-radio-option", () => {
       ).toBeGreaterThanOrEqual(24);
   });
 
-  it("takes the hint font from text", () => {
+  it("takes the hint font from the base font and the quiet color", () => {
     configure({
-      components: {
-        text: {
-          font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
-          variant: { secondary: { color: { foreground: "#008000" } } },
-        },
-      },
+      font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
+      color: { variant: { secondary: { foreground: "#008000" } } },
     });
     const element = mount(
       group().replace(

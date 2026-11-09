@@ -55,9 +55,9 @@
   gap: 6px;
   padding: 0;
   border: none;
-  font: 600 var(--swell-text-caption-font-size) / var(--swell-text-font-leading)
-    var(--swell-text-font-family);
-  letter-spacing: var(--swell-text-font-tracking);
+  font: 600 var(--swell-font-caption-size) / var(--swell-font-leading)
+    var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
   background: transparent;
 }
 

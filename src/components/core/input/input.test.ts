@@ -527,19 +527,10 @@ describe("swell-input", () => {
       expect(getComputedStyle(hint).fontSize).toBe("13px");
     });
 
-    it("draws the hint and the error from the text tokens", () => {
+    it("draws the hint and the error from the base font and the quiet color", () => {
       configure({
-        components: {
-          text: {
-            font: {
-              family: "Georgia",
-              weight: 300,
-              tracking: 0.05,
-              leading: 2,
-            },
-            variant: { secondary: { color: { foreground: "#008000" } } },
-          },
-        },
+        font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
+        color: { variant: { secondary: { foreground: "#008000" } } },
       });
       const el = mount(
         '<swell-input label="A" hint="Optional" error="Required" invalid></swell-input>',
@@ -555,13 +546,13 @@ describe("swell-input", () => {
       expect(error.fontWeight).toBe("600");
     });
 
-    it("takes the hint font from text, not from the base font", () => {
+    it("takes the hint font from the base font, not from text", () => {
       configure({
         font: { family: "Georgia" },
         components: { text: { font: { family: "Courier" } } },
       });
       const el = mount('<swell-input label="A" hint="Optional"></swell-input>');
-      expect(getComputedStyle(part(el, "hint")).fontFamily).toBe("Courier");
+      expect(getComputedStyle(part(el, "hint")).fontFamily).toBe("Georgia");
     });
   });
 
