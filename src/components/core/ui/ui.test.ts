@@ -158,6 +158,14 @@ describe("swell-ui", () => {
     expect(color(inside, "var(--swell-color-danger)")).toBe("rgb(170, 0, 0)");
   });
 
+  it("keeps the areas' configurations when the page's is replaced or restored", () => {
+    configure({ color: { accent: "#112233" } }, AREA);
+    configure({ color: { danger: "#aa0000" } });
+    configure();
+    expect(color(area(), "var(--swell-color-accent)")).toBe("rgb(17, 34, 51)");
+    expect(getConfig(AREA)).toEqual({ color: { accent: "#112233" } });
+  });
+
   it("reports the settings of an area and skips them, keeping its tokens", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     configure(

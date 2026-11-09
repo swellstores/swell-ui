@@ -106,15 +106,6 @@ The host passes:
 
 **Architecture Invariant:** hosts change how components look only through tokens and attributes. When a host needs a difference, the kit gains a token, a setting, an attribute or an attribute value.
 
-### Host → app frames
-
-The host gives `@swell/apps-sdk` two things:
-
-- the exact kit version whose configuration holds the page (`SwellUI.version`);
-- its configuration with the theme in effect (`SwellUI.getConfig()`).
-
-The frame runtime loads that same version in the app frame and calls `configure` with that configuration.
-
 ### Kit → editor
 
 The checkout editor builds its controls from the token files:

@@ -133,7 +133,7 @@ export const version = runtime.version;
 export const configSheet = runtime.configSheet;
 
 /**
- * Replaces the whole configuration, its theme included; with no configuration, restores the defaults.
+ * Replaces the page's configuration, its theme included; with no configuration, restores the defaults. The configurations of areas stay.
  * With `id`, replaces the configuration of that area instead: its tokens and theme apply inside every `<swell-ui config="id">`, and no configuration removes it.
  */
 export const configure = runtime.configure;
@@ -141,7 +141,7 @@ export const configure = runtime.configure;
 /** Chooses the light theme, the dark one, or the system setting, and keeps the rest of the configuration. */
 export const setTheme = runtime.setTheme;
 
-/** A copy of the applied configuration with the theme in effect, for app frames; with `id`, a copy of that area's own configuration. */
+/** A copy of the page's applied configuration with the theme in effect; with `id`, a copy of that area's own configuration. */
 export const getConfig = runtime.getConfig;
 
 /** Calls `listener` after every `configure` and `setTheme`; returns the unsubscribe function. */

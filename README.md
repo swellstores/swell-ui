@@ -60,7 +60,7 @@ SwellUI.configure({
 
 ## App components
 
-In an app frame created by `@swell/apps-sdk`, the kit is loaded with the host's configuration and theme. An app uses the elements directly, or styles its own markup with the global `--swell-*` CSS variables, such as `--swell-color-accent` and `--swell-border-radius`.
+An app uses the elements directly, or styles its own markup with the global `--swell-*` CSS variables, such as `--swell-color-accent` and `--swell-border-radius`.
 
 ## Browser support
 
