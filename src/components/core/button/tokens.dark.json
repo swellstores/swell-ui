@@ -1,0 +1,29 @@
+{
+  "button": {
+    "$description": "Dark theme values of button.",
+    "color": {
+      "shadow": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3569, 0.549, 1.0],
+          "hex": "#5b8cff",
+          "alpha": 0.6
+        }
+      }
+    },
+    "secondary": {
+      "color": {
+        "shadow": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.1098, 0.1216, 0.1451],
+            "hex": "#1c1f25",
+            "alpha": 0.6
+          }
+        }
+      }
+    }
+  }
+}

@@ -80,6 +80,23 @@ export interface Config {
       foreground?: Color;
       border?: Color;
     };
+    state?: {
+      hover?: {
+        color?: {
+          border?: Color;
+        };
+      };
+      focus?: {
+        color?: {
+          ring?: Color;
+        };
+      };
+      invalid?: {
+        color?: {
+          ring?: Color;
+        };
+      };
+    };
     label?: {
       font?: {
         family?: string | readonly string[];
@@ -101,6 +118,7 @@ export interface Config {
     color?: {
       background?: Color;
       border?: Color;
+      shadow?: Color;
     };
   };
   components?: {
@@ -222,6 +240,7 @@ export interface Config {
         background?: Color;
         foreground?: Color;
         border?: Color;
+        shadow?: Color;
       };
       variant?: {
         secondary?: {
@@ -230,6 +249,7 @@ export interface Config {
             background?: Color;
             foreground?: Color;
             border?: Color;
+            shadow?: Color;
           };
           appearance?: "filled" | "outline" | "plain";
         };
@@ -249,6 +269,14 @@ export interface Config {
       color?: {
         background?: Color;
         border?: Color;
+        shadow?: Color;
+      };
+      state?: {
+        checked?: {
+          color?: {
+            background?: Color;
+          };
+        };
       };
       appearance?: "plain" | "outline";
       indicator?: {
@@ -264,21 +292,28 @@ export interface Config {
         background?: Color;
         foreground?: Color;
         accent?: Color;
+        border?: Color;
       };
       type?: {
         danger?: {
           color?: {
             accent?: Color;
+            background?: Color;
+            border?: Color;
           };
         };
         success?: {
           color?: {
             accent?: Color;
+            background?: Color;
+            border?: Color;
           };
         };
         warning?: {
           color?: {
             accent?: Color;
+            background?: Color;
+            border?: Color;
           };
         };
       };
@@ -333,7 +368,7 @@ export interface Config {
   };
 }
 
-export const DEFAULTS_CSS: string = ":root {\n  --swell-color-background: light-dark(#ffffff, #14171d);\n  --swell-color-foreground: light-dark(#0e1117, #e8eaef);\n  --swell-color-border: light-dark(#e4e5e5, #2b2e34);\n  --swell-color-accent: light-dark(#3a66f5, #5b8cff);\n  --swell-color-danger: light-dark(#d7373d, #f2555a);\n  --swell-color-success: light-dark(#12945e, #3ecf8e);\n  --swell-color-warning: light-dark(#b9700a, #f0aa3c);\n  --swell-color-secondary-background: light-dark(#f5f5f6, #1c1f25);\n  --swell-color-secondary-foreground: light-dark(#6a6b6f, #979a9f);\n  --swell-font-family: -apple-system, BlinkMacSystemFont, Inter, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  --swell-font-size: 14px;\n  --swell-font-weight: 400;\n  --swell-font-tracking: 0em;\n  --swell-font-leading: 1.5;\n  --swell-font-caption-size: 13px;\n  --swell-font-footnote-size: 12px;\n  --swell-border-radius: 8px;\n  --swell-focus-color: var(--swell-color-accent);\n  --swell-focus-width: 2px;\n  --swell-focus-offset: 2px;\n  --swell-motion-duration-fast: 200ms;\n  --swell-motion-duration-base: 250ms;\n  --swell-motion-duration-slow: 450ms;\n  --swell-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);\n  --swell-motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);\n  --swell-control-height: 48px;\n  --swell-control-font-size: var(--swell-font-size);\n  --swell-control-small-height: 40px;\n  --swell-control-small-font-size: 14px;\n  --swell-control-large-height: 52px;\n  --swell-control-large-font-size: 16px;\n  --swell-field-color-background: var(--swell-color-secondary-background);\n  --swell-field-color-foreground: var(--swell-color-foreground);\n  --swell-field-color-border: light-dark(#8b8d90, #7a7c82);\n  --swell-field-label-font-family: var(--swell-font-family);\n  --swell-field-label-font-size: var(--swell-font-caption-size);\n  --swell-field-label-font-weight: 600;\n  --swell-field-label-font-tracking: var(--swell-font-tracking);\n  --swell-field-label-color-foreground: light-dark(#484a4f, #b5b7bd);\n  --swell-overlay-border-radius: var(--swell-border-radius);\n  --swell-overlay-color-background: var(--swell-color-background);\n  --swell-overlay-color-border: var(--swell-color-border);\n}\n";
+export const DEFAULTS_CSS: string = ":root {\n  --swell-color-background: light-dark(#ffffff, #14171d);\n  --swell-color-foreground: light-dark(#0e1117, #e8eaef);\n  --swell-color-border: light-dark(#e4e5e5, #2b2e34);\n  --swell-color-accent: light-dark(#3a66f5, #5b8cff);\n  --swell-color-danger: light-dark(#d7373d, #f2555a);\n  --swell-color-success: light-dark(#12945e, #3ecf8e);\n  --swell-color-warning: light-dark(#b9700a, #f0aa3c);\n  --swell-color-secondary-background: light-dark(#f5f5f6, #1c1f25);\n  --swell-color-secondary-foreground: light-dark(#6a6b6f, #979a9f);\n  --swell-font-family: -apple-system, BlinkMacSystemFont, Inter, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  --swell-font-size: 14px;\n  --swell-font-weight: 400;\n  --swell-font-tracking: 0em;\n  --swell-font-leading: 1.5;\n  --swell-font-caption-size: 13px;\n  --swell-font-footnote-size: 12px;\n  --swell-border-radius: 8px;\n  --swell-focus-color: var(--swell-color-accent);\n  --swell-focus-width: 2px;\n  --swell-focus-offset: 2px;\n  --swell-motion-duration-fast: 200ms;\n  --swell-motion-duration-base: 250ms;\n  --swell-motion-duration-slow: 450ms;\n  --swell-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);\n  --swell-motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);\n  --swell-control-height: 48px;\n  --swell-control-font-size: var(--swell-font-size);\n  --swell-control-small-height: 40px;\n  --swell-control-small-font-size: 14px;\n  --swell-control-large-height: 52px;\n  --swell-control-large-font-size: 16px;\n  --swell-field-color-background: var(--swell-color-secondary-background);\n  --swell-field-color-foreground: var(--swell-color-foreground);\n  --swell-field-color-border: light-dark(#8b8d90, #7a7c82);\n  --swell-field-hover-color-border: light-dark(#595b60, #a6a8ae);\n  --swell-field-focus-color-ring: light-dark(#3a66f529, #5b8cff29);\n  --swell-field-invalid-color-ring: light-dark(#d7373d17, #f2555a17);\n  --swell-field-label-font-family: var(--swell-font-family);\n  --swell-field-label-font-size: var(--swell-font-caption-size);\n  --swell-field-label-font-weight: 600;\n  --swell-field-label-font-tracking: var(--swell-font-tracking);\n  --swell-field-label-color-foreground: light-dark(#484a4f, #b5b7bd);\n  --swell-overlay-border-radius: var(--swell-border-radius);\n  --swell-overlay-color-background: var(--swell-color-background);\n  --swell-overlay-color-border: var(--swell-color-border);\n  --swell-overlay-color-shadow: #00000059;\n}\n";
 
 export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "color": "global",
@@ -458,6 +493,15 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "field.color.border": {
     "type": "color"
   },
+  "field.hover.color.border": {
+    "type": "color"
+  },
+  "field.focus.color.ring": {
+    "type": "color"
+  },
+  "field.invalid.color.ring": {
+    "type": "color"
+  },
   "field.label.font.family": {
     "type": "fontFamily"
   },
@@ -481,6 +525,9 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
     "type": "color"
   },
   "overlay.color.border": {
+    "type": "color"
+  },
+  "overlay.color.shadow": {
     "type": "color"
   },
   "text.font.family": {
@@ -622,6 +669,9 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "button.color.border": {
     "type": "color"
   },
+  "button.color.shadow": {
+    "type": "color"
+  },
   "button.secondary.color.accent": {
     "type": "color"
   },
@@ -632,6 +682,9 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
     "type": "color"
   },
   "button.secondary.color.border": {
+    "type": "color"
+  },
+  "button.secondary.color.shadow": {
     "type": "color"
   },
   "checkbox.border.radius": {
@@ -649,6 +702,12 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "radio.color.border": {
     "type": "color"
   },
+  "radio.color.shadow": {
+    "type": "color"
+  },
+  "radio.checked.color.background": {
+    "type": "color"
+  },
   "status.padding": {
     "type": "dimension"
   },
@@ -664,13 +723,34 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "status.color.accent": {
     "type": "color"
   },
+  "status.color.border": {
+    "type": "color"
+  },
   "status.danger.color.accent": {
+    "type": "color"
+  },
+  "status.danger.color.background": {
+    "type": "color"
+  },
+  "status.danger.color.border": {
     "type": "color"
   },
   "status.success.color.accent": {
     "type": "color"
   },
+  "status.success.color.background": {
+    "type": "color"
+  },
+  "status.success.color.border": {
+    "type": "color"
+  },
   "status.warning.color.accent": {
+    "type": "color"
+  },
+  "status.warning.color.background": {
+    "type": "color"
+  },
+  "status.warning.color.border": {
     "type": "color"
   },
   "badge.height": {
@@ -874,4 +954,13 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
   "chip": {}
 };
 
-export const STATES: Readonly<Record<string, readonly string[]>> = {};
+export const STATES: Readonly<Record<string, readonly string[]>> = {
+  "field": [
+    "hover",
+    "focus",
+    "invalid"
+  ],
+  "radio": [
+    "checked"
+  ]
+};

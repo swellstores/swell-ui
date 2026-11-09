@@ -23,6 +23,22 @@ describe("flatten", () => {
     expect(tokens.get("control.small.height")).toBe("36px");
   });
 
+  it("drops the state service key", () => {
+    const { tokens, warnings } = flatten({
+      field: { state: { hover: { color: { border: "#112233" } } } },
+    });
+    expect(tokens.get("field.hover.color.border")).toBe("#112233");
+    expect(warnings).toEqual([]);
+  });
+
+  it("puts a state under its service key", () => {
+    const { tokens, warnings } = flatten({
+      field: { hover: { color: { border: "#112233" } } },
+    });
+    expect(tokens.size).toBe(0);
+    expect(warnings).toEqual([expect.stringContaining("field.state.hover")]);
+  });
+
   it("keeps a color pair as one value", () => {
     const { tokens } = flatten({
       color: { accent: { light: "#0a7c4a", dark: "#3ecf8e" } },

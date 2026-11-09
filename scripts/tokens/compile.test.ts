@@ -22,6 +22,12 @@ describe("chain", () => {
     );
   });
 
+  it("ends a concrete component color in light-dark(), with its alpha", () => {
+    expect(chain(contract, "status.danger.color.background")).toBe(
+      "var(--swell-status-danger-color-background, light-dark(#d7373d17, #f2555a17))",
+    );
+  });
+
   it("points a status type to its palette color", () => {
     expect(chain(contract, "status.warning.color.accent")).toBe(
       "var(--swell-status-warning-color-accent, var(--swell-color-warning))",
@@ -35,6 +41,7 @@ describe("defaultsCss", () => {
   it.each([
     "--swell-color-accent: light-dark(#3a66f5, #5b8cff);",
     "--swell-color-warning: light-dark(#b9700a, #f0aa3c);",
+    "--swell-field-focus-color-ring: light-dark(#3a66f529, #5b8cff29);",
     "--swell-color-secondary-background: light-dark(#f5f5f6, #1c1f25);",
     '--swell-font-family: -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;',
     "--swell-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);",

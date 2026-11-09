@@ -75,7 +75,7 @@
   border-radius: var(--swell-border-radius);
   background: var(--swell-radio-color-background);
   box-shadow:
-    0 1px 3px rgb(0 0 0 / 10%),
+    0 1px 3px var(--swell-radio-color-shadow),
     0 0 0 1px var(--swell-field-color-border);
   transition:
     left var(--swell-motion-duration-slow) var(--swell-motion-easing),

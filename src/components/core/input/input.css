@@ -63,11 +63,7 @@ swell-input[disabled] .swell-input-control {
 }
 
 swell-input::part(frame):hover {
-  border-color: color-mix(
-    in srgb,
-    var(--swell-field-color-border) 60%,
-    var(--swell-field-color-foreground)
-  );
+  border-color: var(--swell-field-hover-color-border);
 }
 
 swell-input .swell-input-control::placeholder {
@@ -157,13 +153,11 @@ swell-input:has(.swell-input-control:focus)::part(frame) {
 }
 
 swell-input:state(outline)[invalid]::part(frame) {
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--swell-color-danger) 9%, transparent);
+  box-shadow: 0 0 0 3px var(--swell-field-invalid-color-ring);
 }
 
 swell-input:state(outline):has(.swell-input-control:focus)::part(frame) {
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--swell-focus-color) 16%, transparent);
+  box-shadow: 0 0 0 3px var(--swell-field-focus-color-ring);
 }
 
 swell-input:is(:state(filled), :state(underline)):has(

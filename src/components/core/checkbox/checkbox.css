@@ -72,11 +72,7 @@ swell-checkbox[invalid] .swell-checkbox-box {
 }
 
 swell-checkbox .swell-checkbox-control:hover + .swell-checkbox-box {
-  border-color: color-mix(
-    in srgb,
-    var(--swell-field-color-border) 60%,
-    var(--swell-text-color-foreground)
-  );
+  border-color: var(--swell-field-hover-color-border);
 }
 
 swell-checkbox .swell-checkbox-control:checked + .swell-checkbox-box {

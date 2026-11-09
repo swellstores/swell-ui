@@ -15,7 +15,7 @@ swell-lookup::part(list) {
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-overlay-color-background);
   color: var(--swell-field-color-foreground);
-  box-shadow: 0 20px 40px -18px rgb(0 0 0 / 35%);
+  box-shadow: 0 20px 40px -18px var(--swell-overlay-color-shadow);
   overscroll-behavior: contain;
 }
 

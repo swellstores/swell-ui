@@ -54,12 +54,29 @@ describe("swell-status", () => {
     const el = mount(
       '<swell-status type="danger">Card declined</swell-status>',
     );
-    const mix = (share: number) =>
-      probe(
-        `color-mix(in srgb, var(--swell-color-danger) ${share}%, transparent)`,
-      );
-    expect(getComputedStyle(message(el)).backgroundColor).toBe(mix(9));
-    expect(getComputedStyle(message(el)).borderTopColor).toBe(mix(35));
+    expect(getComputedStyle(message(el)).backgroundColor).toBe(
+      probe("rgb(215 55 61 / 9%)"),
+    );
+    expect(getComputedStyle(message(el)).borderTopColor).toBe(
+      probe("rgb(215 55 61 / 35%)"),
+    );
+    configure({
+      components: {
+        status: {
+          type: {
+            danger: {
+              color: { background: "#112233", border: "#445566" },
+            },
+          },
+        },
+      },
+    });
+    expect(getComputedStyle(message(el)).backgroundColor).toBe(
+      "rgb(17, 34, 51)",
+    );
+    expect(getComputedStyle(message(el)).borderTopColor).toBe(
+      "rgb(68, 85, 102)",
+    );
     expect(getComputedStyle(icon(el)).color).toBe(DANGER);
   });
 

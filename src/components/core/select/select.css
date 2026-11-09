@@ -43,11 +43,7 @@
 }
 
 :host .field:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--swell-field-color-border) 60%,
-    var(--swell-field-color-foreground)
-  );
+  border-color: var(--swell-field-hover-color-border);
 }
 
 :host(:disabled) .field {
@@ -80,14 +76,12 @@
 }
 
 :host(:state(outline)[invalid]) .field {
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--swell-color-danger) 9%, transparent);
+  box-shadow: 0 0 0 3px var(--swell-field-invalid-color-ring);
 }
 
 :host(:state(outline)) .field:focus,
 :host(:state(outline):state(open)) .field {
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--swell-focus-color) 16%, transparent);
+  box-shadow: 0 0 0 3px var(--swell-field-focus-color-ring);
 }
 
 :host(:is(:state(filled), :state(underline))) .field:focus,
@@ -268,7 +262,7 @@
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-overlay-color-background);
   color: var(--swell-field-color-foreground);
-  box-shadow: 0 20px 40px -18px rgb(0 0 0 / 35%);
+  box-shadow: 0 20px 40px -18px var(--swell-overlay-color-shadow);
   transform-origin: top;
   overscroll-behavior: contain;
 }

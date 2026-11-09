@@ -893,7 +893,7 @@ describe("swell-select", () => {
       expect(from?.transform).toBe("translateY(-6px)");
       settle(select);
       expect(getComputedStyle(field(select)).boxShadow).toContain(
-        probe("color-mix(in srgb, var(--swell-color-danger) 9%, transparent)"),
+        probe("var(--swell-field-invalid-color-ring)"),
       );
     });
 

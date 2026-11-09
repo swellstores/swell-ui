@@ -481,6 +481,27 @@ describe("swell-button", () => {
       ).toBe("none");
     });
 
+    it("colors the shadow of a filled button from its variant", () => {
+      configure({
+        components: {
+          button: {
+            color: { shadow: "#112233" },
+            variant: { secondary: { color: { shadow: "#445566" } } },
+          },
+        },
+      });
+      expect(
+        getComputedStyle(mount("<swell-button>Pay</swell-button>")).boxShadow,
+      ).toContain("rgb(17, 34, 51)");
+      expect(
+        getComputedStyle(
+          mount(
+            '<swell-button variant="secondary" appearance="filled">Edit</swell-button>',
+          ),
+        ).boxShadow,
+      ).toContain("rgb(68, 85, 102)");
+    });
+
     it("fills a primary button with the accent", () => {
       const el = mount("<swell-button>Pay</swell-button>");
       expect(el.matches(":state(filled)")).toBe(true);

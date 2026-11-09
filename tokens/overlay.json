@@ -18,6 +18,16 @@
         "$type": "color",
         "$value": "{color.border}",
         "$description": "Border of a floating surface, and the dividers between its rows."
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0, 0.0, 0.0],
+          "hex": "#000000",
+          "alpha": 0.35
+        },
+        "$description": "Shadow of surfaces that float above the page."
       }
     }
   }

@@ -9,7 +9,8 @@
             "values": ["outline", "filled", "underline"],
             "default": "outline"
           }
-        }
+        },
+        "states": ["hover", "focus", "invalid"]
       }
     },
     "color": {
@@ -31,6 +32,47 @@
           "hex": "#8b8d90"
         },
         "$description": "Border of fields, checkboxes and radio circles, at 3:1 against the background."
+      }
+    },
+    "hover": {
+      "color": {
+        "border": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.349, 0.3569, 0.3765],
+            "hex": "#595b60"
+          },
+          "$description": "Border of fields, checkboxes and radio circles under the pointer."
+        }
+      }
+    },
+    "focus": {
+      "color": {
+        "ring": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.2275, 0.4, 0.9608],
+            "hex": "#3a66f5",
+            "alpha": 0.16
+          },
+          "$description": "Soft ring around a focused outline field, outside its border in focus.color."
+        }
+      }
+    },
+    "invalid": {
+      "color": {
+        "ring": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.8431, 0.2157, 0.2392],
+            "hex": "#d7373d",
+            "alpha": 0.09
+          },
+          "$description": "Soft ring around an invalid outline field, outside its border in color.danger."
+        }
       }
     },
     "label": {

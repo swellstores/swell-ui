@@ -13,7 +13,7 @@ const COLORS: [string, string][] = [
     "--swell-status-color-background",
     "var(--swell-color-secondary-background)",
   ],
-  ["--swell-status-color-accent", "var(--swell-color-border)"],
+  ["--swell-status-color-border", "var(--swell-color-border)"],
   ["--swell-status-color-foreground", "var(--swell-color-foreground)"],
   [
     "--swell-badge-secondary-color-background",

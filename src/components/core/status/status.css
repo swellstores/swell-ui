@@ -8,7 +8,7 @@
   align-items: flex-start;
   box-sizing: border-box;
   padding: var(--swell-status-padding) calc(var(--swell-status-padding) + 4px);
-  border: 1px solid var(--swell-status-color-accent);
+  border: 1px solid var(--swell-status-color-border);
   border-radius: var(--swell-status-border-radius);
   font: var(--swell-font-weight) var(--swell-font-size) /
     var(--swell-font-leading) var(--swell-font-family);
@@ -80,18 +80,9 @@
   color: var(--swell-status-color-accent);
 }
 
-/* A filled message with a type takes its background and border as shares of the type's color. */
-:host(:state(filled):state(typed)) [part="message"] {
-  border-color: color-mix(
-    in srgb,
-    var(--swell-status-color-accent) 35%,
-    transparent
-  );
-  background: color-mix(
-    in srgb,
-    var(--swell-status-color-accent) 9%,
-    transparent
-  );
+/* An outline message with a type draws its border in the type's color. */
+:host(:state(outline):state(typed)) [part="message"] {
+  border-color: var(--swell-status-color-accent);
 }
 
 :host .icon {

@@ -15,6 +15,8 @@ export interface SwellTokensOptions {
 /** A component stylesheet: `<name>.css`, or `<name>-option.css` for the component's option element. */
 const COMPONENT_CSS = /src\/components\/[^/]+\/([^/]+)\/\1(?:-option)?\.css$/;
 const TOKEN_USE = /var\(\s*(--swell-[A-Za-z0-9-]+)\s*([,)])/g;
+/** A `color-mix()` with a token in it; a mix of `currentcolor` with `transparent` is transparency and stays. */
+const MIXED_TOKEN = /color-mix\([^;{}]*var\(\s*--swell-/;
 
 /** Loads and validates the contract; throws with every problem. */
 export function validContract(root: string): Contract {
@@ -65,6 +67,10 @@ export function transformComponentCss(
     [...contract.tokens.keys()].map((name) => [cssVar(name), name]),
   );
   const used = new Set<string>();
+  if (MIXED_TOKEN.test(code))
+    throw new Error(
+      `${file}: a color-mix() of a token; colors come from tokens as they are, so mix no token`,
+    );
 
   for (const [use, css = "", end] of code.matchAll(TOKEN_USE)) {
     if (end === ",")

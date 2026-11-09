@@ -138,7 +138,7 @@ describe("swell-textarea", () => {
     expect(control(el).getAttribute("aria-invalid")).toBe("true");
     for (const animation of frame(el).getAnimations()) animation.finish();
     expect(getComputedStyle(frame(el)).boxShadow).toContain(
-      probe("color-mix(in srgb, var(--swell-color-danger) 9%, transparent)"),
+      probe("var(--swell-field-invalid-color-ring)"),
     );
   });
 

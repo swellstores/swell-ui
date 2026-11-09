@@ -73,6 +73,15 @@
           },
           {
             "$ref": "tokens/field.dark.json"
+          },
+          {
+            "$ref": "src/components/core/button/tokens.dark.json"
+          },
+          {
+            "$ref": "src/components/core/radio/tokens.dark.json"
+          },
+          {
+            "$ref": "src/components/core/status/tokens.dark.json"
           }
         ]
       },

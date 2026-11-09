@@ -315,6 +315,10 @@ describe("swell-popover", () => {
       expect(style.borderTopLeftRadius).toBe("12px");
       expect(style.paddingTop).toBe("16px");
       expect(style.boxShadow).toContain("56px");
+      configure({ overlay: { color: { shadow: "#112233" } } });
+      expect(getComputedStyle(panel(el)).boxShadow).toContain(
+        "rgb(17, 34, 51)",
+      );
     });
 
     it("grows from the middle of its trigger", () => {

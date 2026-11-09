@@ -384,11 +384,28 @@ describe("swell-input", () => {
       const el = mount('<swell-input label="Email"></swell-input>');
       await userEvent.hover(control(el));
       expect(settled(el).borderTopColor).toBe(
-        probe(
-          "color-mix(in srgb, var(--swell-field-color-border) 60%, var(--swell-field-color-foreground))",
-          "border-top-color",
-        ),
+        probe("var(--swell-field-hover-color-border)", "border-top-color"),
       );
+    });
+
+    it("takes its hover border and its rings from the field states", async () => {
+      configure({
+        field: {
+          state: {
+            hover: { color: { border: "#112233" } },
+            focus: { color: { ring: "#445566" } },
+            invalid: { color: { ring: "#778899" } },
+          },
+        },
+      });
+      const el = mount('<swell-input label="Email"></swell-input>');
+      await userEvent.hover(control(el));
+      expect(settled(el).borderTopColor).toBe("rgb(17, 34, 51)");
+      control(el).focus();
+      expect(settled(el).boxShadow).toContain("rgb(68, 85, 102)");
+      control(el).blur();
+      el.setAttribute("invalid", "");
+      expect(settled(el).boxShadow).toContain("rgb(119, 136, 153)");
     });
 
     it("dims a disabled field", () => {
@@ -401,7 +418,7 @@ describe("swell-input", () => {
         '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
       );
       expect(settled(el).boxShadow).toContain(
-        probe("color-mix(in srgb, var(--swell-color-danger) 9%, transparent)"),
+        probe("var(--swell-field-invalid-color-ring)"),
       );
       expect(part(el, "error").querySelector("svg")).toBeNull();
       expect(part(el, "error").textContent).toBe("Enter an email");
@@ -950,10 +967,7 @@ describe("swell-input", () => {
       );
       await userEvent.hover(host(el, "start"), { force: true });
       expect(settled(el).borderTopColor).toBe(
-        probe(
-          "color-mix(in srgb, var(--swell-field-color-border) 60%, var(--swell-field-color-foreground))",
-          "border-top-color",
-        ),
+        probe("var(--swell-field-hover-color-border)", "border-top-color"),
       );
     });
   });

@@ -47,7 +47,7 @@ export const BRANDS: Record<string, Config> = {
       status: {
         color: {
           background: { light: "#f2f5ff", dark: "#1c1f25" },
-          accent: { light: "rgb(58 102 245 / 28%)", dark: "#2b2e34" },
+          border: { light: "rgb(58 102 245 / 28%)", dark: "#2b2e34" },
           foreground: { light: "#1f2a44", dark: "#e8eaef" },
         },
       },

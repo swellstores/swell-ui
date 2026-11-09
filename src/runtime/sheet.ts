@@ -3,6 +3,7 @@ import {
   ATTRIBUTES,
   GROUPS,
   SETTINGS,
+  STATES,
   TOKENS,
   type Attribute,
   type Config,
@@ -25,7 +26,7 @@ export interface Flattened {
 
 export const THEMES: readonly Theme[] = ["light", "dark", "system"];
 
-const SERVICE_KEYS = new Set<string>(["variant", "size", "type"]);
+const SERVICE_KEYS = new Set<string>(["variant", "size", "type", "state"]);
 
 /** Every name that groups tokens or settings, such as `button.color` and `field.label`. */
 const GROUP_NAMES = new Set(
@@ -98,13 +99,18 @@ export function flatten(config: unknown): Flattened {
   return result;
 }
 
-/** The attribute whose value `key` is in `group`, such as `variant` for `secondary`. */
-function attributeOf(group: string, key: string): string | undefined {
+/** The service key `key` goes under in `group`: its attribute, such as `variant` for `secondary`, or `state` for a state. */
+function serviceKeyOf(group: string, key: string): string | undefined {
+  if (STATES[group]?.includes(key)) return "state";
   const attributes = ATTRIBUTES[group] ?? {};
   return Object.keys(attributes).find((attribute) =>
     attributes[attribute as Attribute]?.includes(key),
   );
 }
+
+/** The values of service key `key` in `group`: an attribute's values or the states. */
+const serviceValues = (group: string, key: string) =>
+  key === "state" ? STATES[group] : ATTRIBUTES[group]?.[key as Attribute];
 
 function readGroup(
   result: Flattened,
@@ -117,7 +123,7 @@ function readGroup(
     return;
   }
   for (const [key, child] of Object.entries(value)) {
-    const misplaced = attributeOf(group, key);
+    const misplaced = serviceKeyOf(group, key);
     if (misplaced) {
       result.warnings.push(
         `Swell UI: ${configPath}.${key} goes under ${misplaced}: ${configPath}.${misplaced}.${key}`,
@@ -125,7 +131,7 @@ function readGroup(
       continue;
     }
     const values = SERVICE_KEYS.has(key)
-      ? ATTRIBUTES[group]?.[key as Attribute]
+      ? serviceValues(group, key)
       : undefined;
     if (values && isObject(child)) {
       for (const [attributeValue, nested] of Object.entries(child)) {

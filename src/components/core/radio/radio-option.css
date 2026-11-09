@@ -176,11 +176,7 @@
 
 :host(:state(button):state(checked)) .frame {
   border-color: var(--swell-color-accent);
-  background: color-mix(
-    in srgb,
-    var(--swell-color-accent) 7%,
-    var(--swell-radio-color-background)
-  );
+  background: var(--swell-radio-checked-color-background);
   box-shadow: inset 0 0 0 1px var(--swell-color-accent);
 }
 
@@ -204,11 +200,7 @@
 :host(:not(:state(checked), :state(disabled), :state(invalid)))
   .row:hover
   .indicator {
-  border-color: color-mix(
-    in srgb,
-    var(--swell-field-color-border) 60%,
-    var(--swell-text-color-foreground)
-  );
+  border-color: var(--swell-field-hover-color-border);
 }
 
 :host(
