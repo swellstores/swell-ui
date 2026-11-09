@@ -99,7 +99,7 @@ A quantity takes its colors from the palette: `color.border`, `color.background`
 
 Badges, chips and quantities are pills on every host: their corners are fully round, whatever the corner radius of the host's controls.
 
-A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes `link.font.size` and `link.font.weight` and is at least 24px high.
+A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes the text of a field hint at its size and `link.font.weight`, and is at least 24px high.
 
 A status message: `filled` has its background, border and icon; `outline` its border and icon; `plain` its icon and the font of a field error, with the text of a danger message in `status.danger.color.accent`; `quiet`, a note, the background `color.secondary.background`, the text `color.secondary.foreground`, no border and no type's icon. A message without a type takes `status.color.background` and `status.color.border`; a message with a type takes the background and border of its type, translucent tints of its color, and an outline one draws its border in the type's `accent`. An action in the `end` slot centers the message on it. An invalid field draws its border in `color.danger`, and an invalid radio group its circles and frames, or the track of a segmented group.
 
@@ -166,7 +166,7 @@ Concrete defaults belong to:
 
 - the base values, the ones most sites change: `color.background`, `color.foreground`, `color.accent`, `color.danger`, `font.family`, `font.size`, `border.radius`, `control.height`;
 - other global values that no token expresses: `color.border`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `focus.width`, `motion.easing`, `font.caption.size`, `font.footnote.size`;
-- values that only one component has: `text.heading.font.size`, `status.padding`, `status.danger.color.background`.
+- values that only one component has: `text.heading.font.size`, `chip.height`, `status.danger.color.background`.
 
 ## Contract files
 

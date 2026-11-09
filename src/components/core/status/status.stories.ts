@@ -10,6 +10,7 @@ interface Args {
   text: string;
   type: "" | "danger" | "success" | "warning";
   appearance: "" | "filled" | "outline" | "plain" | "quiet";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
 }
 
 const meta: Meta<Args> = {
@@ -21,9 +22,22 @@ export default meta;
 
 type Story = StoryObj<Args>;
 
+const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
+
+const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
 export const Playground: Story = {
-  args: { text: "Your card was declined.", type: "danger", appearance: "" },
+  args: {
+    text: "Your card was declined.",
+    type: "danger",
+    appearance: "",
+    size: "medium",
+  },
   argTypes: {
+    size: {
+      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
+      options: SIZES,
+    },
     type: {
       control: { type: "inline-radio", labels: { "": "none (default)" } },
       options: ["", "danger", "success", "warning"],
@@ -33,8 +47,11 @@ export const Playground: Story = {
       options: ["", "outline", "plain", "quiet"],
     },
   },
-  render: ({ text, type, appearance }) => html`
-    <swell-status type=${type || nothing} appearance=${appearance || nothing}
+  render: ({ text, type, appearance, size }) => html`
+    <swell-status
+      type=${type || nothing}
+      appearance=${appearance || nothing}
+      size=${size}
       >${text}</swell-status
     >
   `,
@@ -80,6 +97,25 @@ export const Overview: Story = {
             ),
           ),
         ),
+      ),
+      section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              size === "medium" ? "Medium (default)" : name(size),
+              html`<div style="display: grid; gap: 12px">
+                <swell-status type="success" size=${size}
+                  >Your address was saved.</swell-status
+                >
+                <swell-status appearance="plain" type="danger" size=${size}
+                  >Check the 2 highlighted fields.</swell-status
+                >
+              </div>`,
+            ),
+          ),
+        ),
+        "The text, padding and icon follow the text of the size; a plain message takes the text of a field error at that size.",
       ),
       section(
         "Start icon",

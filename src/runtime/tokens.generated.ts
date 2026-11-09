@@ -202,7 +202,6 @@ export interface Config {
     };
     link?: {
       font?: {
-        size?: string;
         weight?: number | string;
       };
       color?: {
@@ -301,7 +300,6 @@ export interface Config {
       };
     };
     status?: {
-      padding?: string;
       border?: {
         radius?: string;
       };
@@ -682,9 +680,6 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
     "type": "number",
     "unit": "em"
   },
-  "link.font.size": {
-    "type": "dimension"
-  },
   "link.font.weight": {
     "type": "fontWeight"
   },
@@ -786,9 +781,6 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "radio.checked.color.background": {
     "type": "color"
-  },
-  "status.padding": {
-    "type": "dimension"
   },
   "status.border.radius": {
     "type": "dimension"

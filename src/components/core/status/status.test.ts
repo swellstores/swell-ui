@@ -104,6 +104,36 @@ describe("swell-status", () => {
     expect(getComputedStyle(message(el)).columnGap).toBe("12px");
   });
 
+  it.each([
+    ["xsmall", 12, 10, 12],
+    ["medium", 14, 12, 13],
+    ["xlarge", 18, 16, 17],
+  ])(
+    "takes its measures from the text of size %s: %spx text, %spx padding, a plain message %spx",
+    (size, text, block, plain) => {
+      const el = mount(
+        `<swell-status type="success" size="${size}">Saved</swell-status>`,
+      );
+      const style = getComputedStyle(message(el));
+      expect(style.fontSize).toBe(`${text}px`);
+      expect([style.paddingTop, style.paddingLeft, style.columnGap]).toEqual([
+        `${block}px`,
+        `${block + 4}px`,
+        `${block}px`,
+      ]);
+      expect(icon(el).getBoundingClientRect().width).toBe(text + 4);
+      el.setAttribute("appearance", "quiet");
+      expect(getComputedStyle(message(el)).paddingTop).toBe(`${text}px`);
+      el.setAttribute("appearance", "plain");
+      const small = getComputedStyle(message(el));
+      expect([small.fontSize, small.columnGap]).toEqual([
+        `${plain}px`,
+        `${plain - 7}px`,
+      ]);
+      expect(icon(el).getBoundingClientRect().width).toBe(plain + 2);
+    },
+  );
+
   it("slides in", () => {
     const el = mount('<swell-status type="success">Saved</swell-status>');
     const [entrance] = message(el).getAnimations();

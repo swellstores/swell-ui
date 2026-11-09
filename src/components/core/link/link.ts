@@ -11,13 +11,14 @@ const PASSED = ["href", "target", "rel"];
  *
  * @tag swell-link
  * @slot - The text of the link.
- * @slot start - An icon before the text, drawn at 15px, 6px from it.
- * @slot end - An icon after the text, drawn at 15px, 6px from it.
+ * @slot start - An icon before the text: 15px in text, 2px larger than the text in a plain link.
+ * @slot end - An icon after the text: 15px in text, 2px larger than the text in a plain link.
  * @attr {string} href - Where the link goes; without it the element is a button.
  * @attr {string} target - Where to open the link.
  * @attr {string} rel - How the target relates to the page.
  * @attr {"primary" | "secondary"} variant - Which color the link takes; `secondary` is the text color.
- * @attr {"underline" | "plain"} appearance - How the link is drawn: `underline`, the default, in the font of the text around it; `plain`, for a link on its own, without an underline, in the link font, at least 24px high. Only the attribute sets it.
+ * @attr {"underline" | "plain"} appearance - How the link is drawn: `underline`, the default, in the font of the text around it; `plain`, for a link on its own, without an underline, in the text of a field hint, at least 24px high. Only the attribute sets it.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large a plain link is: its text is one step smaller than the text of the size, at least 12px; `medium` by default. A link in text takes the font around it.
  * @csspart link - The anchor, or the button without `href`.
  * @cssstate plain - The link is plain.
  * @cssstate start-content - The link has content in its `start` slot.
