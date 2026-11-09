@@ -38,7 +38,7 @@ const TEMPLATE = `
 
 /**
  * An option of a list: its label, a `start` before it and a hint under it, with the look of the list's rows.
- * The element that holds the options links itself with `optionList.link` and applies their state with `optionList.sync`.
+ * The element that holds the options links itself with `optionList.link` and applies their state with `optionList.sync`; one that shows their labels also watches their content, as a select does.
  *
  * @slot - The label of the option.
  * @slot start - Content before the label, such as an icon or an image; an svg is drawn 1px larger than the text, in the quiet color.

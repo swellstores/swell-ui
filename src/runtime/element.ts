@@ -15,12 +15,12 @@ function sheetOf(element: typeof SwellElement): CSSStyleSheet {
 
 const templates = new WeakMap<object, HTMLTemplateElement>();
 
-/** A copy of the markup of a class's shadow root, parsed once per class. */
-export function cloneTemplate(owner: object, html: string): DocumentFragment {
+/** A copy of the markup of a class's shadow root, its static `template`, parsed once per class. */
+export function cloneTemplate(owner: { template: string }): DocumentFragment {
   let template = templates.get(owner);
   if (!template) {
     template = document.createElement("template");
-    template.innerHTML = html;
+    template.innerHTML = owner.template;
     templates.set(owner, template);
   }
   return template.content.cloneNode(true) as DocumentFragment;
@@ -179,7 +179,7 @@ export abstract class SwellShadowElement extends SwellElement {
     const definition = this.definition as typeof SwellShadowElement;
     const root = this.attachShadow(definition.shadowOptions);
     root.adoptedStyleSheets = [hiddenSheet(), this.stylesheet()];
-    root.append(cloneTemplate(definition, definition.template));
+    root.append(cloneTemplate(definition));
   }
 }
 

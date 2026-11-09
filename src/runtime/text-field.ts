@@ -64,7 +64,7 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
   constructor() {
     super();
     const root = this.attachShadow({ mode: "open" });
-    root.append(cloneTemplate(this.#field, this.#field.template));
+    root.append(cloneTemplate(this.#field));
     // A press anywhere in the frame focuses the control, as on a native field; the control and interactive content keep their press.
     root
       .querySelector('[part="frame"]')

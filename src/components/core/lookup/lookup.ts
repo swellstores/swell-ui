@@ -59,10 +59,11 @@ export class SwellLookup extends SwellInput {
     this.#popup = root.querySelector('[part="list"]') as HTMLElement;
     for (const slot of this.#popup.querySelectorAll("slot"))
       slot.addEventListener("slotchange", () => this.#schedule());
-    // A host may hide or show the action or a suggestion instead of removing it.
+    // A host may hide or show the action or a suggestion instead of removing it, or change a suggestion's text in place, which changes the list's width.
     new MutationObserver(() => this.#schedule()).observe(this, {
-      attributes: true,
       attributeFilter: ["hidden"],
+      childList: true,
+      characterData: true,
       subtree: true,
     });
     // A press anywhere in the popup keeps the focus, and the caret, in the input.

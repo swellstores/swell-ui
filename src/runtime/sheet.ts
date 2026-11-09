@@ -184,7 +184,8 @@ function read(
   }
   if (TOKENS[name]) {
     if (isTokenValue(name, value)) {
-      result.tokens.set(name, value);
+      // A copy, so a host that changes its object later changes nothing it didn't pass through `configure`.
+      result.tokens.set(name, plain(value));
       place(result, configPath, value);
     } else
       result.warnings.push(

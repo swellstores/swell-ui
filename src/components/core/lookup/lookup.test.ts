@@ -550,6 +550,21 @@ describe("swell-lookup popup", () => {
     expect(Math.abs(box.right - field.right)).toBeLessThan(1);
   });
 
+  it("lines its list up again when a suggestion's text changes while it is open", async () => {
+    const el = mount(
+      `<div style="display: flex; justify-content: flex-end"><div style="width: 200px">${LOOKUP.replace("<swell-lookup ", '<swell-lookup dir="rtl" ')}</div></div>`,
+    ).querySelector("swell-lookup") as SwellLookup;
+    await userEvent.type(control(el), "1");
+    rest(el);
+    options(el)[0]?.append(" and a much longer line that widens the list");
+    await tick();
+    rest(el);
+    const field = frame(el).getBoundingClientRect();
+    const box = popup(el).getBoundingClientRect();
+    expect(box.width).toBeGreaterThan(field.width + 40);
+    expect(Math.abs(box.right - field.right)).toBeLessThan(1);
+  });
+
   it("follows the field when the page scrolls", async () => {
     document.body.style.height = "3000px";
     try {

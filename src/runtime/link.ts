@@ -5,7 +5,7 @@
  */
 export function groupLink<Link, Child extends Element, State>() {
   const links = new WeakMap<Element, Link>();
-  let apply: (child: Child, state: State) => void = () => {};
+  let apply!: (child: Child, state: State) => void;
   return {
     /** Registers `group`, so the children among its children can reach it. */
     link(group: Element, link: Link): void {
@@ -21,6 +21,7 @@ export function groupLink<Link, Child extends Element, State>() {
       const parent = child.parentElement;
       return parent ? links.get(parent) : undefined;
     },
+    /** Sets how a child takes its state. */
     receive(fn: (child: Child, state: State) => void): void {
       apply = fn;
     },
