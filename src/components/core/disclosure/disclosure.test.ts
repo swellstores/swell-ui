@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, tabFromField } from "../../../testing/probe.ts";
+import { mount, tabFromField, toggles } from "../../../testing/probe.ts";
 import "../chip/chip.ts";
 import "../input/input.ts";
 import "../link/link.ts";
@@ -335,17 +335,6 @@ describe("swell-disclosure", () => {
 
   describe("toggle event", () => {
     const tick = () => new Promise((resolve) => setTimeout(resolve));
-    /** The `toggle` events `el` fires, as `old→new`, each checked to be a `ToggleEvent` that neither bubbles nor cancels. */
-    const toggles = (el: Element) => {
-      const states: string[] = [];
-      el.addEventListener("toggle", (event) => {
-        expect(event).toBeInstanceOf(ToggleEvent);
-        expect(event.bubbles || event.cancelable).toBe(false);
-        const { oldState, newState } = event as ToggleEvent;
-        states.push(`${oldState}→${newState}`);
-      });
-      return states;
-    };
 
     it("fires toggle as its trigger opens it and, with toggle, closes it", async () => {
       const el = disclosure(FIELD, "toggle");
@@ -368,6 +357,13 @@ describe("swell-disclosure", () => {
       el.open = false;
       await tick();
       expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+
+    it("fires toggle as it starts open", async () => {
+      const el = disclosure(FIELD, "open");
+      const states = toggles(el);
+      await tick();
+      expect(states).toEqual(["closed→open"]);
     });
   });
 

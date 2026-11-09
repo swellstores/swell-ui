@@ -146,7 +146,7 @@ Versions follow SemVer.
 | Release | What it contains |
 |---|---|
 | patch | fixes |
-| minor | new components, attributes, attribute values, events, slots, parts, states, tokens and settings; each new attribute, token and setting has a default |
+| minor | new components and additions to the public surface below; each new attribute, token and setting has a default |
 | major | renames and removals |
 
 Within a major version, the public surface keeps its names and meaning, and a minor version only adds to it:

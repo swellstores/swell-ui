@@ -16,7 +16,7 @@ import styles from "./disclosure.css?inline";
  * @slot - The content.
  * @attr {boolean} open - Shows the content and hides the trigger. Set on connect, the content shows at once.
  * @attr {boolean} toggle - Keeps the trigger while the content is open: it closes the content too and carries `aria-expanded`.
- * @fires {ToggleEvent} toggle - The content opened or closed: by the trigger or by script. A `ToggleEvent` with `oldState` and `newState`, fired once after the changes of a task; it doesn't bubble and can't be cancelled.
+ * @fires {ToggleEvent} toggle - The content opened or closed: by the trigger or by script, also as it starts open. A `ToggleEvent` with `oldState` and `newState`, fired once the script that changed `open` has run; it doesn't bubble and can't be cancelled.
  * @csspart content - The box that expands to show the content.
  * @cssstate closing - The content collapses; the trigger is back, out of the flow and invisible until it ends.
  */

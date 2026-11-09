@@ -1,6 +1,6 @@
 /**
- * Announces the changes of a host's `open` with a `toggle` event, as a native popover does: after the changes of the current task, once, with the state before them and after.
- * The event neither bubbles nor cancels; changes that end where they started fire nothing.
+ * Announces the changes of a host's `open` with a `toggle` event, once the script that changed it has run, with the state before and after.
+ * The event neither bubbles nor cancels, as a native popover's; changes that end where they started fire nothing.
  * Returns the function to call on each change of `open`.
  */
 export function announceToggle(host: HTMLElement & { open: boolean }) {

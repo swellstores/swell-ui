@@ -12,7 +12,8 @@ const manifest = {
           kind: "class",
           name: "SwellButton",
           tagName: "swell-button",
-          attributes: [{ name: "disabled" }],
+          attributes: [{ name: "disabled" }, { name: "toggle" }],
+          events: [{ name: "toggle", type: { text: "ToggleEvent" } }],
           members: [
             { kind: "field", name: "disabled" },
             { kind: "field", name: "type" },
@@ -38,6 +39,12 @@ describe("publicManifest", () => {
     expect(members).toEqual(["disabled", "type", "checkValidity"]);
     expect(module?.declarations?.[0]?.attributes).toEqual([
       { name: "disabled" },
+      { name: "toggle" },
     ]);
+  });
+
+  it("leaves events to the reference, so an event can't take the place of the attribute it shares a name with", () => {
+    const [module] = publicManifest(manifest).modules;
+    expect(module?.declarations?.[0]?.events).toBeUndefined();
   });
 });

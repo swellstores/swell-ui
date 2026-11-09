@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import { mount, probe, tabFromField, toggles } from "../../../testing/probe.ts";
 import "../button/button.ts";
 import "../link/link.ts";
 import "../radio/radio.ts";
@@ -268,18 +268,6 @@ describe("swell-popover", () => {
   });
 
   describe("toggle event", () => {
-    /** The `toggle` events `el` fires, as `old→new`, each checked to be a `ToggleEvent` that neither bubbles nor cancels. */
-    const toggles = (el: Element) => {
-      const states: string[] = [];
-      el.addEventListener("toggle", (event) => {
-        expect(event).toBeInstanceOf(ToggleEvent);
-        expect(event.bubbles || event.cancelable).toBe(false);
-        const { oldState, newState } = event as ToggleEvent;
-        states.push(`${oldState}→${newState}`);
-      });
-      return states;
-    };
-
     it("fires toggle as its trigger, Escape and a press outside open and close it", async () => {
       const outside = mount<HTMLInputElement>('<input aria-label="Outside">');
       const el = mount<SwellPopover>(popover());
@@ -323,6 +311,26 @@ describe("swell-popover", () => {
       await tick();
       el.open = false;
       await tick();
+      expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+
+    it("fires toggle as it starts open and as it leaves the page open", async () => {
+      const el = mount<SwellPopover>(popover(undefined, "open"));
+      const states = toggles(el);
+      await tick();
+      el.remove();
+      await tick();
+      expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+
+    it("fires one more toggle when a listener changes open", async () => {
+      const el = mount<SwellPopover>(popover());
+      const states = toggles(el);
+      el.addEventListener("toggle", () => (el.open = false), { once: true });
+      el.open = true;
+      await tick();
+      expect(el.open).toBe(false);
+      expect(isOpen(el)).toBe(false);
       expect(states).toEqual(["closed→open", "open→closed"]);
     });
   });
