@@ -241,4 +241,133 @@ describe("swell-tabs", () => {
       );
     });
   });
+
+  describe("vertical steps", () => {
+    const STEPS = (attributes = "") =>
+      `<swell-tabs aria-label="Checkout" appearance="steps" orientation="vertical" value="delivery" ${attributes}>
+        <swell-tab value="contact" label="Contact" done><span slot="summary">anna@example.com</span><button slot="end" type="button">Change</button><input aria-label="Email"></swell-tab>
+        <swell-tab value="delivery" label="Delivery"><input aria-label="Address"></swell-tab>
+        <swell-tab value="payment" label="Payment" disabled><span slot="summary">Card, PayPal</span><input aria-label="Card"></swell-tab>
+      </swell-tabs>`;
+    const toggle = (tab: Element) =>
+      tab.shadowRoot?.querySelector("button") as HTMLButtonElement;
+    const content = (tab: Element) =>
+      tab.shadowRoot?.querySelector(".content") as HTMLElement;
+    const summary = (tab: Element) =>
+      tab.querySelector('[slot="summary"]') as HTMLElement;
+
+    it("is a heading per step holding a button that tells whether its content is open, and no tab list", async () => {
+      const el = mount<SwellTabs>(STEPS());
+      await expect.element(page.getByRole("tablist")).not.toBeInTheDocument();
+      await expect
+        .element(page.getByRole("heading", { name: "Delivery", level: 2 }))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByRole("button", { name: "Delivery", expanded: true }))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByRole("button", { name: "Contact", expanded: false }))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByRole("button", { name: "Payment" }))
+        .toHaveAttribute("aria-disabled", "true");
+      const button = toggle(panels(el)[1] as Element);
+      expect(
+        button.getRootNode() ===
+          content(panels(el)[1] as Element).getRootNode(),
+      ).toBe(true);
+      expect(button.getAttribute("aria-controls")).toBe("content");
+      const [contact, delivery, payment] = panels(el) as HTMLElement[];
+      expect(contact?.hasAttribute("role")).toBe(false);
+      expect(content(delivery as Element).inert).toBe(false);
+      expect(content(contact as Element).inert).toBe(true);
+      expect(summary(contact as Element).checkVisibility()).toBe(true);
+      expect(summary(payment as Element).checkVisibility()).toBe(true);
+    });
+
+    it("takes the heading level from level", async () => {
+      mount(STEPS('level="3"'));
+      await expect
+        .element(page.getByRole("heading", { name: "Contact", level: 3 }))
+        .toBeInTheDocument();
+    });
+
+    it("opens a step from its button and fires change; a disabled one stays closed, and a cancelled press changes nothing", async () => {
+      const el = mount<SwellTabs>(STEPS());
+      const change = vi.fn();
+      el.addEventListener("change", change);
+      const [contact, , payment] = panels(el) as HTMLElement[];
+      await userEvent.click(page.getByRole("button", { name: "Contact" }));
+      await tick();
+      expect(el.value).toBe("contact");
+      expect(change).toHaveBeenCalledTimes(1);
+      expect(summary(contact as Element).checkVisibility()).toBe(false);
+      toggle(payment as Element).click();
+      await tick();
+      expect(el.value).toBe("contact");
+      el.addEventListener("click", (event) => event.preventDefault());
+      await userEvent.click(page.getByRole("button", { name: "Delivery" }));
+      await tick();
+      expect(el.value).toBe("contact");
+    });
+
+    it("moves with Tab between the step buttons and into the open content, and opens a step on Enter", async () => {
+      tabFromField();
+      const el = mount<SwellTabs>(STEPS());
+      const [contact, delivery] = panels(el) as HTMLElement[];
+      await userEvent.tab();
+      expect(contact?.shadowRoot?.activeElement).toBe(
+        toggle(contact as Element),
+      );
+      await userEvent.tab();
+      expect(document.activeElement).toBe(contact?.querySelector("button"));
+      await userEvent.tab();
+      expect(delivery?.shadowRoot?.activeElement).toBe(
+        toggle(delivery as Element),
+      );
+      await userEvent.tab();
+      expect(document.activeElement).toBe(delivery?.querySelector("input"));
+      await userEvent.tab({ shift: true });
+      await userEvent.tab({ shift: true });
+      await userEvent.tab({ shift: true });
+      await userEvent.keyboard("{Enter}");
+      await tick();
+      expect(el.value).toBe("contact");
+    });
+
+    it("numbers its steps, checks the done ones, and joins them with lines that fill after a done step", () => {
+      const el = mount<SwellTabs>(STEPS());
+      const nodes = panels(el).map(
+        (tab) => tab.shadowRoot?.querySelector(".node") as HTMLElement,
+      );
+      expect(nodes.map((node) => node.textContent?.trim())).toEqual([
+        "",
+        "2",
+        "3",
+      ]);
+      expect(getComputedStyle(nodes[0] as Element).backgroundColor).toBe(
+        probe("var(--swell-color-accent)"),
+      );
+      const lines = panels(el).map(
+        (tab) => tab.shadowRoot?.querySelector(".line") as HTMLElement,
+      );
+      expect(getComputedStyle(lines[0] as Element).backgroundColor).toBe(
+        probe("var(--swell-color-accent)"),
+      );
+      expect(getComputedStyle(lines[1] as Element).backgroundColor).toBe(
+        probe("var(--swell-color-border)"),
+      );
+      expect((lines[2] as Element).checkVisibility()).toBe(false);
+      const label = toggle(panels(el)[1] as Element);
+      expect(getComputedStyle(label).fontSize).toBe("20px");
+      expect((nodes[1] as Element).getBoundingClientRect().width).toBe(28);
+    });
+
+    it("draws only steps vertically: other appearances stay a tab list", async () => {
+      mount(TABS('orientation="vertical"'));
+      await expect
+        .element(page.getByRole("tablist", { name: "Account" }))
+        .toBeInTheDocument();
+    });
+  });
 });

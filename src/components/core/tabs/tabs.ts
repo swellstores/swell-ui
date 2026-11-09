@@ -8,16 +8,20 @@ const CHECK = `<svg class="check" viewBox="0 0 24 24" fill="none" stroke="curren
 /**
  * Tabs: a set of `<swell-tab>` children, one of them chosen, with its content shown.
  * The group draws a tab list: a tab per child, named by its label. The arrows move between the tabs and Home and End to the ends; underlined and segmented tabs are chosen as the focus moves, steps with Enter or Space.
+ * Vertical steps draw no tab list: each step is a heading with a button that opens it, and Tab moves between the buttons.
  *
  * @tag swell-tabs
  * @slot - The tabs, `<swell-tab>` elements.
  * @attr {string} value - The value of the chosen tab; the first tab that isn't disabled by default.
  * @attr {"underline" | "segmented" | "steps"} appearance - How the tabs are drawn: a line under the chosen tab, a track with a marker under it, or numbered steps joined by lines, each a check once done. `steps` is set with this attribute only; the `tabs.appearance` setting gives the default.
+ * @attr {"horizontal" | "vertical"} orientation - How steps line up: in a row above the chosen step's content, by default, or one under another, each a heading with its content under it. Other appearances stay in a row.
+ * @attr {number} level - The heading level of vertical steps, 1 to 6; 2 by default.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the tabs are: they take the height and the text of a control of the size; `medium` by default.
  * @fires change - The user chose another tab. A listener that cancels the click on a tab, also a framework's handler on the page, keeps the choice.
  * @cssstate underline - A line marks the chosen tab.
  * @cssstate segmented - The tabs share a track.
  * @cssstate steps - The tabs are numbered steps.
+ * @cssstate vertical - The steps stand one under another.
  */
 export class SwellTabs extends SwellShadowElement {
   static override group = "tabs";
@@ -29,6 +33,8 @@ export class SwellTabs extends SwellShadowElement {
     ...SwellShadowElement.observedAttributes,
     "value",
     "aria-label",
+    "orientation",
+    "level",
   ];
 
   #list: HTMLElement;
@@ -42,7 +48,10 @@ export class SwellTabs extends SwellShadowElement {
     this.#list = root.querySelector(".list") as HTMLElement;
     this.#slot = root.querySelector("slot") as HTMLSlotElement;
     this.#slot.addEventListener("slotchange", () => this.#sync());
-    linkTabs(this, () => this.#sync());
+    linkTabs(this, {
+      refresh: () => this.#sync(),
+      choose: (tab) => this.#choose(tab),
+    });
     this.#list.addEventListener("click", this.#onClick);
     this.#list.addEventListener("keydown", this.#onKeyDown);
   }
@@ -71,6 +80,19 @@ export class SwellTabs extends SwellShadowElement {
   protected override updateStates(): void {
     super.updateStates();
     this.#sync();
+  }
+
+  /** Vertical steps draw no tab list: each step draws its heading. */
+  protected override extraStates(): string[] {
+    return this.#vertical ? ["vertical"] : [];
+  }
+
+  get #vertical(): boolean {
+    // Steps come from the attribute only.
+    return (
+      this.getAttribute("orientation") === "vertical" &&
+      this.getAttribute("appearance") === "steps"
+    );
   }
 
   #tabs(): SwellTab[] {
@@ -144,7 +166,13 @@ export class SwellTabs extends SwellShadowElement {
         (
           button as unknown as { ariaControlsElements: Element[] }
         ).ariaControlsElements = [tab];
-      syncTab(tab, { selected: tab === selected });
+      syncTab(tab, {
+        selected: tab === selected,
+        vertical: this.#vertical,
+        position: index + 1,
+        last: index === tabs.length - 1,
+        level: Number(this.getAttribute("level")) || 2,
+      });
     });
     const name = this.getAttribute("aria-label");
     if (name) this.#list.setAttribute("aria-label", name);

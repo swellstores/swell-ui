@@ -170,6 +170,15 @@
   background: var(--swell-color-accent);
 }
 
+/* Vertical steps draw no tab list; the steps stand one under another, as far apart as a step's circle is high. */
+:host(:state(vertical)) {
+  gap: calc(var(--swell-control-font-size) * 2);
+}
+
+:host(:state(vertical)) .list {
+  display: none;
+}
+
 /* The chosen and done tabs and a tab under the pointer take the text color; a disabled one fades. */
 :host .tab:is([aria-selected="true"], [data-done]) {
   color: var(--swell-color-foreground);

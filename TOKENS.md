@@ -94,7 +94,7 @@ A badge: `filled` takes `background` and `foreground` and has no border; `outlin
 
 A skeleton is a bar that shimmers between `color.border` and `color.secondary.background`; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border`, `radio.border.radius` and the side padding of an outline option, text + 2, with its bars at its ends.
 
-Tabs: `underline`, the default, marks the chosen tab with a 2px line in `color.accent` over a line in `color.border` under the list; `segmented` puts the tabs on a track in `color.secondary.background` and the chosen one on a marker in `tabs.color.background`, with a ring in `field.color.border` and a shadow in `tabs.color.shadow`, rounded by `tabs.border.radius` and the track 4px more; `steps`, from the attribute only, numbers each tab in a circle with a `field.color.border` ring, draws the chosen one's circle in `color.accent` with the ring `field.focus.color.ring`, fills a done one's circle with `color.accent` and a check, and joins the steps with lines in `color.border` that turn `color.accent` after a done step.
+Tabs: `underline`, the default, marks the chosen tab with a 2px line in `color.accent` over a line in `color.border` under the list; `segmented` puts the tabs on a track in `color.secondary.background` and the chosen one on a marker in `tabs.color.background`, with a ring in `field.color.border` and a shadow in `tabs.color.shadow`, rounded by `tabs.border.radius` and the track 4px more; `steps`, from the attribute only, numbers each tab in a circle with a `field.color.border` ring, draws the chosen one's circle in `color.accent` with the ring `field.focus.color.ring`, fills a done one's circle with `color.accent` and a check, and joins the steps with lines in `color.border` that turn `color.accent` after a done step. With `orientation="vertical"` the steps stand one under another: each takes its circle at its start, its label as a heading in `color.foreground`, and its line down to the next circle.
 
 A card: `outline`, the default, takes `card.color.background` and a 1px `card.color.border`; `filled` takes `color.secondary.background` without a border. Both take `card.border.radius`.
 
@@ -153,6 +153,8 @@ The rules, with `text` and `height` from the component's step:
 | skeleton bar | `text` − 4 | 10 |
 | initials in a thumbnail | `height` × 0.36 | 17 |
 | circle of a step in a row | `text` + 10 | 24 |
+| circle of a vertical step, and the space between vertical steps | `text` × 2 | 28 |
+| label of a vertical step | `text` + 6 | 20 |
 | icon in a thumbnail | `height` ÷ 2 − 4 | 20 |
 
 A field of size `xsmall` puts its label above, whatever `field.label.position` says: a floating label needs about 40px. Every target stays at least 24px: a checkbox, a radio option, the steps of a quantity and the remove button of a chip, which is as high as the chip. A badge's side padding leaves room for a digit inside its height, so a filled one-digit count is a circle at every size.
