@@ -468,7 +468,11 @@ export class SwellSelect extends SwellShadowElement {
   /** The first option on show, found by walking the children, so one option's change needs no pass over all of them. */
   #firstShown(): SwellSelectOption | undefined {
     let child = this.firstElementChild;
-    while (child && !(child instanceof SwellSelectOption && !child.hidden))
+    // Only children of the default slot are options, as for the full pass.
+    while (
+      child &&
+      !(child instanceof SwellSelectOption && !child.hidden && !child.slot)
+    )
       child = child.nextElementSibling;
     return child instanceof SwellSelectOption ? child : undefined;
   }

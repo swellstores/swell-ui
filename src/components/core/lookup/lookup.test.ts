@@ -1181,9 +1181,7 @@ describe("swell-lookup focus and updates", () => {
 
   it("draws no divider above the first suggestion on show, also when the first one hides", async () => {
     const el = mount(LOOKUP);
-    const [first, second] = [
-      ...el.querySelectorAll("swell-lookup-option"),
-    ] as HTMLElement[];
+    const [first, second] = el.querySelectorAll("swell-lookup-option");
     expect(getComputedStyle(first as Element).borderTopStyle).toBe("none");
     expect(getComputedStyle(second as Element).borderTopStyle).toBe("solid");
     (first as HTMLElement).hidden = true;

@@ -1103,16 +1103,36 @@ describe("swell-select", () => {
       expect(getComputedStyle(us as Element).borderTopStyle).toBe("none");
       expect(getComputedStyle(ca as Element).borderTopStyle).toBe("solid");
       (us as HTMLElement).hidden = true;
+      expect(getComputedStyle(ca as Element).borderTopStyle).toBe("none");
       (ca as HTMLElement).hidden = true;
       expect(getComputedStyle(mx as Element).borderTopStyle).toBe("none");
     });
 
-    it("clears the choice of an option that hides", () => {
+    it("moves the divider when a first option that isn't chosen hides", () => {
+      const select = mount<SwellSelect>(
+        '<swell-select label="Country"><swell-select-option value="US">United States</swell-select-option><swell-select-option value="CA">Canada</swell-select-option></swell-select>',
+      );
+      const [us, ca] = options(select);
+      (us as HTMLElement).hidden = true;
+      expect(getComputedStyle(ca as Element).borderTopStyle).toBe("none");
+    });
+
+    it("counts only the options of its list as the first one", () => {
+      const select = mount<SwellSelect>(
+        '<swell-select label="Country"><swell-select-option value="X" slot="other">Other</swell-select-option><swell-select-option value="US">United States</swell-select-option><swell-select-option value="CA">Canada</swell-select-option><swell-select-option value="MX">Mexico</swell-select-option></swell-select>',
+      );
+      const [, us, , mx] = options(select);
+      (mx as HTMLElement).toggleAttribute("disabled", true);
+      expect(getComputedStyle(us as Element).borderTopStyle).toBe("none");
+    });
+
+    it("unmarks a chosen option that hides and clears the field", () => {
       const select = mount<SwellSelect>(HIDDEN);
       const [, ca] = options(select);
       (ca as HTMLElement).hidden = true;
       expect(ca?.getAttribute("aria-selected")).toBe("false");
       expect(ca?.matches(":state(selected)")).toBe(false);
+      expect(part(select, "value").hidden).toBe(true);
     });
 
     it("updates the options in one pass as many arrive, not one pass per option", async () => {
