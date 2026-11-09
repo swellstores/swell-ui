@@ -34,6 +34,7 @@ const colors = (file: object) =>
   );
 
 export const Palette: StoryObj = {
+  name: "Colors",
   render: () =>
     sections(
       section(

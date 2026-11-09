@@ -14,6 +14,7 @@ const meta: Meta = {
 export default meta;
 
 export const Text: StoryObj = {
+  name: "Typography",
   render: () =>
     sections(
       section(

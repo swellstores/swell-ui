@@ -84,6 +84,7 @@ export const Playground: Story = {
       options: ["above", "floating"],
     },
     start: {
+      table: { category: "slots" },
       description: "Content the host puts into the `start` slot.",
       control: "inline-radio",
       options: ["none", "search"],
@@ -224,12 +225,17 @@ const typeIn =
   };
 
 export const Open: Story = {
+  // One popup opens at a time, so the story draws the light theme only.
+  globals: { theme: "light" },
   parameters: { controls: { disable: true } },
   render: () => openList(),
   play: typeIn(0),
 };
 
 export const OpenDark: Story = {
+  name: "Open dark",
+  // One popup opens at a time, so the story draws the dark theme only.
+  globals: { theme: "dark" },
   parameters: { controls: { disable: true } },
   render: () => openList(),
   play: typeIn(1),
@@ -237,6 +243,8 @@ export const OpenDark: Story = {
 
 /** The keyboard points at the second suggestion: it shows the focus look, while the focus stays in the input. */
 export const Pointed: Story = {
+  // One popup opens at a time, so the story draws the light theme only.
+  globals: { theme: "light" },
   parameters: { controls: { disable: true } },
   render: () => openList(),
   play: typeIn(0, "1", ["ArrowDown", "ArrowDown"]),
@@ -244,6 +252,9 @@ export const Pointed: Story = {
 
 /** The host found nothing: a disabled suggestion says so, and the action stays. */
 export const NothingFound: Story = {
+  name: "Nothing found",
+  // One popup opens at a time, so the story draws the light theme only.
+  globals: { theme: "light" },
   parameters: { controls: { disable: true } },
   render: () =>
     openList(
@@ -379,6 +390,8 @@ const addressForm = () => {
 
 /** The address field of a checkout, with a fake place search: type "1 " or "san" and choose a place. */
 export const Address: Story = {
+  // One popup opens at a time, so the story draws the light theme only.
+  globals: { theme: "light" },
   parameters: {
     controls: { disable: true },
     docs: { story: { inline: false, iframeHeight: 520 } },

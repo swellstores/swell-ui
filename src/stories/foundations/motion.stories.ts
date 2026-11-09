@@ -15,35 +15,45 @@ const DURATIONS = ["fast", "base", "slow"];
 
 const EASINGS = ["easing", "spring"];
 
+/** A dot on a 240px track; Play moves it to the other end. */
 const dot = (duration: string, easing = "easing") =>
   html`<div
-    class="motion-dot"
-    style="width: 24px; height: 24px; border-radius: 50%; background: var(--swell-color-accent); transition: transform var(--swell-motion-duration-${duration}) var(--swell-motion-${easing})"
-  ></div>`;
+    style="width: 240px; padding: 4px; box-sizing: border-box; border-radius: 999px; background: var(--swell-color-secondary-background)"
+  >
+    <div
+      class="motion-dot"
+      style="width: 16px; height: 16px; border-radius: 50%; background: var(--swell-color-accent); transition: transform var(--swell-motion-duration-${duration}) var(--swell-motion-${easing})"
+    ></div>
+  </div>`;
+
+const playButton = html`<swell-button
+  size="small"
+  variant="secondary"
+  style="justify-self: start"
+  @click=${play}
+  >Play</swell-button
+>`;
 
 function play(event: Event) {
-  const root = (event.currentTarget as HTMLElement).closest(".sb-page");
+  const root = (event.currentTarget as HTMLElement).closest(".sb-section");
   for (const node of root?.querySelectorAll<HTMLElement>(".motion-dot") ?? [])
-    node.style.transform = node.style.transform ? "" : "translateX(120px)";
+    node.style.transform = node.style.transform ? "" : "translateX(216px)";
 }
 
 export const Durations: StoryObj = {
+  name: "Motion",
   render: () =>
     sections(
       section(
         "Durations",
-        html`<swell-button size="small" variant="secondary" @click=${play}
-            >Play</swell-button
-          >
-          ${grid(...DURATIONS.map((duration) => example(`motion.duration.${duration}`, dot(duration))))}`,
+        html`${playButton}
+        ${grid(...DURATIONS.map((duration) => example(`motion.duration.${duration}`, dot(duration))))}`,
         "Every transition takes one of these durations and an easing; with reduced motion the durations are zero.",
       ),
       section(
         "Easings",
-        html`<swell-button size="small" variant="secondary" @click=${play}
-            >Play</swell-button
-          >
-          ${grid(...EASINGS.map((easing) => example(`motion.${easing}`, dot("slow", easing))))}`,
+        html`${playButton}
+        ${grid(...EASINGS.map((easing) => example(`motion.${easing}`, dot("slow", easing))))}`,
         "motion.easing for every transition, motion.spring for pops that overshoot, such as a check.",
       ),
     ),

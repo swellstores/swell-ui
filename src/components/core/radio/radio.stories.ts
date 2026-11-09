@@ -314,6 +314,7 @@ export const Overview: Story = {
 };
 
 export const IndicatorAtTheEnd: Story = {
+  name: "Indicator at the end",
   parameters: {
     controls: { disable: true },
     docs: { story: { inline: false, iframeHeight: 420 } },

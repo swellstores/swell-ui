@@ -16,6 +16,7 @@ const box = (style: string) =>
   ></div>`;
 
 export const Shapes: StoryObj = {
+  name: "Controls",
   render: () =>
     sections(
       section(

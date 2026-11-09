@@ -240,18 +240,24 @@ const openIn =
   };
 
 export const Open: Story = {
+  // One popup opens at a time, so the story draws the light theme only.
+  globals: { theme: "light" },
   parameters: { controls: { disable: true } },
   render: openList,
   play: openIn(0),
 };
 
 export const OpenDark: Story = {
+  name: "Open dark",
+  // One popup opens at a time, so the story draws the dark theme only.
+  globals: { theme: "dark" },
   parameters: { controls: { disable: true } },
   render: openList,
   play: openIn(1),
 };
 
 export const LabelAbove: Story = {
+  name: "Label above",
   parameters: {
     controls: { disable: true },
     docs: { story: { inline: false, iframeHeight: 420 } },

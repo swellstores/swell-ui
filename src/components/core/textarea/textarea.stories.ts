@@ -136,6 +136,7 @@ export const Overview: Story = {
 };
 
 export const LabelAbove: Story = {
+  name: "Label above",
   parameters: {
     controls: { disable: true },
     swellConfig: { field: { label: { position: "above" } } },

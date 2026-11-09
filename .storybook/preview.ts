@@ -21,13 +21,14 @@ const withFrame: Decorator = (story, context) => {
   const frame = frameSettings(context.globals, context.parameters);
   configure(frame.config);
   return html`
-    <div
-      class="themes ${context.viewMode === "docs" ? "in-docs" : ""}"
-      dir=${frame.dir}
-    >
+    <div class="themes ${context.viewMode === "docs" ? "in-docs" : ""}">
       ${frame.themes.map(
         (theme) =>
-          html`<div class="theme" style="color-scheme: ${theme}">
+          html`<div
+            class="theme"
+            dir=${frame.dir}
+            style="color-scheme: ${theme}"
+          >
             ${story()}
           </div>`,
       )}

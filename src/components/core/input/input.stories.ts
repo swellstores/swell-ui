@@ -67,11 +67,13 @@ export const Playground: Story = {
       options: ["above", "floating"],
     },
     start: {
+      table: { category: "slots" },
       description: "Content the host puts into the `start` slot.",
       control: "inline-radio",
       options: ["none", "search"],
     },
     end: {
+      table: { category: "slots" },
       description: "Content the host puts into the `end` slot.",
       control: "inline-radio",
       options: Object.keys(ENDS),
@@ -289,6 +291,7 @@ const states = (appearance: string) => html`
 `;
 
 export const LabelAbove: Story = {
+  name: "Label above",
   parameters: {
     controls: { disable: true },
     docs: { story: { inline: false, iframeHeight: 420 } },
