@@ -3,15 +3,7 @@
 }
 
 :host [part="link"] {
-  margin: 0;
-  padding: 0;
-  border: 0;
   border-radius: 2px;
-  background: none;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: inherit;
-  text-transform: inherit;
   color: var(--swell-link-color-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -57,7 +49,13 @@
   display: none;
 }
 
-:host [part="link"]:focus-visible {
+/* Without href the host is the button: the outline goes around its text, as around an anchor. */
+:host(:focus-visible) {
+  outline: none;
+}
+
+:host [part="link"]:focus-visible,
+:host(:focus-visible) [part="link"] {
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
   outline-offset: var(--swell-focus-offset);
 }

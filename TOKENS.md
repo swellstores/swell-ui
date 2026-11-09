@@ -51,9 +51,10 @@ Each attribute of an element answers one question:
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card` | the default, as a setting |
 | `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure` and `popover`; the options of a radio group, a select and a lookup take the group's | the size tokens |
+| `shape` | which corners | `button`: `pill` | none |
 | `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning`; `font`: `caption`, `footnote` | `text`: fonts; `status`: colors; `font`: the small sizes |
 
-An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
+An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, the group's corner radius, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
 
 ### Variants
 
@@ -97,7 +98,7 @@ A chip has one look: `chip.color.background`, `border` and `foreground`, and its
 
 A quantity takes its colors from the palette: `color.border`, `color.background`, `color.foreground`, and `color.secondary.background` under the pointer. Its border is decorative: − and + and the count mark the control.
 
-Badges, chips and quantities are pills on every host: their corners are fully round, whatever the corner radius of the host's controls.
+Badges, chips, quantities and buttons with `shape="pill"` are pills on every host: their corners are fully round, whatever the corner radius of the host's controls.
 
 A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes the text of a field hint at its size and `link.font.weight`, and is at least 24px high.
 

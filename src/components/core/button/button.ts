@@ -1,6 +1,10 @@
 import { milliseconds } from "../../../runtime/css.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
-import { SwellShadowElement, syncTabStop } from "../../../runtime/element.ts";
+import {
+  clickOnKeys,
+  SwellShadowElement,
+  syncTabStop,
+} from "../../../runtime/element.ts";
 import styles from "./button.css?inline";
 
 type ButtonType = "submit" | "reset" | "button";
@@ -33,6 +37,7 @@ const SHAKE: Keyframe[] = [
  * @attr {"primary" | "secondary"} variant - Which colors the button takes.
  * @attr {"filled" | "outline" | "plain"} appearance - How the button is drawn; the variant's setting by default.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the button is; `medium` by default. `xsmall` fits an action inside a status message.
+ * @attr {"pill"} shape - Rounds the corners fully, in every variant, appearance and size, whatever the corner radius of the host's buttons.
  * @attr {"submit" | "reset" | "button"} type - What the button does in a form; `submit` by default.
  * @attr {boolean} disabled - Removes the button from the tab order and ignores clicks.
  * @attr {boolean} loading - Shows a spinner, marks the button busy and ignores clicks; the button stays in the tab order.
@@ -55,15 +60,13 @@ export class SwellButton extends SwellShadowElement {
   ];
 
   #formDisabled = false;
-  #spacePressed = false;
   #shake: Animation | undefined;
 
   constructor() {
     super();
     this.addEventListener("click", this.#onClick, { capture: true });
     this.addEventListener("click", this.#onActivate);
-    this.addEventListener("keydown", this.#onKeyDown);
-    this.addEventListener("keyup", this.#onKeyUp);
+    clickOnKeys(this, () => this.#inactive);
   }
 
   get disabled(): boolean {
@@ -170,23 +173,6 @@ export class SwellButton extends SwellShadowElement {
       if (this.type === "submit") form.requestSubmit();
       else if (this.type === "reset") form.reset();
     });
-  };
-
-  #onKeyDown = (event: KeyboardEvent) => {
-    if (event.target !== this) return;
-    if (event.key === "Enter") {
-      event.preventDefault();
-      if (!this.#inactive) this.click();
-    } else if (event.key === " ") {
-      event.preventDefault();
-      this.#spacePressed = true;
-    }
-  };
-
-  #onKeyUp = (event: KeyboardEvent) => {
-    if (event.key !== " " || !this.#spacePressed) return;
-    this.#spacePressed = false;
-    if (!this.#inactive) this.click();
   };
 }
 

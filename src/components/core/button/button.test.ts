@@ -58,16 +58,18 @@ describe("swell-button", () => {
     expect(click).toHaveBeenCalledTimes(1);
   });
 
-  it("clicks once on Space without scrolling the page", async () => {
-    document.body.style.height = "5000px";
+  it("clicks once on Space and cancels the page's scroll", async () => {
     const el = mount("<swell-button>Continue</swell-button>");
     const click = vi.fn();
     el.addEventListener("click", click);
-    el.focus({ preventScroll: true });
-    const before = window.scrollY;
+    let prevented = false;
+    const read = (event: KeyboardEvent) => (prevented = event.defaultPrevented);
+    document.addEventListener("keydown", read);
+    el.focus();
     await userEvent.keyboard(" ");
+    document.removeEventListener("keydown", read);
     expect(click).toHaveBeenCalledTimes(1);
-    expect(window.scrollY).toBe(before);
+    expect(prevented).toBe(true);
   });
 
   describe("icons", () => {
@@ -649,6 +651,52 @@ describe("swell-button", () => {
         padding,
       ]);
       expect(style.columnGap).toBe(gap);
+    });
+
+    describe("pill", () => {
+      const corners = (style: CSSStyleDeclaration) => [
+        style.borderStartStartRadius,
+        style.borderStartEndRadius,
+        style.borderEndStartRadius,
+        style.borderEndEndRadius,
+      ];
+
+      it.each(["xsmall", "xlarge"])(
+        "rounds its corners fully in every variant and appearance, whatever the host's corner radius: %s",
+        (size) => {
+          configure({ components: { button: { border: { radius: "10px" } } } });
+          for (const variant of ["primary", "secondary"])
+            for (const appearance of ["filled", "outline", "plain"]) {
+              const el = mount(
+                `<swell-button shape="pill" size="${size}" variant="${variant}" appearance="${appearance}">Add</swell-button>`,
+              );
+              expect(corners(getComputedStyle(el))).toEqual(
+                Array(4).fill("999px"),
+              );
+              el.remove();
+            }
+        },
+      );
+
+      it("keeps the host's corner radius without the attribute", () => {
+        configure({ components: { button: { border: { radius: "10px" } } } });
+        expect(
+          corners(getComputedStyle(mount("<swell-button>Add</swell-button>"))),
+        ).toEqual(Array(4).fill("10px"));
+      });
+
+      it("pads its sides and its icon by its size, as every button", () => {
+        const el = mount(
+          `<swell-button shape="pill" size="xsmall">${ICON("start")}Add</swell-button>`,
+        );
+        const style = getComputedStyle(el);
+        expect([
+          style.paddingInlineStart,
+          style.paddingInlineEnd,
+          style.columnGap,
+        ]).toEqual(["12px", "12px", "6px"]);
+        expect(icon(el, "start").getBoundingClientRect().width).toBe(16);
+      });
     });
 
     it("tracks large labels tighter", () => {

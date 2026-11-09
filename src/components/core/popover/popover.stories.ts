@@ -95,6 +95,7 @@ const picker = (open = false, label = "Language and currency") => html`
       slot="trigger"
       class="locale"
       type="button"
+      shape="pill"
       size="xsmall"
       variant="secondary"
       appearance="outline"
@@ -153,13 +154,8 @@ export const Overview: Story = {
         "A note",
         html`<div style="min-height: 180px">
           <swell-popover aria-label="Why we ask for a phone number">
-            <swell-button
-              slot="trigger"
-              type="button"
-              size="xsmall"
-              variant="secondary"
-              appearance="plain"
-              >Why a phone number?</swell-button
+            <swell-link slot="trigger" appearance="plain"
+              >Why a phone number?</swell-link
             >
             <div style="display: grid; gap: 8px; width: 240px">
               <swell-text
@@ -169,7 +165,7 @@ export const Overview: Story = {
             </div>
           </swell-popover>
         </div>`,
-        "The content sets the panel's width.",
+        "A plain link without href opens the note; the content sets the panel's width.",
       ),
     ),
 };
