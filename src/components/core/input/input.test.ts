@@ -508,12 +508,27 @@ describe("swell-input", () => {
       ]);
     });
 
-    it("takes the height of the control of its size", () => {
+    it.each([
+      ["xsmall", "32px"],
+      ["small", "40px"],
+      ["large", "56px"],
+      ["xlarge", "64px"],
+    ])("takes the height of the control of its size: %s", (size, height) => {
       expect(
         getComputedStyle(
-          frame(mount('<swell-input label="A" size="large"></swell-input>')),
+          frame(mount(`<swell-input label="A" size="${size}"></swell-input>`)),
         ).height,
-      ).toBe("52px");
+      ).toBe(height);
+    });
+
+    it("puts its label above at size xsmall, where a floating label has no room", () => {
+      configure({ field: { label: { position: "floating" } } });
+      const el = mount(
+        '<swell-input label="Email" size="xsmall"></swell-input>',
+      );
+      expect(el.matches(":state(above)")).toBe(true);
+      el.removeAttribute("size");
+      expect(el.matches(":state(floating)")).toBe(true);
     });
 
     it("styles the hint as a caption", () => {

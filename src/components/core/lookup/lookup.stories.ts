@@ -77,7 +77,7 @@ export const Playground: Story = {
     },
     size: {
       control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["small", "medium", "large"],
+      options: ["xsmall", "small", "medium", "large", "xlarge"],
     },
     labelPosition: {
       name: "label position",

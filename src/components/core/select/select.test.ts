@@ -711,9 +711,11 @@ describe("swell-select", () => {
 
     it("takes the height of the control of its size", () => {
       for (const [size, height] of [
+        ["xsmall", "32px"],
         ["small", "40px"],
         ["medium", "48px"],
-        ["large", "52px"],
+        ["large", "56px"],
+        ["xlarge", "64px"],
       ]) {
         document.body.replaceChildren();
         const select = mount(
@@ -761,6 +763,15 @@ describe("swell-select", () => {
         COUNTRY.replace("<swell-select ", "<swell-select disabled "),
       );
       expect(getComputedStyle(field(select)).opacity).toBe("0.5");
+    });
+
+    it("puts its label above at size xsmall, where a floating label has no room", () => {
+      configure({ field: { label: { position: "floating" } } });
+      const select = mount(
+        COUNTRY.replace("<swell-select", '<swell-select size="xsmall"'),
+      );
+      expect(select.matches(":state(above)")).toBe(true);
+      expect(getComputedStyle(part(select, "field")).height).toBe("32px");
     });
 
     it("draws the hint and the error from the base font and the quiet color", () => {

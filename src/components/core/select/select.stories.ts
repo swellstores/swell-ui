@@ -82,7 +82,7 @@ export const Playground: Story = {
     },
     size: {
       control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["small", "medium", "large"],
+      options: ["xsmall", "small", "medium", "large", "xlarge"],
     },
     value: { control: "inline-radio", options: ["", "US", "CA", "GB", "DE"] },
   },
@@ -116,6 +116,11 @@ export const Playground: Story = {
     </div>
   `,
 };
+
+const SIZES = ["xsmall", "small", "medium", "large", "xlarge"] as const;
+
+/** A size as a caption: its name with a capital. */
+const name = (size: string) => size.charAt(0).toUpperCase() + size.slice(1);
 
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
@@ -151,23 +156,13 @@ export const Overview: Story = {
       section(
         "Sizes",
         grid(
-          example(
-            "Small",
-            html`<swell-select label="Country" value="CA" size="small">
-              ${countries()}
-            </swell-select>`,
-          ),
-          example(
-            "Medium",
-            html`<swell-select label="Country" value="CA" size="medium">
-              ${countries()}
-            </swell-select>`,
-          ),
-          example(
-            "Large",
-            html`<swell-select label="Country" value="CA" size="large">
-              ${countries()}
-            </swell-select>`,
+          ...SIZES.map((size) =>
+            example(
+              size === "medium" ? "Medium (default)" : name(size),
+              html`<swell-select label="Country" value="CA" size=${size}>
+                ${countries()}
+              </swell-select>`,
+            ),
           ),
         ),
       ),

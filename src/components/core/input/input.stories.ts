@@ -60,7 +60,7 @@ export const Playground: Story = {
     },
     size: {
       control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["small", "medium", "large"],
+      options: ["xsmall", "small", "medium", "large", "xlarge"],
     },
     labelPosition: {
       name: "label position",
@@ -125,7 +125,7 @@ export const Playground: Story = {
 };
 
 const APPEARANCES = ["outline", "filled", "underline"] as const;
-const SIZES = ["small", "medium", "large"] as const;
+const SIZES = ["xsmall", "small", "medium", "large", "xlarge"] as const;
 
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -153,7 +153,7 @@ export const Overview: Story = {
         grid(
           ...SIZES.map((size) =>
             example(
-              name(size),
+              size === "medium" ? "Medium (default)" : name(size),
               html`<swell-input
                 size=${size}
                 label=${`Size ${size}`}

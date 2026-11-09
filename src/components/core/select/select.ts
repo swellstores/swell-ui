@@ -1,11 +1,10 @@
-import { resolveSetting } from "../../../runtime/config.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import {
   createDescription,
   describe,
   type Description,
 } from "../../../runtime/description.ts";
-import { SwellShadowElement } from "../../../runtime/element.ts";
+import { labelPosition, SwellShadowElement } from "../../../runtime/element.ts";
 import { follow, place } from "../../../runtime/popup.ts";
 import { linkSelect, SwellSelectOption, syncOption } from "./select-option.ts";
 import styles from "./select.css?inline";
@@ -258,7 +257,7 @@ export class SwellSelect extends SwellShadowElement {
   }
 
   protected override extraStates(): string[] {
-    const position = resolveSetting("field.label", "position");
+    const position = labelPosition(this);
     return [
       ...(position ? [position] : []),
       ...(this.#empty ? ["empty"] : []),

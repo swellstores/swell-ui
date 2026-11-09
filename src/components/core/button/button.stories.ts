@@ -55,7 +55,7 @@ export const Playground: Story = {
     },
     size: {
       control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["xsmall", "small", "medium", "large"],
+      options: ["xsmall", "small", "medium", "large", "xlarge"],
     },
     arrow: { name: "end arrow", description: "An arrow in the `end` slot." },
   },
@@ -86,7 +86,7 @@ const VARIANTS = ["primary", "secondary"] as const;
 /** The appearance each variant takes from its setting when the element has none. */
 const DEFAULT_APPEARANCE = { primary: "filled", secondary: "outline" } as const;
 const APPEARANCES = ["filled", "outline", "plain"] as const;
-const SIZES = ["xsmall", "small", "medium", "large"] as const;
+const SIZES = ["xsmall", "small", "medium", "large", "xlarge"] as const;
 
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -144,7 +144,7 @@ export const Overview: Story = {
           grid(
             ...SIZES.map((size) =>
               example(
-                `${name(variant)} · ${size}`,
+                `${name(variant)} · ${size}${size === "medium" ? " (default)" : ""}`,
                 html`<swell-button variant=${variant} size=${size}
                   >Continue</swell-button
                 >`,
