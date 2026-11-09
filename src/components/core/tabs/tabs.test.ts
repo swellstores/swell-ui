@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import "../link/link.ts";
 import "./tab.ts";
 import type { SwellTabs } from "./tabs.ts";
 import "./tabs.ts";
@@ -245,7 +246,7 @@ describe("swell-tabs", () => {
   describe("vertical steps", () => {
     const STEPS = (attributes = "") =>
       `<swell-tabs aria-label="Checkout" appearance="steps" orientation="vertical" value="delivery" ${attributes}>
-        <swell-tab value="contact" label="Contact" done><span slot="summary">anna@example.com</span><button slot="end" type="button">Change</button><input aria-label="Email"></swell-tab>
+        <swell-tab value="contact" label="Contact" done><span slot="summary">anna@example.com</span><swell-link slot="end" appearance="plain">Change</swell-link><input aria-label="Email"></swell-tab>
         <swell-tab value="delivery" label="Delivery"><input aria-label="Address"></swell-tab>
         <swell-tab value="payment" label="Payment" disabled><span slot="summary">Card, PayPal</span><input aria-label="Card"></swell-tab>
       </swell-tabs>`;
@@ -320,7 +321,7 @@ describe("swell-tabs", () => {
         toggle(contact as Element),
       );
       await userEvent.tab();
-      expect(document.activeElement).toBe(contact?.querySelector("button"));
+      expect(document.activeElement).toBe(contact?.querySelector("swell-link"));
       await userEvent.tab();
       expect(delivery?.shadowRoot?.activeElement).toBe(
         toggle(delivery as Element),

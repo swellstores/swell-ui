@@ -36,7 +36,8 @@ export function syncTab(tab: SwellTab, state: TabState): void {
 
 const CHECK = `<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
-const TEMPLATE = `<span class="node" aria-hidden="true"><span class="number"></span>${CHECK}</span><span class="line" aria-hidden="true"></span><div class="head"><div class="heading" role="heading"><button type="button" class="toggle" id="toggle" aria-controls="content"></button></div><slot name="end"></slot></div><div class="summary"><slot name="summary"></slot></div><div class="content" id="content"><div class="clip"><slot></slot></div></div>`;
+/** The step's button has an explicit tabindex, so WebKit's Tab, which skips native buttons as Safari does, reaches it. */
+const TEMPLATE = `<span class="node" aria-hidden="true"><span class="number"></span>${CHECK}</span><span class="line" aria-hidden="true"></span><div class="head"><div class="heading" role="heading"><button type="button" class="toggle" id="toggle" tabindex="0" aria-controls="content"></button></div><slot name="end"></slot></div><div class="summary"><slot name="summary"></slot></div><div class="content" id="content"><div class="clip"><slot></slot></div></div>`;
 
 /**
  * A tab of a `<swell-tabs>` group: its label and its content, shown while it is chosen.
