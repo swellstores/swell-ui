@@ -228,6 +228,41 @@ describe("swell-disclosure", () => {
     );
   });
 
+  it("fades its content in and slides it into place as it opens", async () => {
+    configure({ motion: { duration: { slow: "20s" } } });
+    const el = disclosure();
+    await userEvent.click(triggerButton());
+    const transitions = (node: Element) =>
+      node
+        .getAnimations()
+        .map((animation) => (animation as CSSTransition).transitionProperty);
+    expect(transitions(content(el))).toContain("opacity");
+    expect(
+      transitions(el.shadowRoot?.querySelector(".clip") as Element),
+    ).toContain("transform");
+  });
+
+  it("closes faster than it opens and fades its content out first, so nothing of it lingers", () => {
+    configure({
+      motion: { duration: { fast: "10s", base: "20s", slow: "30s" } },
+    });
+    const el = disclosure(FIELD, "open");
+    void getComputedStyle(content(el)).gridTemplateRows;
+    el.open = false;
+    void getComputedStyle(content(el)).gridTemplateRows;
+    const timing = (property: string) =>
+      (
+        content(el)
+          .getAnimations()
+          .find(
+            (animation) =>
+              (animation as CSSTransition).transitionProperty === property,
+          ) as CSSTransition | undefined
+      )?.effect?.getTiming().duration;
+    expect(timing("grid-template-rows")).toBe(20000);
+    expect(timing("opacity")).toBe(10000);
+  });
+
   it("opens at once under reduced motion", async () => {
     configure({ motion: { duration: { slow: "0ms" } } });
     const el = disclosure();
@@ -255,7 +290,9 @@ describe("swell-disclosure", () => {
   });
 
   it("closes when open is removed, brings the trigger back and gives it the focus", async () => {
-    configure({ motion: { duration: { slow: "0ms" } } });
+    configure({
+      motion: { duration: { fast: "0ms", base: "0ms", slow: "0ms" } },
+    });
     const el = disclosure();
     await userEvent.click(triggerButton());
     expect(document.activeElement).toBe(input(el));
@@ -263,6 +300,19 @@ describe("swell-disclosure", () => {
     expect(trigger(el).getBoundingClientRect().width).toBeGreaterThan(0);
     expect(document.activeElement).toBe(trigger(el));
     expect(getComputedStyle(input(el)).visibility).toBe("hidden");
+  });
+
+  it("brings the trigger back once its content has collapsed, so the block only shrinks", async () => {
+    configure({ motion: { duration: { slow: "200ms" } } });
+    const el = disclosure(FIELD, "open");
+    const open = el.getBoundingClientRect().height;
+    el.open = false;
+    expect(el.getBoundingClientRect().height).toBeLessThanOrEqual(open);
+    expect(getComputedStyle(trigger(el)).opacity).toBe("0");
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(el.matches(":state(closing)")).toBe(false);
+    expect(getComputedStyle(trigger(el)).position).toBe("static");
+    expect(content(el).getBoundingClientRect().height).toBe(0);
   });
 
   it("keeps a field's focus ring inside its clip", async () => {

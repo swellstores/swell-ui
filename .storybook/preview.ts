@@ -7,18 +7,14 @@ import { html } from "lit";
 import manifest from "../custom-elements.json";
 import { configure } from "../src/components/core/index.ts";
 import { BRANDS } from "../src/stories/brands.ts";
-import { componentDocs } from "../src/stories/docs.ts";
-import { frameSettings } from "../src/stories/frame.ts";
+import { declaredControls } from "../src/stories/controls.ts";
+import { componentDescription } from "../src/stories/docs.ts";
+import { frameSettings, stayInStory } from "../src/stories/frame.ts";
 import { publicManifest } from "../src/stories/manifest.ts";
+import DocsPage from "./docs-page.mdx";
 import "./preview.css";
 
 setCustomElementsManifest(publicManifest(manifest));
-
-/** Every component's token file, by path, for the tokens table of its Docs page. */
-const TOKEN_FILES = import.meta.glob<object>(
-  "../src/components/*/*/tokens.json",
-  { eager: true, import: "default" },
-);
 
 /** Applies the toolbar's theme, brand and direction and the story's own configuration on every render, so nothing leaks into the next story. */
 const withFrame: Decorator = (story, context) => {
@@ -27,11 +23,15 @@ const withFrame: Decorator = (story, context) => {
   return html`
     <div
       class="themes ${context.viewMode === "docs" ? "in-docs" : ""}"
-      dir=${frame.dir}
+      @click=${stayInStory}
     >
       ${frame.themes.map(
         (theme) =>
-          html`<div class="theme" style="color-scheme: ${theme}">
+          html`<div
+            class="theme"
+            dir=${frame.dir}
+            style="color-scheme: ${theme}"
+          >
             ${story()}
           </div>`,
       )}
@@ -41,6 +41,7 @@ const withFrame: Decorator = (story, context) => {
 
 const preview: Preview = {
   decorators: [withFrame],
+  argTypesEnhancers: [declaredControls],
   tags: ["autodocs"],
   globalTypes: {
     theme: {
@@ -85,9 +86,10 @@ const preview: Preview = {
   parameters: {
     layout: "fullscreen",
     docs: {
+      page: DocsPage,
       extractComponentDescription: (component: unknown) =>
         typeof component === "string"
-          ? componentDocs(component, manifest, TOKEN_FILES)
+          ? componentDescription(component, manifest)
           : null,
     },
     a11y: { test: "error" },

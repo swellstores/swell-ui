@@ -92,7 +92,7 @@ export function tokensMarkdown(file: object | undefined): string {
   const tokens = tokenRows(file)
     .map(
       (row) =>
-        `| \`${row.name}\` | \`${row.css}\` | \`${row.default}\` | ${row.description} |`,
+        `| \`${row.name}\`<br>\`${row.css}\` | \`${row.default}\` | ${row.description} |`,
     )
     .join("\n");
   const settings = settingRows(file)
@@ -103,7 +103,7 @@ export function tokensMarkdown(file: object | undefined): string {
     .join("\n");
   return [
     "### Tokens",
-    "| Token | CSS variable | Default | Description |\n|---|---|---|---|",
+    "| Token | Default | Description |\n|---|---|---|",
     tokens,
     settings
       ? `### Settings\n| Setting | Values | Default | Description |\n|---|---|---|---|\n${settings}`

@@ -7,7 +7,7 @@ import "../button/button.ts";
 import "./status.ts";
 
 interface Args {
-  message: string;
+  text: string;
   type: "" | "danger" | "success" | "warning";
   appearance: "" | "filled" | "outline" | "plain" | "quiet";
 }
@@ -22,20 +22,20 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Playground: Story = {
-  args: { message: "Your card was declined.", type: "danger", appearance: "" },
+  args: { text: "Your card was declined.", type: "danger", appearance: "" },
   argTypes: {
     type: {
-      control: { type: "inline-radio", labels: { "": "none" } },
+      control: { type: "inline-radio", labels: { "": "none (default)" } },
       options: ["", "danger", "success", "warning"],
     },
     appearance: {
-      control: { type: "inline-radio", labels: { "": "default" } },
-      options: ["", "filled", "outline", "plain", "quiet"],
+      control: { type: "inline-radio", labels: { "": "filled (default)" } },
+      options: ["", "outline", "plain", "quiet"],
     },
   },
-  render: ({ message, type, appearance }) => html`
+  render: ({ text, type, appearance }) => html`
     <swell-status type=${type || nothing} appearance=${appearance || nothing}
-      >${message}</swell-status
+      >${text}</swell-status
     >
   `,
 };

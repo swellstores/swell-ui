@@ -7,4 +7,17 @@ export default {
     "src/components/*/index.ts",
   ],
   outdir: ".",
+  plugins: [
+    {
+      // The analyzer reads `root.innerHTML = …` on a text field's shadow root as a field of the element.
+      name: "drop-shadow-root-writes",
+      packageLinkPhase({ customElementsManifest }) {
+        for (const module of customElementsManifest.modules)
+          for (const declaration of module.declarations ?? [])
+            declaration.members = declaration.members?.filter(
+              (member) => member.name !== "innerHTML",
+            );
+      },
+    },
+  ],
 };

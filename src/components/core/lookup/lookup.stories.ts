@@ -72,18 +72,25 @@ export const Playground: Story = {
   },
   argTypes: {
     appearance: {
-      control: { type: "inline-radio", labels: { "": "default" } },
-      options: ["", "outline", "filled", "underline"],
+      control: { type: "inline-radio", labels: { "": "outline (default)" } },
+      options: ["", "filled", "underline"],
     },
-    size: { control: "inline-radio", options: ["small", "medium", "large"] },
+    size: {
+      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
+      options: ["small", "medium", "large"],
+    },
     labelPosition: {
       name: "label position",
       description:
         "The `field.label.position` setting; it applies to every field on the page.",
-      control: "inline-radio",
+      control: {
+        type: "inline-radio",
+        labels: { floating: "floating (default)" },
+      },
       options: ["above", "floating"],
     },
     start: {
+      table: { category: "slots" },
       description: "Content the host puts into the `start` slot.",
       control: "inline-radio",
       options: ["none", "search"],
@@ -183,7 +190,7 @@ export const Overview: Story = {
             ),
           ),
         )}`,
-        "The field is a swell-input: every appearance, size and state it has, the lookup has too. The open list is in the Open, Pointed and Nothing Found stories: only the focused field shows its list.",
+        "The field is a swell-input: every appearance, size and state it has, the lookup has too. The open list is in the Open, Pointed and Nothing found stories: only the focused field shows its list.",
       ),
     ),
 };
@@ -202,10 +209,7 @@ const settle = (lookup: Element | undefined) => {
   for (const animation of popup?.getAnimations() ?? []) animation.finish();
 };
 
-/**
- * Types into the lookup of one theme, and presses `keys` after it: the decorator shows both themes,
- * and the focus can be in one field only.
- */
+/** Types into the lookup of the theme with index `theme`, or of the last one when the story draws fewer, and presses `keys` after it. */
 const typeIn =
   (theme: number, text = "1", keys: string[] = []) =>
   ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -224,27 +228,29 @@ const typeIn =
   };
 
 export const Open: Story = {
-  parameters: { controls: { disable: true } },
+  parameters: { controls: { disable: true }, swellTheme: "light" },
   render: () => openList(),
   play: typeIn(0),
 };
 
 export const OpenDark: Story = {
-  parameters: { controls: { disable: true } },
+  name: "Open dark",
+  parameters: { controls: { disable: true }, swellTheme: "dark" },
   render: () => openList(),
   play: typeIn(1),
 };
 
 /** The keyboard points at the second suggestion: it shows the focus look, while the focus stays in the input. */
 export const Pointed: Story = {
-  parameters: { controls: { disable: true } },
+  parameters: { controls: { disable: true }, swellTheme: "light" },
   render: () => openList(),
   play: typeIn(0, "1", ["ArrowDown", "ArrowDown"]),
 };
 
 /** The host found nothing: a disabled suggestion says so, and the action stays. */
 export const NothingFound: Story = {
-  parameters: { controls: { disable: true } },
+  name: "Nothing found",
+  parameters: { controls: { disable: true }, swellTheme: "light" },
   render: () =>
     openList(
       html`<swell-lookup-list
@@ -380,6 +386,7 @@ const addressForm = () => {
 /** The address field of a checkout, with a fake place search: type "1 " or "san" and choose a place. */
 export const Address: Story = {
   parameters: {
+    swellTheme: "light",
     controls: { disable: true },
     docs: { story: { inline: false, iframeHeight: 520 } },
   },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { componentDocs } from "./docs.ts";
+import { componentDescription, componentReference } from "./docs.ts";
 
 const manifest = {
   modules: [
@@ -8,6 +8,9 @@ const manifest = {
         {
           tagName: "swell-radio",
           description: "A radio group.",
+          slots: [{ name: "", description: "The options." }],
+          cssParts: [{ name: "options", description: "The row of options." }],
+          events: [{ name: "change", description: "The choice changed." }],
           cssStates: [
             {
               name: "outline",
@@ -59,10 +62,26 @@ const tokens = {
   },
 };
 
-describe("componentDocs", () => {
-  it("describes the element, its states, its option element and its tokens", () => {
-    const docs = componentDocs("swell-radio", manifest, tokens);
-    expect(docs).toContain("A radio group.");
+describe("componentDescription", () => {
+  it("is the element's own description, without its reference", () => {
+    expect(componentDescription("swell-radio", manifest)).toBe(
+      "A radio group.",
+    );
+  });
+});
+
+describe("componentReference", () => {
+  it("lists the element's states, its option element and its tokens", () => {
+    const docs = componentReference("swell-radio", manifest, tokens);
+    expect(docs).not.toContain("A radio group.");
+    expect(docs).toContain("### Slots\n| Slot | Description |");
+    expect(docs).toContain("| `(default)` | The options. |");
+    expect(docs).toContain("### CSS parts\n| Part | Description |");
+    expect(docs).toContain("| `options` | The row of options. |");
+    expect(docs).toContain("### Events\n| Event | Description |");
+    expect(docs).toContain("| `change` | The choice changed. |");
+    expect(docs).toContain("### CSS states");
+    expect(docs).toContain("#### Attributes");
     expect(docs).toContain(
       "| `:state(outline)` | Each option is drawn in a frame. |",
     );
@@ -71,12 +90,12 @@ describe("componentDocs", () => {
     expect(docs).toContain("| `end` | Content at the end of the row. |");
     expect(docs).toContain("| `:state(checked)` | The option is chosen. |");
     expect(docs).toContain(
-      "| `radio.padding` | `--swell-radio-padding` | `16px` | Padding. |",
+      "| `radio.padding`<br>`--swell-radio-padding` | `16px` | Padding. |",
     );
   });
 
   it("describes a list element before the option element", () => {
-    const docs = componentDocs("swell-lookup", manifest, tokens);
+    const docs = componentReference("swell-lookup", manifest, tokens);
     const list = docs.indexOf("### `<swell-lookup-list>`");
     expect(list).toBeGreaterThan(-1);
     expect(docs).toContain("The list of a lookup's suggestions.");
@@ -85,7 +104,7 @@ describe("componentDocs", () => {
   });
 
   it("says when an element reads only global tokens", () => {
-    expect(componentDocs("swell-input", manifest, tokens)).toContain(
+    expect(componentReference("swell-input", manifest, tokens)).toContain(
       "This component reads only global tokens; see Foundations.",
     );
   });

@@ -222,10 +222,12 @@ swell-input:state(floating) .swell-input-optional {
 }
 
 /* The label rests in the middle of the frame, where the text starts; raised, it moves 10px up, so in a 48px field its top is 6px from the field's top. */
+
+/* The label takes the cell's width and lends it none, so a field sized by its content keeps its width when the label rises. */
 swell-input:state(floating) .swell-input-label {
   grid-area: 1 / 2;
   z-index: 1;
-  justify-self: start;
+  contain: inline-size;
   box-sizing: border-box;
   max-width: 100%;
   padding-inline: 14px;

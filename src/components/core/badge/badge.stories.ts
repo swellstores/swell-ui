@@ -43,12 +43,21 @@ export const Playground: Story = {
     icon: true,
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["primary", "secondary"] },
-    appearance: {
-      control: { type: "inline-radio", labels: { "": "default" } },
-      options: ["", "filled", "outline"],
+    variant: {
+      control: {
+        type: "inline-radio",
+        labels: { primary: "primary (default)" },
+      },
+      options: ["primary", "secondary"],
     },
-    size: { control: "inline-radio", options: ["small", "medium"] },
+    appearance: {
+      control: { type: "inline-radio", labels: { "": "outline (default)" } },
+      options: ["", "filled"],
+    },
+    size: {
+      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
+      options: ["small", "medium"],
+    },
     icon: { name: "start icon", description: "An icon in the `start` slot." },
   },
   render: ({ label, variant, appearance, size, icon }) => html`

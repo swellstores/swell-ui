@@ -45,10 +45,16 @@ export const Playground: Story = {
   args: { text: "Delivery", type: "heading", variant: "primary" },
   argTypes: {
     type: {
-      control: { type: "select", labels: { "": "body" } },
+      control: { type: "select", labels: { "": "body (default)" } },
       options: [...TYPES],
     },
-    variant: { control: "inline-radio", options: ["primary", "secondary"] },
+    variant: {
+      control: {
+        type: "inline-radio",
+        labels: { primary: "primary (default)" },
+      },
+      options: ["primary", "secondary"],
+    },
   },
   render: ({ text, type, variant }) => html`
     <swell-text type=${type || nothing} variant=${variant}>${text}</swell-text>

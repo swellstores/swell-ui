@@ -24,7 +24,7 @@ export const Playground: Story = {
   args: { appearance: "", width: "60%" },
   argTypes: {
     appearance: {
-      control: { type: "inline-radio", labels: { "": "bar" } },
+      control: { type: "inline-radio", labels: { "": "bar (default)" } },
       options: ["", "card"],
     },
   },

@@ -74,10 +74,16 @@ export const Playground: Story = {
   },
   argTypes: {
     appearance: {
-      control: "inline-radio",
+      control: {
+        type: "inline-radio",
+        labels: { outline: "outline (default)" },
+      },
       options: ["outline", "filled", "underline"],
     },
-    size: { control: "inline-radio", options: ["small", "medium", "large"] },
+    size: {
+      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
+      options: ["small", "medium", "large"],
+    },
     value: { control: "inline-radio", options: ["", "US", "CA", "GB", "DE"] },
   },
   render: ({
@@ -230,7 +236,7 @@ const openList = () => html`
   </div>
 `;
 
-/** Opens the select of one theme: the decorator shows both, and one open list closes the other. */
+/** Opens the select of the theme with index `theme`, or of the last one when the story draws fewer. */
 const openIn =
   (theme: number) =>
   ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -240,18 +246,20 @@ const openIn =
   };
 
 export const Open: Story = {
-  parameters: { controls: { disable: true } },
+  parameters: { controls: { disable: true }, swellTheme: "light" },
   render: openList,
   play: openIn(0),
 };
 
 export const OpenDark: Story = {
-  parameters: { controls: { disable: true } },
+  name: "Open dark",
+  parameters: { controls: { disable: true }, swellTheme: "dark" },
   render: openList,
   play: openIn(1),
 };
 
 export const LabelAbove: Story = {
+  name: "Label above",
   parameters: {
     controls: { disable: true },
     docs: { story: { inline: false, iframeHeight: 420 } },

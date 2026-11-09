@@ -55,23 +55,31 @@ export const Playground: Story = {
   },
   argTypes: {
     appearance: {
-      control: { type: "inline-radio", labels: { "": "default" } },
-      options: ["", "outline", "filled", "underline"],
+      control: { type: "inline-radio", labels: { "": "outline (default)" } },
+      options: ["", "filled", "underline"],
     },
-    size: { control: "inline-radio", options: ["small", "medium", "large"] },
+    size: {
+      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
+      options: ["small", "medium", "large"],
+    },
     labelPosition: {
       name: "label position",
       description:
         "The `field.label.position` setting; it applies to every field on the page.",
-      control: "inline-radio",
+      control: {
+        type: "inline-radio",
+        labels: { floating: "floating (default)" },
+      },
       options: ["above", "floating"],
     },
     start: {
+      table: { category: "slots" },
       description: "Content the host puts into the `start` slot.",
       control: "inline-radio",
       options: ["none", "search"],
     },
     end: {
+      table: { category: "slots" },
       description: "Content the host puts into the `end` slot.",
       control: "inline-radio",
       options: Object.keys(ENDS),
@@ -289,6 +297,7 @@ const states = (appearance: string) => html`
 `;
 
 export const LabelAbove: Story = {
+  name: "Label above",
   parameters: {
     controls: { disable: true },
     docs: { story: { inline: false, iframeHeight: 420 } },

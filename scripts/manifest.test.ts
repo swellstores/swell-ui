@@ -37,6 +37,12 @@ const names = (list?: { name: string }[]) =>
   (list ?? []).map((item) => item.name);
 
 describe("custom-elements.json", () => {
+  it("lists no innerHTML member: a text field's shadow root is not the element", () => {
+    expect(
+      declarations.flatMap((declaration) => names(declaration.members)),
+    ).not.toContain("innerHTML");
+  });
+
   it("lists every attribute of swell-input and its events", () => {
     expect(names(element("swell-input")?.attributes)).toEqual(
       expect.arrayContaining([

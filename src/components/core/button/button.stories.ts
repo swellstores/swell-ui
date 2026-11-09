@@ -28,7 +28,7 @@ export const Playground: Story = {
   args: {
     label: "Continue",
     variant: "primary",
-    appearance: "",
+    appearance: "filled",
     size: "medium",
     disabled: false,
     loading: false,
@@ -36,13 +36,25 @@ export const Playground: Story = {
     arrow: true,
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["primary", "secondary"] },
+    variant: {
+      control: {
+        type: "inline-radio",
+        labels: { primary: "primary (default)" },
+      },
+      options: ["primary", "secondary"],
+    },
     appearance: {
-      control: { type: "inline-radio", labels: { "": "default" } },
-      options: ["", "filled", "outline", "plain"],
+      control: {
+        type: "inline-radio",
+        labels: {
+          filled: "filled (default for primary)",
+          outline: "outline (default for secondary)",
+        },
+      },
+      options: ["filled", "outline", "plain"],
     },
     size: {
-      control: "inline-radio",
+      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
       options: ["xsmall", "small", "medium", "large"],
     },
     arrow: { name: "end arrow", description: "An arrow in the `end` slot." },
@@ -71,6 +83,8 @@ export const Playground: Story = {
 };
 
 const VARIANTS = ["primary", "secondary"] as const;
+/** The appearance each variant takes from its setting when the element has none. */
+const DEFAULT_APPEARANCE = { primary: "filled", secondary: "outline" } as const;
 const APPEARANCES = ["filled", "outline", "plain"] as const;
 const SIZES = ["xsmall", "small", "medium", "large"] as const;
 
@@ -103,17 +117,22 @@ export const Overview: Story = {
         "Variants and appearances",
         html`${VARIANTS.map((variant) =>
           grid(
-            example(
-              `${name(variant)} · default`,
-              html`<swell-button variant=${variant}>Continue</swell-button>`,
-            ),
             ...APPEARANCES.map((appearance) =>
-              example(
-                `${name(variant)} · ${appearance}`,
-                html`<swell-button variant=${variant} appearance=${appearance}
-                  >Continue</swell-button
-                >`,
-              ),
+              appearance === DEFAULT_APPEARANCE[variant]
+                ? example(
+                    `${name(variant)} · ${appearance} (default)`,
+                    html`<swell-button variant=${variant}
+                      >Continue</swell-button
+                    >`,
+                  )
+                : example(
+                    `${name(variant)} · ${appearance}`,
+                    html`<swell-button
+                      variant=${variant}
+                      appearance=${appearance}
+                      >Continue</swell-button
+                    >`,
+                  ),
             ),
           ),
         )}`,

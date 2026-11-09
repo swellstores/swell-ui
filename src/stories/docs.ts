@@ -10,6 +10,8 @@ interface Declaration {
   description?: string;
   attributes?: Entry[];
   slots?: Entry[];
+  cssParts?: Entry[];
+  events?: Entry[];
   cssStates?: Entry[];
 }
 
@@ -22,13 +24,15 @@ const declarationOf = (manifest: Manifest, tag: string) =>
     .flatMap((module) => module.declarations ?? [])
     .find((declaration) => declaration.tagName === tag);
 
-const table = (title: string, head: string, rows: string[]) =>
+/** A table under a heading of `level`: `###` for the element, `####` for its list and option elements. */
+const table = (level: string, title: string, head: string, rows: string[]) =>
   rows.length
-    ? `#### ${title}\n| ${head} | Description |\n|---|---|\n${rows.join("\n")}`
+    ? `${level} ${title}\n| ${head} | Description |\n|---|---|\n${rows.join("\n")}`
     : "";
 
-const states = (declaration: Declaration) =>
+const states = (level: string, declaration: Declaration) =>
   table(
+    level,
     "CSS states",
     "State",
     (declaration.cssStates ?? []).map(
@@ -36,8 +40,14 @@ const states = (declaration: Declaration) =>
     ),
   );
 
-const entries = (title: string, head: string, list: Entry[] = []) =>
+const entries = (
+  level: string,
+  title: string,
+  head: string,
+  list: Entry[] = [],
+) =>
   table(
+    level,
     title,
     head,
     list.map(
@@ -46,11 +56,22 @@ const entries = (title: string, head: string, list: Entry[] = []) =>
     ),
   );
 
+/** Every component's token file, by path. */
+export const TOKEN_FILES = import.meta.glob<object>(
+  "../components/*/*/tokens.json",
+  { eager: true, import: "default" },
+);
+
+/** The description at the top of a component's Docs page: the element's own, from the manifest. */
+export function componentDescription(tag: string, manifest: Manifest): string {
+  return declarationOf(manifest, tag)?.description ?? "";
+}
+
 /**
- * The description of a component's Docs page, drawn from the manifest and the token files: the element,
- * its CSS states, its list and option elements when it has them, and its tokens. A new component needs nothing written by hand.
+ * The reference under a component's attributes on its Docs page, drawn from the manifest and the token files:
+ * its slots, parts, events and CSS states, its list and option elements when it has them, and its tokens. A new component needs nothing written by hand.
  */
-export function componentDocs(
+export function componentReference(
   tag: string,
   manifest: Manifest,
   tokenFiles: Record<string, object>,
@@ -66,17 +87,19 @@ export function componentDocs(
       ? [
           `### \`<${name}>\``,
           child.description ?? "",
-          entries("Attributes", "Attribute", child.attributes),
-          entries("Slots", "Slot", child.slots),
-          states(child),
+          entries("####", "Attributes", "Attribute", child.attributes),
+          entries("####", "Slots", "Slot", child.slots),
+          states("####", child),
         ]
           .filter(Boolean)
           .join("\n\n")
       : "";
   };
   return [
-    element?.description ?? "",
-    element ? states(element) : "",
+    entries("###", "Slots", "Slot", element?.slots),
+    entries("###", "CSS parts", "Part", element?.cssParts),
+    entries("###", "Events", "Event", element?.events),
+    element ? states("###", element) : "",
     child(`${tag}-list`),
     child(`${tag}-option`),
     tokensMarkdown(tokens),

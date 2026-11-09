@@ -15,7 +15,7 @@ interface Args {
   invalid: boolean;
   required: boolean;
   disabled: boolean;
-  indicatorPosition: "" | "start" | "end";
+  "indicator-position": "" | "start" | "end";
 }
 
 /** An outline icon from the prototype, decorative. */
@@ -134,16 +134,15 @@ export const Playground: Story = {
     invalid: false,
     required: false,
     disabled: false,
-    indicatorPosition: "",
+    "indicator-position": "",
   },
   argTypes: {
-    indicatorPosition: {
-      name: "indicator-position",
-      control: { type: "inline-radio", labels: { "": "default" } },
-      options: ["", "start", "end"],
+    "indicator-position": {
+      control: { type: "inline-radio", labels: { "": "start (default)" } },
+      options: ["", "end"],
     },
     appearance: {
-      control: "inline-radio",
+      control: { type: "inline-radio", labels: { plain: "plain (default)" } },
       options: ["plain", "outline", "segmented", "button"],
     },
     value: {
@@ -160,7 +159,7 @@ export const Playground: Story = {
     invalid,
     required,
     disabled,
-    indicatorPosition,
+    "indicator-position": indicatorPosition,
   }) => html`
     <div style="max-width: 420px">
       <swell-radio
@@ -314,6 +313,7 @@ export const Overview: Story = {
 };
 
 export const IndicatorAtTheEnd: Story = {
+  name: "Indicator at the end",
   parameters: {
     controls: { disable: true },
     docs: { story: { inline: false, iframeHeight: 420 } },

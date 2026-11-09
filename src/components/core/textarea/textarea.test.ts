@@ -209,4 +209,14 @@ describe("swell-textarea", () => {
     const el = mount('<swell-textarea label="Note"></swell-textarea>');
     expect(getComputedStyle(control(el)).resize).toBe("vertical");
   });
+
+  it("keeps its width when its floating label rises: the label doesn't size the field", () => {
+    const host = mount(
+      `<div style="display: inline-block"><swell-textarea label="Apartment, suite, etc. (optional)"></swell-textarea></div>`,
+    );
+    const field = host.firstElementChild as HTMLElement;
+    const resting = field.getBoundingClientRect().width;
+    (field.querySelector("textarea") as HTMLElement).focus();
+    expect(field.getBoundingClientRect().width).toBe(resting);
+  });
 });

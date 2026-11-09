@@ -7,7 +7,7 @@ import "./chip.ts";
 
 interface Args {
   value: string;
-  removeLabel: string;
+  "remove-label": string;
   icon: boolean;
 }
 
@@ -42,15 +42,12 @@ const GIFT = icon(
 );
 
 export const Playground: Story = {
-  args: { value: "WELCOME10", removeLabel: "Remove WELCOME10", icon: true },
+  args: { value: "WELCOME10", "remove-label": "Remove WELCOME10", icon: true },
   argTypes: {
-    removeLabel: {
-      name: "remove-label",
-      description: "The name of the remove button.",
-    },
+    "remove-label": { description: "The name of the remove button." },
     icon: { name: "start icon", description: "An icon in the `start` slot." },
   },
-  render: ({ value, removeLabel, icon: withIcon }) => html`
+  render: ({ value, "remove-label": removeLabel, icon: withIcon }) => html`
     <swell-chip remove-label=${removeLabel}
       >${withIcon ? TAG : nothing}${value}</swell-chip
     >
