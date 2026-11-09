@@ -89,11 +89,11 @@
   height: calc(var(--swell-button-font-size) + 6px);
 }
 
-/* A fill that sweeps across a loading button once, under its content. */
+/* A fill that sweeps across a loading button once, under its content; it covers the 1px border too, as the button's own fill does, a plain button's transparent one included. */
 :host .sweep {
   position: absolute;
   z-index: -1;
-  inset: 0;
+  inset: -1px;
   border-radius: inherit;
   background: color-mix(in srgb, currentcolor 22%, transparent);
   transform: scaleX(0);
@@ -105,18 +105,8 @@
   transform-origin: right;
 }
 
-/* The fill covers the border too, as the button's own fill does. */
-:host(:state(filled)) .sweep {
-  inset: -1px;
-}
-
 :host(:state(outline)) .sweep {
   inset: -1.5px;
-}
-
-/* A plain button's border is transparent, but the sweep covers its room too. */
-:host(:state(plain)) .sweep {
-  inset: -1px;
 }
 
 :host(:state(outline)) {
@@ -265,7 +255,5 @@
   /* The system colors would fill the spinner's gap and stop the turn showing, so the spinner keeps its own colors. */
   :host .spinner {
     forced-color-adjust: none;
-    border-color: ButtonText;
-    border-inline-end-color: transparent;
   }
 }

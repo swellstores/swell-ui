@@ -1096,13 +1096,49 @@ describe("swell-select", () => {
       expect(getComputedStyle(mx as Element).borderTopStyle).toBe("solid");
     });
 
-    it("draws the divider over the next visible option as an option hides and shows", async () => {
+    it("moves the divider to the next option on show as the first one hides and shows", () => {
       const select = mount<SwellSelect>(HIDDEN);
-      const [us, ca] = options(select);
+      const [us, ca, , mx] = options(select);
       (us as HTMLElement).hidden = false;
-      await new Promise((resolve) => setTimeout(resolve));
       expect(getComputedStyle(us as Element).borderTopStyle).toBe("none");
       expect(getComputedStyle(ca as Element).borderTopStyle).toBe("solid");
+      (us as HTMLElement).hidden = true;
+      (ca as HTMLElement).hidden = true;
+      expect(getComputedStyle(mx as Element).borderTopStyle).toBe("none");
+    });
+
+    it("clears the choice of an option that hides", () => {
+      const select = mount<SwellSelect>(HIDDEN);
+      const [, ca] = options(select);
+      (ca as HTMLElement).hidden = true;
+      expect(ca?.getAttribute("aria-selected")).toBe("false");
+      expect(ca?.matches(":state(selected)")).toBe(false);
+    });
+
+    it("updates the options in one pass as many arrive, not one pass per option", async () => {
+      const select = mount<SwellSelect>(
+        '<swell-select label="Country"></swell-select>',
+      );
+      let writes = 0;
+      const observer = new MutationObserver((records) => {
+        writes += records.length;
+      });
+      observer.observe(select, {
+        attributeFilter: ["aria-selected"],
+        subtree: true,
+      });
+      select.insertAdjacentHTML(
+        "beforeend",
+        Array.from(
+          { length: 300 },
+          (_, i) =>
+            `<swell-select-option value="${i}">${i}</swell-select-option>`,
+        ).join(""),
+      );
+      await new Promise((resolve) => setTimeout(resolve));
+      observer.disconnect();
+      // A few writes per option; a pass per option would make tens of thousands.
+      expect(writes).toBeLessThan(300 * 6);
     });
 
     it("takes no value of a hidden option", () => {

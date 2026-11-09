@@ -60,6 +60,7 @@ const TEMPLATE = `
  * @attr {string} hint - A second line under the label.
  * @attr {boolean} disabled - Disables the option.
  * @cssstate disabled - The option is disabled.
+ * @cssstate first - The option is the first one on show; it draws no divider above it.
  */
 export abstract class SwellOptionElement extends SwellShadowElement {
   static override styles = styles;

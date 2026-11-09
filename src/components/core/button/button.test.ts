@@ -103,14 +103,16 @@ describe("swell-button", () => {
       expect(getComputedStyle(icon(el, "end")).transform).toBe("none");
     });
 
-    it("keeps the end icon of a disabled button in place on hover", async () => {
-      const el = mount(
-        `<swell-button disabled>Continue${ICON("end")}</swell-button>`,
-      );
-      await userEvent.hover(el, { force: true });
-      for (const animation of icon(el, "end").getAnimations())
-        animation.finish();
-      expect(getComputedStyle(icon(el, "end")).transform).toBe("none");
+    it("keeps the end icon of a disabled button in place on hover, in RTL too", async () => {
+      for (const dir of ["ltr", "rtl"]) {
+        const el = mount(
+          `<div dir="${dir}"><swell-button disabled>Continue${ICON("end")}</swell-button></div>`,
+        ).firstElementChild as HTMLElement;
+        await userEvent.hover(el, { force: true });
+        for (const animation of icon(el, "end").getAnimations())
+          animation.finish();
+        expect(getComputedStyle(icon(el, "end")).transform, dir).toBe("none");
+      }
     });
 
     it("nudges the end icon 4px toward the end on hover", async () => {
