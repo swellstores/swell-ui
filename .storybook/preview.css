@@ -35,6 +35,12 @@
   align-items: stretch;
 }
 
+.sb-stack {
+  display: grid;
+  gap: 24px;
+  max-width: 360px;
+}
+
 .sb-grid + .sb-grid {
   margin-top: 12px;
 }

@@ -2,7 +2,7 @@ import { html, render } from "lit";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import "../../.storybook/preview.css";
-import { example, grid, section } from "./sections.ts";
+import { example, grid, section, stack } from "./sections.ts";
 
 afterEach(() => document.body.replaceChildren());
 
@@ -64,5 +64,23 @@ describe("story sections", () => {
     expect(getComputedStyle(host.firstElementChild as Element).display).toBe(
       "grid",
     );
+  });
+
+  it("stacks examples that change their height one under another", () => {
+    const host = document.createElement("div");
+    host.style.width = "640px";
+    document.body.append(host);
+    render(
+      stack(
+        example("Closed", html`<div style="height: 20px"></div>`),
+        example("Open", html`<div style="height: 60px"></div>`),
+      ),
+      host,
+    );
+    const [first, second] = [...host.querySelectorAll("figure")].map((figure) =>
+      figure.getBoundingClientRect(),
+    );
+    expect(second?.top).toBeGreaterThan(first?.bottom ?? Infinity);
+    expect(first?.height).toBeLessThan(second?.height ?? 0);
   });
 });

@@ -33,6 +33,11 @@ export function example(
   `;
 }
 
+/** Examples one under another in a column, for examples that change their height, such as one that opens: a row would stretch its neighbors. */
+export function stack(...examples: TemplateResult[]): TemplateResult {
+  return html`<div class="sb-stack">${examples}</div>`;
+}
+
 /** Examples laid out side by side, wrapping to the width. */
 export function grid(...examples: TemplateResult[]): TemplateResult {
   return html`<div class="sb-grid">${examples}</div>`;

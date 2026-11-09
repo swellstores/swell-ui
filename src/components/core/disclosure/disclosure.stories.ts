@@ -1,7 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html } from "lit";
 import { plus } from "../../../stories/icons.ts";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  section,
+  sections,
+  stack,
+} from "../../../stories/sections.ts";
 import "../button/button.ts";
 import "../checkbox/checkbox.ts";
 import "../input/input.ts";
@@ -58,7 +63,7 @@ export const Overview: Story = {
     sections(
       section(
         "Reveals",
-        grid(
+        stack(
           example(
             "Apartment",
             html`<swell-disclosure
@@ -94,16 +99,20 @@ export const Overview: Story = {
       ),
       section(
         "Opened by the host",
-        grid(
+        stack(
           example(
             "From a checkbox",
-            html`<div style="display: grid; gap: 12px">
+            html`<div>
               <swell-checkbox
                 label="Save my information for a faster checkout"
                 @change=${toggleSave}
               ></swell-checkbox>
               <swell-disclosure>
-                <swell-input label="Password" type="password"></swell-input>
+                <swell-input
+                  label="Password"
+                  type="password"
+                  style="margin-top: 12px"
+                ></swell-input>
               </swell-disclosure>
             </div>`,
           ),
