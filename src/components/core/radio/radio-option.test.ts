@@ -206,10 +206,10 @@ describe("swell-radio-option", () => {
     const element = mount<SwellRadio>(group());
     const [, express] = options(element);
     configure({
+      control: { font: { size: "18px" } },
       components: {
         radio: {
           appearance: "outline",
-          padding: "20px",
           border: { radius: "12px" },
         },
       },
@@ -809,5 +809,95 @@ describe("swell-radio-option", () => {
       const [en, de] = options(groupOf(buttons('dir="rtl"')));
       expect(box(en as Element).left).toBeGreaterThan(box(de as Element).left);
     });
+  });
+
+  describe("sizes", () => {
+    const box = (element: Element) => element.getBoundingClientRect();
+    const of = (appearance: string, size: string) =>
+      mount(`
+        <swell-radio label="Delivery" hint="Arrives in a box" value="standard" appearance="${appearance}" size="${size}">
+          <swell-radio-option value="standard" hint="5–7 days">Standard</swell-radio-option>
+          <swell-radio-option value="express">Express</swell-radio-option>
+        </swell-radio>`);
+
+    it.each([
+      ["xsmall", 12, 18, 7, 6, 12],
+      ["medium", 14, 20, 8, 8, 13],
+      ["xlarge", 18, 24, 10, 12, 17],
+    ])(
+      "gives plain options the group's size %s: a %spx label, a %spx circle with a %spx dot %spx from it, %spx hints",
+      (size, text, circle, dot, gap, hint) => {
+        const element = of("plain", size);
+        const [standard] = options(element) as [SwellRadioOption];
+        settle(standard);
+        const label = part(standard, "label");
+        const labelStyle = getComputedStyle(label);
+        expect(labelStyle.fontSize).toBe(`${text}px`);
+        const ring = box(part(standard, "indicator"));
+        expect([ring.width, ring.height]).toEqual([circle, circle]);
+        expect(style(standard, "indicator", "::after").width).toBe(`${dot}px`);
+        expect(box(label).left - ring.right).toBeCloseTo(gap, 1);
+        // The circle sits on the middle of the label's first line.
+        expect(
+          box(label).top + parseFloat(labelStyle.lineHeight) / 2,
+        ).toBeCloseTo((ring.top + ring.bottom) / 2, 1);
+        expect(box(part(standard, "row")).height).toBeGreaterThanOrEqual(24);
+        expect(style(standard, "hint").fontSize).toBe(`${hint}px`);
+        expect(style(element, "label").fontSize).toBe(`${hint}px`);
+        expect(style(element, "swell-radio-hint").fontSize).toBe(`${hint}px`);
+      },
+    );
+
+    it.each([
+      ["xsmall", 10, 14],
+      ["medium", 12, 16],
+      ["xlarge", 16, 20],
+    ])(
+      "pads outline cards of size %s by the rule: %spx above and between circle and text, %spx at the sides",
+      (size, block, inline) => {
+        const [, express] = options(of("outline", size)) as [
+          SwellRadioOption,
+          SwellRadioOption,
+        ];
+        const row = style(express, "row");
+        expect([row.paddingTop, row.paddingLeft]).toEqual([
+          `${block}px`,
+          `${inline}px`,
+        ]);
+        expect(
+          box(part(express, "label")).left -
+            box(part(express, "indicator")).right,
+        ).toBeCloseTo(block, 1);
+        expect(style(express, "check").width).toBe(`${block}px`);
+      },
+    );
+
+    it.each([
+      ["xsmall", 24, 12],
+      ["medium", 36, 13],
+      ["xlarge", 52, 17],
+    ])(
+      "draws button options of size %s %spx high with a %spx label",
+      (size, height, text) => {
+        const [en] = options(of("button", size)) as [SwellRadioOption];
+        expect(box(en).height).toBe(height);
+        expect(style(en, "label").fontSize).toBe(`${text}px`);
+      },
+    );
+
+    it.each([
+      ["xsmall", 32, 12],
+      ["medium", 48, 14],
+      ["xlarge", 64, 18],
+    ])(
+      "draws a segmented track of size %s %spx high with a %spx label",
+      (size, height, text) => {
+        const element = of("segmented", size);
+        expect(box(part(element, "options")).height).toBe(height);
+        expect(style(options(element)[0] as Element, "label").fontSize).toBe(
+          `${text}px`,
+        );
+      },
+    );
   });
 });

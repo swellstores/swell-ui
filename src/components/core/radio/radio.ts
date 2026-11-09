@@ -44,6 +44,7 @@ function requiredMessage(): string {
  * @attr {string} value - The value of the option chosen by default.
  * @attr {boolean} required - The form can't be sent until an option is chosen.
  * @attr {boolean} disabled - Disables every option.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the options are: their text, circle and padding follow the text of the size, and a segmented track takes the height of a control; `medium` by default.
  * @attr {"start" | "end"} indicator-position - Where the circle sits in the row of each option; the `radio.indicator.position` setting gives the default. A segmented group draws no circle.
  * @attr {"plain" | "outline" | "segmented" | "button"} appearance - How the options are drawn: the circle and the label, each option in a frame, the options sharing a track like a switch, or each option as a button in equal columns. `segmented` suits two or three short options, `button` short options such as languages or sizes; both are set with this attribute only. The `radio.appearance` setting gives the default.
  * @fires input - The user chose another option.

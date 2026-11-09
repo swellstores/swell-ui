@@ -11,11 +11,8 @@ const byCss = new Map(
   [...contract.tokens.values()].map((token) => [cssVar(token.name), token]),
 );
 
-/** The skeleton card reads the option card's padding and radius, so it matches the option it stands in for. */
-const ALLOWED = new Set([
-  "skeleton → radio.padding",
-  "skeleton → radio.border.radius",
-]);
+/** The skeleton card reads the option card's radius, so it matches the option it stands in for. */
+const ALLOWED = new Set(["skeleton → radio.border.radius"]);
 
 const stylesheets = readdirSync(path.join(root, "src/components"), {
   recursive: true,

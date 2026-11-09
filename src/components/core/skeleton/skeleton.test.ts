@@ -122,7 +122,7 @@ describe("swell-skeleton", () => {
     });
 
     it("puts its bars at its ends, inside the option padding, centered", () => {
-      configure({ components: { radio: { padding: "20px" } } });
+      configure({ control: { font: { size: "18px" } } });
       const el = skeleton(CARD);
       const box = el.getBoundingClientRect();
       const border = parseFloat(getComputedStyle(el).borderLeftWidth);

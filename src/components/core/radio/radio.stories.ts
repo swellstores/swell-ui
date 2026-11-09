@@ -16,6 +16,7 @@ interface Args {
   required: boolean;
   disabled: boolean;
   "indicator-position": "" | "start" | "end";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
 }
 
 /** An outline icon from the prototype, decorative. */
@@ -51,6 +52,12 @@ const locker = () => icon(["M4 4h16v16H4z", "M12 4v16", "M8 10h1", "M15 10h1"]);
 const fulfillment = () => html`
   <swell-radio-option value="ship">${truck()}Shipping</swell-radio-option>
   <swell-radio-option value="pickup">${store()}Pickup</swell-radio-option>
+`;
+
+const language = () => html`
+  <swell-radio-option value="en">English</swell-radio-option>
+  <swell-radio-option value="de">Deutsch</swell-radio-option>
+  <swell-radio-option value="ru">Русский</swell-radio-option>
 `;
 
 /** A payment logo drawn as a badge, so the stories need no network. */
@@ -124,6 +131,10 @@ export default meta;
 
 type Story = StoryObj<Args>;
 
+const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
+
+const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
 export const Playground: Story = {
   args: {
     appearance: "outline",
@@ -135,8 +146,13 @@ export const Playground: Story = {
     required: false,
     disabled: false,
     "indicator-position": "",
+    size: "medium",
   },
   argTypes: {
+    size: {
+      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
+      options: SIZES,
+    },
     "indicator-position": {
       control: { type: "inline-radio", labels: { "": "start (default)" } },
       options: ["", "end"],
@@ -160,6 +176,7 @@ export const Playground: Story = {
     required,
     disabled,
     "indicator-position": indicatorPosition,
+    size,
   }) => html`
     <div style="max-width: 420px">
       <swell-radio
@@ -172,6 +189,7 @@ export const Playground: Story = {
         ?invalid=${invalid}
         ?required=${required}
         ?disabled=${disabled}
+        size=${size}
       >
         ${rates()}
       </swell-radio>
@@ -288,6 +306,43 @@ export const Overview: Story = {
         ),
       ),
       section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              size === "medium" ? "Medium (default)" : name(size),
+              html`<div style="display: grid; gap: 24px">
+                <swell-radio label="Plain" value="standard" size=${size}
+                  >${rates()}</swell-radio
+                >
+                <swell-radio
+                  label="Outline"
+                  value="standard"
+                  appearance="outline"
+                  size=${size}
+                  >${rates()}</swell-radio
+                >
+                <swell-radio
+                  label="Segmented"
+                  value="ship"
+                  appearance="segmented"
+                  size=${size}
+                  >${fulfillment()}</swell-radio
+                >
+                <swell-radio
+                  label="Button"
+                  value="en"
+                  appearance="button"
+                  size=${size}
+                  >${language()}</swell-radio
+                >
+              </div>`,
+            ),
+          ),
+        ),
+        "A group's size reaches its options: their text, circle and padding follow the text of the size; a segmented track is as high as a control, a button option 12px lower.",
+      ),
+      section(
         "Circle position",
         grid(
           example(
@@ -382,12 +437,6 @@ export const Segmented: Story = {
     </div>
   `,
 };
-
-const language = () => html`
-  <swell-radio-option value="en">English</swell-radio-option>
-  <swell-radio-option value="de">Deutsch</swell-radio-option>
-  <swell-radio-option value="ru">Русский</swell-radio-option>
-`;
 
 export const Buttons: Story = {
   parameters: { controls: { disable: true } },

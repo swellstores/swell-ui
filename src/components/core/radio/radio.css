@@ -26,7 +26,8 @@
 
 :host .swell-radio-hint,
 :host .swell-radio-error {
-  font: var(--swell-font-weight) var(--swell-font-caption-size) /
+  font: var(--swell-font-weight)
+    max(12px, calc(var(--swell-control-font-size) - 1px)) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   color: var(--swell-color-secondary-foreground);

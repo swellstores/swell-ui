@@ -29,7 +29,7 @@
   }
 }
 
-/* The empty frame of an outline option card, from the radio's tokens: its bars shimmer at its ends, the frame doesn't. */
+/* The empty frame of an outline option card, with the radio's radius and the card's side padding, text + 2: its bars shimmer at its ends, the frame doesn't. */
 :host(:state(card)) {
   display: flex;
   align-items: center;
@@ -37,7 +37,7 @@
   gap: 12px;
   box-sizing: border-box;
   height: var(--swell-control-height);
-  padding: 0 var(--swell-radio-padding);
+  padding: 0 calc(var(--swell-control-font-size) + 2px);
   border: 1.5px solid var(--swell-color-border);
   border-radius: var(--swell-radio-border-radius);
   background: none;

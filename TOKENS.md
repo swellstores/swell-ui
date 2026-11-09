@@ -91,7 +91,7 @@ Under the pointer the border takes `field.hover.color.border`. A focused field d
 
 A badge: `filled` takes `background` and `foreground` and has no border; `outline`, the default, takes `border` and `accent` on a transparent background.
 
-A skeleton is a bar that shimmers between `color.border` and `color.secondary.background`; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border`, `radio.border.radius` and `radio.padding`, with its bars at its ends.
+A skeleton is a bar that shimmers between `color.border` and `color.secondary.background`; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border`, `radio.border.radius` and the side padding of an outline option, text + 2, with its bars at its ends.
 
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 

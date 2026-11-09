@@ -280,7 +280,6 @@ export interface Config {
       };
     };
     radio?: {
-      padding?: string;
       border?: {
         radius?: string;
       };
@@ -725,9 +724,6 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
     "type": "color"
   },
   "checkbox.border.radius": {
-    "type": "dimension"
-  },
-  "radio.padding": {
     "type": "dimension"
   },
   "radio.border.radius": {

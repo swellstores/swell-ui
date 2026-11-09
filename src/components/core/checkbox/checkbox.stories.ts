@@ -10,6 +10,7 @@ interface Args {
   checked: boolean;
   invalid: boolean;
   disabled: boolean;
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
 }
 
 const meta: Meta<Args> = {
@@ -21,6 +22,10 @@ export default meta;
 
 type Story = StoryObj<Args>;
 
+const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
+
+const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
 export const Playground: Story = {
   args: {
     label: "Email me with news and offers",
@@ -29,8 +34,15 @@ export const Playground: Story = {
     checked: false,
     invalid: false,
     disabled: false,
+    size: "medium",
   },
-  render: ({ label, hint, error, checked, invalid, disabled }) => html`
+  argTypes: {
+    size: {
+      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
+      options: SIZES,
+    },
+  },
+  render: ({ label, hint, error, checked, invalid, disabled, size }) => html`
     <swell-checkbox
       label=${label}
       hint=${hint || nothing}
@@ -38,6 +50,7 @@ export const Playground: Story = {
       ?checked=${checked}
       ?invalid=${invalid}
       ?disabled=${disabled}
+      size=${size}
     ></swell-checkbox>
   `,
 };
@@ -46,6 +59,23 @@ export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () =>
     sections(
+      section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              size === "medium" ? "Medium (default)" : name(size),
+              html`<swell-checkbox
+                size=${size}
+                label="Email me with news and offers"
+                hint="You can unsubscribe at any time."
+                checked
+              ></swell-checkbox>`,
+            ),
+          ),
+        ),
+        "The label takes the text of the size, the box is 2px larger, and the target stays at least 24px.",
+      ),
       section(
         "States",
         grid(
