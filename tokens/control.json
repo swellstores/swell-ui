@@ -56,7 +56,7 @@
         "size": {
           "$type": "dimension",
           "$value": {
-            "value": 14,
+            "value": 13,
             "unit": "px"
           },
           "$description": "Font size of small controls."

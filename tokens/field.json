@@ -76,7 +76,7 @@
       }
     },
     "label": {
-      "$description": "Labels above fields and radio groups.",
+      "$description": "Labels above fields and radio groups. Their size follows the text of the field's size, one step smaller and at least 12px.",
       "$extensions": {
         "is.swell.ui": {
           "settings": {
@@ -93,11 +93,6 @@
           "$type": "fontFamily",
           "$value": "{font.family}",
           "$description": "Font family of field labels."
-        },
-        "size": {
-          "$type": "dimension",
-          "$value": "{font.caption.size}",
-          "$description": "Font size of labels above fields; a floating label takes the field's font size at rest and font.footnote.size raised."
         },
         "weight": {
           "$type": "fontWeight",

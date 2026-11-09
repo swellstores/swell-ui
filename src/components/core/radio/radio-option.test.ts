@@ -416,9 +416,7 @@ describe("swell-radio-option", () => {
 
   it("draws the group's label like a field label", () => {
     const label = style(mount(group()), "label");
-    expect(label.fontSize).toBe(
-      color("--swell-field-label-font-size", "font-size"),
-    );
+    expect(label.fontSize).toBe("13px");
     expect(label.fontWeight).toBe("600");
     expect(label.color).toBe(
       color("--swell-field-label-color-foreground", "color"),

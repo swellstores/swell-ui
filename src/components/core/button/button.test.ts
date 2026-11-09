@@ -71,6 +71,16 @@ describe("swell-button", () => {
   });
 
   describe("icons", () => {
+    it.each([
+      ["xsmall", "16px"],
+      ["xlarge", "22px"],
+    ])("sizes its icons by its text at size %s: %s", (size, width) => {
+      const el = mount(
+        `<swell-button size="${size}">Pay${ICON("start")}</swell-button>`,
+      );
+      expect(getComputedStyle(icon(el, "start")).width).toBe(width);
+    });
+
     it("sizes start and end icons to 18px", () => {
       const el = mount(
         `<swell-button>${ICON("start")}Pay${ICON("end")}</swell-button>`,
@@ -558,7 +568,7 @@ describe("swell-button", () => {
 
     it.each([
       ["xsmall", "32px", "12px"],
-      ["small", "40px", "14px"],
+      ["small", "40px", "13px"],
       ["medium", "48px", "14px"],
       ["large", "56px", "16px"],
       ["xlarge", "64px", "18px"],
@@ -608,7 +618,7 @@ describe("swell-button", () => {
 
     it.each([
       ["xsmall", "12px", "6px"],
-      ["small", "16px", "8px"],
+      ["small", "16px", "7px"],
       ["medium", "20px", "8px"],
       ["large", "24px", "10px"],
       ["xlarge", "28px", "12px"],

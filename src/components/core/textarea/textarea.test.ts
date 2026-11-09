@@ -120,14 +120,35 @@ describe("swell-textarea", () => {
     );
   });
 
-  it("takes the raised label's size from font.footnote.size", () => {
-    configure({ font: { type: { footnote: { size: "11px" } } } });
+  it("raises its label to the size its text gives", () => {
+    configure({ control: { font: { size: "13px" } } });
     const el = mount('<swell-textarea label="Note"></swell-textarea>');
     control(el).focus();
     const label = part(el, "label");
     for (const animation of label.getAnimations()) animation.finish();
     expect(getComputedStyle(label).fontSize).toBe("11px");
   });
+
+  it.each([
+    ["xsmall", "12px", "10px", "12px"],
+    ["medium", "14px", "12px", "13px"],
+    ["xlarge", "18px", "16px", "17px"],
+  ])(
+    "takes its measures from the text of size %s: text and side padding %s, padding above %s, label %s",
+    (size, text, block, label) => {
+      configure({ field: { label: { position: "above" } } });
+      const el = mount(
+        `<swell-textarea size="${size}" label="Note"></swell-textarea>`,
+      );
+      const style = getComputedStyle(control(el));
+      expect([
+        style.fontSize,
+        style.paddingInlineStart,
+        style.paddingTop,
+      ]).toEqual([text, text, block]);
+      expect(getComputedStyle(part(el, "label")).fontSize).toBe(label);
+    },
+  );
 
   it("shows its error while invalid and rings the field", () => {
     const el = mount(

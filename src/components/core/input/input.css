@@ -1,4 +1,20 @@
+/* Every measure of a size follows its text (TOKENS.md → Size): the label above and the hint one step smaller, at least 12px; the raised label two smaller, between 11px and 13px. */
 swell-input {
+  --_swell-input-small-text: max(
+    12px,
+    calc(var(--swell-control-font-size) - 1px)
+  );
+  --_swell-input-raised: clamp(
+    11px,
+    calc(var(--swell-control-font-size) - 2px),
+    13px
+  );
+  --_swell-input-raised-line: round(
+    up,
+    calc(var(--_swell-input-raised) * 4 / 3),
+    2px
+  );
+
   display: grid;
   gap: 6px;
 }
@@ -13,9 +29,8 @@ swell-input [hidden] {
 }
 
 swell-input .swell-input-label {
-  font: var(--swell-field-label-font-weight)
-    var(--swell-field-label-font-size) / var(--swell-font-leading)
-    var(--swell-field-label-font-family);
+  font: var(--swell-field-label-font-weight) var(--_swell-input-small-text) /
+    var(--swell-font-leading) var(--swell-field-label-font-family);
   letter-spacing: var(--swell-field-label-font-tracking);
   color: var(--swell-field-label-color-foreground);
 }
@@ -41,7 +56,7 @@ swell-input .swell-input-control {
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: 0 14px;
+  padding: 0 var(--swell-control-font-size);
   border: 0;
 
   /* The input rounds the corners it shares with the frame, so an autofill tint keeps them. */
@@ -96,18 +111,18 @@ swell-input::part(start),
 swell-input::part(end) {
   display: none;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--swell-control-font-size) - 6px);
   color: var(--swell-color-secondary-foreground);
 }
 
 swell-input::part(start) {
   grid-column: 1;
-  padding-inline-start: 12px;
+  padding-inline-start: calc(var(--swell-control-font-size) - 2px);
 }
 
 swell-input::part(end) {
   grid-column: 3;
-  padding-inline-end: 12px;
+  padding-inline-end: calc(var(--swell-control-font-size) - 2px);
 }
 
 swell-input:state(underline)::part(start) {
@@ -124,13 +139,13 @@ swell-input:has(> [slot="end"]:not([hidden]))::part(end) {
 }
 
 swell-input:has(> [slot="start"]:not([hidden])) .swell-input-control {
-  padding-inline-start: 10px;
+  padding-inline-start: calc(var(--swell-control-font-size) - 4px);
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
 
 swell-input:has(> [slot="end"]:not([hidden])) .swell-input-control {
-  padding-inline-end: 10px;
+  padding-inline-end: calc(var(--swell-control-font-size) - 4px);
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
@@ -138,8 +153,8 @@ swell-input:has(> [slot="end"]:not([hidden])) .swell-input-control {
 swell-input > :where(svg[slot="start"], svg[slot="end"]) {
   display: block;
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: calc(var(--swell-control-font-size) + 4px);
+  height: calc(var(--swell-control-font-size) + 4px);
 }
 
 swell-input[invalid]::part(frame) {
@@ -191,7 +206,7 @@ swell-input:is(:state(filled), :state(underline)):has(
 
 swell-input .swell-input-hint,
 swell-input .swell-input-error {
-  font: var(--swell-font-weight) var(--swell-font-caption-size) /
+  font: var(--swell-font-weight) var(--_swell-input-small-text) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   color: var(--swell-color-secondary-foreground);
@@ -221,7 +236,7 @@ swell-input:state(floating) .swell-input-optional {
   font-weight: inherit;
 }
 
-/* The label rests in the middle of the frame, where the text starts; raised, it moves 10px up, so in a 48px field its top is 6px from the field's top. */
+/* The label rests in the middle of the frame, where the text starts. Raised, it and the text under it are one block in the middle of the field: the label moves up by half the text's line and 1.6px more, 10px in a 48px field. */
 
 /* The label takes the cell's width and lends it none, so a field sized by its content keeps its width when the label rises. */
 swell-input:state(floating) .swell-input-label {
@@ -230,13 +245,13 @@ swell-input:state(floating) .swell-input-label {
   contain: inline-size;
   box-sizing: border-box;
   max-width: 100%;
-  padding-inline: 14px;
+  padding-inline: var(--swell-control-font-size);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
-  line-height: 20px;
+  line-height: round(up, calc(var(--swell-control-font-size) * 4 / 3), 2px);
   color: var(--swell-color-secondary-foreground);
   pointer-events: none;
   transition:
@@ -255,10 +270,10 @@ swell-input:is(:state(filled), :state(underline)):state(floating)
   margin-block-start: 1px;
 }
 
-/* The text sits under the raised label: in a 48px field its middle is 32px from the field's top. */
+/* The text sits under the raised label: its padding above is the raised label's line. */
 swell-input:state(floating):has(.swell-input-label:not([hidden]))
   .swell-input-control {
-  padding-top: 16px;
+  padding-top: var(--_swell-input-raised-line);
   padding-bottom: 0;
   line-height: 1.2;
 }
@@ -268,7 +283,7 @@ swell-input:is(:state(filled), :state(underline)):state(floating):has(
     .swell-input-label:not([hidden])
   )
   .swell-input-control {
-  padding-top: 17px;
+  padding-top: calc(var(--_swell-input-raised-line) + 1px);
 }
 
 swell-input:state(floating):has(.swell-input-label:not([hidden]))
@@ -281,21 +296,21 @@ swell-input:state(floating):has(
     .swell-input-control:not(:placeholder-shown)
   )
   .swell-input-label {
-  font-size: var(--swell-font-footnote-size);
+  font-size: var(--_swell-input-raised);
   font-weight: 500;
-  line-height: 16px;
-  transform: translateY(-10px);
+  line-height: var(--_swell-input-raised-line);
+  transform: translateY(calc(-0.6 * var(--swell-control-font-size) - 1.6px));
 }
 
 /* After start or end content, the floating label starts and ends where the text does. */
 swell-input:state(floating):has(> [slot="start"]:not([hidden]))
   .swell-input-label {
-  padding-inline-start: 10px;
+  padding-inline-start: calc(var(--swell-control-font-size) - 4px);
 }
 
 swell-input:state(floating):has(> [slot="end"]:not([hidden]))
   .swell-input-label {
-  padding-inline-end: 10px;
+  padding-inline-end: calc(var(--swell-control-font-size) - 4px);
 }
 
 @media (pointer: coarse) {

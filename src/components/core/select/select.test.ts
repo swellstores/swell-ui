@@ -644,15 +644,28 @@ describe("swell-select", () => {
       );
     });
 
-    it("takes the label sizes from the font group", () => {
-      configure({
-        font: { type: { caption: { size: "15px" } } },
-        field: { label: { position: "above" } },
-      });
-      expect(style(mount(COUNTRY), "label").fontSize).toBe("15px");
-      document.body.replaceChildren();
-      configure({ font: { type: { footnote: { size: "11px" } } } });
-      const select = mount<SwellSelect>(COUNTRY);
+    it.each([
+      ["xsmall", "12px", "12px", "16px"],
+      ["medium", "14px", "13px", "18px"],
+      ["xlarge", "18px", "17px", "22px"],
+    ])(
+      "takes its measures from the text of size %s: text and padding %s, label %s, chevron %s",
+      (size, text, label, chevron) => {
+        configure({ field: { label: { position: "above" } } });
+        const select = mount(
+          COUNTRY.replace("<swell-select ", `<swell-select size="${size}" `),
+        );
+        const box = style(select, "field");
+        expect([box.fontSize, box.paddingInlineStart]).toEqual([text, text]);
+        expect(style(select, "label").fontSize).toBe(label);
+        expect(style(select, "chevron").width).toBe(chevron);
+      },
+    );
+
+    it("raises its label to the size its text gives", () => {
+      const select = mount<SwellSelect>(
+        COUNTRY.replace("<swell-select ", '<swell-select size="small" '),
+      );
       settle(select);
       expect(style(select, "label").fontSize).toBe("11px");
     });

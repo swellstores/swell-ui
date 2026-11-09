@@ -31,8 +31,8 @@
 :host slot[name="start"]::slotted(:is(svg, img)),
 :host slot[name="end"]::slotted(:is(svg, img)) {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: calc(var(--swell-button-font-size) + 4px);
+  height: calc(var(--swell-button-font-size) + 4px);
 }
 
 :host slot[name="end"]::slotted(*) {

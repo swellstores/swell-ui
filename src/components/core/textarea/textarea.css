@@ -1,4 +1,29 @@
+/*
+ * Every measure of a size follows its text (TOKENS.md → Size): the label above and the hint one step smaller, at least 12px;
+ * the raised label two smaller, between 11px and 13px. A floating label rests in the middle of a one-line field and rises
+ * by half the text's line and 1.6px more; the text starts 2px under it.
+ */
 swell-textarea {
+  --_swell-textarea-small-text: max(
+    12px,
+    calc(var(--swell-control-font-size) - 1px)
+  );
+  --_swell-textarea-raised: clamp(
+    11px,
+    calc(var(--swell-control-font-size) - 2px),
+    13px
+  );
+  --_swell-textarea-raised-line: round(
+    up,
+    calc(var(--_swell-textarea-raised) * 4 / 3),
+    2px
+  );
+  --_swell-textarea-rise: calc(0.6 * var(--swell-control-font-size) + 1.6px);
+  --_swell-textarea-top: calc(
+    var(--swell-control-height) / 2 - var(--_swell-textarea-rise) +
+      var(--_swell-textarea-raised-line) / 2 + 2px
+  );
+
   display: grid;
   gap: 6px;
 }
@@ -13,9 +38,8 @@ swell-textarea [hidden] {
 }
 
 swell-textarea .swell-textarea-label {
-  font: var(--swell-field-label-font-weight)
-    var(--swell-field-label-font-size) / var(--swell-font-leading)
-    var(--swell-field-label-font-family);
+  font: var(--swell-field-label-font-weight) var(--_swell-textarea-small-text) /
+    var(--swell-font-leading) var(--swell-field-label-font-family);
   letter-spacing: var(--swell-field-label-font-tracking);
   color: var(--swell-field-label-color-foreground);
 }
@@ -40,7 +64,8 @@ swell-textarea .swell-textarea-control {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 12px 14px;
+  padding: calc(var(--swell-control-font-size) - 2px)
+    var(--swell-control-font-size);
   border: 0;
   border-radius: 0;
   outline: none;
@@ -133,7 +158,7 @@ swell-textarea:is(:state(filled), :state(underline)):has(
 
 swell-textarea .swell-textarea-hint,
 swell-textarea .swell-textarea-error {
-  font: var(--swell-font-weight) var(--swell-font-caption-size) /
+  font: var(--swell-font-weight) var(--_swell-textarea-small-text) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   color: var(--swell-color-secondary-foreground);
@@ -163,7 +188,7 @@ swell-textarea:state(floating) .swell-textarea-optional {
   font-weight: inherit;
 }
 
-/* The label rests where the middle of a one-line field would be, above the frame's 25px top row; raised, it moves 10px up, so its top is 6px from the field's top. */
+/* The label rests where the middle of a one-line field would be, above the frame's top row; raised, it rises with the measures above. */
 
 /* The label takes the cell's width and lends it none, so a field sized by its content keeps its width when the label rises. */
 swell-textarea:state(floating) .swell-textarea-label {
@@ -173,14 +198,16 @@ swell-textarea:state(floating) .swell-textarea-label {
   contain: inline-size;
   box-sizing: border-box;
   max-width: 100%;
-  margin-block-start: calc(var(--swell-control-height) / 2 - 25px);
-  padding-inline: 14px;
+  margin-block-start: calc(
+    var(--swell-control-height) / 2 - var(--_swell-textarea-top) - 1px
+  );
+  padding-inline: var(--swell-control-font-size);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
-  line-height: 20px;
+  line-height: round(up, calc(var(--swell-control-font-size) * 4 / 3), 2px);
   color: var(--swell-color-secondary-foreground);
   pointer-events: none;
   transform: translateY(-50%);
@@ -198,14 +225,14 @@ swell-textarea:state(underline):state(floating) .swell-textarea-label {
 swell-textarea:state(floating):has(.swell-textarea-label:not([hidden]))::part(
     frame
   ) {
-  padding-top: 24px;
+  padding-top: var(--_swell-textarea-top);
 }
 
 /* A frame without a top border takes its width as padding, so the text sits where it does in an outline field. */
 swell-textarea:is(:state(filled), :state(underline)):state(floating):has(
     .swell-textarea-label:not([hidden])
   )::part(frame) {
-  padding-top: 25px;
+  padding-top: calc(var(--_swell-textarea-top) + 1px);
 }
 
 swell-textarea:state(floating):has(.swell-textarea-label:not([hidden]))
@@ -223,10 +250,10 @@ swell-textarea:state(floating):has(
     .swell-textarea-control:not(:placeholder-shown)
   )
   .swell-textarea-label {
-  font-size: var(--swell-font-footnote-size);
+  font-size: var(--_swell-textarea-raised);
   font-weight: 500;
-  line-height: 16px;
-  transform: translateY(calc(-50% - 10px));
+  line-height: var(--_swell-textarea-raised-line);
+  transform: translateY(calc(-50% - var(--_swell-textarea-rise)));
 }
 
 @media (pointer: coarse) {

@@ -97,6 +97,18 @@ describe("swellTokens transform", () => {
     );
   });
 
+  it("reads the control size of an option from the aliases its component declares, so the option takes the component's size", () => {
+    const out = transform(
+      ":host { padding: var(--swell-control-font-size); }",
+      "src/components/core/select/select-option.css",
+    )?.code;
+    expect(out).toContain(
+      "padding: var(--_swell-control-font-size, var(--swell-control-font-size))",
+    );
+    expect(out).not.toContain(":host { --_swell-control-font-size");
+    expect(out).not.toContain("[size=");
+  });
+
   it("leaves other stylesheets alone", () => {
     expect(
       transform(
