@@ -1,0 +1,31 @@
+import {
+  Controls,
+  Description,
+  Markdown,
+  Primary,
+  Stories,
+  Title,
+  useOf,
+} from "@storybook/addon-docs/blocks";
+import manifest from "../custom-elements.json";
+import { componentReference, TOKEN_FILES } from "../src/stories/docs.ts";
+
+export const Reference = () => {
+  const { preparedMeta } = useOf("meta");
+  const tag = preparedMeta.component;
+  return typeof tag === "string" ? (
+    <Markdown>{componentReference(tag, manifest, TOKEN_FILES)}</Markdown>
+  ) : null;
+};
+
+<Title />
+
+<Description />
+
+<Primary />
+
+<Controls />
+
+<Reference />
+
+<Stories includePrimary={false} />

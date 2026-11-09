@@ -46,11 +46,22 @@ const entries = (title: string, head: string, list: Entry[] = []) =>
     ),
   );
 
+/** Every component's token file, by path. */
+export const TOKEN_FILES = import.meta.glob<object>(
+  "../components/*/*/tokens.json",
+  { eager: true, import: "default" },
+);
+
+/** The description at the top of a component's Docs page: the element's own, from the manifest. */
+export function componentDescription(tag: string, manifest: Manifest): string {
+  return declarationOf(manifest, tag)?.description ?? "";
+}
+
 /**
- * The description of a component's Docs page, drawn from the manifest and the token files: the element,
+ * The reference under a component's attributes on its Docs page, drawn from the manifest and the token files:
  * its CSS states, its list and option elements when it has them, and its tokens. A new component needs nothing written by hand.
  */
-export function componentDocs(
+export function componentReference(
   tag: string,
   manifest: Manifest,
   tokenFiles: Record<string, object>,
@@ -75,7 +86,6 @@ export function componentDocs(
       : "";
   };
   return [
-    element?.description ?? "",
     element ? states(element) : "",
     child(`${tag}-list`),
     child(`${tag}-option`),

@@ -66,3 +66,9 @@
   font: 13px / 1.4 var(--swell-font-family);
   color: var(--swell-color-secondary-foreground);
 }
+
+/* The reference tables of a Docs page take the full width, like the attribute table above them. */
+.sbdocs table:not([class]) {
+  display: table;
+  width: 100%;
+}

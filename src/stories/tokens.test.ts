@@ -42,7 +42,7 @@ describe("token tables", () => {
 
   it("writes a markdown table, or a line for a component without its own tokens", () => {
     expect(tokensMarkdown(button)).toContain(
-      "| `button.border.radius` | `--swell-button-border-radius` |",
+      "| `button.border.radius`<br>`--swell-button-border-radius` | `{border.radius}` |",
     );
     expect(tokensMarkdown(undefined)).toBe(
       "This component reads only global tokens; see Foundations.",
