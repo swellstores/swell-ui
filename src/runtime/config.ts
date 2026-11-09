@@ -1,4 +1,4 @@
-import { buildConfigCss, flatten, THEMES } from "./sheet.ts";
+import { buildConfigCss, flatten, REDUCED_MOTION, THEMES } from "./sheet.ts";
 import {
   DEFAULTS_CSS,
   SETTINGS,
@@ -6,30 +6,23 @@ import {
   type Theme,
 } from "./tokens.generated.ts";
 
-/** The configuration of a page: one per document, whichever copy of the kit loaded first. */
+/**
+ * The configuration of a page: one per document, held by whichever copy of the kit loaded first.
+ * Within a major version its members keep their names and meaning, and a minor version only adds members (ARCHITECTURE.md → Versioning).
+ */
 interface Runtime {
-  /** The release of the copy that holds the configuration. */
   version: string;
-  /** The host's values and theme, on the page root after the defaults, and each area's on its `<swell-ui>`. */
   configSheet: CSSStyleSheet;
-  /**
-   * Replaces the whole configuration, its theme included; with no configuration, restores the defaults.
-   * With `id`, replaces the configuration of that area instead: its tokens and theme apply inside every `<swell-ui config="id">`, and no configuration removes it.
-   */
   configure: (config?: Config | null, id?: string) => void;
-  /** Chooses the light theme, the dark one, or the system setting, and keeps the rest of the configuration. */
   setTheme: (theme: Theme) => void;
-  /** A copy of the applied configuration with the theme in effect, for app frames; with `id`, a copy of that area's own configuration. */
   getConfig: (id?: string) => Config;
-  /** The value of setting `name` on `node`: the host's, else the kit's default; `undefined` when the node has none. */
   resolveSetting: (node: string, name: string) => string | undefined;
-  /** Calls `listener` after every `configure` and `setTheme`; returns the unsubscribe function. */
   onChange: (listener: () => void) => () => void;
 }
 
 const RUNTIME = Symbol.for("swell-ui.runtime");
 
-/** The release of this copy; a development build has none. */
+/** This copy's release, which the build writes in; a file served untransformed reports `development`. */
 const VERSION =
   typeof __SWELL_UI_VERSION__ === "string"
     ? __SWELL_UI_VERSION__
@@ -102,9 +95,9 @@ function createRuntime(): Runtime {
   };
 }
 
-/** The kit's defaults of every global token, on the page root. */
+/** The kit's defaults of every global token, on the page root; under reduced motion, every duration this copy knows is zero. */
 export const defaultsSheet = new CSSStyleSheet();
-defaultsSheet.replaceSync(DEFAULTS_CSS);
+defaultsSheet.replaceSync(`${DEFAULTS_CSS}\n${REDUCED_MOTION}`);
 
 const page = globalThis as typeof globalThis & { [RUNTIME]?: Runtime };
 const first = page[RUNTIME];
@@ -121,11 +114,42 @@ if (first) {
   page[RUNTIME] = runtime;
 }
 
-export const {
-  configSheet,
-  configure,
-  setTheme,
-  getConfig,
-  resolveSetting,
-  onChange,
-} = runtime;
+// A hot update in development replaces this module: the old one leaves the page, so the new one holds the configuration again.
+import.meta.hot?.dispose(() => {
+  document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+    (sheet) =>
+      sheet !== defaultsSheet && (first || sheet !== runtime.configSheet),
+  );
+  if (!first) delete page[RUNTIME];
+});
+
+/** The release whose configuration holds the page: this copy's, or the first copy's when the kit loaded twice. */
+export const version = runtime.version;
+
+/** The host's values and theme, on the page root after the defaults, and each area's on its `<swell-ui>`. */
+export const configSheet = runtime.configSheet;
+
+/**
+ * Replaces the whole configuration, its theme included; with no configuration, restores the defaults.
+ * With `id`, replaces the configuration of that area instead: its tokens and theme apply inside every `<swell-ui config="id">`, and no configuration removes it.
+ */
+export const configure = runtime.configure;
+
+/** Chooses the light theme, the dark one, or the system setting, and keeps the rest of the configuration. */
+export const setTheme = runtime.setTheme;
+
+/** A copy of the applied configuration with the theme in effect, for app frames; with `id`, a copy of that area's own configuration. */
+export const getConfig = runtime.getConfig;
+
+/** Calls `listener` after every `configure` and `setTheme`; returns the unsubscribe function. */
+export const onChange = runtime.onChange;
+
+/**
+ * The value of setting `name` on `node`: the host's, else the kit's default; `undefined` when the node has none.
+ * A setting the first copy doesn't know takes this copy's default.
+ */
+export function resolveSetting(node: string, name: string): string | undefined {
+  return (
+    runtime.resolveSetting(node, name) ?? SETTINGS[`${node}.${name}`]?.default
+  );
+}

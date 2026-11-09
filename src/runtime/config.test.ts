@@ -6,6 +6,7 @@ import {
   onChange,
   resolveSetting,
   setTheme,
+  version,
 } from "./config.ts";
 
 const root = () => getComputedStyle(document.documentElement);
@@ -242,7 +243,17 @@ describe("a second copy of the kit on the page", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     configure({ color: { accent: "#112233" } });
     const copy = await second();
+    expect(warn).toHaveBeenCalledOnce();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("Swell UI"));
+    // The second copy's defaults go first, so the first copy's stay in force.
+    expect(document.adoptedStyleSheets[0]).toBe(copy.defaultsSheet);
+    expect([
+      copy.configure,
+      copy.setTheme,
+      copy.getConfig,
+      copy.onChange,
+      copy.version,
+    ]).toEqual([configure, setTheme, getConfig, onChange, version]);
     expect(root().getPropertyValue("--swell-color-accent").trim()).toBe(
       "#112233",
     );
