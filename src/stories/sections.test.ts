@@ -1,6 +1,7 @@
 import { html, render } from "lit";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import "../../.storybook/preview.css";
 import { example, grid, section } from "./sections.ts";
 
 afterEach(() => document.body.replaceChildren());
@@ -30,6 +31,38 @@ describe("story sections", () => {
     ).toEqual(["Small", "Large"]);
     expect(host.textContent).toContain(
       "Every size takes the control's height.",
+    );
+  });
+
+  it("puts the captions of one row on one line, under the tallest example", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    render(
+      grid(
+        example("Short", html`<div style="height: 20px"></div>`),
+        example("Tall", html`<div style="height: 60px"></div>`),
+      ),
+      host,
+    );
+    const [short, tall] = [...host.querySelectorAll("figcaption")].map(
+      (caption) => caption.getBoundingClientRect().top,
+    );
+    expect(short).toBe(tall);
+  });
+
+  it("lays every text field out in even columns", () => {
+    const host = document.createElement("div");
+    host.style.width = "640px";
+    document.body.append(host);
+    render(
+      grid(
+        example("A", html`<swell-lookup></swell-lookup>`),
+        example("B", html`<swell-textarea></swell-textarea>`),
+      ),
+      host,
+    );
+    expect(getComputedStyle(host.firstElementChild as Element).display).toBe(
+      "grid",
     );
   });
 });

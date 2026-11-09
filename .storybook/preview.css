@@ -27,11 +27,12 @@
   gap: 12px;
 }
 
+/* The examples of one row share its height, so their captions line up under the tallest one. */
 .sb-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 24px 32px;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 .sb-grid + .sb-grid {
@@ -39,7 +40,11 @@
 }
 
 /* Fields fill even columns, so their widths line up and none overflows a narrow theme column. */
-.sb-grid:has(> .sb-example > .sb-sample > :is(swell-input, swell-select)) {
+.sb-grid:has(
+  > .sb-example
+    > .sb-sample
+    > :is(swell-input, swell-textarea, swell-select, swell-lookup)
+) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
 }
@@ -54,6 +59,7 @@
 
 .sb-example {
   display: grid;
+  grid-template-rows: 1fr auto;
   gap: 8px;
   min-width: 0;
   margin: 0;
