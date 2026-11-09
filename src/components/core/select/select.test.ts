@@ -1224,7 +1224,7 @@ describe("swell-select", () => {
     it("leaves the native select empty without autocomplete or with autocomplete off", async () => {
       for (const html of [
         COUNTRY,
-        AUTOFILL.replace('autocomplete="country"', 'autocomplete="off"'),
+        AUTOFILL.replace('autocomplete="country"', 'autocomplete="OFF"'),
       ]) {
         const select = mount<SwellSelect>(html);
         await tick();

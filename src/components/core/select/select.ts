@@ -514,7 +514,7 @@ export class SwellSelect extends SwellShadowElement {
     queueMicrotask(() => {
       this.#mirrorQueued = false;
       const given = this.getAttribute("autocomplete");
-      const hint = given === "off" ? null : given;
+      const hint = given?.toLowerCase() === "off" ? null : given;
       const target = this.#autofill;
       if (hint) target.setAttribute("autocomplete", hint);
       else target.removeAttribute("autocomplete");
