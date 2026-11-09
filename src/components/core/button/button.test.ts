@@ -906,6 +906,17 @@ describe("swell-button", () => {
       },
     );
 
+    it("names its anchor with its own aria-label, as a link of an icon alone needs", async () => {
+      const el = mount(
+        `<swell-button href="/cart" aria-label="Cart">${ICON("start")}</swell-button>`,
+      );
+      await expect
+        .element(page.getByRole("link", { name: "Cart" }))
+        .toBeInTheDocument();
+      el.removeAttribute("aria-label");
+      expect(anchor(el).hasAttribute("aria-label")).toBe(false);
+    });
+
     it("leaves loading to the button without href: it follows the link and shows no spinner", async () => {
       const el = mount(
         '<swell-button href="#account" loading>My account</swell-button>',

@@ -55,6 +55,19 @@ describe("swell-link", () => {
     expect(prevented).toBe(false);
   });
 
+  it("names its anchor with its own aria-label, as a link of an icon alone needs", async () => {
+    const el = mount(
+      '<swell-link href="/cart" aria-label="Cart"><svg slot="start" viewBox="0 0 24 24" aria-hidden="true"></svg></swell-link>',
+    );
+    await expect
+      .element(page.getByRole("link", { name: "Cart" }))
+      .toHaveAttribute("href", "/cart");
+    el.setAttribute("aria-label", "Bag");
+    expect(anchor(el).getAttribute("aria-label")).toBe("Bag");
+    el.removeAttribute("aria-label");
+    expect(anchor(el).hasAttribute("aria-label")).toBe(false);
+  });
+
   it("passes target and rel to its anchor", () => {
     const el = mount(
       '<swell-link href="/terms" target="_blank" rel="noopener">Terms</swell-link>',
