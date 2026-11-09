@@ -175,6 +175,50 @@ describe("swell-checkbox", () => {
     ).toBeCloseTo(part(el, "label").getBoundingClientRect().left, 1);
   });
 
+  it.each([
+    ["xsmall", 12, 14, 24, 6, 12],
+    ["medium", 14, 16, 24, 8, 13],
+    ["xlarge", 18, 20, 28, 12, 17],
+  ])(
+    "takes its measures from the text of size %s: a %spx label, a %spx box in a %spx target %spx from the label, a %spx hint",
+    (size, text, side, target, gap, hint) => {
+      const el = mount(
+        `<swell-checkbox size="${size}" label="Subscribe" hint="Once a month"></swell-checkbox>`,
+      );
+      const label = part(el, "label");
+      const labelStyle = getComputedStyle(label);
+      expect(labelStyle.fontSize).toBe(`${text}px`);
+      const square = box(el).getBoundingClientRect();
+      expect([square.width, square.height]).toEqual([side, side]);
+      const area = control(el).getBoundingClientRect();
+      expect([area.width, area.height]).toEqual([target, target]);
+      const line = label.getBoundingClientRect();
+      expect(line.left - square.right).toBeCloseTo(gap, 1);
+      // The box sits on the middle of the label's first line.
+      expect(
+        line.top +
+          parseFloat(labelStyle.paddingTop) +
+          parseFloat(labelStyle.lineHeight) / 2,
+      ).toBeCloseTo((square.top + square.bottom) / 2, 1);
+      expect(getComputedStyle(part(el, "hint")).fontSize).toBe(`${hint}px`);
+    },
+  );
+
+  it("keeps the box on the middle of the first line under a tall line height", () => {
+    configure({ font: { leading: 2 } });
+    const el = mount(
+      '<swell-checkbox size="xlarge" label="Subscribe"></swell-checkbox>',
+    );
+    const label = part(el, "label");
+    const style = getComputedStyle(label);
+    const square = box(el).getBoundingClientRect();
+    expect(
+      label.getBoundingClientRect().top +
+        parseFloat(style.paddingTop) +
+        parseFloat(style.lineHeight) / 2,
+    ).toBeCloseTo((square.top + square.bottom) / 2, 1);
+  });
+
   it("pops the check with the spring", () => {
     const el = mount('<swell-checkbox label="News"></swell-checkbox>');
     const check = getComputedStyle(box(el).querySelector("svg") as Element);

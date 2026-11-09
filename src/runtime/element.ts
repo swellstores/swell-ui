@@ -65,7 +65,8 @@ export abstract class SwellElement extends HTMLElement {
     value: string | null,
   ): void {
     if (previous === value) return;
-    if (name === "variant" || name === "appearance") this.updateStates();
+    if (name === "variant" || name === "appearance" || name === "size")
+      this.updateStates();
     this.update(name);
   }
 
@@ -112,6 +113,13 @@ export abstract class SwellElement extends HTMLElement {
     }
     return resolveSetting(node, "appearance");
   }
+}
+
+/** Where a field's label sits: from the `field.label.position` setting, and above at size `xsmall`, which has no room for a floating label. */
+export function labelPosition(field: Element): string | undefined {
+  return field.getAttribute("size") === "xsmall"
+    ? "above"
+    : resolveSetting("field.label", "position");
 }
 
 /**
@@ -166,7 +174,7 @@ export abstract class SwellFieldElement extends SwellElement {
 
   protected override extraStates(): string[] {
     if (!(this.definition as typeof SwellFieldElement).labelPosition) return [];
-    const position = resolveSetting("field.label", "position");
+    const position = labelPosition(this);
     return position ? [position] : [];
   }
 }

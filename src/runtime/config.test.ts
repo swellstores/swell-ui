@@ -66,13 +66,13 @@ describe("configure", () => {
   it("applies the radio tokens and settings", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const radio = {
-      padding: "20px",
+      border: { radius: "12px" },
       appearance: "outline",
       indicator: { position: "end" },
     } as const;
     configure({ components: { radio } });
-    expect(root().getPropertyValue("--swell-radio-padding").trim()).toBe(
-      "20px",
+    expect(root().getPropertyValue("--swell-radio-border-radius").trim()).toBe(
+      "12px",
     );
     expect(resolveSetting("radio", "appearance")).toBe("outline");
     expect(resolveSetting("radio.indicator", "position")).toBe("end");

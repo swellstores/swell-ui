@@ -45,22 +45,22 @@ describe("swellTokens transform", () => {
 
   it("rewrites an option stylesheet with the tokens of its component", () => {
     const out = transform(
-      ":host { padding: var(--swell-radio-padding); }",
+      ":host { border-radius: var(--swell-radio-border-radius); }",
       RADIO_OPTION,
     )?.code;
-    expect(out).toContain("padding: var(--_swell-radio-padding)");
+    expect(out).toContain("border-radius: var(--_swell-radio-border-radius)");
     expect(out).toContain(
-      ":host { --_swell-radio-padding: var(--swell-radio-padding, 16px); }",
+      ":host { --_swell-radio-border-radius: var(--swell-radio-border-radius, var(--swell-border-radius)); }",
     );
   });
 
   it("takes the tag of an option stylesheet from its file name", () => {
     const out = transform(
-      "swell-radio-option .row { padding: var(--swell-radio-padding); }",
+      "swell-radio-option .row { border-radius: var(--swell-radio-border-radius); }",
       RADIO_OPTION,
     )?.code;
     expect(out).toContain(
-      "swell-radio-option { --_swell-radio-padding: var(--swell-radio-padding, 16px); }",
+      "swell-radio-option { --_swell-radio-border-radius: var(--swell-radio-border-radius, var(--swell-border-radius)); }",
     );
   });
 
@@ -95,6 +95,18 @@ describe("swellTokens transform", () => {
     expect(out).toContain(
       'swell-input[size="small"] { --_swell-control-height: var(--swell-control-small-height); }',
     );
+  });
+
+  it("reads the control size of an option from the aliases its component declares, so the option takes the component's size", () => {
+    const out = transform(
+      ":host { padding: var(--swell-control-font-size); }",
+      "src/components/core/select/select-option.css",
+    )?.code;
+    expect(out).toContain(
+      "padding: var(--_swell-control-font-size, var(--swell-control-font-size))",
+    );
+    expect(out).not.toContain(":host { --_swell-control-font-size");
+    expect(out).not.toContain("[size=");
   });
 
   it("leaves other stylesheets alone", () => {

@@ -71,6 +71,16 @@ describe("swell-button", () => {
   });
 
   describe("icons", () => {
+    it.each([
+      ["xsmall", "16px"],
+      ["xlarge", "22px"],
+    ])("sizes its icons by its text at size %s: %s", (size, width) => {
+      const el = mount(
+        `<swell-button size="${size}">Pay${ICON("start")}</swell-button>`,
+      );
+      expect(getComputedStyle(icon(el, "start")).width).toBe(width);
+    });
+
     it("sizes start and end icons to 18px", () => {
       const el = mount(
         `<swell-button>${ICON("start")}Pay${ICON("end")}</swell-button>`,
@@ -157,6 +167,24 @@ describe("swell-button", () => {
       expect(icon(el, "start").getBoundingClientRect().width).toBe(0);
       expect(icon(el, "end").getBoundingClientRect().width).toBe(0);
     });
+
+    it.each([
+      ["xsmall", 14, 18],
+      ["medium", 16, 20],
+      ["xlarge", 20, 24],
+    ])(
+      "draws the spinner and the success check from the text of size %s: %spx and %spx",
+      (size, ring, tick) => {
+        const loading = mount(
+          `<swell-button size="${size}" loading>Pay</swell-button>`,
+        );
+        expect(spinner(loading).getBoundingClientRect().width).toBe(ring);
+        const paid = mount(
+          `<swell-button size="${size}" success>Paid</swell-button>`,
+        );
+        expect(check(paid).getBoundingClientRect().width).toBe(tick);
+      },
+    );
 
     it("keeps the spinner visible with motion off, and doesn't fade", () => {
       configure({
@@ -556,36 +584,62 @@ describe("swell-button", () => {
       ).toBe("48px");
     });
 
-    it("is 36px high with a 13px label at size xsmall", () => {
-      const style = getComputedStyle(
-        mount('<swell-button size="xsmall">Sign in</swell-button>'),
-      );
-      expect(style.height).toBe("36px");
-      expect(style.fontSize).toBe("13px");
-    });
+    it.each([
+      ["xsmall", "32px", "12px"],
+      ["small", "40px", "13px"],
+      ["medium", "48px", "14px"],
+      ["large", "56px", "16px"],
+      ["xlarge", "64px", "18px"],
+    ])(
+      "takes the control scale at size %s: %s high, %s text",
+      (size, height, text) => {
+        const style = getComputedStyle(
+          mount(`<swell-button size="${size}">Sign in</swell-button>`),
+        );
+        expect(style.height).toBe(height);
+        expect(style.fontSize).toBe(text);
+      },
+    );
 
-    it("takes the xsmall label's size from font.caption.size", () => {
-      configure({ font: { type: { caption: { size: "15px" } } } });
+    it("takes its smallest and largest steps from the control scale", () => {
+      configure({
+        control: {
+          size: { xsmall: { height: "30px" }, xlarge: { height: "70px" } },
+        },
+      });
       expect(
         getComputedStyle(
-          mount('<swell-button size="xsmall">Sign in</swell-button>'),
-        ).fontSize,
-      ).toBe("15px");
+          mount('<swell-button size="xsmall">Pay</swell-button>'),
+        ).height,
+      ).toBe("30px");
+      expect(
+        getComputedStyle(
+          mount('<swell-button size="xlarge">Pay</swell-button>'),
+        ).height,
+      ).toBe("70px");
     });
 
-    it("leaves the xsmall size to buttons: a field keeps its height", () => {
-      mount('<swell-input size="xsmall" label="Email"></swell-input>');
-      const frame = document
-        .querySelector("swell-input")
-        ?.shadowRoot?.querySelector('[part="frame"]') as HTMLElement;
-      expect(getComputedStyle(frame).height).toBe("48px");
+    it("shares its height with a field of the same size", () => {
+      for (const size of ["xsmall", "xlarge"]) {
+        const button = mount(`<swell-button size="${size}">Pay</swell-button>`);
+        const field = mount(
+          `<swell-input size="${size}" label="Email"></swell-input>`,
+        );
+        const frame = field.shadowRoot?.querySelector(
+          '[part="frame"]',
+        ) as HTMLElement;
+        expect(getComputedStyle(frame).height).toBe(
+          getComputedStyle(button).height,
+        );
+      }
     });
 
     it.each([
-      ["xsmall", "14px", "7px"],
-      ["small", "16px", "8px"],
+      ["xsmall", "12px", "6px"],
+      ["small", "16px", "7px"],
       ["medium", "20px", "8px"],
-      ["large", "22px", "10px"],
+      ["large", "24px", "10px"],
+      ["xlarge", "28px", "12px"],
     ])("takes its padding and gap from its size: %s", (size, padding, gap) => {
       const style = getComputedStyle(
         mount(`<swell-button size="${size}">Pay</swell-button>`),
@@ -607,6 +661,7 @@ describe("swell-button", () => {
       expect(spacing("small")).toBe(0);
       expect(spacing("medium")).toBe(0);
       expect(spacing("large")).toBeCloseTo(-0.16, 2);
+      expect(spacing("xlarge")).toBeCloseTo(-0.18, 2);
     });
 
     it("follows a configured button tracking", () => {

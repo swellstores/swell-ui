@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg, type TemplateResult } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "../input/input.ts";
 import type { SwellChip } from "./chip.ts";
 import "./chip.ts";
@@ -9,6 +17,7 @@ interface Args {
   value: string;
   "remove-label": string;
   icon: boolean;
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
 }
 
 const meta: Meta<Args> = {
@@ -42,13 +51,24 @@ const GIFT = icon(
 );
 
 export const Playground: Story = {
-  args: { value: "WELCOME10", "remove-label": "Remove WELCOME10", icon: true },
+  args: {
+    value: "WELCOME10",
+    "remove-label": "Remove WELCOME10",
+    icon: true,
+    size: "medium",
+  },
   argTypes: {
+    size: SIZE_CONTROL,
     "remove-label": { description: "The name of the remove button." },
     icon: { name: "start icon", description: "An icon in the `start` slot." },
   },
-  render: ({ value, "remove-label": removeLabel, icon: withIcon }) => html`
-    <swell-chip remove-label=${removeLabel}
+  render: ({
+    value,
+    "remove-label": removeLabel,
+    icon: withIcon,
+    size,
+  }) => html`
+    <swell-chip remove-label=${removeLabel} size=${size}
       >${withIcon ? TAG : nothing}${value}</swell-chip
     >
   `,
@@ -91,6 +111,20 @@ export const Overview: Story = {
           ),
         ),
         "The remove button is named by remove-label, in the host's language.",
+      ),
+      section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              sizeCaption(size),
+              html`<swell-chip remove-label="Remove WELCOME10" size=${size}
+                >${TAG}WELCOME10</swell-chip
+              >`,
+            ),
+          ),
+        ),
+        "The remove button is as high as the chip, at least 24px, so its × sits in the middle of the chip's round end.",
       ),
       section(
         "Removal",

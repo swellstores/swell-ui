@@ -34,6 +34,28 @@ describe("swell-skeleton", () => {
     expect(style.backgroundSize).toBe("300% 100%");
   });
 
+  it.each([
+    ["xsmall", 8, 32, 14],
+    ["medium", 10, 48, 16],
+    ["xlarge", 14, 64, 20],
+  ])(
+    "takes size %s: a %spx bar, a card %spx high with %spx sides",
+    (size, bar, height, side) => {
+      expect(
+        skeleton(
+          `<swell-skeleton size="${size}"></swell-skeleton>`,
+        ).getBoundingClientRect().height,
+      ).toBe(bar);
+      const card = skeleton(
+        CARD.replaceAll("<swell-skeleton ", `<swell-skeleton size="${size}" `),
+      );
+      expect(card.getBoundingClientRect().height).toBe(height);
+      expect(getComputedStyle(card).paddingLeft).toBe(`${side}px`);
+      for (const inner of card.querySelectorAll("swell-skeleton"))
+        expect(inner.getBoundingClientRect().height).toBe(bar);
+    },
+  );
+
   it("shimmers between the border color and the quiet background", () => {
     configure({
       color: {
@@ -122,7 +144,7 @@ describe("swell-skeleton", () => {
     });
 
     it("puts its bars at its ends, inside the option padding, centered", () => {
-      configure({ components: { radio: { padding: "20px" } } });
+      configure({ control: { font: { size: "18px" } } });
       const el = skeleton(CARD);
       const box = el.getBoundingClientRect();
       const border = parseFloat(getComputedStyle(el).borderLeftWidth);

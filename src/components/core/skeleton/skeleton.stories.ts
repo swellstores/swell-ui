@@ -1,12 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "../text/text.ts";
 import "./skeleton.ts";
 
 interface Args {
   appearance: "" | "card";
   width: string;
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
 }
 
 const meta: Meta<Args> = {
@@ -21,22 +30,29 @@ type Story = StoryObj<Args>;
 const column = "display: grid; gap: 8px; width: 320px";
 
 export const Playground: Story = {
-  args: { appearance: "", width: "60%" },
+  args: { appearance: "", width: "60%", size: "medium" },
   argTypes: {
+    size: SIZE_CONTROL,
     appearance: {
       control: { type: "inline-radio", labels: { "": "bar (default)" } },
       options: ["", "card"],
     },
   },
-  render: ({ appearance, width }) =>
+  render: ({ appearance, width, size }) =>
     html`<div style=${column}>
       ${
         appearance
-          ? html`<swell-skeleton appearance="card"
-              ><swell-skeleton style=${`width: ${width}`}></swell-skeleton
-              ><swell-skeleton style="width: 14%"></swell-skeleton
+          ? html`<swell-skeleton appearance="card" size=${size}
+              ><swell-skeleton
+                size=${size}
+                style=${`width: ${width}`}
+              ></swell-skeleton
+              ><swell-skeleton size=${size} style="width: 14%"></swell-skeleton
             ></swell-skeleton>`
-          : html`<swell-skeleton style=${`width: ${width}`}></swell-skeleton>`
+          : html`<swell-skeleton
+              size=${size}
+              style=${`width: ${width}`}
+            ></swell-skeleton>`
       }
     </div>`,
 };
@@ -74,6 +90,33 @@ export const Overview: Story = {
           ),
         ),
         "A bar fills its container; the host sets its width.",
+      ),
+      section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              sizeCaption(size),
+              html`<div style=${column}>
+                <swell-skeleton
+                  size=${size}
+                  style="width: 60%"
+                ></swell-skeleton>
+                <swell-skeleton appearance="card" size=${size}
+                  ><swell-skeleton
+                    size=${size}
+                    style="width: 38%"
+                  ></swell-skeleton
+                  ><swell-skeleton
+                    size=${size}
+                    style="width: 14%"
+                  ></swell-skeleton
+                ></swell-skeleton>
+              </div>`,
+            ),
+          ),
+        ),
+        "A bar is 4px lower than the text of its size, a card as high as a control of its size; the host gives the bars of a card the card's size.",
       ),
       section(
         "Cards",

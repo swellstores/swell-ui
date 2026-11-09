@@ -644,15 +644,28 @@ describe("swell-select", () => {
       );
     });
 
-    it("takes the label sizes from the font group", () => {
-      configure({
-        font: { type: { caption: { size: "15px" } } },
-        field: { label: { position: "above" } },
-      });
-      expect(style(mount(COUNTRY), "label").fontSize).toBe("15px");
-      document.body.replaceChildren();
-      configure({ font: { type: { footnote: { size: "11px" } } } });
-      const select = mount<SwellSelect>(COUNTRY);
+    it.each([
+      ["xsmall", "12px", "12px", "16px"],
+      ["medium", "14px", "13px", "18px"],
+      ["xlarge", "18px", "17px", "22px"],
+    ])(
+      "takes its measures from the text of size %s: text and padding %s, label %s, chevron %s",
+      (size, text, label, chevron) => {
+        configure({ field: { label: { position: "above" } } });
+        const select = mount(
+          COUNTRY.replace("<swell-select ", `<swell-select size="${size}" `),
+        );
+        const box = style(select, "field");
+        expect([box.fontSize, box.paddingInlineStart]).toEqual([text, text]);
+        expect(style(select, "label").fontSize).toBe(label);
+        expect(style(select, "chevron").width).toBe(chevron);
+      },
+    );
+
+    it("raises its label to the size its text gives", () => {
+      const select = mount<SwellSelect>(
+        COUNTRY.replace("<swell-select ", '<swell-select size="small" '),
+      );
       settle(select);
       expect(style(select, "label").fontSize).toBe("11px");
     });
@@ -711,9 +724,11 @@ describe("swell-select", () => {
 
     it("takes the height of the control of its size", () => {
       for (const [size, height] of [
+        ["xsmall", "32px"],
         ["small", "40px"],
         ["medium", "48px"],
-        ["large", "52px"],
+        ["large", "56px"],
+        ["xlarge", "64px"],
       ]) {
         document.body.replaceChildren();
         const select = mount(
@@ -761,6 +776,15 @@ describe("swell-select", () => {
         COUNTRY.replace("<swell-select ", "<swell-select disabled "),
       );
       expect(getComputedStyle(field(select)).opacity).toBe("0.5");
+    });
+
+    it("puts its label above at size xsmall, where a floating label has no room", () => {
+      configure({ field: { label: { position: "floating" } } });
+      const select = mount(
+        COUNTRY.replace("<swell-select", '<swell-select size="xsmall"'),
+      );
+      expect(select.matches(":state(above)")).toBe(true);
+      expect(getComputedStyle(part(select, "field")).height).toBe("32px");
     });
 
     it("draws the hint and the error from the base font and the quiet color", () => {
@@ -863,6 +887,37 @@ describe("swell-select", () => {
         field(select).getBoundingClientRect().top;
       expect(Math.abs(top - 6)).toBeLessThanOrEqual(0.5);
     });
+
+    it("keeps its raised label 2px inside a field whose height leaves little room for its text", () => {
+      configure({ font: { size: "15px" }, control: { height: "40px" } });
+      const select = mount<SwellSelect>(COUNTRY);
+      settle(select);
+      expect(
+        part(select, "label").getBoundingClientRect().top -
+          field(select).getBoundingClientRect().top,
+      ).toBeGreaterThanOrEqual(1.9);
+    });
+
+    it.each([
+      ["xsmall", 12],
+      ["xlarge", 18],
+    ])(
+      "gives its options and the gap of its value the text of size %s",
+      (size, text) => {
+        const select = mount(
+          COUNTRY.replace("<swell-select ", `<swell-select size="${size}" `),
+        );
+        const style = getComputedStyle(options(select)[1] as Element);
+        expect([style.fontSize, style.paddingTop, style.paddingLeft]).toEqual([
+          `${text}px`,
+          `${text - 2}px`,
+          `${text + 2}px`,
+        ]);
+        expect(getComputedStyle(part(select, "value")).columnGap).toBe(
+          `${text - 6}px`,
+        );
+      },
+    );
 
     it("rings an invalid field at 9%, shakes it and slides its error in", () => {
       const select = mount(

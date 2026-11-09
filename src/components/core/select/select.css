@@ -1,4 +1,27 @@
+/* Every measure of a size follows its text (TOKENS.md → Size), as in a text field. */
 :host {
+  --_swell-select-small-text: max(
+    12px,
+    calc(var(--swell-control-font-size) - 1px)
+  );
+  --_swell-select-raised: clamp(
+    11px,
+    calc(var(--swell-control-font-size) - 2px),
+    13px
+  );
+  --_swell-select-raised-line: round(
+    up,
+    calc(var(--_swell-select-raised) * 4 / 3),
+    2px
+  );
+  --_swell-select-rise: min(
+    calc(0.6 * var(--swell-control-font-size) + 1.6px),
+    calc(
+      var(--swell-control-height) / 2 - var(--_swell-select-raised-line) / 2 -
+        2px
+    )
+  );
+
   display: grid;
   gap: 6px;
 }
@@ -14,9 +37,8 @@
 }
 
 :host .label {
-  font: var(--swell-field-label-font-weight)
-    var(--swell-field-label-font-size) / var(--swell-font-leading)
-    var(--swell-field-label-font-family);
+  font: var(--swell-field-label-font-weight) var(--_swell-select-small-text) /
+    var(--swell-font-leading) var(--swell-field-label-font-family);
   letter-spacing: var(--swell-field-label-font-tracking);
   color: var(--swell-field-label-color-foreground);
 }
@@ -24,10 +46,11 @@
 :host .field {
   display: flex;
   box-sizing: border-box;
-  gap: 8px;
+  gap: calc(var(--swell-control-font-size) - 6px);
   align-items: center;
   height: var(--swell-control-height);
-  padding-inline: 14px 12px;
+  padding-inline: var(--swell-control-font-size)
+    calc(var(--swell-control-font-size) - 2px);
   border: 1px solid var(--swell-field-color-border);
   border-radius: var(--swell-border-radius);
   font: var(--swell-font-weight) var(--swell-control-font-size) / normal
@@ -115,7 +138,7 @@
 :host .value {
   display: flex;
   flex: 1;
-  gap: 8px;
+  gap: calc(var(--swell-control-font-size) - 6px);
   align-items: center;
   min-width: 0;
 }
@@ -130,11 +153,11 @@
   display: none;
 }
 
-/* The chosen option's svg is a field icon here, as in the start of an input: 18px in the quiet color. */
+/* The chosen option's svg is a field icon here, as in the start of an input: 4px larger than the text, in the quiet color. */
 :host .start svg {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: calc(var(--swell-control-font-size) + 4px);
+  height: calc(var(--swell-control-font-size) + 4px);
   color: var(--swell-color-secondary-foreground);
 }
 
@@ -154,8 +177,8 @@
 :host .chevron {
   display: grid;
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: calc(var(--swell-control-font-size) + 4px);
+  height: calc(var(--swell-control-font-size) + 4px);
   color: var(--swell-color-secondary-foreground);
   transition: transform var(--swell-motion-duration-base)
     var(--swell-motion-easing);
@@ -172,7 +195,7 @@
 
 :host .swell-select-hint,
 :host .swell-select-error {
-  font: var(--swell-font-weight) var(--swell-font-caption-size) /
+  font: var(--swell-font-weight) var(--_swell-select-small-text) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   color: var(--swell-color-secondary-foreground);
@@ -206,14 +229,14 @@
   font-weight: inherit;
 }
 
-/* The label rests in the middle of the field; raised, it moves 10px above the middle, so in a 48px field its top is 6px from the field's top. */
+/* The label rests in the middle of the field; raised, it and the value under it are one block in the middle of the field, as in a text field. */
 :host(:state(floating)) .label {
   position: absolute;
-  inset-inline-start: 15px;
+  inset-inline-start: calc(var(--swell-control-font-size) + 1px);
   top: calc(var(--swell-control-height) / 2);
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
-  line-height: 20px;
+  line-height: round(up, calc(var(--swell-control-font-size) * 4 / 3), 2px);
   color: var(--swell-color-secondary-foreground);
   pointer-events: none;
   transform: translateY(-50%);
@@ -227,11 +250,11 @@
   inset-inline-start: 0;
 }
 
-/* The value sits under the raised label, its middle 32px from the top of a 48px field; the chevron stays in the middle. */
+/* The value sits under the raised label, its padding above the raised label's line; the chevron stays in the middle. */
 :host(:state(floating))
   .box:has(.label:not([hidden]))
   :is(.value, .placeholder) {
-  padding-top: 16px;
+  padding-top: var(--_swell-select-raised-line);
   line-height: 1.2;
 }
 
@@ -242,10 +265,10 @@
 
 :host(:state(floating):is(:not(:state(empty)), :state(open), :focus-within))
   .label {
-  font-size: var(--swell-font-footnote-size);
+  font-size: var(--_swell-select-raised);
   font-weight: 500;
-  line-height: 16px;
-  transform: translateY(calc(-50% - 10px));
+  line-height: var(--_swell-select-raised-line);
+  transform: translateY(calc(-50% - var(--_swell-select-rise)));
 }
 
 :host .list {

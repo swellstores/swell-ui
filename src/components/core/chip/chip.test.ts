@@ -85,11 +85,11 @@ describe("swell-chip", () => {
     expect(el.shadowRoot?.activeElement).toBe(remove(el));
   });
 
-  it("is 28px high with a 12px/700 label tracked 0.03em", () => {
+  it("is 32px high with a 13px/700 label tracked 0.03em", () => {
     const style = getComputedStyle(mount(CHIP));
-    expect(style.height).toBe("28px");
-    expect([style.fontSize, style.fontWeight]).toEqual(["12px", "700"]);
-    expect(parseFloat(style.letterSpacing)).toBeCloseTo(0.36, 2);
+    expect(style.height).toBe("32px");
+    expect([style.fontSize, style.fontWeight]).toEqual(["13px", "700"]);
+    expect(parseFloat(style.letterSpacing)).toBeCloseTo(0.39, 2);
     expect(style.borderTopLeftRadius).toBe("999px");
   });
 
@@ -104,10 +104,48 @@ describe("swell-chip", () => {
     warn.mockRestore();
   });
 
-  it("takes its size from font.footnote.size", () => {
-    configure({ font: { type: { footnote: { size: "11px" } } } });
-    expect(getComputedStyle(mount(CHIP)).fontSize).toBe("11px");
+  it("takes the text of a medium chip from font.caption.size", () => {
+    configure({ font: { type: { caption: { size: "15px" } } } });
+    expect(getComputedStyle(mount(CHIP)).fontSize).toBe("15px");
   });
+
+  it.each([
+    ["xsmall", 24, 11, 8],
+    ["small", 28, 12, 10],
+    ["medium", 32, 13, 12],
+    ["large", 36, 14, 14],
+    ["xlarge", 40, 16, 16],
+  ])(
+    "takes size %s: %spx high with a %spx label %spx from the start, and a remove button as high as the chip",
+    (size, height, text, start) => {
+      const el = settled(
+        `<swell-chip size="${size}" remove-label="Remove WELCOME10">${TAG}WELCOME10</swell-chip>`,
+      );
+      const chip = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      expect(chip.height).toBe(height);
+      expect(style.fontSize).toBe(`${text}px`);
+      expect(style.columnGap).toBe(`${text - 7}px`);
+      const icon = (
+        el.querySelector("svg") as SVGElement
+      ).getBoundingClientRect();
+      expect([icon.width, icon.left - chip.left - 1]).toEqual([
+        text + 2,
+        start,
+      ]);
+      const button = remove(el).getBoundingClientRect();
+      expect([button.width, button.height]).toEqual([height, height]);
+      const cross = (
+        remove(el).querySelector("svg") as SVGElement
+      ).getBoundingClientRect();
+      expect(cross.width).toBe(text + 2);
+      // The × sits in the middle of the chip's round end.
+      expect(chip.right - (cross.left + cross.right) / 2).toBeCloseTo(
+        height / 2,
+        1,
+      );
+    },
+  );
 
   it("takes its colors from the chip tokens", () => {
     configure({
@@ -153,10 +191,10 @@ describe("swell-chip", () => {
     expect(removed).not.toHaveBeenCalled();
   });
 
-  it("draws a 24px remove button with a 15px × in the accent, 2px from the end", () => {
+  it("draws a remove button as high as the chip with a 15px × in the accent, at the chip's end", () => {
     const el = settled(CHIP);
     const button = remove(el).getBoundingClientRect();
-    expect([button.width, button.height]).toEqual([24, 24]);
+    expect([button.width, button.height]).toEqual([32, 32]);
     const icon = (
       remove(el).querySelector("svg") as SVGElement
     ).getBoundingClientRect();
@@ -164,10 +202,7 @@ describe("swell-chip", () => {
     expect(getComputedStyle(remove(el)).color).toBe(
       probe("var(--swell-color-secondary-foreground)", "color"),
     );
-    expect(el.getBoundingClientRect().right - 1 - button.right).toBeCloseTo(
-      2,
-      0,
-    );
+    expect(el.getBoundingClientRect().right).toBeCloseTo(button.right, 1);
   });
 
   it("draws a start icon at 15px, 6px from the text, 12px from the start", () => {

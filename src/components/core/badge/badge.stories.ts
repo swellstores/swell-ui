@@ -1,13 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "./badge.ts";
 
 interface Args {
   label: string;
   variant: "primary" | "secondary";
   appearance: "" | "filled" | "outline";
-  size: "small" | "medium";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   icon: boolean;
 }
 
@@ -54,10 +62,7 @@ export const Playground: Story = {
       control: { type: "inline-radio", labels: { "": "outline (default)" } },
       options: ["", "filled"],
     },
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["small", "medium"],
-    },
+    size: SIZE_CONTROL,
     icon: { name: "start icon", description: "An icon in the `start` slot." },
   },
   render: ({ label, variant, appearance, size, icon }) => html`
@@ -97,16 +102,17 @@ export const Overview: Story = {
       section(
         "Sizes",
         grid(
-          example(
-            "Medium",
-            html`<swell-badge appearance="filled">12</swell-badge>`,
-          ),
-          example(
-            "Small",
-            html`<swell-badge appearance="filled" size="small">2</swell-badge>`,
+          ...SIZES.map((size) =>
+            example(
+              sizeCaption(size),
+              html`<div style="display: flex; gap: 8px; align-items: center">
+                <swell-badge size=${size}>${repeat}Every 2 weeks</swell-badge>
+                <swell-badge appearance="filled" size=${size}>2</swell-badge>
+              </div>`,
+            ),
           ),
         ),
-        "The height is also the least width, so a one-digit count is a circle.",
+        "The height is also the least width, so a filled one-digit count is a circle.",
       ),
       section(
         "In the checkout",

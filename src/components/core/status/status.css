@@ -1,16 +1,25 @@
+/* The size's text sets the padding (text − 2), the gap and the icon (text + 4); a plain message takes the text of a field error and an icon 2px larger. */
 :host {
+  --_swell-status-inset: calc(var(--swell-control-font-size) - 2px);
+  --_swell-status-small: max(12px, calc(var(--swell-control-font-size) - 1px));
+  --_swell-status-icon: calc(var(--swell-control-font-size) + 4px);
+
   display: block;
+}
+
+:host(:state(plain)) {
+  --_swell-status-icon: calc(var(--_swell-status-small) + 2px);
 }
 
 :host [part="message"] {
   display: flex;
-  gap: 12px;
+  gap: var(--_swell-status-inset);
   align-items: flex-start;
   box-sizing: border-box;
-  padding: var(--swell-status-padding) calc(var(--swell-status-padding) + 4px);
+  padding: var(--_swell-status-inset) calc(var(--_swell-status-inset) + 4px);
   border: 1px solid var(--swell-status-color-border);
   border-radius: var(--swell-status-border-radius);
-  font: var(--swell-font-weight) var(--swell-font-size) /
+  font: var(--swell-font-weight) var(--swell-control-font-size) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-status-color-background);
@@ -28,7 +37,7 @@
 
 :host(:state(end-content)) [part="message"] {
   align-items: center;
-  padding-inline-end: var(--swell-status-padding);
+  padding-inline-end: var(--_swell-status-inset);
 }
 
 @keyframes swell-status-enter {
@@ -52,10 +61,10 @@
 }
 
 :host(:state(plain)) [part="message"] {
-  gap: 6px;
+  gap: calc(var(--_swell-status-small) - 7px);
   padding: 0;
   border: none;
-  font: 600 var(--swell-font-caption-size) / var(--swell-font-leading)
+  font: 600 var(--_swell-status-small) / var(--swell-font-leading)
     var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   background: transparent;
@@ -63,16 +72,16 @@
 
 /* A note: the quiet palette, no border and no type's icon; a host's start icon still shows. */
 :host(:state(quiet)) [part="message"] {
-  padding: calc(var(--swell-status-padding) + 2px)
-    calc(var(--swell-status-padding) + 4px);
+  padding: calc(var(--_swell-status-inset) + 2px)
+    calc(var(--_swell-status-inset) + 4px);
   border: none;
   background: var(--swell-color-secondary-background);
   color: var(--swell-color-secondary-foreground);
 }
 
-/* A quiet note with an action keeps the action 12px from its end, as a filled one does. */
+/* A quiet note with an action keeps the action as far from its end as a filled one does. */
 :host(:state(quiet):state(end-content)) [part="message"] {
-  padding-inline-end: var(--swell-status-padding);
+  padding-inline-end: var(--_swell-status-inset);
 }
 
 /* Only danger colors the text: the other types' colors are made for icons and borders. */
@@ -88,9 +97,9 @@
 :host .icon {
   display: block;
   flex: none;
-  width: 18px;
-  height: 18px;
-  margin-block: calc((1lh - 18px) / 2);
+  width: var(--_swell-status-icon);
+  height: var(--_swell-status-icon);
+  margin-block: calc((1lh - var(--_swell-status-icon)) / 2);
   color: var(--swell-status-color-accent);
 }
 
@@ -101,18 +110,8 @@
 :host .icon svg,
 :host slot[name="start"]::slotted(svg) {
   display: block;
-  width: 18px;
-  height: 18px;
-}
-
-:host(:state(plain)) :is(.icon, .icon svg),
-:host(:state(plain)) slot[name="start"]::slotted(svg) {
-  width: 15px;
-  height: 15px;
-}
-
-:host(:state(plain)) .icon {
-  margin-block: calc((1lh - 15px) / 2);
+  width: var(--_swell-status-icon);
+  height: var(--_swell-status-icon);
 }
 
 /* The browser hides only HTML elements with `hidden`, so a hidden svg icon is hidden here. */

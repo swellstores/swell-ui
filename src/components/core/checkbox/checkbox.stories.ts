@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "./checkbox.ts";
 
 interface Args {
@@ -10,6 +18,7 @@ interface Args {
   checked: boolean;
   invalid: boolean;
   disabled: boolean;
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
 }
 
 const meta: Meta<Args> = {
@@ -29,8 +38,12 @@ export const Playground: Story = {
     checked: false,
     invalid: false,
     disabled: false,
+    size: "medium",
   },
-  render: ({ label, hint, error, checked, invalid, disabled }) => html`
+  argTypes: {
+    size: SIZE_CONTROL,
+  },
+  render: ({ label, hint, error, checked, invalid, disabled, size }) => html`
     <swell-checkbox
       label=${label}
       hint=${hint || nothing}
@@ -38,6 +51,7 @@ export const Playground: Story = {
       ?checked=${checked}
       ?invalid=${invalid}
       ?disabled=${disabled}
+      size=${size}
     ></swell-checkbox>
   `,
 };
@@ -46,6 +60,23 @@ export const Overview: Story = {
   parameters: { controls: { disable: true } },
   render: () =>
     sections(
+      section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              sizeCaption(size),
+              html`<swell-checkbox
+                size=${size}
+                label="Email me with news and offers"
+                hint="You can unsubscribe at any time."
+                checked
+              ></swell-checkbox>`,
+            ),
+          ),
+        ),
+        "The label takes the text of the size, the box is 2px larger, and the target stays at least 24px.",
+      ),
       section(
         "States",
         grid(

@@ -1,6 +1,6 @@
 {
   "font": {
-    "$description": "What every text shares, and the two small sizes that captions, labels, footnotes, badges and chips share.",
+    "$description": "What every text shares, and the two small sizes that captions, footnotes, badges and chips share.",
     "$extensions": {
       "is.swell.ui": {
         "attributes": {
@@ -57,7 +57,7 @@
           "value": 13,
           "unit": "px"
         },
-        "$description": "Small font size: captions, field labels, hints and errors, plain status messages, divider labels, plain links, extra small buttons and the count of a quantity."
+        "$description": "Small font size: captions, divider labels and medium chips."
       }
     },
     "footnote": {
@@ -67,7 +67,7 @@
           "value": 12,
           "unit": "px"
         },
-        "$description": "Smallest font size: footnotes, eyebrows, badges, chips and the raised floating label."
+        "$description": "Smallest font size: footnotes, eyebrows and medium badges."
       }
     }
   }

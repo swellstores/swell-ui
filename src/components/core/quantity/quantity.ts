@@ -27,6 +27,7 @@ function whole(text: string | null): number | undefined {
  * @attr {number} max - The greatest count, a whole number; no limit by default. A `max` below `min` counts as `min`.
  * @attr {number} step - How much each step changes the count, a whole number above 0; 1 by default.
  * @attr {string} name - The name sent with the form.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the quantity is: it shares a height with buttons and fields of its size; `medium` by default. A cart line takes `xsmall`.
  * @attr {boolean} disabled - Removes the quantity from the tab order and ignores steps.
  * @fires input - The user changed the count.
  * @fires change - The user changed the count, after `input`.

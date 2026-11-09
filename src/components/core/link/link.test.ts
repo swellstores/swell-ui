@@ -303,19 +303,29 @@ describe("swell-link", () => {
         `<p style="font: 16px / 30px serif">Shipping to Ada. <swell-link ${attributes}>Change</swell-link></p>`,
       ).querySelector("swell-link") as HTMLElement;
 
-    it("takes a plain link's size from font.caption.size, unless the link has its own", () => {
-      configure({ font: { type: { caption: { size: "15px" } } } });
-      expect(
-        getComputedStyle(link(inText('appearance="plain"'))).fontSize,
-      ).toBe("15px");
-      configure({
-        font: { type: { caption: { size: "15px" } } },
-        components: { link: { font: { size: "16px" } } },
-      });
-      expect(
-        getComputedStyle(link(inText('appearance="plain"'))).fontSize,
-      ).toBe("16px");
-    });
+    it.each([
+      ["xsmall", 12],
+      ["medium", 13],
+      ["xlarge", 17],
+    ])(
+      "takes a plain link's text from size %s, %spx, with an icon 2px larger, and leaves a link in text in its font",
+      (size, text) => {
+        const el = mount(
+          `<swell-link appearance="plain" size="${size}"><svg slot="start" viewBox="0 0 24 24" aria-hidden="true"></svg>Add apartment</swell-link>`,
+        );
+        const style = getComputedStyle(link(el));
+        expect([style.fontSize, style.columnGap]).toEqual([
+          `${text}px`,
+          `${text - 7}px`,
+        ]);
+        expect(
+          (el.querySelector("svg") as SVGElement).getBoundingClientRect().width,
+        ).toBe(text + 2);
+        expect(
+          getComputedStyle(link(inText(`href="/a" size="${size}"`))).fontSize,
+        ).toBe("16px");
+      },
+    );
 
     it("draws a plain link without an underline, in the link font, at least 24px high", () => {
       for (const attributes of [
@@ -383,7 +393,8 @@ describe("swell-link", () => {
 
     it("takes the font of plain links from the configuration", () => {
       configure({
-        components: { link: { font: { size: "15px", weight: 700 } } },
+        control: { font: { size: "16px" } },
+        components: { link: { font: { weight: 700 } } },
       });
       const style = getComputedStyle(link(inText('appearance="plain"')));
       expect([style.fontSize, style.fontWeight]).toEqual(["15px", "700"]);

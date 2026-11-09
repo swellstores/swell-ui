@@ -1,10 +1,10 @@
 {
   "control": {
-    "$description": "The sizes of every interactive element: the height and font size of each size, shared by buttons, fields, radio cards and options, and the segmented group.",
+    "$description": "The control scale: the height and text size of each of the five steps, shared by buttons, fields, selects, lookups, quantities, checkboxes, radio groups, status messages, plain links and skeletons. Every other measure of a sized component follows from these two.",
     "$extensions": {
       "is.swell.ui": {
         "attributes": {
-          "size": ["small", "large"]
+          "size": ["xsmall", "small", "large", "xlarge"]
         }
       }
     },
@@ -14,13 +14,33 @@
         "value": 48,
         "unit": "px"
       },
-      "$description": "Height of medium buttons, inputs and selects."
+      "$description": "Height of medium controls."
     },
     "font": {
       "size": {
         "$type": "dimension",
         "$value": "{font.size}",
         "$description": "Font size of medium controls."
+      }
+    },
+    "xsmall": {
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        },
+        "$description": "Height of extra small controls, the smallest that holds a 16px line on a touch screen."
+      },
+      "font": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          },
+          "$description": "Font size of extra small controls."
+        }
       }
     },
     "small": {
@@ -36,7 +56,7 @@
         "size": {
           "$type": "dimension",
           "$value": {
-            "value": 14,
+            "value": 13,
             "unit": "px"
           },
           "$description": "Font size of small controls."
@@ -47,7 +67,7 @@
       "height": {
         "$type": "dimension",
         "$value": {
-          "value": 52,
+          "value": 56,
           "unit": "px"
         },
         "$description": "Height of large controls."
@@ -60,6 +80,26 @@
             "unit": "px"
           },
           "$description": "Font size of large controls."
+        }
+      }
+    },
+    "xlarge": {
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        },
+        "$description": "Height of extra large controls."
+      },
+      "font": {
+        "size": {
+          "$type": "dimension",
+          "$value": {
+            "value": 18,
+            "unit": "px"
+          },
+          "$description": "Font size of extra large controls."
         }
       }
     }

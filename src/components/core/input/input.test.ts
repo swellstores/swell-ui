@@ -349,11 +349,35 @@ describe("swell-input", () => {
         probe("var(--swell-field-label-color-foreground)", "color"),
       );
       configure({
-        font: { type: { caption: { size: "15px" } } },
+        control: { font: { size: "18px" } },
         field: { label: { position: "above" } },
       });
-      expect(getComputedStyle(label).fontSize).toBe("15px");
+      expect(getComputedStyle(label).fontSize).toBe("17px");
     });
+
+    it.each([
+      ["xsmall", "12px", "12px", "16px"],
+      ["small", "13px", "12px", "17px"],
+      ["medium", "14px", "13px", "18px"],
+      ["large", "16px", "15px", "20px"],
+      ["xlarge", "18px", "17px", "22px"],
+    ])(
+      "takes its measures from the text of size %s: padding %s, label and hint %s, icons %s",
+      (size, text, label, width) => {
+        configure({ field: { label: { position: "above" } } });
+        const el = mount(
+          `<swell-input size="${size}" label="Email" hint="We send the receipt here."><svg slot="start" viewBox="0 0 24 24"></svg></swell-input>`,
+        );
+        const style = getComputedStyle(control(el));
+        expect([style.fontSize, style.paddingInlineEnd]).toEqual([text, text]);
+        expect(getComputedStyle(part(el, "label")).fontSize).toBe(label);
+        expect(getComputedStyle(part(el, "hint")).fontSize).toBe(label);
+        expect(
+          getComputedStyle(el.querySelector('svg[slot="start"]') as Element)
+            .width,
+        ).toBe(width);
+      },
+    );
 
     it("draws the border in the focus color while focused", () => {
       const el = mount('<swell-input label="Email"></swell-input>');
@@ -508,12 +532,27 @@ describe("swell-input", () => {
       ]);
     });
 
-    it("takes the height of the control of its size", () => {
+    it.each([
+      ["xsmall", "32px"],
+      ["small", "40px"],
+      ["large", "56px"],
+      ["xlarge", "64px"],
+    ])("takes the height of the control of its size: %s", (size, height) => {
       expect(
         getComputedStyle(
-          frame(mount('<swell-input label="A" size="large"></swell-input>')),
+          frame(mount(`<swell-input label="A" size="${size}"></swell-input>`)),
         ).height,
-      ).toBe("52px");
+      ).toBe(height);
+    });
+
+    it("puts its label above at size xsmall, where a floating label has no room", () => {
+      configure({ field: { label: { position: "floating" } } });
+      const el = mount(
+        '<swell-input label="Email" size="xsmall"></swell-input>',
+      );
+      expect(el.matches(":state(above)")).toBe(true);
+      el.removeAttribute("size");
+      expect(el.matches(":state(floating)")).toBe(true);
     });
 
     it("styles the hint as a caption", () => {
@@ -617,14 +656,35 @@ describe("swell-input", () => {
       expect(Math.abs(top - 6)).toBeLessThanOrEqual(0.5);
     });
 
-    it("takes the raised label's size from font.footnote.size", () => {
-      configure({ font: { type: { footnote: { size: "11px" } } } });
+    it("keeps its raised label 2px inside a frame whose height leaves little room for its text", () => {
+      configure({ font: { size: "15px" }, control: { height: "40px" } });
       const el = mount('<swell-input label="City"></swell-input>');
       control(el).focus();
       const label = part(el, "label");
       for (const animation of label.getAnimations()) animation.finish();
-      expect(getComputedStyle(label).fontSize).toBe("11px");
+      expect(
+        label.getBoundingClientRect().top -
+          frame(el).getBoundingClientRect().top,
+      ).toBeGreaterThanOrEqual(1.9);
     });
+
+    it.each([
+      ["small", "11px"],
+      ["medium", "12px"],
+      ["large", "13px"],
+      ["xlarge", "13px"],
+    ])(
+      "raises its label to the size its text gives: %s, %s",
+      (size, raised) => {
+        const el = mount(
+          `<swell-input label="City" size="${size}"></swell-input>`,
+        );
+        control(el).focus();
+        const label = part(el, "label");
+        for (const animation of label.getAnimations()) animation.finish();
+        expect(getComputedStyle(label).fontSize).toBe(raised);
+      },
+    );
 
     it("animates the size of its label", () => {
       const label = part(
@@ -689,7 +749,7 @@ describe("swell-input", () => {
     });
 
     it.each(
-      ["small", "medium", "large"].flatMap((size) =>
+      ["small", "medium", "large", "xlarge"].flatMap((size) =>
         ["outline", "filled", "underline"].map((appearance) => ({
           size,
           appearance,

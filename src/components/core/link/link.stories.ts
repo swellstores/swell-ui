@@ -1,7 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { arrowLeft, arrowRight, plus } from "../../../stories/icons.ts";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "../text/text.ts";
 import "./link.ts";
 
@@ -10,6 +18,7 @@ interface Args {
   href: string;
   variant: "primary" | "secondary";
   appearance: "underline" | "plain";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
 }
 
 const meta: Meta<Args> = {
@@ -27,8 +36,11 @@ export const Playground: Story = {
     href: "#",
     variant: "primary",
     appearance: "underline",
+    size: "medium",
   },
   argTypes: {
+    // A link in text takes the font around it, so only a plain link has sizes.
+    size: { ...SIZE_CONTROL, if: { arg: "appearance", eq: "plain" } },
     variant: {
       control: {
         type: "inline-radio",
@@ -44,11 +56,12 @@ export const Playground: Story = {
       options: ["underline", "plain"],
     },
   },
-  render: ({ text, href, variant, appearance }) =>
+  render: ({ text, href, variant, appearance, size }) =>
     html`<swell-link
       href=${href || nothing}
       variant=${variant}
       appearance=${appearance}
+      size=${size}
       >${text}</swell-link
     >`,
 };
@@ -111,7 +124,21 @@ export const Overview: Story = {
             >`,
           ),
         ),
-        "A plain link stands on its own: no underline, the link font, at least 24px high. Only the attribute makes a link plain, so a link in text keeps its underline.",
+        "A plain link stands on its own: no underline, the text of a field hint, at least 24px high. Only the attribute makes a link plain, so a link in text keeps its underline.",
+      ),
+      section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              sizeCaption(size),
+              html`<swell-link appearance="plain" size=${size}
+                >${plus("start")}Add apartment, suite, etc.</swell-link
+              >`,
+            ),
+          ),
+        ),
+        "A plain link takes the text of a field hint at its size, one step smaller than the text and at least 12px, with an icon 2px larger.",
       ),
       section(
         "Without href",

@@ -82,6 +82,9 @@ export function transformComponentCss(
     used.add(name);
   }
 
+  // An option sits inside its component and takes its size: it reads the size aliases its component declares.
+  const option = file.replace(/\?.*$/, "").endsWith("-option.css");
+  const inherited = new Set<string>();
   const shadow = /:host\b/.test(code);
   const tag = `swell-${path.basename(file, ".css")}`;
   const element = (attribute?: string) =>
@@ -98,6 +101,10 @@ export function transformComponentCss(
   const aliased = new Set<string>();
   for (const name of used) {
     const token = contract.tokens.get(name) as Token;
+    if (option && token.group === "control") {
+      inherited.add(name);
+      continue;
+    }
     const rules = attributeRules(contract, token, component);
     if (token.layer === "global" && rules.length === 0) continue;
     aliased.add(name);
@@ -111,6 +118,7 @@ export function transformComponentCss(
 
   const rewritten = code.replace(TOKEN_USE, (use, css: string, end: string) => {
     const name = byCss.get(css) as string;
+    if (inherited.has(name)) return `var(${alias(name)}, var(${css}))`;
     return aliased.has(name) ? `var(${alias(name)}${end}` : use;
   });
   if (aliased.size === 0) return rewritten;

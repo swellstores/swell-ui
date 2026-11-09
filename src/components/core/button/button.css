@@ -31,8 +31,8 @@
 :host slot[name="start"]::slotted(:is(svg, img)),
 :host slot[name="end"]::slotted(:is(svg, img)) {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: calc(var(--swell-button-font-size) + 4px);
+  height: calc(var(--swell-button-font-size) + 4px);
 }
 
 :host slot[name="end"]::slotted(*) {
@@ -44,8 +44,8 @@
   display: none;
   box-sizing: border-box;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: calc(var(--swell-button-font-size) + 2px);
+  height: calc(var(--swell-button-font-size) + 2px);
   border: 2px solid currentcolor;
   border-inline-end-color: transparent;
   border-radius: 50%;
@@ -54,8 +54,8 @@
 :host .check {
   display: none;
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: calc(var(--swell-button-font-size) + 6px);
+  height: calc(var(--swell-button-font-size) + 6px);
 }
 
 /* A fill that sweeps across a loading button once, under its content. */

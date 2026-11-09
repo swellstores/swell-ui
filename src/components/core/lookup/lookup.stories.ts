@@ -3,7 +3,15 @@ import { html, nothing, render } from "lit";
 import { configure } from "../../../runtime/config.ts";
 import { frameSettings } from "../../../stories/frame.ts";
 import { pin, search } from "../../../stories/icons.ts";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "../input/input.ts";
 import type { SwellInput } from "../input/input.ts";
 import type { SwellLookup } from "./lookup.ts";
@@ -43,10 +51,12 @@ interface Args {
   invalid: boolean;
   disabled: boolean;
   appearance: "" | "outline" | "filled" | "underline";
-  size: "small" | "medium" | "large";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   labelPosition: "above" | "floating";
   start: "none" | "search";
 }
+
+const APPEARANCES = ["outline", "filled", "underline"] as const;
 
 const meta: Meta<Args> = {
   title: "Core/Lookup",
@@ -75,10 +85,7 @@ export const Playground: Story = {
       control: { type: "inline-radio", labels: { "": "outline (default)" } },
       options: ["", "filled", "underline"],
     },
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["small", "medium", "large"],
-    },
+    size: SIZE_CONTROL,
     labelPosition: {
       name: "label position",
       description:
@@ -135,8 +142,6 @@ export const Playground: Story = {
   `,
 };
 
-const APPEARANCES = ["outline", "filled", "underline"] as const;
-
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 export const Overview: Story = {
@@ -191,6 +196,24 @@ export const Overview: Story = {
           ),
         )}`,
         "The field is a swell-input: every appearance, size and state it has, the lookup has too. The open list is in the Open, Pointed and Nothing found stories: only the focused field shows its list.",
+      ),
+      section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              sizeCaption(size),
+              html`<swell-lookup
+                size=${size}
+                label="Address"
+                value="1600 Amphitheatre Pkwy"
+                autocomplete="off"
+                >${search("start")}${options()}</swell-lookup
+              >`,
+            ),
+          ),
+        ),
+        "The list's options take the text of the field's size.",
       ),
     ),
 };

@@ -3,7 +3,15 @@ import { frameSettings } from "../../../stories/frame.ts";
 import { html, nothing } from "lit";
 import { configure } from "../../../runtime/config.ts";
 import { check, search } from "../../../stories/icons.ts";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "./input.ts";
 
 /** The check a host shows while the e-mail is valid, in the prototype's success color. */
@@ -25,7 +33,7 @@ interface Args {
   invalid: boolean;
   disabled: boolean;
   appearance: "" | "outline" | "filled" | "underline";
-  size: "small" | "medium" | "large";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   labelPosition: "above" | "floating";
   start: "none" | "search";
   end: keyof typeof ENDS;
@@ -58,10 +66,7 @@ export const Playground: Story = {
       control: { type: "inline-radio", labels: { "": "outline (default)" } },
       options: ["", "filled", "underline"],
     },
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["small", "medium", "large"],
-    },
+    size: SIZE_CONTROL,
     labelPosition: {
       name: "label position",
       description:
@@ -125,7 +130,6 @@ export const Playground: Story = {
 };
 
 const APPEARANCES = ["outline", "filled", "underline"] as const;
-const SIZES = ["small", "medium", "large"] as const;
 
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -153,7 +157,7 @@ export const Overview: Story = {
         grid(
           ...SIZES.map((size) =>
             example(
-              name(size),
+              sizeCaption(size),
               html`<swell-input
                 size=${size}
                 label=${`Size ${size}`}
@@ -267,7 +271,7 @@ export const Overview: Story = {
             >`,
           ),
         ),
-        "The host passes its own content; an svg takes 18px and the quiet color, other content keeps its size.",
+        "The host passes its own content; an svg is drawn 4px larger than the text, in the quiet color, and other content keeps its size.",
       ),
     ),
 };

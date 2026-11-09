@@ -16,10 +16,13 @@ describe("token tables", () => {
     expect(
       rows.find((row) => row.name === "button.secondary.color.background")?.css,
     ).toBe("--swell-button-secondary-color-background");
-    expect(rows.find((row) => row.name === "radio.padding")).toBeUndefined();
     expect(
-      tokenRows(radio).find((row) => row.name === "radio.padding")?.default,
-    ).toBe("16px");
+      rows.find((row) => row.name === "radio.border.radius"),
+    ).toBeUndefined();
+    expect(
+      tokenRows(radio).find((row) => row.name === "radio.border.radius")
+        ?.default,
+    ).toBe("{border.radius}");
   });
 
   it("shows the alpha of a translucent color", () => {

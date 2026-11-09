@@ -16,6 +16,7 @@ const PASSED = ["name", "autocomplete", "minlength", "maxlength", "rows"];
  * @attr {boolean} invalid - Marks the field invalid and shows the error.
  * @attr {string} value - The default value.
  * @attr {"outline" | "filled" | "underline"} appearance - How the field is drawn; the configured setting by default.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the field is; `medium` by default. At `xsmall` the label sits above the field.
  * @attr {boolean} disabled - Disables the field.
  * @attr {boolean} readonly - Makes the field read-only.
  * @attr {boolean} required - Makes the field required.

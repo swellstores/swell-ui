@@ -1,12 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "./select-option.ts";
 import "./select.ts";
 
 interface Args {
   appearance: "outline" | "filled" | "underline";
-  size: "small" | "medium" | "large";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   label: string;
   hint: string;
   error: string;
@@ -80,11 +88,11 @@ export const Playground: Story = {
       },
       options: ["outline", "filled", "underline"],
     },
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["small", "medium", "large"],
+    size: SIZE_CONTROL,
+    value: {
+      control: { type: "inline-radio", labels: { "": "none" } },
+      options: ["", "US", "CA", "GB", "DE"],
     },
-    value: { control: "inline-radio", options: ["", "US", "CA", "GB", "DE"] },
   },
   render: ({
     appearance,
@@ -116,6 +124,8 @@ export const Playground: Story = {
     </div>
   `,
 };
+
+/** A size as a caption: its name with a capital. */
 
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
@@ -151,23 +161,13 @@ export const Overview: Story = {
       section(
         "Sizes",
         grid(
-          example(
-            "Small",
-            html`<swell-select label="Country" value="CA" size="small">
-              ${countries()}
-            </swell-select>`,
-          ),
-          example(
-            "Medium",
-            html`<swell-select label="Country" value="CA" size="medium">
-              ${countries()}
-            </swell-select>`,
-          ),
-          example(
-            "Large",
-            html`<swell-select label="Country" value="CA" size="large">
-              ${countries()}
-            </swell-select>`,
+          ...SIZES.map((size) =>
+            example(
+              sizeCaption(size),
+              html`<swell-select label="Country" value="CA" size=${size}>
+                ${countries()}
+              </swell-select>`,
+            ),
           ),
         ),
       ),

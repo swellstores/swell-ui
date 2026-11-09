@@ -1,4 +1,12 @@
+/* The size's text sets the box (text + 2) and its gap to the label (text − 6); the target stays at least 24px. */
 swell-checkbox {
+  --_swell-checkbox-box: calc(var(--swell-control-font-size) + 2px);
+  --_swell-checkbox-target: max(24px, calc(var(--_swell-checkbox-box) + 8px));
+  --_swell-checkbox-gap: calc(
+    var(--swell-control-font-size) - 6px -
+      (var(--_swell-checkbox-target) - var(--_swell-checkbox-box)) / 2
+  );
+
   display: grid;
   gap: 4px;
 }
@@ -12,10 +20,9 @@ swell-checkbox [hidden] {
   display: none;
 }
 
-/* The box is 16px in a 24px target, so a 4px gap puts the label 8px from the box. */
 swell-checkbox .swell-checkbox-row {
   display: flex;
-  gap: 4px;
+  gap: var(--_swell-checkbox-gap);
   align-items: flex-start;
 }
 
@@ -24,8 +31,18 @@ swell-checkbox .swell-checkbox-target {
   position: relative;
   flex: none;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: var(--_swell-checkbox-target);
+  height: var(--_swell-checkbox-target);
+  margin-block-start: max(
+    0px,
+    calc(
+      (
+          var(--swell-control-font-size) * var(--swell-font-leading) -
+            var(--_swell-checkbox-target)
+        ) /
+        2
+    )
+  );
 }
 
 swell-checkbox .swell-checkbox-control {
@@ -42,8 +59,8 @@ swell-checkbox .swell-checkbox-box {
   display: grid;
   box-sizing: border-box;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: var(--_swell-checkbox-box);
+  height: var(--_swell-checkbox-box);
   padding: 2px;
   border: 1px solid var(--swell-field-color-border);
   border-radius: var(--swell-checkbox-border-radius);
@@ -91,9 +108,16 @@ swell-checkbox .swell-checkbox-control:focus-visible + .swell-checkbox-box {
   outline-offset: var(--swell-focus-offset);
 }
 
+/* The padding, or the target's margin under a tall line, puts the middle of the first line on the middle of the box. */
 swell-checkbox .swell-checkbox-label {
-  padding-top: 2px;
-  font: var(--swell-font-weight) var(--swell-font-size) /
+  padding-top: calc(
+    (
+        var(--_swell-checkbox-target) - var(--swell-control-font-size) *
+          var(--swell-font-leading)
+      ) /
+      2
+  );
+  font: var(--swell-font-weight) var(--swell-control-font-size) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   color: var(--swell-color-foreground);
@@ -111,8 +135,11 @@ swell-checkbox[disabled] .swell-checkbox-label {
 
 swell-checkbox .swell-checkbox-hint,
 swell-checkbox .swell-checkbox-error {
-  padding-inline-start: 28px;
-  font: var(--swell-font-weight) var(--swell-font-caption-size) /
+  padding-inline-start: calc(
+    var(--_swell-checkbox-target) + var(--_swell-checkbox-gap)
+  );
+  font: var(--swell-font-weight)
+    max(12px, calc(var(--swell-control-font-size) - 1px)) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   color: var(--swell-color-secondary-foreground);

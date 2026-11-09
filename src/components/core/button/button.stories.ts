@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  SIZES,
+} from "../../../stories/sections.ts";
 import type { SwellButton } from "./button.ts";
 import "./button.ts";
 
@@ -8,7 +15,7 @@ interface Args {
   label: string;
   variant: "primary" | "secondary";
   appearance: "" | "filled" | "outline" | "plain";
-  size: "xsmall" | "small" | "medium" | "large";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   disabled: boolean;
   loading: boolean;
   success: boolean;
@@ -53,10 +60,7 @@ export const Playground: Story = {
       },
       options: ["filled", "outline", "plain"],
     },
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["xsmall", "small", "medium", "large"],
-    },
+    size: SIZE_CONTROL,
     arrow: { name: "end arrow", description: "An arrow in the `end` slot." },
   },
   render: ({
@@ -86,7 +90,6 @@ const VARIANTS = ["primary", "secondary"] as const;
 /** The appearance each variant takes from its setting when the element has none. */
 const DEFAULT_APPEARANCE = { primary: "filled", secondary: "outline" } as const;
 const APPEARANCES = ["filled", "outline", "plain"] as const;
-const SIZES = ["xsmall", "small", "medium", "large"] as const;
 
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -144,7 +147,7 @@ export const Overview: Story = {
           grid(
             ...SIZES.map((size) =>
               example(
-                `${name(variant)} · ${size}`,
+                `${name(variant)} · ${size}${size === "medium" ? " (default)" : ""}`,
                 html`<swell-button variant=${variant} size=${size}
                   >Continue</swell-button
                 >`,
@@ -182,7 +185,7 @@ export const Overview: Story = {
             >`,
           ),
         ),
-        "Icons in the start and end slots are drawn at 18px; the end icon moves toward the end on hover.",
+        "Icons in the start and end slots are drawn 4px larger than the text; the end icon moves toward the end on hover.",
       ),
       section(
         "Loading and success",

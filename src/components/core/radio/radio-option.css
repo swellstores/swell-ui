@@ -1,6 +1,14 @@
+/* The group's size sets the text; the circle is text + 6, an outline card's sides text + 2, and `top`, or the circle's margin under a tall line, puts the middle of the first line on the middle of the circle. */
 :host {
+  --_swell-radio-circle: calc(var(--swell-control-font-size) + 6px);
+  --_swell-radio-inline: calc(var(--swell-control-font-size) + 2px);
+  --_swell-radio-top: calc(
+    var(--_swell-radio-circle) / 2 + 2px - var(--swell-control-font-size) *
+      var(--swell-font-leading) / 2
+  );
+
   display: block;
-  font: var(--swell-font-weight) var(--swell-font-size) /
+  font: var(--swell-font-weight) var(--swell-control-font-size) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   color: var(--swell-color-foreground);
@@ -21,7 +29,7 @@
 /* An option drawn as a button: a 1px frame with the corners of border.radius; the chosen one adds an inner ring and the checked fill. */
 :host(:state(button)) .frame {
   box-sizing: border-box;
-  height: 36px;
+  height: max(24px, calc(var(--swell-control-height) - 12px));
   border: 1px solid var(--swell-radio-color-border);
   border-radius: var(--swell-border-radius);
   background: var(--swell-radio-color-background);
@@ -41,19 +49,19 @@
 }
 
 :host(:state(outline)) .row {
-  padding: 12px var(--swell-radio-padding);
+  padding: calc(var(--swell-control-font-size) - 2px) var(--_swell-radio-inline);
 }
 
 :host .radio {
   display: flex;
-  gap: 6px;
+  gap: calc(var(--swell-control-font-size) - 8px);
   align-items: flex-start;
   min-height: 24px;
   outline: none;
 }
 
 :host(:state(outline)) .radio {
-  gap: 12px;
+  gap: calc(var(--swell-control-font-size) - 2px);
   align-items: center;
   min-height: 0;
 }
@@ -74,7 +82,7 @@
   flex: 1;
   gap: 2px;
   min-width: 0;
-  padding-top: 2px;
+  padding-top: var(--_swell-radio-top);
 }
 
 :host(:state(outline)) .text {
@@ -86,7 +94,8 @@
 }
 
 :host .hint {
-  font: var(--swell-font-weight) var(--swell-font-caption-size) /
+  font: var(--swell-font-weight)
+    max(12px, calc(var(--swell-control-font-size) - 1px)) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   color: var(--swell-color-secondary-foreground);
@@ -94,7 +103,7 @@
 
 :host .end {
   flex: none;
-  padding-top: 2px;
+  padding-top: var(--_swell-radio-top);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -108,9 +117,16 @@
   box-sizing: border-box;
   flex: none;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: var(--_swell-radio-circle);
+  height: var(--_swell-radio-circle);
   margin: 2px;
+  margin-block-start: max(
+    2px,
+    calc(
+      var(--swell-control-font-size) * var(--swell-font-leading) / 2 -
+        var(--_swell-radio-circle) / 2
+    )
+  );
   border: 1.5px solid var(--swell-field-color-border);
   border-radius: 50%;
   background: transparent;
@@ -130,8 +146,8 @@
 }
 
 :host .indicator::after {
-  width: 8px;
-  height: 8px;
+  width: round(calc(var(--_swell-radio-circle) * 0.4), 1px);
+  height: round(calc(var(--_swell-radio-circle) * 0.4), 1px);
   border-radius: 50%;
   background: currentcolor;
   content: "";
@@ -146,8 +162,8 @@
 
 :host .check {
   display: none;
-  width: 12px;
-  height: 12px;
+  width: calc(var(--swell-control-font-size) - 2px);
+  height: calc(var(--swell-control-font-size) - 2px);
 }
 
 :host(:state(outline)) .check {
@@ -253,7 +269,10 @@
 
 :host .content {
   padding-block: 8px 0;
-  padding-inline: 30px 0;
+  padding-inline: calc(
+      var(--_swell-radio-circle) + var(--swell-control-font-size) - 4px
+    )
+    0;
 }
 
 :host(:state(end)) .content {
@@ -261,23 +280,26 @@
 }
 
 :host(:state(outline)) .content {
-  padding-block: 0 16px;
-  padding-inline: calc(var(--swell-radio-padding) + 32px)
-    var(--swell-radio-padding);
+  padding-block: 0 var(--_swell-radio-inline);
+  padding-inline: calc(
+      var(--_swell-radio-inline) + var(--_swell-radio-circle) +
+        var(--swell-control-font-size) - 2px
+    )
+    var(--_swell-radio-inline);
 }
 
 :host(:state(outline):state(end)) .content {
-  padding-inline-start: var(--swell-radio-padding);
+  padding-inline-start: var(--_swell-radio-inline);
 }
 
 :host(:state(button)) .row {
   height: 100%;
-  padding-inline: 8px;
+  padding-inline: calc(var(--swell-control-font-size) - 6px);
 }
 
 :host(:state(button)) .radio {
   justify-content: center;
-  gap: 6px;
+  gap: calc(var(--swell-control-font-size) - 8px);
   align-items: center;
   height: 100%;
   min-height: 0;
@@ -300,12 +322,12 @@
 }
 
 :host(:state(segmented)) .row {
-  padding-inline: 12px;
+  padding-inline: calc(var(--swell-control-font-size) - 2px);
 }
 
 :host(:state(segmented)) .radio {
   justify-content: center;
-  gap: 8px;
+  gap: calc(var(--swell-control-font-size) - 6px);
   align-items: center;
   height: 100%;
   min-height: 0;
@@ -332,7 +354,7 @@
 
 :host(:state(button)) .label {
   overflow: hidden;
-  font-size: var(--swell-font-caption-size);
+  font-size: max(12px, calc(var(--swell-control-font-size) - 1px));
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;

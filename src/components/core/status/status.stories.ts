@@ -2,7 +2,15 @@ import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { search, user } from "../../../stories/icons.ts";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "../button/button.ts";
 import "./status.ts";
 
@@ -10,6 +18,7 @@ interface Args {
   text: string;
   type: "" | "danger" | "success" | "warning";
   appearance: "" | "filled" | "outline" | "plain" | "quiet";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
 }
 
 const meta: Meta<Args> = {
@@ -22,8 +31,14 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Playground: Story = {
-  args: { text: "Your card was declined.", type: "danger", appearance: "" },
+  args: {
+    text: "Your card was declined.",
+    type: "danger",
+    appearance: "",
+    size: "medium",
+  },
   argTypes: {
+    size: SIZE_CONTROL,
     type: {
       control: { type: "inline-radio", labels: { "": "none (default)" } },
       options: ["", "danger", "success", "warning"],
@@ -33,8 +48,11 @@ export const Playground: Story = {
       options: ["", "outline", "plain", "quiet"],
     },
   },
-  render: ({ text, type, appearance }) => html`
-    <swell-status type=${type || nothing} appearance=${appearance || nothing}
+  render: ({ text, type, appearance, size }) => html`
+    <swell-status
+      type=${type || nothing}
+      appearance=${appearance || nothing}
+      size=${size}
       >${text}</swell-status
     >
   `,
@@ -80,6 +98,25 @@ export const Overview: Story = {
             ),
           ),
         ),
+      ),
+      section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              sizeCaption(size),
+              html`<div style="display: grid; gap: 12px">
+                <swell-status type="success" size=${size}
+                  >Your address was saved.</swell-status
+                >
+                <swell-status appearance="plain" type="danger" size=${size}
+                  >Check the 2 highlighted fields.</swell-status
+                >
+              </div>`,
+            ),
+          ),
+        ),
+        "The text, padding and icon follow the text of the size; a plain message takes the text of a field error at that size.",
       ),
       section(
         "Start icon",

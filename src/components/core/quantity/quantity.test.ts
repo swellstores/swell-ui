@@ -392,12 +392,12 @@ describe("swell-quantity", () => {
   });
 
   describe("look", () => {
-    it("is a 28px pill in the palette's colors whatever the radius configuration", () => {
+    it("is a pill of the control height in the palette's colors, whatever the radius configuration", () => {
       configure({
         border: { radius: "0px" },
       });
       const style = getComputedStyle(mount(QUANTITY));
-      expect(style.height).toBe("28px");
+      expect(style.height).toBe("48px");
       expect(style.borderTopWidth).toBe("1px");
       expect(style.borderTopLeftRadius).toBe("999px");
       expect(style.borderTopColor).toBe(
@@ -409,21 +409,35 @@ describe("swell-quantity", () => {
       expect(style.color).toBe(probe("var(--swell-color-foreground)", "color"));
     });
 
-    it("draws − and + as 28×26 targets with 15px icons", () => {
-      for (const step of steps(mount(QUANTITY))) {
-        const box = step.getBoundingClientRect();
-        expect([box.width, box.height]).toEqual([28, 26]);
-        const icon = step.querySelector("svg")?.getBoundingClientRect();
-        expect([icon?.width, icon?.height]).toEqual([15, 15]);
-      }
-    });
+    it.each([
+      ["xsmall", 32, 12, 16],
+      ["small", 40, 13, 17],
+      ["medium", 48, 14, 18],
+      ["large", 56, 16, 20],
+      ["xlarge", 64, 18, 22],
+    ])(
+      "takes the control scale at size %s: %spx high, %spx count, %spx icons on square steps",
+      (size, height, text, icon) => {
+        const el = mount(
+          QUANTITY.replace("<swell-quantity", `<swell-quantity size="${size}"`),
+        );
+        expect(el.getBoundingClientRect().height).toBe(height);
+        for (const step of steps(el)) {
+          const box = step.getBoundingClientRect();
+          expect([box.width, box.height]).toEqual([height - 2, height - 2]);
+          const svg = step.querySelector("svg")?.getBoundingClientRect();
+          expect([svg?.width, svg?.height]).toEqual([icon, icon]);
+        }
+        expect(getComputedStyle(count(el)).fontSize).toBe(`${text}px`);
+      },
+    );
 
-    it("draws the count at weight 700 in tabular figures, from font.caption.size", () => {
+    it("draws the count at weight 700 in tabular figures, from the control text", () => {
       const style = getComputedStyle(count(mount(QUANTITY)));
-      expect([style.fontSize, style.fontWeight]).toEqual(["13px", "700"]);
+      expect([style.fontSize, style.fontWeight]).toEqual(["14px", "700"]);
       expect(style.fontVariantNumeric).toBe("tabular-nums");
       expect(parseFloat(style.minWidth)).toBe(18);
-      configure({ font: { type: { caption: { size: "15px" } } } });
+      configure({ control: { font: { size: "15px" } } });
       expect(getComputedStyle(count(mount(QUANTITY))).fontSize).toBe("15px");
     });
 

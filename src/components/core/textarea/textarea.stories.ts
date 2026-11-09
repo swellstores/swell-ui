@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "./textarea.ts";
 
 interface Args {
@@ -12,6 +20,7 @@ interface Args {
   invalid: boolean;
   disabled: boolean;
   appearance: "" | "outline" | "filled" | "underline";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
 }
 
 const meta: Meta<Args> = {
@@ -23,6 +32,8 @@ export default meta;
 
 type Story = StoryObj<Args>;
 
+const APPEARANCES = ["outline", "filled", "underline"] as const;
+
 export const Playground: Story = {
   args: {
     label: "Delivery note",
@@ -33,12 +44,14 @@ export const Playground: Story = {
     invalid: false,
     disabled: false,
     appearance: "",
+    size: "medium",
   },
   argTypes: {
     appearance: {
       control: { type: "inline-radio", labels: { "": "outline (default)" } },
       options: ["", "filled", "underline"],
     },
+    size: SIZE_CONTROL,
     rows: { control: { type: "number", min: 1, max: 8 } },
   },
   render: ({
@@ -50,6 +63,7 @@ export const Playground: Story = {
     invalid,
     disabled,
     appearance,
+    size,
   }) => html`
     <div style="max-width: 420px">
       <swell-textarea
@@ -59,14 +73,13 @@ export const Playground: Story = {
         placeholder=${placeholder || nothing}
         rows=${rows}
         appearance=${appearance || nothing}
+        size=${size}
         ?invalid=${invalid}
         ?disabled=${disabled}
       ></swell-textarea>
     </div>
   `,
 };
-
-const APPEARANCES = ["outline", "filled", "underline"] as const;
 
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -88,6 +101,22 @@ export const Overview: Story = {
             ),
           ),
         ),
+      ),
+      section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              sizeCaption(size),
+              html`<swell-textarea
+                size=${size}
+                label="Delivery note"
+                value="Leave at the door"
+              ></swell-textarea>`,
+            ),
+          ),
+        ),
+        "At xsmall the label sits above the field: a floating label needs about 40px.",
       ),
       section(
         "States",

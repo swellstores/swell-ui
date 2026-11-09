@@ -28,6 +28,7 @@ let count = 0;
  * @attr {boolean} disabled - Disables the checkbox.
  * @attr {boolean} required - Makes the checkbox required.
  * @attr {string} name - The name sent with the form.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the checkbox is: the label takes the text of the size and the box grows with it; `medium` by default. The target stays at least 24px.
  * @fires change - The user checks or unchecks the box; it bubbles from the native input.
  */
 export class SwellCheckbox extends SwellFieldElement {

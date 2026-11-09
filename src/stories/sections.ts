@@ -47,3 +47,18 @@ export function grid(...examples: TemplateResult[]): TemplateResult {
 export function sections(...parts: TemplateResult[]): TemplateResult {
   return html`<div class="sb-page">${parts}</div>`;
 }
+
+/** The five sizes, from the smallest. */
+export const SIZES = ["xsmall", "small", "medium", "large", "xlarge"] as const;
+
+/** The caption of a size in an Overview: its name, with "(default)" after medium. */
+export const sizeCaption = (size: string) =>
+  size === "medium"
+    ? "Medium (default)"
+    : size.charAt(0).toUpperCase() + size.slice(1);
+
+/** The size control of a Playground: the five sizes, medium marked as the default. */
+export const SIZE_CONTROL = {
+  control: { type: "inline-radio", labels: { medium: "medium (default)" } },
+  options: [...SIZES],
+} as const;

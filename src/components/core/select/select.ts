@@ -1,11 +1,10 @@
-import { resolveSetting } from "../../../runtime/config.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import {
   createDescription,
   describe,
   type Description,
 } from "../../../runtime/description.ts";
-import { SwellShadowElement } from "../../../runtime/element.ts";
+import { labelPosition, SwellShadowElement } from "../../../runtime/element.ts";
 import { follow, place } from "../../../runtime/popup.ts";
 import { linkSelect, SwellSelectOption, syncOption } from "./select-option.ts";
 import styles from "./select.css?inline";
@@ -43,7 +42,7 @@ function requiredMessage(): string {
 }
 
 /**
- * A select: a field that opens a list of its `<swell-select-option>` children and shows the chosen one, with its start content; an svg there is drawn at 18px in the quiet color.
+ * A select: a field that opens a list of its `<swell-select-option>` children and shows the chosen one, with its start content; an svg there is drawn 4px larger than the text, in the quiet color.
  * It holds the choice and takes part in its form.
  *
  * @tag swell-select
@@ -59,7 +58,7 @@ function requiredMessage(): string {
  * @attr {boolean} required - The form can't be sent until an option is chosen.
  * @attr {boolean} disabled - Disables the select.
  * @attr {"outline" | "filled" | "underline"} appearance - How the field is drawn; the configured setting by default.
- * @attr {"small" | "medium" | "large"} size - How large the field is.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the field is; `medium` by default. At `xsmall` the label sits above the field.
  * @fires input - The user chose another option.
  * @fires change - The user chose another option, after `input`.
  * @cssstate outline - The field has a border on all sides.
@@ -258,7 +257,7 @@ export class SwellSelect extends SwellShadowElement {
   }
 
   protected override extraStates(): string[] {
-    const position = resolveSetting("field.label", "position");
+    const position = labelPosition(this);
     return [
       ...(position ? [position] : []),
       ...(this.#empty ? ["empty"] : []),

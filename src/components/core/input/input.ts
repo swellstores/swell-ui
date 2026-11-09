@@ -28,7 +28,7 @@ const PASSED = [
  * @attr {string} value - The default value.
  * @attr {"text" | "email" | "tel" | "password" | "number" | "search" | "url"} type - The kind of value; `text` by default.
  * @attr {"outline" | "filled" | "underline"} appearance - How the field is drawn; the configured setting by default.
- * @attr {"small" | "medium" | "large"} size - How large the field is.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the field is; `medium` by default. At `xsmall` the label sits above the field.
  * @attr {boolean} disabled - Disables the field.
  * @attr {boolean} readonly - Makes the field read-only.
  * @attr {boolean} required - Makes the field required.
@@ -42,7 +42,7 @@ const PASSED = [
  * @attr {string} min - The smallest allowed value.
  * @attr {string} max - The largest allowed value.
  * @attr {string} step - The step between allowed values.
- * @slot start - Content before the text, such as an icon; an svg is drawn at 18px in the quiet color.
+ * @slot start - Content before the text, such as an icon; an svg is drawn 4px larger than the text, in the quiet color.
  * @slot end - Content after the text, such as a card logo, a check or a button; hide it with `hidden`, and disable a button in it along with the field.
  * @csspart frame - The box that draws the field around the native input, its start and its end.
  * @csspart start - The box of the start content.
