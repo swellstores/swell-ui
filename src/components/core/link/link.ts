@@ -6,7 +6,8 @@ import {
 } from "../../../runtime/element.ts";
 import styles from "./link.css?inline";
 
-const PASSED = ["href", "target", "rel"];
+/** The attributes the anchor takes from the element: its own `aria-label` names a link of an icon alone. */
+const PASSED = ["href", "target", "rel", "aria-label"];
 
 /**
  * A link. With `href`, its anchor lives in the shadow root and takes the focus for the element.
@@ -19,7 +20,7 @@ const PASSED = ["href", "target", "rel"];
  * @slot - The text of the link.
  * @slot start - An icon before the text: 15px in text, 2px larger than the text in a plain link.
  * @slot end - An icon after the text: 15px in text, 2px larger than the text in a plain link.
- * @attr {string} href - Where the link goes; without it the element is a button.
+ * @attr {string} href - Where the link goes; without it the element is a button. With it, the anchor is named by the element's own `aria-label`, as a link of an icon alone needs, or else by its content.
  * @attr {string} target - Where to open the link.
  * @attr {string} rel - How the target relates to the page.
  * @attr {"primary" | "secondary"} variant - Which color the link takes; `secondary` is the text color.

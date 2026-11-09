@@ -198,8 +198,18 @@ export const Overview: Story = {
               >My account</swell-button
             >`,
           ),
+          example(
+            "An icon alone",
+            html`<swell-button
+              href="#"
+              variant="secondary"
+              shape="pill"
+              aria-label="Next"
+              >${icon("start", ARROW)}</swell-button
+            >`,
+          ),
         ),
-        "With href the button is a link: it follows its href and never submits a form.",
+        "With href the button is a link: it follows its href and never submits a form. A link of an icon alone takes its name from its aria-label.",
       ),
       section(
         "States",

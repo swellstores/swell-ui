@@ -172,6 +172,12 @@ export const Overview: Story = {
             >`,
           ),
           example(
+            "An icon alone",
+            html`<swell-link href="#" aria-label="Back to the store"
+              >${arrowLeft("start")}</swell-link
+            >`,
+          ),
+          example(
             "End",
             html`<swell-text
               ><swell-link href="#"
@@ -180,7 +186,7 @@ export const Overview: Story = {
             >`,
           ),
         ),
-        "An svg in the start or end slot takes 15px, 6px from the text; a link with an icon keeps its text on one line.",
+        "An svg in the start or end slot takes 15px, 6px from the text; a link with an icon keeps its text on one line. A link of an icon alone takes its name from its aria-label.",
       ),
     ),
 };
