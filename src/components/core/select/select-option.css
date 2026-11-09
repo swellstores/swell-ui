@@ -10,7 +10,8 @@
     var(--swell-motion-easing);
 }
 
-:host(:not(:first-child)) {
+/* The group marks the first option on show, so a hidden one leaves no divider at the top. */
+:host(:not(:state(first))) {
   border-top: 1px solid var(--swell-overlay-color-border);
 }
 

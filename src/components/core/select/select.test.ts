@@ -1070,4 +1070,45 @@ describe("swell-select", () => {
     const field = el.shadowRoot?.querySelector(".field") as Element;
     expect(getComputedStyle(field).backgroundColor).toBe("rgb(27, 25, 22)");
   });
+
+  describe("hidden options", () => {
+    const HIDDEN = `
+      <swell-select label="Country" value="CA">
+        <swell-select-option value="US" hidden>United States</swell-select-option>
+        <swell-select-option value="CA">Canada</swell-select-option>
+        <swell-select-option value="FR" hidden>France</swell-select-option>
+        <swell-select-option value="MX">Mexico</swell-select-option>
+      </swell-select>`;
+
+    it("leaves hidden options out of the list, the keys and the divider", async () => {
+      const select = mount<SwellSelect>(HIDDEN);
+      const [us, ca, fr, mx] = options(select);
+      select.focus();
+      await userEvent.keyboard("{ArrowDown}");
+      expect(document.activeElement).toBe(ca);
+      await userEvent.keyboard("{ArrowDown}");
+      expect(document.activeElement).toBe(mx);
+      await userEvent.keyboard("{Home}");
+      expect(document.activeElement).toBe(ca);
+      expect(us?.checkVisibility()).toBe(false);
+      expect(fr?.checkVisibility()).toBe(false);
+      expect(getComputedStyle(ca as Element).borderTopStyle).toBe("none");
+      expect(getComputedStyle(mx as Element).borderTopStyle).toBe("solid");
+    });
+
+    it("draws the divider over the next visible option as an option hides and shows", async () => {
+      const select = mount<SwellSelect>(HIDDEN);
+      const [us, ca] = options(select);
+      (us as HTMLElement).hidden = false;
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(getComputedStyle(us as Element).borderTopStyle).toBe("none");
+      expect(getComputedStyle(ca as Element).borderTopStyle).toBe("solid");
+    });
+
+    it("takes no value of a hidden option", () => {
+      const select = mount<SwellSelect>(HIDDEN);
+      select.value = "US";
+      expect(part(select, "value").hidden).toBe(true);
+    });
+  });
 });

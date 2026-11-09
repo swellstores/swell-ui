@@ -279,7 +279,7 @@ export class SwellSelect extends SwellShadowElement {
       .assignedElements()
       .filter(
         (element): element is SwellSelectOption =>
-          element instanceof SwellSelectOption,
+          element instanceof SwellSelectOption && !element.hidden,
       );
   }
 
@@ -454,8 +454,17 @@ export class SwellSelect extends SwellShadowElement {
       (choice !== null && option.value === choice)
     )
       this.#sync();
-    else if (option.parentElement === this)
-      syncOption(option, { selected: false, disabled: option.disabled });
+    else if (option.parentElement === this) this.#syncOptions(this.#options());
+  }
+
+  /** Tells each option on show whether it is chosen, disabled and first; a hidden option's change moves the first one. */
+  #syncOptions(options: SwellSelectOption[]) {
+    for (const option of options)
+      syncOption(option, {
+        selected: option === this.#current,
+        disabled: option.disabled,
+        first: option === options[0],
+      });
   }
 
   #sync() {
@@ -467,11 +476,7 @@ export class SwellSelect extends SwellShadowElement {
         ? undefined
         : options.find((option) => option.value === choice);
     this.#current = chosen;
-    for (const option of options)
-      syncOption(option, {
-        selected: option === chosen,
-        disabled: option.disabled,
-      });
+    this.#syncOptions(options);
     const sent = chosen && !chosen.disabled && !inactive ? chosen : undefined;
     this.internals.setFormValue(sent ? choice : null, choice);
     if (this.required && !sent)
