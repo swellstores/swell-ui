@@ -333,6 +333,44 @@ describe("swell-disclosure", () => {
     expect(clip.bottom - frame.bottom).toBeGreaterThanOrEqual(3);
   });
 
+  describe("toggle event", () => {
+    const tick = () => new Promise((resolve) => setTimeout(resolve));
+    /** The `toggle` events `el` fires, as `old→new`, each checked to be a `ToggleEvent` that neither bubbles nor cancels. */
+    const toggles = (el: Element) => {
+      const states: string[] = [];
+      el.addEventListener("toggle", (event) => {
+        expect(event).toBeInstanceOf(ToggleEvent);
+        expect(event.bubbles || event.cancelable).toBe(false);
+        const { oldState, newState } = event as ToggleEvent;
+        states.push(`${oldState}→${newState}`);
+      });
+      return states;
+    };
+
+    it("fires toggle as its trigger opens it and, with toggle, closes it", async () => {
+      const el = disclosure(FIELD, "toggle");
+      const states = toggles(el);
+      await userEvent.click(triggerButton());
+      await tick();
+      await userEvent.click(triggerButton());
+      await tick();
+      expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+
+    it("fires toggle when script changes open, once for the changes of one task", async () => {
+      const el = disclosure();
+      const states = toggles(el);
+      el.open = true;
+      await tick();
+      el.open = false;
+      el.open = true;
+      await tick();
+      el.open = false;
+      await tick();
+      expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+  });
+
   describe("toggle", () => {
     const tick = () => new Promise((resolve) => setTimeout(resolve));
 

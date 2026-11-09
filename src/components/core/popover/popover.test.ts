@@ -267,6 +267,66 @@ describe("swell-popover", () => {
     });
   });
 
+  describe("toggle event", () => {
+    /** The `toggle` events `el` fires, as `old→new`, each checked to be a `ToggleEvent` that neither bubbles nor cancels. */
+    const toggles = (el: Element) => {
+      const states: string[] = [];
+      el.addEventListener("toggle", (event) => {
+        expect(event).toBeInstanceOf(ToggleEvent);
+        expect(event.bubbles || event.cancelable).toBe(false);
+        const { oldState, newState } = event as ToggleEvent;
+        states.push(`${oldState}→${newState}`);
+      });
+      return states;
+    };
+
+    it("fires toggle as its trigger, Escape and a press outside open and close it", async () => {
+      const outside = mount<HTMLInputElement>('<input aria-label="Outside">');
+      const el = mount<SwellPopover>(popover());
+      const states = toggles(el);
+      await userEvent.click(trigger(el));
+      await tick();
+      await userEvent.keyboard("{Escape}");
+      await tick();
+      await userEvent.click(trigger(el));
+      await tick();
+      await userEvent.click(outside);
+      await tick();
+      expect(states).toEqual([
+        "closed→open",
+        "open→closed",
+        "closed→open",
+        "open→closed",
+      ]);
+    });
+
+    it("fires toggle when the focus leaves it", async () => {
+      const el = mount<SwellPopover>(popover());
+      mount('<input aria-label="After">');
+      const states = toggles(el);
+      await userEvent.click(trigger(el));
+      await tick();
+      button(el, "Last").focus();
+      await userEvent.tab();
+      await tick();
+      expect(el.open).toBe(false);
+      expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+
+    it("fires toggle when script changes open, once for the changes of one task", async () => {
+      const el = mount<SwellPopover>(popover());
+      const states = toggles(el);
+      el.open = true;
+      await tick();
+      el.open = false;
+      el.open = true;
+      await tick();
+      el.open = false;
+      await tick();
+      expect(states).toEqual(["closed→open", "open→closed"]);
+    });
+  });
+
   describe("placement", () => {
     it("sits 12px under its trigger, at the trigger's start edge", () => {
       const el = mount<SwellPopover>(

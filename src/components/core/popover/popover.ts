@@ -2,6 +2,7 @@ import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
 import { focusFirst } from "../../../runtime/focus.ts";
 import { follow, place } from "../../../runtime/popup.ts";
+import { announceToggle } from "../../../runtime/toggle.ts";
 import styles from "./popover.css?inline";
 
 /** The panel takes the focus of a press on its text, so Escape still gives the focus back to the trigger. */
@@ -19,6 +20,7 @@ const TEMPLATE = `<slot name="trigger"></slot><div part="panel" role="dialog" po
  * @slot trigger - The host's button that opens and closes the panel: a `<button>` or a `<swell-button>`, with `type="button"` inside a form, or a `<swell-link>` without `href`. The popover sets its `aria-expanded`. A listener that cancels the press, also a framework's handler on the page, keeps the panel closed.
  * @slot - The content of the panel.
  * @attr {boolean} open - The panel is open. Set it to open the panel without moving the focus; remove it to close the panel, which gives the focus back to the trigger when the focus is inside.
+ * @fires {ToggleEvent} toggle - The panel opened or closed: by the trigger, Escape, a press outside, the focus leaving it, or script. A `ToggleEvent` with `oldState` and `newState`, fired once after the changes of a task; it doesn't bubble and can't be cancelled.
  * @csspart panel - The floating panel.
  */
 export class SwellPopover extends SwellShadowElement {
@@ -37,6 +39,7 @@ export class SwellPopover extends SwellShadowElement {
   /** The panel is opening or closing by itself, as on Escape; `open` follows it. */
   #toggling = false;
   #unfollow: (() => void) | undefined;
+  #announce = announceToggle(this);
 
   constructor() {
     super();
@@ -117,7 +120,10 @@ export class SwellPopover extends SwellShadowElement {
 
   protected override update(name: string): void {
     if (name === "aria-label") this.#syncLabel();
-    if (name === "open") this.#syncPanel();
+    if (name === "open") {
+      this.#syncPanel();
+      this.#announce();
+    }
   }
 
   get #panel(): HTMLElement {
