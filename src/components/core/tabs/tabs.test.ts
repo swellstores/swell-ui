@@ -363,6 +363,18 @@ describe("swell-tabs", () => {
       expect((nodes[1] as Element).getBoundingClientRect().width).toBe(28);
     });
 
+    it("turns into a row of steps and back as its orientation changes", async () => {
+      const el = mount<SwellTabs>(STEPS());
+      el.setAttribute("orientation", "horizontal");
+      await expect
+        .element(page.getByRole("tablist", { name: "Checkout" }))
+        .toBeInTheDocument();
+      expect(shown(el)).toEqual([panels(el)[1]]);
+      el.setAttribute("orientation", "vertical");
+      await expect.element(page.getByRole("tablist")).not.toBeInTheDocument();
+      expect(shown(el)).toHaveLength(3);
+    });
+
     it("draws only steps vertically: other appearances stay a tab list", async () => {
       mount(TABS('orientation="vertical"'));
       await expect

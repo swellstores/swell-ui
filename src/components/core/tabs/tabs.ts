@@ -72,8 +72,10 @@ export class SwellTabs extends SwellShadowElement {
     this.#sync();
   }
 
-  protected override update(): void {
-    this.#sync();
+  /** The orientation decides whether the group is vertical, a state of its own and of its tabs. */
+  protected override update(name: string): void {
+    if (name === "orientation") this.updateStates();
+    else this.#sync();
   }
 
   /** The tabs take the group's appearance, so they follow it. */
