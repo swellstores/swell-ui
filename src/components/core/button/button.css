@@ -114,6 +114,11 @@
   inset: -1.5px;
 }
 
+/* A plain button's border is transparent, but the sweep covers its room too. */
+:host(:state(plain)) .sweep {
+  inset: -1px;
+}
+
 :host(:state(outline)) {
   border-width: 1.5px;
   background: transparent;
@@ -255,5 +260,12 @@
     background: ButtonFace;
     color: ButtonText;
     box-shadow: none;
+  }
+
+  /* The system colors would fill the spinner's gap and stop the turn showing, so the spinner keeps its own colors. */
+  :host .spinner {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    border-inline-end-color: transparent;
   }
 }
