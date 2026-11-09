@@ -146,10 +146,19 @@ Versions follow SemVer.
 | Release | What it contains |
 |---|---|
 | patch | fixes |
-| minor | new components, attributes, attribute values, tokens and settings, each with a default |
+| minor | new components, attributes, attribute values, events, slots, parts, states, tokens and settings; each new attribute, token and setting has a default |
 | major | renames and removals |
 
-Within a major version, existing tags, attributes, events and tokens keep their names and meaning, and so do the members of the runtime a page shares between copies of the kit; a minor version adds members only.
+Within a major version, the public surface keeps its names and meaning, and a minor version only adds to it:
+
+- the tags, and each element's attributes with their values, properties, methods and events;
+- each element's slots, CSS parts and custom states;
+- the tokens, and the settings with their values;
+- the shape of the configuration: the keys `configure` takes and `getConfig` returns;
+- the `SwellUI` global: `configure`, `setTheme`, `getConfig` and `version`;
+- the members of the runtime a page shares between copies of the kit.
+
+The markup a component renders belongs to the component, including the classes and ids in the light DOM of a field component, and changes with any release.
 
 ### Delivery
 
