@@ -3,6 +3,7 @@ import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, probe, tabFromField } from "../../../testing/probe.ts";
 import "../button/button.ts";
+import "../link/link.ts";
 import "../radio/radio.ts";
 import type { SwellPopover } from "./popover.ts";
 import "./popover.ts";
@@ -90,6 +91,28 @@ describe("swell-popover", () => {
       await userEvent.keyboard("{Escape}");
       expect(isOpen(el)).toBe(false);
       expect(el.open).toBe(false);
+      expect(trigger(el).getAttribute("aria-expanded")).toBe("false");
+      expect(document.activeElement).toBe(trigger(el));
+    });
+
+    it("opens from a link without href, which tells whether it is open, and gives the focus back to it", async () => {
+      tabFromField();
+      const el = mount<SwellPopover>(
+        popover().replace(
+          TRIGGER,
+          '<swell-link slot="trigger" appearance="plain">Why a phone number?</swell-link>',
+        ),
+      );
+      await userEvent.tab();
+      expect(document.activeElement).toBe(trigger(el));
+      await userEvent.keyboard("{Enter}");
+      expect(isOpen(el)).toBe(true);
+      expect(document.activeElement).toBe(button(el, "First"));
+      await expect
+        .element(page.getByRole("button", { name: "Why a phone number?" }))
+        .toHaveAttribute("aria-expanded", "true");
+      await userEvent.keyboard("{Escape}");
+      expect(isOpen(el)).toBe(false);
       expect(trigger(el).getAttribute("aria-expanded")).toBe("false");
       expect(document.activeElement).toBe(trigger(el));
     });

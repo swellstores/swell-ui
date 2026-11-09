@@ -16,7 +16,7 @@ const TEMPLATE = `<slot name="trigger"></slot><div part="panel" role="dialog" po
  * Name it with `aria-label`, such as `Language and currency`.
  *
  * @tag swell-popover
- * @slot trigger - The host's button that opens and closes the panel: a `<button>` or a `<swell-button>`, with `type="button"` inside a form. The popover sets its `aria-expanded`. A listener that cancels the press, also a framework's handler on the page, keeps the panel closed.
+ * @slot trigger - The host's button that opens and closes the panel: a `<button>` or a `<swell-button>`, with `type="button"` inside a form, or a `<swell-link>` without `href`. The popover sets its `aria-expanded`. A listener that cancels the press, also a framework's handler on the page, keeps the panel closed.
  * @slot - The content of the panel.
  * @attr {boolean} open - The panel is open. Set it to open the panel without moving the focus; remove it to close the panel, which gives the focus back to the trigger when the focus is inside.
  * @csspart panel - The floating panel.
