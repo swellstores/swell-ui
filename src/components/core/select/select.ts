@@ -21,7 +21,7 @@ const TEMPLATE = `
     </div>
   </div>
   <div class="list" id="list" role="listbox" popover="auto"><slot></slot></div>
-  <select class="autofill" hidden tabindex="-1"></select>`;
+  <select class="autofill" hidden></select>`;
 
 /** How long typed letters keep adding to one search, in ms. */
 const SEARCH_TIME = 500;
@@ -58,7 +58,7 @@ function requiredMessage(): string {
  * @attr {string} placeholder - Text shown while nothing is chosen.
  * @attr {boolean} required - The form can't be sent until an option is chosen.
  * @attr {boolean} disabled - Disables the select.
- * @attr {string} autocomplete - The browser's autofill hint, such as `country` or `address-level1`, as on a native select: autofill chooses the option whose value or label it holds, which counts as the user's choice.
+ * @attr {string} autocomplete - The browser's autofill hint, such as `country` or `address-level1`, as on a native select: autofill picks the enabled option whose value or label matches the saved one, which counts as the user's choice and fires `input` and `change`.
  * @attr {"outline" | "filled" | "underline"} appearance - How the field is drawn; the configured setting by default.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the field is; `medium` by default. At `xsmall` the label sits above the field.
  * @fires input - The user chose another option.
@@ -135,9 +135,8 @@ export class SwellSelect extends SwellShadowElement {
       event.stopPropagation(),
     );
     this.#autofill.addEventListener("change", () => {
-      const option = this.#enabled().find(
-        (each) => each.value === this.#autofill.value,
-      );
+      // The first native option stands for no choice, so the rest line up with the enabled options.
+      const option = this.#enabled()[this.#autofill.selectedIndex - 1];
       if (option && !this.#inactive) this.#commit(option);
     });
     this.#description = createDescription("swell-select", "field");
@@ -514,10 +513,12 @@ export class SwellSelect extends SwellShadowElement {
     this.#mirrorQueued = true;
     queueMicrotask(() => {
       this.#mirrorQueued = false;
-      const hint = this.getAttribute("autocomplete");
+      const given = this.getAttribute("autocomplete");
+      const hint = given === "off" ? null : given;
       const target = this.#autofill;
       if (hint) target.setAttribute("autocomplete", hint);
       else target.removeAttribute("autocomplete");
+      target.disabled = this.#inactive;
       // The empty option stands for no choice, so autofill's value is always a change.
       target.replaceChildren(
         ...(hint

@@ -1221,11 +1221,76 @@ describe("swell-select", () => {
       expect(target.value).toBe("");
     });
 
-    it("leaves the native select empty without autocomplete", async () => {
-      const select = mount<SwellSelect>(COUNTRY);
+    it("leaves the native select empty without autocomplete or with autocomplete off", async () => {
+      for (const html of [
+        COUNTRY,
+        AUTOFILL.replace('autocomplete="country"', 'autocomplete="off"'),
+      ]) {
+        const select = mount<SwellSelect>(html);
+        await tick();
+        expect(native(select).options).toHaveLength(0);
+        expect(native(select).hasAttribute("autocomplete")).toBe(false);
+      }
+    });
+
+    it("follows a change of a single option", async () => {
+      const select = mount<SwellSelect>(AUTOFILL);
       await tick();
-      expect(native(select).options).toHaveLength(0);
-      expect(native(select).hasAttribute("autocomplete")).toBe(false);
+      const [us, ca, mx] = options(select);
+      (us as SwellSelectOption).hidden = true;
+      ((ca as SwellSelectOption).firstChild as Text).data = "Kanada";
+      (mx as SwellSelectOption).disabled = false;
+      await tick();
+      const mirrored = () =>
+        [...native(select).options].map((option) => [
+          option.value,
+          option.text,
+        ]);
+      expect(mirrored()).toEqual([
+        ["", ""],
+        ["CA", "Kanada"],
+        ["MX", "Mexico"],
+      ]);
+      (ca as SwellSelectOption).value = "CAN";
+      await tick();
+      expect(mirrored()[1]).toEqual(["CAN", "Kanada"]);
+    });
+
+    it("copies many options that arrive at once in one pass", async () => {
+      const select = mount<SwellSelect>(
+        '<swell-select label="Country" autocomplete="country"></swell-select>',
+      );
+      await tick();
+      let rebuilt = 0;
+      new MutationObserver((records) => (rebuilt += records.length)).observe(
+        native(select),
+        { childList: true },
+      );
+      select.insertAdjacentHTML(
+        "beforeend",
+        Array.from(
+          { length: 300 },
+          (_, i) =>
+            `<swell-select-option value="${i}">${i}</swell-select-option>`,
+        ).join(""),
+      );
+      await tick();
+      expect(native(select).options).toHaveLength(301);
+      expect(rebuilt).toBeLessThanOrEqual(2);
+    });
+
+    it("takes no choice when autofill empties it, also with an option whose value is empty", async () => {
+      const select = mount<SwellSelect>(
+        AUTOFILL.replace(
+          "<swell-select-option",
+          '<swell-select-option value="">Any</swell-select-option><swell-select-option',
+        ),
+      );
+      await tick();
+      const events = record(select);
+      autofill(select, "");
+      expect(events).toEqual([]);
+      expect(part(select, "value").hidden).toBe(true);
     });
 
     it("follows its options, its choice and its autocomplete", async () => {
@@ -1268,6 +1333,7 @@ describe("swell-select", () => {
         AUTOFILL.replace("<swell-select ", "<swell-select disabled "),
       );
       await tick();
+      expect(native(select).disabled).toBe(true);
       autofill(select, "CA");
       expect(select.value).toBe("");
     });
