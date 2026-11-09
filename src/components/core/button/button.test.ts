@@ -81,6 +81,16 @@ describe("swell-button", () => {
       }
     });
 
+    it("keeps the end icon of a button that opens something in place on hover", async () => {
+      const el = mount(
+        `<swell-button aria-expanded="false">Language${ICON("end")}</swell-button>`,
+      );
+      await userEvent.hover(el);
+      for (const animation of icon(el, "end").getAnimations())
+        animation.finish();
+      expect(getComputedStyle(icon(el, "end")).transform).toBe("none");
+    });
+
     it("nudges the end icon 4px toward the end on hover", async () => {
       const ltr = mount(`<swell-button>Continue${ICON("end")}</swell-button>`);
       const rtl = mount(

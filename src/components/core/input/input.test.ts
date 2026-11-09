@@ -962,4 +962,14 @@ describe("swell-input", () => {
       );
     });
   });
+
+  it("keeps its width when its floating label rises: the label doesn't size the field", () => {
+    const host = mount(
+      `<div style="display: inline-block"><swell-input label="Apartment, suite, etc. (optional)"></swell-input></div>`,
+    );
+    const field = host.firstElementChild as HTMLElement;
+    const resting = field.getBoundingClientRect().width;
+    (field.querySelector("input") as HTMLElement).focus();
+    expect(field.getBoundingClientRect().width).toBe(resting);
+  });
 });

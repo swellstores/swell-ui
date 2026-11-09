@@ -1,9 +1,24 @@
 :host {
+  position: relative;
   display: block;
 }
 
 :host([open]) slot[name="trigger"] {
   display: none;
+}
+
+/* While the content collapses, the trigger is back but out of the flow and invisible, so the block only shrinks and the trigger can already take the focus; then it fades in. */
+:host slot[name="trigger"]::slotted(*) {
+  transition: opacity var(--swell-motion-duration-fast)
+    var(--swell-motion-easing);
+}
+
+:host(:state(closing)) slot[name="trigger"]::slotted(*) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  opacity: 0;
+  transition: none;
 }
 
 /* The content's row grows from 0 to its height. Closed, it turns invisible once the row has shrunk, which takes it out of the Tab order and the accessibility tree. */

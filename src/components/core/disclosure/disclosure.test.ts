@@ -265,6 +265,19 @@ describe("swell-disclosure", () => {
     expect(getComputedStyle(input(el)).visibility).toBe("hidden");
   });
 
+  it("brings the trigger back once its content has collapsed, so the block only shrinks", async () => {
+    configure({ motion: { duration: { slow: "200ms" } } });
+    const el = disclosure(FIELD, "open");
+    const open = el.getBoundingClientRect().height;
+    el.open = false;
+    expect(el.getBoundingClientRect().height).toBeLessThanOrEqual(open);
+    expect(getComputedStyle(trigger(el)).opacity).toBe("0");
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(el.matches(":state(closing)")).toBe(false);
+    expect(getComputedStyle(trigger(el)).position).toBe("static");
+    expect(content(el).getBoundingClientRect().height).toBe(0);
+  });
+
   it("keeps a field's focus ring inside its clip", async () => {
     configure({ motion: { duration: { slow: "0ms" } } });
     const el = disclosure();

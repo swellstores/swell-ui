@@ -164,10 +164,13 @@ swell-textarea:state(floating) .swell-textarea-optional {
 }
 
 /* The label rests where the middle of a one-line field would be, above the frame's 25px top row; raised, it moves 10px up, so its top is 6px from the field's top. */
+
+/* The label takes the cell's width and lends it none, so a field sized by its content keeps its width when the label rises. */
 swell-textarea:state(floating) .swell-textarea-label {
   grid-area: 1 / 1;
   z-index: 1;
-  place-self: start;
+  align-self: start;
+  contain: inline-size;
   box-sizing: border-box;
   max-width: 100%;
   margin-block-start: calc(var(--swell-control-height) / 2 - 25px);
