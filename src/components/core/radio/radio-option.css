@@ -259,6 +259,25 @@
     visibility 0s;
 }
 
+/* An outline option's padding under its details lies outside their clip and opens and closes with them, so a field is cut above it and never crosses the frame. */
+:host(:state(outline)) .details {
+  padding-bottom: 0;
+  transition:
+    grid-template-rows var(--swell-motion-duration-slow)
+      var(--swell-motion-easing),
+    padding-bottom var(--swell-motion-duration-slow) var(--swell-motion-easing),
+    visibility 0s linear var(--swell-motion-duration-slow);
+}
+
+:host(:state(outline):state(checked)) .details {
+  padding-bottom: var(--_swell-radio-inline);
+  transition:
+    grid-template-rows var(--swell-motion-duration-slow)
+      var(--swell-motion-easing),
+    padding-bottom var(--swell-motion-duration-slow) var(--swell-motion-easing),
+    visibility 0s;
+}
+
 /* The negative margin keeps room for the focus outlines and rings of the fields inside while the details are clipped; the clip doesn't scroll when a field takes the focus. */
 :host .details > div {
   min-height: 0;
@@ -282,7 +301,7 @@
 }
 
 :host(:state(outline)) .content {
-  padding-block: 0 var(--_swell-radio-inline);
+  padding-block: 0;
   padding-inline: calc(
       var(--_swell-radio-inline) + var(--_swell-radio-circle) +
         var(--swell-control-font-size) - 2px
