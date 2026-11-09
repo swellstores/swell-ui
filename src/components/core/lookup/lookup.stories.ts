@@ -3,7 +3,15 @@ import { html, nothing, render } from "lit";
 import { configure } from "../../../runtime/config.ts";
 import { frameSettings } from "../../../stories/frame.ts";
 import { pin, search } from "../../../stories/icons.ts";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "../input/input.ts";
 import type { SwellInput } from "../input/input.ts";
 import type { SwellLookup } from "./lookup.ts";
@@ -50,8 +58,6 @@ interface Args {
 
 const APPEARANCES = ["outline", "filled", "underline"] as const;
 
-const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
-
 const meta: Meta<Args> = {
   title: "Core/Lookup",
   component: "swell-lookup",
@@ -79,10 +85,7 @@ export const Playground: Story = {
       control: { type: "inline-radio", labels: { "": "outline (default)" } },
       options: ["", "filled", "underline"],
     },
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: SIZES,
-    },
+    size: SIZE_CONTROL,
     labelPosition: {
       name: "label position",
       description:
@@ -199,7 +202,7 @@ export const Overview: Story = {
         grid(
           ...SIZES.map((size) =>
             example(
-              size === "medium" ? "Medium (default)" : name(size),
+              sizeCaption(size),
               html`<swell-lookup
                 size=${size}
                 label="Address"

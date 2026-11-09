@@ -2,7 +2,15 @@ import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { search, user } from "../../../stories/icons.ts";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "../button/button.ts";
 import "./status.ts";
 
@@ -22,10 +30,6 @@ export default meta;
 
 type Story = StoryObj<Args>;
 
-const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
-
-const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
-
 export const Playground: Story = {
   args: {
     text: "Your card was declined.",
@@ -34,10 +38,7 @@ export const Playground: Story = {
     size: "medium",
   },
   argTypes: {
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: SIZES,
-    },
+    size: SIZE_CONTROL,
     type: {
       control: { type: "inline-radio", labels: { "": "none (default)" } },
       options: ["", "danger", "success", "warning"],
@@ -103,7 +104,7 @@ export const Overview: Story = {
         grid(
           ...SIZES.map((size) =>
             example(
-              size === "medium" ? "Medium (default)" : name(size),
+              sizeCaption(size),
               html`<div style="display: grid; gap: 12px">
                 <swell-status type="success" size=${size}
                   >Your address was saved.</swell-status

@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "./textarea.ts";
 
 interface Args {
@@ -26,8 +34,6 @@ type Story = StoryObj<Args>;
 
 const APPEARANCES = ["outline", "filled", "underline"] as const;
 
-const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
-
 export const Playground: Story = {
   args: {
     label: "Delivery note",
@@ -45,10 +51,7 @@ export const Playground: Story = {
       control: { type: "inline-radio", labels: { "": "outline (default)" } },
       options: ["", "filled", "underline"],
     },
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: SIZES,
-    },
+    size: SIZE_CONTROL,
     rows: { control: { type: "number", min: 1, max: 8 } },
   },
   render: ({
@@ -104,7 +107,7 @@ export const Overview: Story = {
         grid(
           ...SIZES.map((size) =>
             example(
-              size === "medium" ? "Medium (default)" : name(size),
+              sizeCaption(size),
               html`<swell-textarea
                 size=${size}
                 label="Delivery note"

@@ -1,7 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { arrowLeft, arrowRight, plus } from "../../../stories/icons.ts";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "../text/text.ts";
 import "./link.ts";
 
@@ -22,10 +30,6 @@ export default meta;
 
 type Story = StoryObj<Args>;
 
-const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
-
-const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
-
 export const Playground: Story = {
   args: {
     text: "Edit",
@@ -36,11 +40,7 @@ export const Playground: Story = {
   },
   argTypes: {
     // A link in text takes the font around it, so only a plain link has sizes.
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: SIZES,
-      if: { arg: "appearance", eq: "plain" },
-    },
+    size: { ...SIZE_CONTROL, if: { arg: "appearance", eq: "plain" } },
     variant: {
       control: {
         type: "inline-radio",
@@ -131,7 +131,7 @@ export const Overview: Story = {
         grid(
           ...SIZES.map((size) =>
             example(
-              size === "medium" ? "Medium (default)" : name(size),
+              sizeCaption(size),
               html`<swell-link appearance="plain" size=${size}
                 >${plus("start")}Add apartment, suite, etc.</swell-link
               >`,

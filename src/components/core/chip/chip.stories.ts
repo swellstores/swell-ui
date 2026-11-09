@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg, type TemplateResult } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "../input/input.ts";
 import type { SwellChip } from "./chip.ts";
 import "./chip.ts";
@@ -20,10 +28,6 @@ const meta: Meta<Args> = {
 export default meta;
 
 type Story = StoryObj<Args>;
-
-const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
-
-const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 const icon = (body: TemplateResult) =>
   html`<svg
@@ -54,10 +58,7 @@ export const Playground: Story = {
     size: "medium",
   },
   argTypes: {
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: SIZES,
-    },
+    size: SIZE_CONTROL,
     "remove-label": { description: "The name of the remove button." },
     icon: { name: "start icon", description: "An icon in the `start` slot." },
   },
@@ -116,7 +117,7 @@ export const Overview: Story = {
         grid(
           ...SIZES.map((size) =>
             example(
-              size === "medium" ? "Medium (default)" : name(size),
+              sizeCaption(size),
               html`<swell-chip remove-label="Remove WELCOME10" size=${size}
                 >${TAG}WELCOME10</swell-chip
               >`,

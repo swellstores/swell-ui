@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "./badge.ts";
 
 interface Args {
@@ -19,8 +27,6 @@ const meta: Meta<Args> = {
 export default meta;
 
 type Story = StoryObj<Args>;
-
-const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
 
 /** The repeat icon of a subscription, for the `start` slot. */
 const repeat = html`<svg
@@ -56,10 +62,7 @@ export const Playground: Story = {
       control: { type: "inline-radio", labels: { "": "outline (default)" } },
       options: ["", "filled"],
     },
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: SIZES,
-    },
+    size: SIZE_CONTROL,
     icon: { name: "start icon", description: "An icon in the `start` slot." },
   },
   render: ({ label, variant, appearance, size, icon }) => html`
@@ -101,7 +104,7 @@ export const Overview: Story = {
         grid(
           ...SIZES.map((size) =>
             example(
-              size === "medium" ? "Medium (default)" : name(size),
+              sizeCaption(size),
               html`<div style="display: flex; gap: 8px; align-items: center">
                 <swell-badge size=${size}>${repeat}Every 2 weeks</swell-badge>
                 <swell-badge appearance="filled" size=${size}>2</swell-badge>
@@ -109,7 +112,7 @@ export const Overview: Story = {
             ),
           ),
         ),
-        "The height is also the least width, so a one-digit count is a circle.",
+        "The height is also the least width, so a filled one-digit count is a circle.",
       ),
       section(
         "In the checkout",

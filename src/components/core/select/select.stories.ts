@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "./select-option.ts";
 import "./select.ts";
 
@@ -80,10 +88,7 @@ export const Playground: Story = {
       },
       options: ["outline", "filled", "underline"],
     },
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["xsmall", "small", "medium", "large", "xlarge"],
-    },
+    size: SIZE_CONTROL,
     value: {
       control: { type: "inline-radio", labels: { "": "none" } },
       options: ["", "US", "CA", "GB", "DE"],
@@ -120,10 +125,7 @@ export const Playground: Story = {
   `,
 };
 
-const SIZES = ["xsmall", "small", "medium", "large", "xlarge"] as const;
-
 /** A size as a caption: its name with a capital. */
-const name = (size: string) => size.charAt(0).toUpperCase() + size.slice(1);
 
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
@@ -161,7 +163,7 @@ export const Overview: Story = {
         grid(
           ...SIZES.map((size) =>
             example(
-              size === "medium" ? "Medium (default)" : name(size),
+              sizeCaption(size),
               html`<swell-select label="Country" value="CA" size=${size}>
                 ${countries()}
               </swell-select>`,

@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
-import { example, grid, section, sections } from "../../../stories/sections.ts";
+import {
+  example,
+  grid,
+  section,
+  sections,
+  SIZE_CONTROL,
+  sizeCaption,
+  SIZES,
+} from "../../../stories/sections.ts";
 import "./checkbox.ts";
 
 interface Args {
@@ -22,10 +30,6 @@ export default meta;
 
 type Story = StoryObj<Args>;
 
-const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
-
-const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
-
 export const Playground: Story = {
   args: {
     label: "Email me with news and offers",
@@ -37,10 +41,7 @@ export const Playground: Story = {
     size: "medium",
   },
   argTypes: {
-    size: {
-      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: SIZES,
-    },
+    size: SIZE_CONTROL,
   },
   render: ({ label, hint, error, checked, invalid, disabled, size }) => html`
     <swell-checkbox
@@ -64,7 +65,7 @@ export const Overview: Story = {
         grid(
           ...SIZES.map((size) =>
             example(
-              size === "medium" ? "Medium (default)" : name(size),
+              sizeCaption(size),
               html`<swell-checkbox
                 size=${size}
                 label="Email me with news and offers"
