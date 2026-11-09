@@ -1,12 +1,12 @@
-/* − and + fill the ends of the pill as 28×26 targets inside its 1px border. */
+/* − and + fill the ends of the pill as square targets inside its 1px border; the size's text sets the count and the icons. */
 :host {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
-  height: 28px;
+  height: var(--swell-control-height);
   border: 1px solid var(--swell-color-border);
   border-radius: 999px;
-  font: 700 var(--swell-font-caption-size) / 1 var(--swell-font-family);
+  font: 700 var(--swell-control-font-size) / 1 var(--swell-font-family);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-color-background);
@@ -27,8 +27,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 28px;
-  height: 26px;
+  width: calc(var(--swell-control-height) - 2px);
+  height: calc(var(--swell-control-height) - 2px);
   border-radius: 999px;
   cursor: pointer;
   touch-action: manipulation;
@@ -51,12 +51,12 @@
 }
 
 :host .step svg {
-  width: 15px;
-  height: 15px;
+  width: calc(var(--swell-control-font-size) + 4px);
+  height: calc(var(--swell-control-font-size) + 4px);
 }
 
 :host .count {
-  min-width: 18px;
+  min-width: calc(var(--swell-control-font-size) + 4px);
   text-align: center;
 }
 

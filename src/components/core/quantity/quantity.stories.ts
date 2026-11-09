@@ -10,6 +10,7 @@ interface Args {
   min: number;
   max: number;
   step: number;
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   disabled: boolean;
 }
 
@@ -22,15 +23,26 @@ export default meta;
 
 type Story = StoryObj<Args>;
 
+const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
+
+const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
 export const Playground: Story = {
-  args: { value: 2, min: 1, max: 9, step: 1, disabled: false },
-  render: ({ value, min, max, step, disabled }) => html`
+  args: { value: 2, min: 1, max: 9, step: 1, size: "medium", disabled: false },
+  argTypes: {
+    size: {
+      control: { type: "inline-radio", labels: { medium: "medium (default)" } },
+      options: SIZES,
+    },
+  },
+  render: ({ value, min, max, step, size, disabled }) => html`
     <swell-quantity
       aria-label="Quantity, House Blend"
       value=${value}
       min=${min}
       max=${max}
       step=${step}
+      size=${size}
       ?disabled=${disabled}
     ></swell-quantity>
   `,
@@ -126,6 +138,23 @@ export const Overview: Story = {
         "The up and down arrows change the count, Home and End set the limits; − and + are for the pointer and fade at a limit.",
       ),
       section(
+        "Sizes",
+        grid(
+          ...SIZES.map((size) =>
+            example(
+              size === "medium" ? "Medium (default)" : name(size),
+              html`<swell-quantity
+                aria-label="Quantity"
+                size=${size}
+                value="2"
+                max="9"
+              ></swell-quantity>`,
+            ),
+          ),
+        ),
+        "A quantity shares its height and text with a button or a field of its size.",
+      ),
+      section(
         "In a cart line",
         html`<div style="display: grid; gap: 16px">
           ${line(
@@ -135,6 +164,7 @@ export const Overview: Story = {
             "$36.00",
             html`<swell-quantity
               aria-labelledby="item-blend-${n}"
+              size="xsmall"
               value="2"
               max="9"
             ></swell-quantity>`,
@@ -147,6 +177,7 @@ export const Overview: Story = {
               "$6.00",
               html`<swell-quantity
                 aria-labelledby="item-filters-${n}"
+                size="xsmall"
                 min="0"
                 value="1"
                 max="9"
@@ -154,7 +185,7 @@ export const Overview: Story = {
             )}
           </div>
         </div>`,
-        "Each quantity is named by its item's name through aria-labelledby. The added offer has min 0: at 0 this story removes its line, as a host does.",
+        "A cart line takes size xsmall. Each quantity is named by its item's name through aria-labelledby. The added offer has min 0: at 0 this story removes its line, as a host does.",
       ),
     );
   },
