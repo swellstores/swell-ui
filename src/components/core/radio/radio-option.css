@@ -18,7 +18,9 @@
   display: none;
 }
 
+/* The frame clips its details as they open and close: their clip keeps room for the fields' focus rings, which would cross the border. */
 :host(:state(outline)) .frame {
+  overflow: clip;
   border: 1.5px solid var(--swell-radio-color-border);
   border-radius: var(--swell-radio-border-radius);
   background: var(--swell-radio-color-background);

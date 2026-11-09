@@ -910,4 +910,14 @@ describe("swell-radio-option", () => {
       },
     );
   });
+
+  it("clips its details to its frame while they collapse, so a field never crosses the border", () => {
+    const group = mount(
+      '<swell-radio value="card" appearance="outline"><swell-radio-option value="card">Card<div slot="details" style="height: 48px"></div></swell-radio-option><swell-radio-option value="paypal">PayPal</swell-radio-option></swell-radio>',
+    );
+    const frame = group
+      .querySelector("swell-radio-option")
+      ?.shadowRoot?.querySelector(".frame") as Element;
+    expect(getComputedStyle(frame).overflow).toBe("clip");
+  });
 });
