@@ -11,6 +11,7 @@ import "../button/button.ts";
 import "../checkbox/checkbox.ts";
 import "../input/input.ts";
 import "../link/link.ts";
+import "../text/text.ts";
 import "../textarea/textarea.ts";
 import type { SwellDisclosure } from "./disclosure.ts";
 import "./disclosure.ts";
@@ -18,6 +19,7 @@ import "./disclosure.ts";
 interface Args {
   trigger: string;
   open: boolean;
+  toggle: boolean;
 }
 
 const meta: Meta<Args> = {
@@ -42,9 +44,9 @@ const apartment = html`<swell-input
 ></swell-input>`;
 
 export const Playground: Story = {
-  args: { trigger: "Add apartment, suite, etc.", open: false },
-  render: ({ trigger: label, open }) => html`
-    <swell-disclosure ?open=${open}
+  args: { trigger: "Add apartment, suite, etc.", open: false, toggle: false },
+  render: ({ trigger: label, open, toggle }) => html`
+    <swell-disclosure ?open=${open} ?toggle=${toggle}
       >${trigger(label)}${apartment}</swell-disclosure
     >
   `,
@@ -128,6 +130,48 @@ export const Overview: Story = {
           ),
         ),
         "The host sets open itself: from a checkbox, or on load when the field already has a value. The focus stays where it is.",
+      ),
+      section(
+        "Toggle",
+        stack(
+          example(
+            "A collapsible summary",
+            html`<style>
+                .summary-toggle .chevron {
+                  transition: rotate var(--swell-motion-duration-base)
+                    var(--swell-motion-easing);
+                }
+                .summary-toggle[aria-expanded="true"] .chevron {
+                  rotate: 180deg;
+                }
+              </style>
+              <swell-disclosure toggle>
+                <swell-button
+                  slot="trigger"
+                  class="summary-toggle"
+                  type="button"
+                  variant="secondary"
+                  appearance="plain"
+                  >Show order summary · $123.18<svg
+                    slot="end"
+                    class="chevron"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6"></path></svg
+                ></swell-button>
+                <swell-text style="display: block; padding-top: 12px"
+                  >Organic coffee beans, 2 × $24.00</swell-text
+                >
+              </swell-disclosure>`,
+          ),
+        ),
+        "With toggle the trigger stays: it closes the content too and tells whether it is open with aria-expanded, which the host's chevron turns from.",
       ),
     ),
 };

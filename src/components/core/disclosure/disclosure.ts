@@ -6,6 +6,7 @@ import styles from "./disclosure.css?inline";
 /**
  * A disclosure: content that stays hidden until the shopper presses its trigger, such as "Add apartment, suite, etc." and the field it reveals.
  * The trigger opens it and leaves; the focus moves to the first control of the content.
+ * With `toggle`, such as a collapsible order summary, the trigger stays, closes the content too and tells whether it is open with `aria-expanded`; the focus stays on it.
  * The host can also set `open` itself, for example from a checkbox, and remove it to close the content and bring the trigger back; without a trigger, the host moves the focus out first.
  * Closed content stays in the page and in the form: render it only while open, or disable its fields, so a required field doesn't block the submit.
  *
@@ -13,6 +14,7 @@ import styles from "./disclosure.css?inline";
  * @slot trigger - The host's button that opens the content, such as `<swell-link appearance="plain">`; a button, not a link with `href`. Inside a form a `<button>` or a `<swell-button>` needs `type="button"`. A listener that cancels the press, also a framework's handler on the page, keeps the content closed.
  * @slot - The content.
  * @attr {boolean} open - Shows the content and hides the trigger. Set on connect, the content shows at once.
+ * @attr {boolean} toggle - Keeps the trigger while the content is open: it closes the content too and carries `aria-expanded`.
  * @csspart content - The box that expands to show the content.
  * @cssstate closing - The content collapses; the trigger is back, out of the flow and invisible until it ends.
  */
@@ -22,21 +24,28 @@ export class SwellDisclosure extends SwellShadowElement {
   static override observedAttributes = [
     ...SwellShadowElement.observedAttributes,
     "open",
+    "toggle",
   ];
+
+  /** The trigger that carries `aria-expanded`. */
+  #expanded: Element | undefined;
 
   constructor() {
     super();
-    this.shadowRoot
-      ?.querySelector('slot[name="trigger"]')
-      ?.addEventListener("click", (event) => {
-        if (this.open) return;
-        // The default comes after the click has reached every handler, so a framework's handler on the page can still cancel it.
-        setTimeout(() => {
-          if (event.defaultPrevented || this.open || !this.isConnected) return;
-          this.open = true;
-          focusFirst(this, this.#content);
-        });
+    const trigger = this.shadowRoot?.querySelector('slot[name="trigger"]');
+    trigger?.addEventListener("slotchange", () => this.#syncTrigger());
+    trigger?.addEventListener("click", (event) => {
+      const toggle = this.hasAttribute("toggle");
+      const open = this.open;
+      if (open && !toggle) return;
+      // The default comes after the click has reached every handler, so a framework's handler on the page can still cancel it.
+      setTimeout(() => {
+        if (event.defaultPrevented || this.open !== open || !this.isConnected)
+          return;
+        this.open = !open;
+        if (!toggle) focusFirst(this, this.#content);
       });
+    });
   }
 
   get open(): boolean {
@@ -50,6 +59,18 @@ export class SwellDisclosure extends SwellShadowElement {
   override connectedCallback(): void {
     upgradeProperty(this, "open");
     super.connectedCallback();
+    this.#syncTrigger();
+  }
+
+  /** Tells a toggling trigger whether the content is open; a trigger that leaves the slot, or a disclosure without `toggle`, loses it. */
+  #syncTrigger() {
+    const trigger = this.hasAttribute("toggle")
+      ? (this.querySelector(':scope > [slot="trigger"]') ?? undefined)
+      : undefined;
+    if (this.#expanded !== trigger)
+      this.#expanded?.removeAttribute("aria-expanded");
+    trigger?.setAttribute("aria-expanded", String(this.open));
+    this.#expanded = trigger;
   }
 
   /**
@@ -57,6 +78,7 @@ export class SwellDisclosure extends SwellShadowElement {
    * While the content collapses, the element is in the `closing` state.
    */
   protected override update(name: string): void {
+    if (name === "open" || name === "toggle") this.#syncTrigger();
     if (name !== "open") return;
     const closing = !this.open && !this.#content.inert;
     if (closing) this.internals.states.add("closing");
