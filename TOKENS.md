@@ -36,7 +36,11 @@ A palette names its colors by role:
 - A color that several components use belongs to a global group. A color that one component uses belongs to that component: `status.danger.color.background`.
 - The global palette has a `secondary` variant: a quieter background and text. A component's `secondary` variant takes its colors from the palette, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
 - `color.danger` colors errors: invalid fields, error messages and danger status messages. `color.success` colors success messages and fills a successful button, whose text takes `color.background`. `color.warning` colors warning messages.
-- Every color is the value of a token as it is: a concrete color, with alpha when it is translucent, or a reference to another color. A color follows another one by referencing it; a host that changes `color.foreground` also sets the grays it wants to follow, such as `color.border`.
+- Every color is the value of a token as it is: a concrete color, with alpha when it is translucent, or a reference to another color. A color follows another one when its default references it, as `button.color.background` follows `color.accent`; a concrete color keeps its value. A host that changes a base color also sets the concrete colors drawn from it:
+  - `color.background` and `color.foreground`: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `field.label.color.foreground`;
+  - `color.accent` and `focus.color`: `field.focus.color.ring`, `radio.checked.color.background`, `button.color.shadow`;
+  - `color.danger`: `field.invalid.color.ring`, `status.danger.color.background`, `status.danger.color.border`;
+  - `color.success` and `color.warning`: the background and border of their status type.
 
 ## Attributes
 

@@ -204,6 +204,10 @@ function loadBase(
           : [];
       }
     }
+    for (const key of Object.keys(swell(node))) {
+      if (!["attributes", "states", "settings"].includes(key))
+        contract.problems.push(`${name}: the "${key}" extension is unknown`);
+    }
     const declaredStates = swell(node).states;
     const states = Array.isArray(declaredStates)
       ? declaredStates.map(String)

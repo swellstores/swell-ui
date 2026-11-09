@@ -65,7 +65,7 @@ One folder per component, named after its tag without `swell-`: the element, its
 
 **Architecture Invariant:** every value that can differ between hosts comes from a `--swell-*` variable. Values that are the same on every host are constants of the component.
 
-**Architecture Invariant:** every color a component draws is the value of a token as it is. A component's CSS takes each color with `var()` alone; a color of a state, such as the border of a field under the pointer, is a token of its own, and a translucent color is a token value with alpha.
+**Architecture Invariant:** every color a component draws is the value of a token as it is. A component's CSS takes each color from a token with `var()`; a color of a state, such as the border of a field under the pointer, is a token of its own, and a translucent color is a token value with alpha. A translucent layer of the current text color, such as the hover tint of a plain button, is `color-mix()` of `currentcolor` and `transparent`.
 
 **Architecture Invariant:** the `variant`, `appearance`, `size` and `type` attributes change only the element they are set on; an element of the same kind inside it keeps its own values. A component's CSS reads the values of the element without attributes, and the build adds, for each attribute value its group lists, the rule that points the element to that value's tokens.
 

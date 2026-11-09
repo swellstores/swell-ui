@@ -40,8 +40,8 @@
           "$type": "color",
           "$value": {
             "colorSpace": "srgb",
-            "components": [0.349, 0.3569, 0.3765],
-            "hex": "#595b60"
+            "components": [0.349, 0.3569, 0.3725],
+            "hex": "#595b5f"
           },
           "$description": "Border of fields, checkboxes and radio circles under the pointer."
         }

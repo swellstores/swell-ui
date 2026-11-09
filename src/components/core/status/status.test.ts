@@ -288,6 +288,21 @@ describe("swell-status", () => {
     const width = (node: Element | null | undefined) =>
       node?.getBoundingClientRect().width ?? 0;
 
+    it("draws the start icon of a message without a type in status.color.accent", () => {
+      const el = mount(
+        `<swell-status>${PERSON}Signed in as Ana</swell-status>`,
+      );
+      expect(getComputedStyle(start(el)).color).toBe(
+        getComputedStyle(message(el)).color,
+      );
+      configure({ components: { status: { color: { accent: "#112233" } } } });
+      expect(getComputedStyle(start(el)).color).toBe("rgb(17, 34, 51)");
+      el.setAttribute("appearance", "quiet");
+      expect(getComputedStyle(start(el)).color).toBe(
+        getComputedStyle(message(el)).color,
+      );
+    });
+
     it("shows the type's icon while its start icon is hidden", async () => {
       const el = mount(
         `<swell-status type="danger">${hidden}Card declined</swell-status>`,

@@ -125,6 +125,24 @@ describe("swellTokens transform", () => {
         BUTTON,
       ),
     ).not.toBeNull();
+    expect(
+      transform(
+        ":host { box-shadow: 0 0 0 1px color-mix(in srgb, currentcolor 6%, transparent), 0 1px 3px var(--swell-button-color-shadow); }",
+        BUTTON,
+      ),
+    ).not.toBeNull();
+    expect(
+      transform(
+        ":host { /* no color-mix() here */ color: var(--swell-button-color-accent); }",
+        BUTTON,
+      ),
+    ).not.toBeNull();
+    expect(() =>
+      transform(
+        ":host { background: rgb(from var(--swell-color-accent) r g b / 16%); }",
+        BUTTON,
+      ),
+    ).toThrow(/button\.css.*mix/);
   });
 
   it("rejects a written fallback", () => {

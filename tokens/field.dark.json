@@ -17,8 +17,8 @@
           "$type": "color",
           "$value": {
             "colorSpace": "srgb",
-            "components": [0.651, 0.6588, 0.6824],
-            "hex": "#a6a8ae"
+            "components": [0.651, 0.6588, 0.6784],
+            "hex": "#a6a8ad"
           }
         }
       }

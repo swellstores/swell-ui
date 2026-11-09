@@ -18,7 +18,7 @@
     var(--swell-motion-easing);
 }
 
-/* An option drawn as a button: a 1px frame with the control's corners; the chosen one adds an inner ring and a tint of the accent. */
+/* An option drawn as a button: a 1px frame with the corners of border.radius; the chosen one adds an inner ring and the checked fill. */
 :host(:state(button)) .frame {
   box-sizing: border-box;
   height: 36px;

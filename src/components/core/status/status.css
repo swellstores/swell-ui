@@ -120,7 +120,8 @@
   display: none;
 }
 
-:host(:not(:state(typed))) .icon {
+/* A quiet note without a type keeps its icon in its quiet text color. */
+:host(:state(quiet):not(:state(typed))) .icon {
   color: inherit;
 }
 

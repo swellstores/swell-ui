@@ -29,7 +29,10 @@ function show(value: unknown): string {
     return String(value);
   if (Array.isArray(value)) return value.join(", ");
   if (isNode(value)) {
-    if (typeof value.hex === "string") return value.hex;
+    if (typeof value.hex === "string")
+      return typeof value.alpha === "number" && value.alpha < 1
+        ? `${value.hex} / ${Math.round(value.alpha * 100)}%`
+        : value.hex;
     if ("value" in value) return `${text(value.value)}${text(value.unit)}`;
   }
   return JSON.stringify(value);

@@ -312,6 +312,38 @@ describe("validateContract", () => {
     );
   });
 
+  it("9c: a state is not a service key and follows the group", () => {
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.$extensions["is.swell.ui"].states = ["hover", "type"];
+        f[BUTTON].button.type = { color: {} };
+      }),
+      "button",
+      "type",
+      "service key",
+    );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.secondary.hover = {
+          color: { background: token("color", "{color.border}") },
+        };
+      }),
+      "button.secondary.hover.color.background",
+      "state",
+    );
+  });
+
+  it("9d: group extensions are attributes, states and settings", () => {
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.$extensions["is.swell.ui"].state = ["hover"];
+      }),
+      "button",
+      "state",
+      "unknown",
+    );
+  });
+
   it("9a: ring and shadow are color roles, not attribute values or states", () => {
     for (const word of ["ring", "shadow"]) {
       expectMessage(

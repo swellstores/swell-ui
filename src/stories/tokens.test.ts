@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import button from "../components/core/button/tokens.json";
 import radio from "../components/core/radio/tokens.json";
+import status from "../components/core/status/tokens.json";
 import { settingRows, tokenRows, tokensMarkdown } from "./tokens.ts";
 
 describe("token tables", () => {
@@ -19,6 +20,14 @@ describe("token tables", () => {
     expect(
       tokenRows(radio).find((row) => row.name === "radio.padding")?.default,
     ).toBe("16px");
+  });
+
+  it("shows the alpha of a translucent color", () => {
+    expect(
+      tokenRows(status).find(
+        (row) => row.name === "status.danger.color.background",
+      )?.default,
+    ).toBe("#d7373d / 9%");
   });
 
   it("lists the settings apart", () => {

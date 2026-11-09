@@ -27,7 +27,7 @@ export const fieldInControl: Config = {
 };
 
 export const withState: Config = {
-  field: { state: { hover: { color: { border: "#595b60" } } } },
+  field: { state: { hover: { color: { border: "#595b5f" } } } },
   components: {
     radio: { state: { checked: { color: { background: "#f1f4fe" } } } },
   },
