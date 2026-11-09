@@ -1187,6 +1187,158 @@ describe("swell-select", () => {
     });
   });
 
+  describe("autofill", () => {
+    const AUTOFILL = COUNTRY.replace(
+      'name="country" value="US"',
+      'name="country" autocomplete="country"',
+    );
+    const native = (select: Element) =>
+      select.shadowRoot?.querySelector("select") as HTMLSelectElement;
+    const tick = () => new Promise((resolve) => setTimeout(resolve));
+    /** What browser autofill does to a select: it sets the value and fires input, then change. */
+    const autofill = (select: Element, value: string) => {
+      const target = native(select);
+      target.value = value;
+      target.dispatchEvent(
+        new Event("input", { bubbles: true, composed: true }),
+      );
+      target.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
+    it("keeps a hidden native select with its enabled options and its autocomplete, for the browser to fill", async () => {
+      const select = mount<SwellSelect>(AUTOFILL);
+      await tick();
+      const target = native(select);
+      expect(target.hidden).toBe(true);
+      expect(target.getAttribute("autocomplete")).toBe("country");
+      expect(
+        [...target.options].map((option) => [option.value, option.text]),
+      ).toEqual([
+        ["", ""],
+        ["US", "United States"],
+        ["CA", "Canada"],
+      ]);
+      expect(target.value).toBe("");
+    });
+
+    it("leaves the native select empty without autocomplete or with autocomplete off", async () => {
+      for (const html of [
+        COUNTRY,
+        AUTOFILL.replace('autocomplete="country"', 'autocomplete="OFF"'),
+      ]) {
+        const select = mount<SwellSelect>(html);
+        await tick();
+        expect(native(select).options).toHaveLength(0);
+        expect(native(select).hasAttribute("autocomplete")).toBe(false);
+      }
+    });
+
+    it("follows a change of a single option", async () => {
+      const select = mount<SwellSelect>(AUTOFILL);
+      await tick();
+      const [us, ca, mx] = options(select);
+      (us as SwellSelectOption).hidden = true;
+      ((ca as SwellSelectOption).firstChild as Text).data = "Kanada";
+      (mx as SwellSelectOption).disabled = false;
+      await tick();
+      const mirrored = () =>
+        [...native(select).options].map((option) => [
+          option.value,
+          option.text,
+        ]);
+      expect(mirrored()).toEqual([
+        ["", ""],
+        ["CA", "Kanada"],
+        ["MX", "Mexico"],
+      ]);
+      (ca as SwellSelectOption).value = "CAN";
+      await tick();
+      expect(mirrored()[1]).toEqual(["CAN", "Kanada"]);
+    });
+
+    it("copies many options that arrive at once in one pass", async () => {
+      const select = mount<SwellSelect>(
+        '<swell-select label="Country" autocomplete="country"></swell-select>',
+      );
+      await tick();
+      let rebuilt = 0;
+      new MutationObserver((records) => (rebuilt += records.length)).observe(
+        native(select),
+        { childList: true },
+      );
+      select.insertAdjacentHTML(
+        "beforeend",
+        Array.from(
+          { length: 300 },
+          (_, i) =>
+            `<swell-select-option value="${i}">${i}</swell-select-option>`,
+        ).join(""),
+      );
+      await tick();
+      expect(native(select).options).toHaveLength(301);
+      expect(rebuilt).toBeLessThanOrEqual(2);
+    });
+
+    it("takes no choice when autofill empties it, also with an option whose value is empty", async () => {
+      const select = mount<SwellSelect>(
+        AUTOFILL.replace(
+          "<swell-select-option",
+          '<swell-select-option value="">Any</swell-select-option><swell-select-option',
+        ),
+      );
+      await tick();
+      const events = record(select);
+      autofill(select, "");
+      expect(events).toEqual([]);
+      expect(part(select, "value").hidden).toBe(true);
+    });
+
+    it("follows its options, its choice and its autocomplete", async () => {
+      const select = mount<SwellSelect>(AUTOFILL);
+      select.insertAdjacentHTML(
+        "beforeend",
+        '<swell-select-option value="DE">Germany</swell-select-option>',
+      );
+      select.value = "CA";
+      await tick();
+      expect([...native(select).options].map((option) => option.value)).toEqual(
+        ["", "US", "CA", "DE"],
+      );
+      expect(native(select).value).toBe("CA");
+      select.removeAttribute("autocomplete");
+      await tick();
+      expect(native(select).options).toHaveLength(0);
+    });
+
+    it("takes the value autofill puts in as the user's choice, with one input and one change, without opening or taking the focus", async () => {
+      const outside = mount<HTMLInputElement>('<input aria-label="Name">');
+      const select = mount<SwellSelect>(AUTOFILL);
+      await tick();
+      outside.focus();
+      const events = record(select);
+      autofill(select, "CA");
+      expect(select.value).toBe("CA");
+      expect(part(select, "text").textContent).toBe("Canada");
+      expect(events).toEqual(["input", "change"]);
+      expect(isOpen(select)).toBe(false);
+      expect(document.activeElement).toBe(outside);
+      autofill(select, "MX");
+      autofill(select, "CA");
+      expect(select.value).toBe("CA");
+      expect(events).toEqual(["input", "change"]);
+    });
+
+    it("ignores autofill while disabled", async () => {
+      const select = mount<SwellSelect>(
+        AUTOFILL.replace("<swell-select ", "<swell-select disabled "),
+      );
+      await tick();
+      expect(native(select).disabled).toBe(true);
+      autofill(select, "CA");
+      expect(select.value).toBe("");
+    });
+  });
+
   it("shows its placeholder when it has no label to rest on it", () => {
     const select = mount<SwellSelect>(
       '<swell-select aria-label="Country" placeholder="Select a country"><swell-select-option value="US">United States</swell-select-option></swell-select>',

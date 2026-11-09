@@ -60,7 +60,7 @@ One folder per component, named after its tag without `swell-`: the element, its
 The names of child elements follow the component's: the options of a choice are `swell-<name>-option`, as `swell-radio-option`, and the listbox that holds a field's options is `swell-<name>-list`, as `swell-lookup-list`. A child takes another name when it reads better for what it is, as `swell-tab` in `swell-tabs`.
 
 - A field component (input, textarea, lookup, checkbox) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML. A text field also has a shadow root that only lays them out: the label above the field, the frame that draws the field around the native control, and the hint and error under it. A lookup is an input with a list of suggestions: it extends the input and takes the input's stylesheet with its own tag.
-- Every other component renders into shadow DOM and shows its content through slots. A button, a radio group, a select and a quantity take part in their form through `ElementInternals`.
+- Every other component renders into shadow DOM and shows its content through slots. A button, a radio group, a select and a quantity take part in their form through `ElementInternals`. A select with `autocomplete` also keeps a hidden native select with its options in its shadow root, which the browser's autofill fills.
 - `swell-ui` renders nothing and keeps the layout of its content: it marks the area of the page that its configuration applies to.
 - The `hidden` attribute hides every component, as it hides a native element, whatever display the component's own styles give it.
 

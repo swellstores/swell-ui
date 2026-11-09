@@ -20,7 +20,8 @@ const TEMPLATE = `
       <span class="chevron" aria-hidden="true">${CHEVRON}</span>
     </div>
   </div>
-  <div class="list" id="list" role="listbox" popover="auto"><slot></slot></div>`;
+  <div class="list" id="list" role="listbox" popover="auto"><slot></slot></div>
+  <select class="autofill" hidden></select>`;
 
 /** How long typed letters keep adding to one search, in ms. */
 const SEARCH_TIME = 500;
@@ -57,6 +58,7 @@ function requiredMessage(): string {
  * @attr {string} placeholder - Text shown while nothing is chosen.
  * @attr {boolean} required - The form can't be sent until an option is chosen.
  * @attr {boolean} disabled - Disables the select.
+ * @attr {string} autocomplete - The browser's autofill hint, such as `country` or `address-level1`, as on a native select: autofill picks the enabled option whose value or label matches the saved one, which counts as the user's choice and fires `input` and `change`.
  * @attr {"outline" | "filled" | "underline"} appearance - How the field is drawn; the configured setting by default.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the field is; `medium` by default. At `xsmall` the label sits above the field.
  * @fires input - The user chose another option.
@@ -86,6 +88,7 @@ export class SwellSelect extends SwellShadowElement {
     "placeholder",
     "required",
     "disabled",
+    "autocomplete",
     "aria-label",
   ];
 
@@ -97,6 +100,9 @@ export class SwellSelect extends SwellShadowElement {
   #placeholder: HTMLElement;
   #list: HTMLElement;
   #slot: HTMLSlotElement;
+  /** A hidden native select with the options, which browser autofill fills; it has options only with `autocomplete`. */
+  #autofill: HTMLSelectElement;
+  #mirrorQueued = false;
   #description: Description;
   /** The choice made since the last reset, or `undefined` to follow the `value` attribute. */
   #chosen: string | undefined;
@@ -123,6 +129,16 @@ export class SwellSelect extends SwellShadowElement {
     this.#placeholder = find("placeholder");
     this.#list = find("list");
     this.#slot = root.querySelector("slot") as HTMLSlotElement;
+    this.#autofill = root.querySelector(".autofill") as HTMLSelectElement;
+    // Autofill's input would leave the shadow root as the select's own; the select fires its own after the change.
+    this.#autofill.addEventListener("input", (event) =>
+      event.stopPropagation(),
+    );
+    this.#autofill.addEventListener("change", () => {
+      // The first native option stands for no choice, so the rest line up with the enabled options.
+      const option = this.#enabled()[this.#autofill.selectedIndex - 1];
+      if (option && !this.#inactive) this.#commit(option);
+    });
     this.#description = createDescription("swell-select", "field");
     find("box").after(this.#description.hint, this.#description.error);
     this.#slot.addEventListener("slotchange", () => this.#sync());
@@ -459,6 +475,11 @@ export class SwellSelect extends SwellShadowElement {
   #choose(option: SwellSelectOption) {
     if (this.#inactive || option.disabled) return;
     this.#hide(true);
+    this.#commit(option);
+  }
+
+  /** Makes `option` the user's choice and tells the page. */
+  #commit(option: SwellSelectOption) {
     if (option.value === this.#choice) return;
     this.#chosen = option.value;
     this.#sync();
@@ -482,7 +503,40 @@ export class SwellSelect extends SwellShadowElement {
       for (const each of new Set([option, this.#first, first]))
         if (each?.parentElement === this) this.#syncOption(each, first);
       this.#first = first;
+      this.#mirror();
     }
+  }
+
+  /** Copies the enabled options and the choice into the autofill select, once for a batch of changes. */
+  #mirror() {
+    if (this.#mirrorQueued) return;
+    this.#mirrorQueued = true;
+    queueMicrotask(() => {
+      this.#mirrorQueued = false;
+      const given = this.getAttribute("autocomplete");
+      const hint = given?.toLowerCase() === "off" ? null : given;
+      const target = this.#autofill;
+      if (hint) target.setAttribute("autocomplete", hint);
+      else target.removeAttribute("autocomplete");
+      target.disabled = this.#inactive;
+      // The empty option stands for no choice, so autofill's value is always a change.
+      target.replaceChildren(
+        ...(hint
+          ? [
+              new Option("", ""),
+              ...this.#enabled().map(
+                (option) =>
+                  new Option(
+                    option.label,
+                    option.value,
+                    false,
+                    option === this.#current,
+                  ),
+              ),
+            ]
+          : []),
+      );
+    });
   }
 
   /** The first option on show, found by walking the children, so one option's change needs no pass over all of them. */
@@ -529,6 +583,7 @@ export class SwellSelect extends SwellShadowElement {
       );
     else this.internals.setValidity({});
     this.#syncField(chosen, inactive);
+    this.#mirror();
   }
 
   #syncField(chosen: SwellSelectOption | undefined, inactive: boolean) {
