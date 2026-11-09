@@ -1,9 +1,10 @@
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
+import { groupLink } from "../../../runtime/link.ts";
 import styles from "./tab.css?inline";
 
 /** What the group tells a tab. */
-export interface TabState {
+interface TabState {
   selected: boolean;
   /** The tab is a step of vertical steps, which draws its own heading. */
   vertical: boolean;
@@ -17,24 +18,15 @@ export interface TabState {
 }
 
 /** What a tab asks of its group. */
-export interface TabsLink {
+interface TabsLink {
+  /** One of the tabs changed. */
   refresh(): void;
+  /** A step's button was pressed. */
   choose(tab: SwellTab): void;
 }
 
-const groups = new WeakMap<Element, TabsLink>();
-
-/** Lets `group` hear when one of its tabs changes or a step's button is pressed. */
-export function linkTabs(group: Element, link: TabsLink): void {
-  groups.set(group, link);
-}
-
-let apply: (tab: SwellTab, state: TabState) => void;
-
-/** Applies the group's state to a tab. */
-export function syncTab(tab: SwellTab, state: TabState): void {
-  apply(tab, state);
-}
+/** A tab group and its tabs. */
+export const tabGroup = groupLink<TabsLink, SwellTab, TabState>();
 
 export const CHECK = `<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
@@ -74,7 +66,7 @@ export class SwellTab extends SwellShadowElement {
   ];
 
   static {
-    apply = (tab, state) => tab.#apply(state);
+    tabGroup.receive((tab, state) => tab.#apply(state));
   }
 
   #state: TabState = {
@@ -93,9 +85,8 @@ export class SwellTab extends SwellShadowElement {
     this.#part("toggle").addEventListener("click", (event) => {
       // The choice comes after the click has reached every handler, so a framework's handler on the page can still cancel it.
       setTimeout(() => {
-        const group = this.parentElement;
-        if (!event.defaultPrevented && group && this.isConnected)
-          groups.get(group)?.choose(this);
+        if (!event.defaultPrevented && this.isConnected)
+          tabGroup.linkOf(this)?.choose(this);
       });
     });
   }
@@ -136,11 +127,11 @@ export class SwellTab extends SwellShadowElement {
     for (const name of ["value", "label", "done", "disabled"])
       upgradeProperty(this, name);
     super.connectedCallback();
-    this.#refreshGroup();
+    tabGroup.linkOf(this)?.refresh();
   }
 
   protected override update(): void {
-    this.#refreshGroup();
+    tabGroup.linkOf(this)?.refresh();
   }
 
   /** The group's appearance is the tab's. */
@@ -160,11 +151,6 @@ export class SwellTab extends SwellShadowElement {
 
   #part(id: string): HTMLElement {
     return this.shadowRoot?.getElementById(id) as HTMLElement;
-  }
-
-  #refreshGroup() {
-    const parent = this.parentElement;
-    if (parent) groups.get(parent)?.refresh();
   }
 
   #apply(state: TabState) {

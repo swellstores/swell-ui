@@ -155,6 +155,24 @@ describe("theme", () => {
     expect(root().colorScheme).toBe("normal");
   });
 
+  it("keeps the values it accepted when the host changes its objects later", () => {
+    const accent = { light: "#0a7c4a", dark: "#3ecf8e" };
+    const family = ["Inter"];
+    configure({ color: { accent }, font: { family } });
+    accent.light = "#ff0000";
+    family.push("Comic Sans MS");
+    setTheme("dark");
+    try {
+      configure({ color: { accent: "#123456" } }, "summary");
+      const css = [...configSheet.cssRules].map((rule) => rule.cssText).join();
+      expect(css).toContain("#0a7c4a");
+      expect(css).not.toContain("#ff0000");
+      expect(css).not.toContain("Comic");
+    } finally {
+      configure(undefined, "summary");
+    }
+  });
+
   it("ignores an unknown theme", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     setTheme("auto" as never);

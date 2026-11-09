@@ -6,7 +6,7 @@ import {
 } from "../../../runtime/description.ts";
 import { labelPosition, SwellShadowElement } from "../../../runtime/element.ts";
 import { follow, place } from "../../../runtime/popup.ts";
-import { linkSelect, SwellSelectOption, syncOption } from "./select-option.ts";
+import { optionList, SwellSelectOption } from "./select-option.ts";
 import styles from "./select.css?inline";
 
 const CHEVRON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -144,13 +144,33 @@ export class SwellSelect extends SwellShadowElement {
     );
     this.addEventListener("keydown", this.#onKeyDown);
     this.addEventListener("focusout", this.#onFocusOut);
-    linkSelect(this, {
+    optionList.link(this, {
       choose: (option) => {
         if (option instanceof SwellSelectOption) this.#choose(option);
       },
       refresh: (option) => {
         if (option instanceof SwellSelectOption) this.#refresh(option);
       },
+    });
+    // One observer for the content of every option, which their labels and values come from; an option's own attributes are its and the select's to set.
+    new MutationObserver((records) => {
+      const changed = new Set<SwellSelectOption>();
+      for (const record of records) {
+        if (record.target === this) continue;
+        let node: Node | null = record.target;
+        while (node && node.parentNode !== this) node = node.parentNode;
+        if (
+          node instanceof SwellSelectOption &&
+          !(record.type === "attributes" && node === record.target)
+        )
+          changed.add(node);
+      }
+      for (const option of changed) this.#refresh(option);
+    }).observe(this, {
+      childList: true,
+      characterData: true,
+      attributes: true,
+      subtree: true,
     });
   }
 
@@ -479,7 +499,7 @@ export class SwellSelect extends SwellShadowElement {
 
   /** Tells an option whether it is chosen, disabled and the first on show; a hidden option is neither chosen nor first. */
   #syncOption(option: SwellSelectOption, first: SwellSelectOption | undefined) {
-    syncOption(option, {
+    optionList.sync(option, {
       selected: !option.hidden && option === this.#current,
       disabled: option.disabled,
       first: option === first,

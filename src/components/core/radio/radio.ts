@@ -5,7 +5,7 @@ import {
   type Description,
 } from "../../../runtime/description.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
-import { linkGroup, SwellRadioOption, syncOption } from "./radio-option.ts";
+import { radioGroup, SwellRadioOption } from "./radio-option.ts";
 import styles from "./radio.css?inline";
 
 const TEMPLATE = `
@@ -95,7 +95,7 @@ export class SwellRadio extends SwellShadowElement {
     this.#description = createDescription("swell-radio", "group");
     this.#group.append(this.#description.hint, this.#description.error);
     this.#slot.addEventListener("slotchange", () => this.#sync());
-    linkGroup(this, {
+    radioGroup.link(this, {
       choose: (option) => this.#choose(option),
       refresh: () => this.#sync(),
     });
@@ -295,7 +295,7 @@ export class SwellRadio extends SwellShadowElement {
     const sent = chosen && !chosen.disabled && !inactive ? chosen : undefined;
     const stop = this.#stop(options);
     options.forEach((option, index) =>
-      syncOption(option, {
+      radioGroup.sync(option, {
         checked: option === chosen,
         tabbable: option === stop,
         disabled: inactive || option.disabled,

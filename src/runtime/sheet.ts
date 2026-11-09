@@ -183,9 +183,11 @@ function read(
     return;
   }
   if (TOKENS[name]) {
-    if (isTokenValue(name, value)) {
-      result.tokens.set(name, value);
-      place(result, configPath, value);
+    // The copy is checked and kept, so a host that changes its object later, or a getter, changes nothing `configure` didn't check.
+    const copy = plain(value);
+    if (isTokenValue(name, copy)) {
+      result.tokens.set(name, copy);
+      place(result, configPath, copy);
     } else
       result.warnings.push(
         `Swell UI: ${configPath} takes a CSS value of its type without ; { } ! or comments, not ${JSON.stringify(value)}`,
@@ -237,16 +239,14 @@ const rule = (selector: string, body: string[]) =>
  * Inside an area, a token whose default references another one is declared again, so it follows the area's values, unless the page or the area gives it a value.
  */
 export function buildConfigCss(
-  config: Config,
-  areas: ReadonlyMap<string, Config> = new Map(),
+  page: Flattened,
+  areas: ReadonlyMap<string, Flattened> = new Map(),
 ): string {
-  const page = flatten(config);
   const rules = [
     rule(":root", declarations(page)),
     "swell-ui:not([hidden]) { display: contents; }",
   ];
-  for (const [id, values] of areas) {
-    const area = flatten(values);
+  for (const [id, area] of areas) {
     const given = new Set(
       [...page.tokens.keys(), ...area.tokens.keys()].map(cssVar),
     );

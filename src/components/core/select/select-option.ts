@@ -1,9 +1,10 @@
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
+import { groupLink } from "../../../runtime/link.ts";
 import styles from "./select-option.css?inline";
 
 /** What the select tells each of its options. */
-export interface OptionState {
+interface OptionState {
   selected: boolean;
   disabled: boolean;
   /** The option is the first one on show, which draws no divider above it. */
@@ -11,35 +12,19 @@ export interface OptionState {
 }
 
 /** What an option asks of its select. */
-export interface SelectLink {
+interface SelectLink {
   /** The user chose the option. */
   choose(option: SwellOptionElement): void;
-  /** `option` joined or left the select, or its value, state or content changed. */
+  /** `option` joined or left the select, or its value or state changed. */
   refresh(option: SwellOptionElement): void;
 }
 
-const links = new WeakMap<Element, SelectLink>();
-
-/** Registers a select, so the options among its children can reach it. */
-export function linkSelect(select: HTMLElement, link: SelectLink): void {
-  links.set(select, link);
-}
-
-/** The select of an option: its parent, when the parent is a select. */
-export function selectOf(option: Element): HTMLElement | undefined {
-  const parent = option.parentElement;
-  return parent && links.has(parent) ? parent : undefined;
-}
-
-let apply: (option: SwellOptionElement, state: OptionState) => void;
-
-/** Applies the select's state to an option. */
-export function syncOption(
-  option: SwellOptionElement,
-  state: OptionState,
-): void {
-  apply(option, state);
-}
+/** A select, or a lookup's list, and its options. */
+export const optionList = groupLink<
+  SelectLink,
+  SwellOptionElement,
+  OptionState
+>();
 
 const CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
 
@@ -53,7 +38,7 @@ const TEMPLATE = `
 
 /**
  * An option of a list: its label, a `start` before it and a hint under it, with the look of the list's rows.
- * The element that holds the options links itself with `linkSelect` and applies their state with `syncOption`.
+ * The element that holds the options links itself with `optionList.link` and applies their state with `optionList.sync`; one that shows their labels also watches their content, as a select does.
  *
  * @slot - The label of the option.
  * @slot start - Content before the label, such as an icon or an image; an svg is drawn 1px larger than the text, in the quiet color.
@@ -76,27 +61,18 @@ export abstract class SwellOptionElement extends SwellShadowElement {
   static focusable = true;
 
   static {
-    apply = (option, state) => option.#apply(state);
+    optionList.receive((option, state) => option.#apply(state));
   }
 
   #hint: HTMLElement;
   /** The link of the select the option last sat in, to tell it when the option leaves. */
   #link: SelectLink | undefined;
   #selected = false;
-  /** Watches the option's content; its own attributes are the select's to set. */
-  #observer = new MutationObserver((records) => {
-    if (
-      records.some(
-        (record) => record.type !== "attributes" || record.target !== this,
-      )
-    )
-      this.#currentLink()?.refresh(this);
-  });
 
   constructor() {
     super();
     this.#hint = this.shadowRoot?.querySelector(".hint") as HTMLElement;
-    this.addEventListener("click", () => this.#currentLink()?.choose(this));
+    this.addEventListener("click", () => optionList.linkOf(this)?.choose(this));
   }
 
   /** Whether the option is chosen; the select sets it. */
@@ -146,19 +122,12 @@ export abstract class SwellOptionElement extends SwellShadowElement {
     if (!this.hasAttribute("aria-selected"))
       this.setAttribute("aria-selected", "false");
     super.connectedCallback();
-    this.#observer.observe(this, {
-      childList: true,
-      characterData: true,
-      attributes: true,
-      subtree: true,
-    });
-    this.#link = this.#currentLink();
+    this.#link = optionList.linkOf(this);
     this.#link?.refresh(this);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.#observer.disconnect();
     this.#link?.refresh(this);
     this.#link = undefined;
   }
@@ -168,17 +137,11 @@ export abstract class SwellOptionElement extends SwellShadowElement {
       this.#hint.textContent = this.getAttribute("hint") ?? "";
       this.#hint.hidden = !this.#hint.textContent;
     } else if (name === "value" || name === "disabled" || name === "hidden")
-      this.#currentLink()?.refresh(this);
-  }
-
-  /** The link of the select the option sits in now; looked up on use, since the select may be defined after the option connected. */
-  #currentLink(): SelectLink | undefined {
-    const select = selectOf(this);
-    return select ? links.get(select) : undefined;
+      optionList.linkOf(this)?.refresh(this);
   }
 
   #apply(state: OptionState) {
-    this.#link = this.#currentLink() ?? this.#link;
+    this.#link = optionList.linkOf(this) ?? this.#link;
     this.#selected = state.selected;
     this.setAttribute("aria-selected", String(state.selected));
     if (state.disabled) this.setAttribute("aria-disabled", "true");

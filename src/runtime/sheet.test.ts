@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildConfigCss, flatten } from "./sheet.ts";
 
+const css = (config: unknown) => buildConfigCss(flatten(config));
+
 const REDUCED_MOTION =
   "@media (prefers-reduced-motion: reduce) { :root, swell-ui[config] { --swell-motion-duration-fast: 0ms; --swell-motion-duration-base: 0ms; --swell-motion-duration-slow: 0ms; } }";
 
@@ -178,9 +180,7 @@ describe("unsafe values", () => {
   });
 
   it("keeps the stylesheet to its own rules", () => {
-    expect(buildConfigCss({ color: { accent: breakout } })).not.toContain(
-      "visibility",
-    );
+    expect(css({ color: { accent: breakout } })).not.toContain("visibility");
   });
 });
 
@@ -194,42 +194,42 @@ describe("theme in flatten", () => {
 
 describe("buildConfigCss", () => {
   it("leaves color-scheme to the page without a theme and turns motion off under reduced motion", () => {
-    expect(buildConfigCss({})).toBe(
+    expect(css({})).toBe(
       `:root {}\nswell-ui:not([hidden]) { display: contents; }\n${REDUCED_MOTION}`,
     );
   });
 
   it("writes a color pair as light-dark()", () => {
     expect(
-      buildConfigCss({
+      css({
         color: { accent: { light: "#0a7c4a", dark: "#3ecf8e" } },
       }),
     ).toContain("--swell-color-accent: light-dark(#0a7c4a, #3ecf8e);");
   });
 
   it("writes one color for both themes as is", () => {
-    expect(buildConfigCss({ color: { accent: "#0a7c4a" } })).toContain(
+    expect(css({ color: { accent: "#0a7c4a" } })).toContain(
       "--swell-color-accent: #0a7c4a;",
     );
   });
 
   it("quotes font names with spaces", () => {
     expect(
-      buildConfigCss({
+      css({
         font: { family: ["Inter", "Helvetica Neue", "sans-serif"] },
       }),
     ).toContain('--swell-font-family: Inter, "Helvetica Neue", sans-serif;');
   });
 
   it("writes tracking in em", () => {
-    expect(buildConfigCss({ font: { tracking: -0.02 } })).toContain(
+    expect(css({ font: { tracking: -0.02 } })).toContain(
       "--swell-font-tracking: -0.02em;",
     );
   });
 
   it("writes component tokens by their names", () => {
     expect(
-      buildConfigCss({
+      css({
         components: {
           button: {
             variant: { secondary: { color: { border: "#d0d5dd" } } },
@@ -244,6 +244,6 @@ describe("buildConfigCss", () => {
     ["dark", "color-scheme: dark;"],
     ["system", "color-scheme: light dark;"],
   ] as const)("writes the %s theme", (theme, declaration) => {
-    expect(buildConfigCss({ theme })).toContain(declaration);
+    expect(css({ theme })).toContain(declaration);
   });
 });

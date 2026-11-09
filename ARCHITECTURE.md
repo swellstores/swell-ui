@@ -31,6 +31,7 @@ Shared by every module. It ships in `ui.js`, and every other module uses it.
 - `configure` and `setTheme` set the theme: light, dark or the system setting. Until the host sets one, the kit follows the page's `color-scheme` and writes none.
 - Provides the base element class for both kinds of components, and attaches each component's stylesheet: to the shadow root of a shadow DOM component, and to the root that holds a field component, the document or a shadow root.
 - Provides the class that text fields share: an input and a textarea build the same label, hint and error, lay them out in the same shadow root, and differ in their native control and the attributes they pass to it.
+- Links a group with its child elements, such as a radio group with its options or a tab group with its tabs: a child reaches its group through its parent, and the group tells each child its state.
 - Moves the focus into revealed content, such as a disclosure's or a popover's: to its first control that takes the focus, else to the content itself.
 - Places a popup at its anchor, such as the list of a select under its field or the panel of a popover under its trigger: below the anchor, or above it when there is more room there; at the anchor's start edge, or at its end edge when the popup would leave the window there; and with the page as it scrolls.
 - Loads on-demand modules.
@@ -58,7 +59,7 @@ One folder per component, named after its tag without `swell-`: the element, its
 
 The names of child elements follow the component's: the options of a choice are `swell-<name>-option`, as `swell-radio-option`, and the listbox that holds a field's options is `swell-<name>-list`, as `swell-lookup-list`. A child takes another name when it reads better for what it is, as `swell-tab` in `swell-tabs`.
 
-- A field component (input, textarea, lookup, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML. A text field also has a shadow root that only lays them out: the label above the field, the frame that draws the field around the native control, and the hint and error under it. A lookup is an input with a list of suggestions: it extends the input and takes the input's stylesheet with its own tag.
+- A field component (input, textarea, lookup, checkbox) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML. A text field also has a shadow root that only lays them out: the label above the field, the frame that draws the field around the native control, and the hint and error under it. A lookup is an input with a list of suggestions: it extends the input and takes the input's stylesheet with its own tag.
 - Every other component renders into shadow DOM and shows its content through slots. A button, a radio group, a select and a quantity take part in their form through `ElementInternals`.
 - `swell-ui` renders nothing and keeps the layout of its content: it marks the area of the page that its configuration applies to.
 - The `hidden` attribute hides every component, as it hides a native element, whatever display the component's own styles give it.

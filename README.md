@@ -44,7 +44,7 @@ The kit has no icon set. Put your own icon into a component's `start` or `end` s
 </swell-input>
 ```
 
-Configure their look once, from JavaScript, before the components render:
+Configure their look from JavaScript. The components follow each call, before or after they render:
 
 ```js
 SwellUI.configure({
@@ -61,6 +61,10 @@ SwellUI.configure({
 ## App components
 
 In an app frame created by `@swell/apps-sdk`, the kit is loaded with the host's configuration and theme. An app uses the elements directly, or styles its own markup with the global `--swell-*` CSS variables, such as `--swell-color-accent` and `--swell-border-radius`.
+
+## Browser support
+
+Swell UI runs in Chrome 125, Firefox 126, Safari 17.5 and later. The components rely on custom states (`:state()`), `light-dark()` colors, the Popover API, constructable stylesheets and `ElementInternals`.
 
 ## API
 

@@ -1,4 +1,10 @@
-import { buildConfigCss, flatten, REDUCED_MOTION, THEMES } from "./sheet.ts";
+import {
+  buildConfigCss,
+  flatten,
+  REDUCED_MOTION,
+  THEMES,
+  type Flattened,
+} from "./sheet.ts";
 import {
   DEFAULTS_CSS,
   SETTINGS,
@@ -37,10 +43,9 @@ function pageTheme(): Theme {
 }
 
 function createRuntime(): Runtime {
-  let current: Config = {};
-  let settings = new Map<string, string>();
+  let current = flatten(undefined);
   /** The configuration of each area, by its id. */
-  const areas = new Map<string, Config>();
+  const areas = new Map<string, Flattened>();
   const listeners = new Set<() => void>();
   const configSheet = new CSSStyleSheet();
   configSheet.replaceSync(buildConfigCss(current));
@@ -62,11 +67,9 @@ function createRuntime(): Runtime {
       }
       const flattened = flatten(config, id);
       for (const warning of flattened.warnings) console.warn(warning);
-      if (id === undefined) {
-        current = flattened.config;
-        settings = flattened.settings;
-      } else if (config === undefined || config === null) areas.delete(id);
-      else areas.set(id, flattened.config);
+      if (id === undefined) current = flattened;
+      else if (config === undefined || config === null) areas.delete(id);
+      else areas.set(id, flattened);
       apply();
     },
     setTheme(theme) {
@@ -76,17 +79,17 @@ function createRuntime(): Runtime {
         );
         return;
       }
-      current = { ...current, theme };
+      current = { ...current, theme, config: { ...current.config, theme } };
       apply();
     },
     getConfig(id) {
-      if (id !== undefined) return structuredClone(areas.get(id) ?? {});
-      const config = structuredClone(current);
+      if (id !== undefined) return structuredClone(areas.get(id)?.config ?? {});
+      const config = structuredClone(current.config);
       return { ...config, theme: config.theme ?? pageTheme() };
     },
     resolveSetting(node, name) {
       const key = `${node}.${name}`;
-      return settings.get(key) ?? SETTINGS[key]?.default;
+      return current.settings.get(key) ?? SETTINGS[key]?.default;
     },
     onChange(listener) {
       listeners.add(listener);

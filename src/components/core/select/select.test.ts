@@ -308,6 +308,19 @@ describe("swell-select", () => {
     expect(part(select, "text").textContent).toBe("Kanada");
   });
 
+  it("chooses an option whose text becomes the chosen value", async () => {
+    const select = mount<SwellSelect>(
+      '<swell-select label="Country"><swell-select-option>Canada</swell-select-option><swell-select-option>Kanada</swell-select-option></swell-select>',
+    );
+    await new Promise((resolve) => setTimeout(resolve));
+    select.value = "Germany";
+    expect(part(select, "value").hidden).toBe(true);
+    (options(select)[1]?.firstChild as Text).data = "Germany";
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(part(select, "text").textContent).toBe("Germany");
+    expect(options(select)[1]?.getAttribute("aria-selected")).toBe("true");
+  });
+
   it("rebuilds the closed field once, not once per option, when many options arrive", async () => {
     const select = mount<SwellSelect>(
       '<swell-select label="Country" value="C0"></swell-select>',
