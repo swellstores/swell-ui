@@ -26,7 +26,7 @@ The global groups of the token contract, in the W3C Design Tokens format (2025.1
 Shared by every module. It ships in `ui.js`, and every other module uses it.
 
 - Adopts the global defaults into the document: the default of every global token on the page root.
-- `configure` writes the host's values as `--swell-*` CSS variables on the page root, after the defaults.
+- `configure` writes the host's values as `--swell-*` CSS variables on the page root, after the defaults, and the values of each area it is given an id for on every `<swell-ui config="id">`.
 - `configure` and `setTheme` set the theme: light, dark or the system setting. Until the host sets one, the kit follows the page's `color-scheme` and writes none.
 - Provides the base element class for both kinds of components, and attaches each component's stylesheet: to the shadow root of a shadow DOM component, and to the root that holds a field component, the document or a shadow root.
 - Provides the class that text fields share: an input and a textarea build the same label, hint and error, lay them out in the same shadow root, and differ in their native control and the attributes they pass to it.
@@ -34,7 +34,7 @@ Shared by every module. It ships in `ui.js`, and every other module uses it.
 - Places a popup at its anchor, such as the list of a select under its field or the panel of a popover under its trigger: below the anchor, or above it when there is more room there; at the anchor's start edge, or at its end edge when the popup would leave the window there; and with the page as it scrolls.
 - Loads on-demand modules.
 
-**Architecture Invariant:** references between tokens are compiled into the components' CSS as chains of fallback values that end at a global variable, such as `var(--swell-button-color-background, var(--swell-button-color-accent, var(--swell-color-accent)))`. The runtime writes the defaults and the values it is given, on the page root only, and resolves no references.
+**Architecture Invariant:** references between tokens are compiled into the components' CSS as chains of fallback values that end at a global variable, such as `var(--swell-button-color-background, var(--swell-button-color-accent, var(--swell-color-accent)))`. The runtime writes the defaults and the page's values on the page root and an area's values on its `<swell-ui>`, and resolves no references: inside an area, a global token whose default references another one is declared again with that reference, so it follows the area's values.
 
 **Architecture Invariant:** a color is written as `light-dark(light, dark)`, so switching the theme changes only `color-scheme`.
 
@@ -57,6 +57,7 @@ One folder per component, named after its tag without `swell-`: the element, its
 
 - A field component (input, textarea, lookup, checkbox, switch) renders into light DOM. Its native control, label, hint and error sit next to each other in the page, so forms, `<label>`, `aria-describedby`, autofill and password managers work as with plain HTML. A text field also has a shadow root that only lays them out: the label above the field, the frame that draws the field around the native control, and the hint and error under it. A lookup is an input with a list of suggestions: it extends the input and takes the input's stylesheet with its own tag.
 - Every other component renders into shadow DOM and shows its content through slots. A button, a radio group, a select and a quantity take part in their form through `ElementInternals`.
+- `swell-ui` renders nothing and keeps the layout of its content: it marks the area of the page that its configuration applies to.
 - The `hidden` attribute hides every component, as it hides a native element, whatever display the component's own styles give it.
 
 **Architecture Invariant:** a component leaves its children as they are. A shadow DOM component shows them through slots; a field component builds its own markup from its attributes, and a text field keeps the host's `start` and `end` children next to its own markup and shows them through slots. A lookup keeps its list and its action the same way, and gives the list the id and the name its input refers to.
@@ -94,6 +95,7 @@ The build tooling, run by Node:
 The host passes:
 
 - its configuration, through `configure`: values of any tokens and settings, with colors for each theme;
+- the values of an area of the page, such as an order summary in the brand's colors: tokens and a theme, through `configure(config, id)`, applied inside `<swell-ui config="id">`;
 - the theme, through `configure` or `setTheme`;
 - font files: the host loads them, and the configuration carries the family names;
 - the variant, appearance, size, type and shape of a single element, as its attributes.

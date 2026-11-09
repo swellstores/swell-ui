@@ -56,7 +56,7 @@ SwellUI.configure({
 });
 ```
 
-[TOKENS.md → Configuration](TOKENS.md#configuration) describes the configuration and the theme.
+[TOKENS.md → Configuration](TOKENS.md#configuration) describes the configuration, the theme and the areas of a page that take values of their own, such as an order summary in the brand's colors (`configure(config, id)` and `<swell-ui config="id">`).
 
 ## App components
 

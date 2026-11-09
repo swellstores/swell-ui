@@ -1,6 +1,7 @@
 import { cssVar } from "./css.ts";
 import {
   ATTRIBUTES,
+  DEFAULTS_CSS,
   GROUPS,
   SETTINGS,
   STATES,
@@ -22,6 +23,8 @@ export interface Flattened {
   config: Config;
   /** One message per key or value that was skipped. */
   warnings: string[];
+  /** The area the configuration belongs to; none for the page's. */
+  area?: string;
 }
 
 export const THEMES: readonly Theme[] = ["light", "dark", "system"];
@@ -55,13 +58,15 @@ function place(result: Flattened, configPath: string, value: unknown) {
 /**
  * Reads a configuration into token and setting names, without the service keys.
  * No configuration, `undefined` or `null`, reads as an empty one.
+ * The configuration of an area, named by `area`, holds tokens and a theme: its settings are reported and skipped.
  */
-export function flatten(config: unknown): Flattened {
+export function flatten(config: unknown, area?: string): Flattened {
   const result: Flattened = {
     tokens: new Map(),
     settings: new Map(),
     config: {},
     warnings: [],
+    area,
   };
   if (config === undefined || config === null) return result;
   if (!isObject(config)) {
@@ -161,6 +166,12 @@ function read(
   configPath: string,
 ) {
   const setting = SETTINGS[name];
+  if (setting && result.area !== undefined) {
+    result.warnings.push(
+      `Swell UI: ${configPath} is a setting, which applies to the whole page; the configuration of area ${JSON.stringify(result.area)} skips it`,
+    );
+    return;
+  }
   if (setting) {
     if (typeof value === "string" && setting.values.includes(value)) {
       result.settings.set(name, value);
@@ -197,19 +208,56 @@ const COLOR_SCHEME: Record<Theme, string> = {
   system: "light dark",
 };
 
-const REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) { :root { ${Object.entries(
+const REDUCED_MOTION = `@media (prefers-reduced-motion: reduce) { :root, swell-ui[config] { ${Object.entries(
   TOKENS,
 )
   .filter(([, token]) => token.type === "duration")
   .map(([name]) => `${cssVar(name)}: 0ms;`)
   .join(" ")} } }`;
 
-/** The configuration stylesheet: the host's values, and its theme when it chose one, on the page root. */
-export function buildConfigCss(config: Config): string {
-  const { tokens, theme } = flatten(config);
-  const declarations = theme ? [`color-scheme: ${COLOR_SCHEME[theme]};`] : [];
+/** The global tokens whose default references another token, with that default: `--swell-focus-color: var(--swell-color-accent)`. */
+const REFERENCES = [
+  ...DEFAULTS_CSS.matchAll(/(--swell-[\w-]+): (var\(.*\));/g),
+].map(([, name, value]) => [name as string, value as string] as const);
+
+/** The declarations of configured values, with the color scheme of a chosen theme first. */
+function declarations({ tokens, theme }: Flattened): string[] {
+  const result = theme ? [`color-scheme: ${COLOR_SCHEME[theme]};`] : [];
   for (const [name, value] of tokens)
-    declarations.push(`${cssVar(name)}: ${toCss(name, value)};`);
-  const body = declarations.length ? ` ${declarations.join(" ")} ` : "";
-  return `:root {${body}}\n${REDUCED_MOTION}`;
+    result.push(`${cssVar(name)}: ${toCss(name, value)};`);
+  return result;
+}
+
+const rule = (selector: string, body: string[]) =>
+  `${selector} {${body.length ? ` ${body.join(" ")} ` : ""}}`;
+
+/**
+ * The configuration stylesheet: the page's values and theme on the page root, then each area's on its `<swell-ui config>`.
+ * Inside an area, a token whose default references another one is declared again, so it follows the area's values, unless the page or the area gives it a value.
+ */
+export function buildConfigCss(
+  config: Config,
+  areas: ReadonlyMap<string, Config> = new Map(),
+): string {
+  const page = flatten(config);
+  const rules = [
+    rule(":root", declarations(page)),
+    "swell-ui:not([hidden]) { display: contents; }",
+  ];
+  for (const [id, values] of areas) {
+    const area = flatten(values);
+    const given = new Set(
+      [...page.tokens.keys(), ...area.tokens.keys()].map(cssVar),
+    );
+    const followed = REFERENCES.filter(([name]) => !given.has(name)).map(
+      ([name, value]) => `${name}: ${value};`,
+    );
+    rules.push(
+      rule(`swell-ui[config=${CSS.escape(id)}]`, [
+        ...declarations(area),
+        ...followed,
+      ]),
+    );
+  }
+  return [...rules, REDUCED_MOTION].join("\n");
 }

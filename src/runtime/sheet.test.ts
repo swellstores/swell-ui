@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildConfigCss, flatten } from "./sheet.ts";
 
 const REDUCED_MOTION =
-  "@media (prefers-reduced-motion: reduce) { :root { --swell-motion-duration-fast: 0ms; --swell-motion-duration-base: 0ms; --swell-motion-duration-slow: 0ms; } }";
+  "@media (prefers-reduced-motion: reduce) { :root, swell-ui[config] { --swell-motion-duration-fast: 0ms; --swell-motion-duration-base: 0ms; --swell-motion-duration-slow: 0ms; } }";
 
 describe("flatten", () => {
   it("drops the components and variant service keys", () => {
@@ -194,7 +194,9 @@ describe("theme in flatten", () => {
 
 describe("buildConfigCss", () => {
   it("leaves color-scheme to the page without a theme and turns motion off under reduced motion", () => {
-    expect(buildConfigCss({})).toBe(`:root {}\n${REDUCED_MOTION}`);
+    expect(buildConfigCss({})).toBe(
+      `:root {}\nswell-ui:not([hidden]) { display: contents; }\n${REDUCED_MOTION}`,
+    );
   });
 
   it("writes a color pair as light-dark()", () => {
