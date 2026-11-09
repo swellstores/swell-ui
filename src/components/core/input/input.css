@@ -93,6 +93,10 @@ swell-input .swell-input-control::placeholder {
   opacity: 1;
 }
 
+swell-input:state(outline)::part(frame) {
+  background: var(--swell-field-outline-color-background);
+}
+
 swell-input:state(filled)::part(frame) {
   border-width: 0 0 1px;
   border-radius: var(--swell-border-radius) var(--swell-border-radius) 0 0;

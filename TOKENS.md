@@ -10,7 +10,7 @@ Tokens are the design values of the components. The kit has a default for each t
 | Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
 - `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, `warning`, and `secondary`, a quieter background and text.
-- `font` holds the body font that every text starts from, such as `font.family` and `font.size`, and the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge.
+- `font` holds the body font that every text starts from, such as `font.family` and `font.size`, the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge, and the heading font: `font.heading.family` and `font.heading.weight`, for titles, headings, subheadings and the labels of vertical steps.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
 - `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links, skeletons, thumbnails and cards share; see [Size](#size).
@@ -52,7 +52,7 @@ Each attribute of an element answers one question:
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card`; `card`: `outline`, `filled`; `tabs`: `underline`, `segmented`, `steps` | the default, as a setting |
 | `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure` and `popover`; the options of a radio group, a select and a lookup take the group's | the size tokens |
 | `shape` | which corners | `button`: `pill`; `thumbnail`: `circle` | none |
-| `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning`; `font`: `caption`, `footnote` | `text`: fonts; `status`: colors; `font`: the small sizes |
+| `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning`; `font`: `caption`, `footnote`, `heading` | `text`: fonts; `status`: colors; `font`: the small sizes and the heading font |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, the group's corner radius, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
 
@@ -77,7 +77,7 @@ A filled button casts a shadow in `button.color.shadow`.
 
 | Text field and select | Background | Border |
 |---|---|---|
-| `outline` | transparent | `field.color.border`, all sides |
+| `outline` | `field.outline.color.background`, transparent by default | `field.color.border`, all sides |
 | `filled` | `field.color.background` | `field.color.border`, bottom |
 | `underline` | transparent | `field.color.border`, bottom |
 
@@ -164,7 +164,7 @@ The smaller measures inside a component, such as the gaps of a radio option or t
 ### Type
 
 - On `text`, `type` picks the fonts, and `eyebrow` is uppercase. `title`, `heading` and `subheading` also give the element the heading role, with level 1, 2 and 3. The `level` attribute sets the level and gives text of any type the heading role.
-- In `font`, `caption` and `footnote` hold the two small sizes. No element picks them with its `type` attribute: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size`.
+- In `font`, `caption` and `footnote` hold the two small sizes and `heading` the font of headings. No element picks them with its `type` attribute: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size` and `text.heading.font.family` → `font.heading.family`.
 - On `status`, `type` picks the type's colors — its accent for the icon, its background and border — the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success`, `warning` and a status without a type.
 
 ## Themes
@@ -176,16 +176,17 @@ The token files hold the values of the light theme. A token whose dark value dif
 A token's name is its path from the general to the specific, and the last part is the property:
 
 ```
-<group>[.<attribute value> | .<state>][.<part>].<property>
+<group>[.<attribute value> | .<appearance> | .<state>][.<part>].<property>
 ```
 
 - **group**: a global group or a component: `color`, `control`, `button`;
 - **attribute value**: a value of `variant`, `size` or `type` other than the default: `secondary`, `small`, `heading`;
+- **appearance**: a value of the group's `appearance` setting whose look has a value of its own: `outline` in `field.outline.color.background`;
 - **state**: a state with colors of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`;
 - **part**: `color`, `border`, `font`, `label` (in `field`), `indicator` (in `radio`);
 - **property**: `radius`, `height`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, and, in a `color` part, a role.
 
-Examples: `border.radius`, `control.small.height`, `button.secondary.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
+Examples: `border.radius`, `control.small.height`, `button.secondary.color.background`, `field.outline.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
 
 Within a group, each attribute value and state is a word of its own, different from the other attributes' values, the states, the parts and the properties.
 
@@ -291,7 +292,7 @@ SwellUI.setTheme("dark");
 ```
 
 - **The keys follow the token names.** `button.border.radius` is `components: { button: { border: { radius } } }`. Settings sit at their names: `field: { appearance }`.
-- **Service keys group the configuration and are not part of any name.** Global groups and `theme` sit at the top level and components under `components`; inside a group, attribute values sit under `variant`, `size` and `type`, and states under `state`: `color: { variant: { secondary: { … } } }` sets `color.secondary.*`, `control: { size: { small: { height } } }` sets `control.small.height`, `field: { state: { hover: { color: { border } } } }` sets `field.hover.color.border`.
+- **Service keys group the configuration and are not part of any name.** Global groups and `theme` sit at the top level and components under `components`; inside a group, attribute values sit under `variant`, `size` and `type`, states under `state`, and an appearance's values at its name, `field: { outline: { color: { background } } }`: `color: { variant: { secondary: { … } } }` sets `color.secondary.*`, `control: { size: { small: { height } } }` sets `control.small.height`, `field: { state: { hover: { color: { border } } } }` sets `field.hover.color.border`.
 - **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
 - **Font families are names.** The host loads the font files.
 - **`configure` replaces the whole configuration,** the theme included, on each call; a token the host leaves out takes its default, and `configure()` with no configuration restores every default.

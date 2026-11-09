@@ -121,6 +121,20 @@
           "$description": "Color of labels above fields; a floating label takes color.secondary.foreground."
         }
       }
+    },
+    "outline": {
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0, 0, 0],
+            "alpha": 0,
+            "hex": "#000000"
+          },
+          "$description": "Fill of outline fields, such as a raised surface on a dark page or a field in an area of its own; transparent by default."
+        }
+      }
     }
   }
 }

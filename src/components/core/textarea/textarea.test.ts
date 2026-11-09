@@ -268,4 +268,11 @@ describe("swell-textarea", () => {
       .element(page.getByLabelText("Note"))
       .toHaveAccessibleDescription("Up to 200 characters");
   });
+
+  it("fills an outline field with field.outline.color.background", () => {
+    configure({ field: { outline: { color: { background: "#1b1916" } } } });
+    const el = mount('<swell-textarea label="Note"></swell-textarea>');
+    const frame = el.shadowRoot?.querySelector('[part="frame"]') as Element;
+    expect(getComputedStyle(frame).backgroundColor).toBe("rgb(27, 25, 22)");
+  });
 });

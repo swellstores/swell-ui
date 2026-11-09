@@ -370,4 +370,18 @@ describe("swell-tabs", () => {
         .toBeInTheDocument();
     });
   });
+
+  it("sets the label of a vertical step in the heading font", () => {
+    configure({
+      font: { type: { heading: { family: "Georgia", weight: 400 } } },
+    });
+    const el = mount(
+      '<swell-tabs appearance="steps" orientation="vertical"><swell-tab label="Contact"></swell-tab></swell-tabs>',
+    );
+    const label = el
+      .querySelector("swell-tab")
+      ?.shadowRoot?.querySelector("button") as Element;
+    expect(getComputedStyle(label).fontFamily).toBe("Georgia");
+    expect(getComputedStyle(label).fontWeight).toBe("400");
+  });
 });

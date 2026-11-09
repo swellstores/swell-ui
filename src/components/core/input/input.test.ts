@@ -1092,4 +1092,17 @@ describe("swell-input", () => {
       expect(part(el, "hint").hidden).toBe(false);
     });
   });
+
+  it("fills an outline field with field.outline.color.background, transparent by default", () => {
+    const el = mount('<swell-input label="Email"></swell-input>');
+    expect(settled(el).backgroundColor).toBe(TRANSPARENT);
+    configure({ field: { outline: { color: { background: "#1b1916" } } } });
+    expect(settled(el).backgroundColor).toBe("rgb(27, 25, 22)");
+    const filled = mount(
+      '<swell-input label="Email" appearance="filled"></swell-input>',
+    );
+    expect(settled(filled).backgroundColor).toBe(
+      probe("var(--swell-field-color-background)"),
+    );
+  });
 });

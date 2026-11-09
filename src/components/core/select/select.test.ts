@@ -1061,4 +1061,13 @@ describe("swell-select", () => {
       expect(parseFloat(list.maxHeight)).toBeLessThanOrEqual(320);
     });
   });
+
+  it("fills an outline field with field.outline.color.background", () => {
+    configure({ field: { outline: { color: { background: "#1b1916" } } } });
+    const el = mount(
+      '<swell-select label="Country"><swell-select-option value="us">United States</swell-select-option></swell-select>',
+    );
+    const field = el.shadowRoot?.querySelector(".field") as Element;
+    expect(getComputedStyle(field).backgroundColor).toBe("rgb(27, 25, 22)");
+  });
 });

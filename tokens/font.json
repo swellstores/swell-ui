@@ -4,7 +4,7 @@
     "$extensions": {
       "is.swell.ui": {
         "attributes": {
-          "type": ["caption", "footnote"]
+          "type": ["caption", "footnote", "heading"]
         }
       }
     },
@@ -68,6 +68,18 @@
           "unit": "px"
         },
         "$description": "Smallest font size: footnotes, eyebrows and medium badges."
+      }
+    },
+    "heading": {
+      "family": {
+        "$type": "fontFamily",
+        "$value": "{font.family}",
+        "$description": "Font family of titles, headings, subheadings and the labels of vertical steps."
+      },
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 650,
+        "$description": "Font weight of titles, headings, subheadings and the labels of vertical steps."
       }
     }
   }

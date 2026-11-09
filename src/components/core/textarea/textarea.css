@@ -100,6 +100,10 @@ swell-textarea .swell-textarea-control::placeholder {
   opacity: 1;
 }
 
+swell-textarea:state(outline)::part(frame) {
+  background: var(--swell-field-outline-color-background);
+}
+
 swell-textarea:state(filled)::part(frame) {
   border-width: 0 0 1px;
   border-radius: var(--swell-border-radius) var(--swell-border-radius) 0 0;
