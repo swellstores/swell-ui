@@ -41,6 +41,20 @@ describe("swell-link", () => {
     expect(location.hash).toBe("#edited");
   });
 
+  it("leaves Space on its anchor to the anchor", async () => {
+    const el = mount('<swell-link href="#edited">Edit</swell-link>');
+    let clicks = 0;
+    el.addEventListener("click", () => clicks++);
+    let prevented = true;
+    const read = (event: KeyboardEvent) => (prevented = event.defaultPrevented);
+    document.addEventListener("keydown", read);
+    el.focus();
+    await userEvent.keyboard(" ");
+    document.removeEventListener("keydown", read);
+    expect(clicks).toBe(0);
+    expect(prevented).toBe(false);
+  });
+
   it("passes target and rel to its anchor", () => {
     const el = mount(
       '<swell-link href="/terms" target="_blank" rel="noopener">Terms</swell-link>',
@@ -107,19 +121,49 @@ describe("swell-link", () => {
       expect(el.shadowRoot?.activeElement).toBeNull();
     });
 
-    it("fires one click on Enter and one on Space, without scrolling the page", async () => {
-      document.body.style.height = "5000px";
+    it("fires one click on Enter and one on Space, and cancels the keys' own actions", async () => {
       const el = mount("<swell-link>Sign in</swell-link>");
       let clicks = 0;
       el.addEventListener("click", () => clicks++);
-      el.focus({ preventScroll: true });
-      const before = window.scrollY;
+      const prevented: boolean[] = [];
+      const read = (event: KeyboardEvent) =>
+        prevented.push(event.defaultPrevented);
+      document.addEventListener("keydown", read);
+      el.focus();
       await userEvent.keyboard("{Enter}");
       expect(clicks).toBe(1);
       await userEvent.keyboard(" ");
+      document.removeEventListener("keydown", read);
       expect(clicks).toBe(2);
-      expect(window.scrollY).toBe(before);
-      document.body.style.height = "";
+      expect(prevented).toEqual([true, true]);
+    });
+
+    it("stays still on a key that another listener cancelled", async () => {
+      const el = mount("<swell-link>Sign in</swell-link>");
+      let clicks = 0;
+      el.addEventListener("click", () => clicks++);
+      const cancel = (event: Event) => event.preventDefault();
+      document.addEventListener("keydown", cancel, { capture: true });
+      el.focus();
+      await userEvent.keyboard("{Enter}");
+      await userEvent.keyboard(" ");
+      document.removeEventListener("keydown", cancel, { capture: true });
+      expect(clicks).toBe(0);
+    });
+
+    it("forgets a Space press that loses the focus before the key comes up", () => {
+      const el = mount("<swell-link>Sign in</swell-link>");
+      let clicks = 0;
+      el.addEventListener("click", () => clicks++);
+      const key = (type: string) =>
+        el.dispatchEvent(
+          new KeyboardEvent(type, { key: " ", bubbles: true, composed: true }),
+        );
+      el.focus();
+      key("keydown");
+      el.blur();
+      key("keyup");
+      expect(clicks).toBe(0);
     });
 
     it("never submits the form around it", async () => {

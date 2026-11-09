@@ -58,16 +58,18 @@ describe("swell-button", () => {
     expect(click).toHaveBeenCalledTimes(1);
   });
 
-  it("clicks once on Space without scrolling the page", async () => {
-    document.body.style.height = "5000px";
+  it("clicks once on Space and cancels the page's scroll", async () => {
     const el = mount("<swell-button>Continue</swell-button>");
     const click = vi.fn();
     el.addEventListener("click", click);
-    el.focus({ preventScroll: true });
-    const before = window.scrollY;
+    let prevented = false;
+    const read = (event: KeyboardEvent) => (prevented = event.defaultPrevented);
+    document.addEventListener("keydown", read);
+    el.focus();
     await userEvent.keyboard(" ");
+    document.removeEventListener("keydown", read);
     expect(click).toHaveBeenCalledTimes(1);
-    expect(window.scrollY).toBe(before);
+    expect(prevented).toBe(true);
   });
 
   describe("icons", () => {

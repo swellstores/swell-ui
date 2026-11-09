@@ -51,7 +51,7 @@ Each attribute of an element answers one question:
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card` | the default, as a setting |
 | `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure` and `popover`; the options of a radio group, a select and a lookup take the group's | the size tokens |
-| `shape` | which corners | `button`: `pill` | none: a pill is fully round on every host |
+| `shape` | which corners | `button`: `pill` | none |
 | `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning`; `font`: `caption`, `footnote` | `text`: fonts; `status`: colors; `font`: the small sizes |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, the group's corner radius, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
