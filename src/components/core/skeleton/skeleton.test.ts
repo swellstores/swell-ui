@@ -47,7 +47,7 @@ describe("swell-skeleton", () => {
         ).getBoundingClientRect().height,
       ).toBe(bar);
       const card = skeleton(
-        CARD.replace('appearance="card"', `appearance="card" size="${size}"`),
+        CARD.replaceAll("<swell-skeleton ", `<swell-skeleton size="${size}" `),
       );
       expect(card.getBoundingClientRect().height).toBe(height);
       expect(getComputedStyle(card).paddingLeft).toBe(`${side}px`);

@@ -1,11 +1,8 @@
-/* A bar, 4px lower than the text of its size, or of its card's size: the shimmer slides a gradient three times its width across it, at linear speed, as a continuous sweep does. */
+/* A bar, 4px lower than the text of its size: the shimmer slides a gradient three times its width across it, at linear speed, as a continuous sweep does. */
 :host {
   display: block;
   width: 100%;
-  height: var(
-    --_swell-skeleton-bar,
-    calc(var(--swell-control-font-size) - 4px)
-  );
+  height: calc(var(--swell-control-font-size) - 4px);
   border-radius: 999px;
   background: linear-gradient(
     90deg,
@@ -34,8 +31,6 @@
 
 /* The empty frame of an outline option card, with the radio's radius and the card's side padding, text + 2: its bars shimmer at its ends, the frame doesn't. */
 :host(:state(card)) {
-  --_swell-skeleton-bar: calc(var(--swell-control-font-size) - 4px);
-
   display: flex;
   align-items: center;
   justify-content: space-between;

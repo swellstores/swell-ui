@@ -9,7 +9,7 @@ import styles from "./skeleton.css?inline";
  *
  * @tag swell-skeleton
  * @slot - The bars of a card.
- * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the skeleton is: a bar is 4px lower than the text of the size, a card as high as a control, and the bars of a card take its size; `medium` by default.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the skeleton is: a bar is 4px lower than the text of the size, a card as high as a control; `medium` by default. The bars of a card keep their own size, so give them the card's.
  * @attr {"card"} appearance - `card` draws the empty frame of an option card with its bars at its ends; only the attribute sets it. Without it, the skeleton is a bar.
  * @cssstate card - The skeleton is the frame of an option card.
  */

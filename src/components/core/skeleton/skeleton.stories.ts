@@ -42,8 +42,11 @@ export const Playground: Story = {
       ${
         appearance
           ? html`<swell-skeleton appearance="card" size=${size}
-              ><swell-skeleton style=${`width: ${width}`}></swell-skeleton
-              ><swell-skeleton style="width: 14%"></swell-skeleton
+              ><swell-skeleton
+                size=${size}
+                style=${`width: ${width}`}
+              ></swell-skeleton
+              ><swell-skeleton size=${size} style="width: 14%"></swell-skeleton
             ></swell-skeleton>`
           : html`<swell-skeleton
               size=${size}
@@ -99,14 +102,20 @@ export const Overview: Story = {
                   style="width: 60%"
                 ></swell-skeleton>
                 <swell-skeleton appearance="card" size=${size}
-                  ><swell-skeleton style="width: 38%"></swell-skeleton
-                  ><swell-skeleton style="width: 14%"></swell-skeleton
+                  ><swell-skeleton
+                    size=${size}
+                    style="width: 38%"
+                  ></swell-skeleton
+                  ><swell-skeleton
+                    size=${size}
+                    style="width: 14%"
+                  ></swell-skeleton
                 ></swell-skeleton>
               </div>`,
             ),
           ),
         ),
-        "A bar is 4px lower than the text of its size, a card as high as a control of its size; the bars of a card take the card's size.",
+        "A bar is 4px lower than the text of its size, a card as high as a control of its size; the host gives the bars of a card the card's size.",
       ),
       section(
         "Cards",
