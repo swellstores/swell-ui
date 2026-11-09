@@ -21,23 +21,28 @@
   transition: none;
 }
 
-/* The content's row grows from 0 to its height. Closed, it turns invisible once the row has shrunk, which takes it out of the Tab order and the accessibility tree. */
+/* The content's row grows from 0 to its height as the content fades in, and shrinks faster as it fades out, so nothing of it lingers. Closed, it turns invisible once the row has shrunk, which takes it out of the Tab order and the accessibility tree. */
 :host [part="content"] {
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
+  opacity: 0;
   outline: none;
   transition:
-    grid-template-rows var(--swell-motion-duration-slow)
+    grid-template-rows var(--swell-motion-duration-base)
       var(--swell-motion-easing),
-    visibility 0s var(--swell-motion-duration-slow);
+    opacity var(--swell-motion-duration-fast) var(--swell-motion-easing),
+    visibility 0s var(--swell-motion-duration-base);
 }
 
 :host([open]) [part="content"] {
   grid-template-rows: 1fr;
   visibility: visible;
-  transition: grid-template-rows var(--swell-motion-duration-slow)
-    var(--swell-motion-easing);
+  opacity: 1;
+  transition:
+    grid-template-rows var(--swell-motion-duration-slow)
+      var(--swell-motion-easing),
+    opacity var(--swell-motion-duration-slow) var(--swell-motion-easing);
 }
 
 /* The clip leaves room around the content for a focus outline or a field's 3px ring. It doesn't scroll, so focusing a field while it grows doesn't shift the content. */
@@ -48,4 +53,14 @@
   );
   padding: max(3px, var(--swell-focus-width) + var(--swell-focus-offset));
   overflow: clip;
+  transform: translateY(-8px);
+  transition: transform var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
+}
+
+/* Opening, the content slides 8px down into place, as the steps of a checkout do. */
+:host([open]) .clip {
+  transform: none;
+  transition: transform var(--swell-motion-duration-slow)
+    var(--swell-motion-easing);
 }

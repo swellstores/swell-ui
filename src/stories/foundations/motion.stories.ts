@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
-import { html } from "lit";
+import { html, nothing } from "lit";
 import "../../components/core/button/button.ts";
 import { example, grid, section, sections } from "../sections.ts";
 
@@ -13,27 +13,34 @@ export default meta;
 
 const DURATIONS = ["fast", "base", "slow"];
 
-/** A dot on a 240px track; Play moves it to the other end and back. */
-const dot = (duration: string) =>
+/** The spring overshoots by about a tenth of its way: 18px of room on each side of a 180px way. */
+const SPRING_ROOM = 18;
+
+/** The ring that marks where a spring's dot comes to rest. */
+const TARGET =
+  "position: absolute; top: 4px; width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid var(--swell-color-border); border-radius: 50%";
+
+/**
+ * A dot on a 240px track; Play moves it to the other end and back.
+ * With `room`, the dot rests that far from each end, on a marked target, so a spring's overshoot stays on the track.
+ */
+const dot = (duration: string, easing = "easing", room = 0) =>
   html`<div
     dir="ltr"
-    style="width: 240px; padding: 4px; box-sizing: border-box; border-radius: 999px; background: var(--swell-color-secondary-background)"
+    style="position: relative; width: 240px; padding: 4px ${4 + room}px; box-sizing: border-box; border-radius: 999px; background: var(--swell-color-secondary-background)"
   >
+    ${
+      room
+        ? html`<span style="${TARGET}; left: ${4 + room}px"></span
+            ><span style="${TARGET}; right: ${4 + room}px"></span>`
+        : nothing
+    }
     <div
       class="motion-dot"
-      style="width: 16px; height: 16px; border-radius: 50%; background: var(--swell-color-accent); transition: transform var(--swell-motion-duration-${duration}) var(--swell-motion-easing)"
+      data-travel=${240 - 8 - 2 * room - 16}
+      style="position: relative; width: 16px; height: 16px; border-radius: 50%; background: var(--swell-color-accent); transition: transform var(--swell-motion-duration-${duration}) var(--swell-motion-${easing})"
     ></div>
   </div>`;
-
-/** A dot that pops in and out on Play, as a check does: the spring overshoots its size, not a track. */
-const pop = html`<div
-  style="display: grid; place-items: center; width: 40px; height: 40px"
->
-  <div
-    class="motion-pop"
-    style="width: 24px; height: 24px; border-radius: 50%; background: var(--swell-color-accent); scale: 0.4; transition: scale var(--swell-motion-duration-slow) var(--swell-motion-spring)"
-  ></div>
-</div>`;
 
 const playButton = html`<swell-button
   size="small"
@@ -46,9 +53,9 @@ const playButton = html`<swell-button
 function play(event: Event) {
   const root = (event.currentTarget as HTMLElement).closest(".sb-section");
   for (const node of root?.querySelectorAll<HTMLElement>(".motion-dot") ?? [])
-    node.style.transform = node.style.transform ? "" : "translateX(216px)";
-  for (const node of root?.querySelectorAll<HTMLElement>(".motion-pop") ?? [])
-    node.style.scale = node.style.scale ? "" : "1";
+    node.style.transform = node.style.transform
+      ? ""
+      : `translateX(${node.dataset.travel}px)`;
 }
 
 export const Durations: StoryObj = {
@@ -64,7 +71,7 @@ export const Durations: StoryObj = {
       section(
         "Easings",
         html`${playButton}
-        ${grid(example("motion.easing", dot("slow")), example("motion.spring", pop))}`,
+        ${grid(example("motion.easing", dot("slow")), example("motion.spring", dot("slow", "spring", SPRING_ROOM)))}`,
         "motion.easing for every transition, motion.spring for pops that overshoot, such as a check.",
       ),
     ),
