@@ -198,8 +198,13 @@ export class SwellLookup extends SwellInput {
         "aria-controls",
       ])
         control.removeAttribute(name);
-    for (const option of this.#options())
-      syncOption(option, { selected: false, disabled: option.disabled });
+    this.#options().forEach((option, index) =>
+      syncOption(option, {
+        selected: false,
+        disabled: option.disabled,
+        first: index === 0,
+      }),
+    );
     if (this.#active && !this.#enabled().includes(this.#active))
       this.#point(undefined);
     else if (this.#active) activate(this.#active, true);

@@ -89,11 +89,11 @@
   height: calc(var(--swell-button-font-size) + 6px);
 }
 
-/* A fill that sweeps across a loading button once, under its content. */
+/* A fill that sweeps across a loading button once, under its content; it covers the 1px border too, as the button's own fill does, a plain button's transparent one included. */
 :host .sweep {
   position: absolute;
   z-index: -1;
-  inset: 0;
+  inset: -1px;
   border-radius: inherit;
   background: color-mix(in srgb, currentcolor 22%, transparent);
   transform: scaleX(0);
@@ -103,11 +103,6 @@
 
 :host(:dir(rtl)) .sweep {
   transform-origin: right;
-}
-
-/* The fill covers the border too, as the button's own fill does. */
-:host(:state(filled)) .sweep {
-  inset: -1px;
 }
 
 :host(:state(outline)) .sweep {
@@ -147,12 +142,14 @@
   transform: scale(0.98);
 }
 
-/* An arrow at the end moves toward where the button leads; the chevron of a button that opens something, which has aria-expanded, stays. */
-:host(:hover:not([aria-expanded])) slot[name="end"]::slotted(*) {
+/* An arrow at the end moves toward where the button leads; the chevron of a button that opens something, which has aria-expanded, stays, and so does the arrow of an inactive button. */
+:host(:hover:not([aria-expanded], [aria-disabled="true"]))
+  slot[name="end"]::slotted(*) {
   transform: translateX(4px);
 }
 
-:host(:dir(rtl):hover:not([aria-expanded])) slot[name="end"]::slotted(*) {
+:host(:dir(rtl):hover:not([aria-expanded], [aria-disabled="true"]))
+  slot[name="end"]::slotted(*) {
   transform: translateX(-4px);
 }
 
@@ -253,5 +250,10 @@
     background: ButtonFace;
     color: ButtonText;
     box-shadow: none;
+  }
+
+  /* The system colors would fill the spinner's gap and stop the turn showing, so the spinner keeps its own colors. */
+  :host .spinner {
+    forced-color-adjust: none;
   }
 }

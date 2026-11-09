@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page, server, userEvent } from "vitest/browser";
+import { cdp, page, server, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import {
   mount,
@@ -103,6 +103,18 @@ describe("swell-button", () => {
       expect(getComputedStyle(icon(el, "end")).transform).toBe("none");
     });
 
+    it("keeps the end icon of a disabled button in place on hover, in RTL too", async () => {
+      for (const dir of ["ltr", "rtl"]) {
+        const el = mount(
+          `<div dir="${dir}"><swell-button disabled>Continue${ICON("end")}</swell-button></div>`,
+        ).firstElementChild as HTMLElement;
+        await userEvent.hover(el, { force: true });
+        for (const animation of icon(el, "end").getAnimations())
+          animation.finish();
+        expect(getComputedStyle(icon(el, "end")).transform, dir).toBe("none");
+      }
+    });
+
     it("nudges the end icon 4px toward the end on hover", async () => {
       const ltr = mount(`<swell-button>Continue${ICON("end")}</swell-button>`);
       const rtl = mount(
@@ -124,6 +136,39 @@ describe("swell-button", () => {
   });
 
   describe("loading", () => {
+    it("sweeps over the whole plain button, its border's room too", () => {
+      const el = mount(
+        '<swell-button appearance="plain" loading>Processing</swell-button>',
+      );
+      const sweep = el.shadowRoot?.querySelector(".sweep") as Element;
+      for (const animation of sweep.getAnimations()) animation.finish();
+      const outer = el.getBoundingClientRect();
+      const inner = sweep.getBoundingClientRect();
+      expect([inner.left, inner.top, inner.right, inner.bottom]).toEqual([
+        outer.left,
+        outer.top,
+        outer.right,
+        outer.bottom,
+      ]);
+    });
+
+    it.skipIf(server.browser !== "chromium")(
+      "keeps the gap of its spinner in forced colors, so the turn shows",
+      async () => {
+        const session = cdp();
+        await session.send("Emulation.setEmulatedMedia", {
+          features: [{ name: "forced-colors", value: "active" }],
+        });
+        try {
+          const el = mount("<swell-button loading>Processing</swell-button>");
+          const style = getComputedStyle(spinner(el));
+          expect(style.borderInlineEndColor).not.toBe(style.borderTopColor);
+        } finally {
+          await session.send("Emulation.setEmulatedMedia", { features: [] });
+        }
+      },
+    );
+
     it("ignores clicks, Enter and Space while loading", async () => {
       const el = mount<SwellButton>("<swell-button loading>Pay</swell-button>");
       expect(el.loading).toBe(true);

@@ -46,7 +46,7 @@ function requiredMessage(): string {
  * It holds the choice and takes part in its form.
  *
  * @tag swell-select
- * @slot - The options, `<swell-select-option>` elements.
+ * @slot - The options, `<swell-select-option>` elements; a hidden one stays out of the list and the choice.
  * @attr {string} label - The label of the field. Without it, the select takes its name from its own `aria-label`.
  * @attr {string} optional - A marker after the label, such as `(optional)`, in the host's language; it joins the select's name.
  * @attr {string} hint - Help text under the field.
@@ -274,12 +274,15 @@ export class SwellSelect extends SwellShadowElement {
     return this.matches(":disabled");
   }
 
+  /** The first option on show as of the last pass. */
+  #first: SwellSelectOption | undefined;
+
   #options(): SwellSelectOption[] {
     return this.#slot
       .assignedElements()
       .filter(
         (element): element is SwellSelectOption =>
-          element instanceof SwellSelectOption,
+          element instanceof SwellSelectOption && !element.hidden,
       );
   }
 
@@ -444,7 +447,7 @@ export class SwellSelect extends SwellShadowElement {
   }
 
   /**
-   * Applies a change of one option. An option that neither is nor becomes the chosen one changes only itself,
+   * Applies a change of one option. An option that neither is nor becomes the chosen one changes only itself and the options it makes or stops being first,
    * so adding many options costs one pass, not one pass per option.
    */
   #refresh(option: SwellSelectOption) {
@@ -454,8 +457,33 @@ export class SwellSelect extends SwellShadowElement {
       (choice !== null && option.value === choice)
     )
       this.#sync();
-    else if (option.parentElement === this)
-      syncOption(option, { selected: false, disabled: option.disabled });
+    else if (option.parentElement === this) {
+      const first = this.#firstShown();
+      for (const each of new Set([option, this.#first, first]))
+        if (each?.parentElement === this) this.#syncOption(each, first);
+      this.#first = first;
+    }
+  }
+
+  /** The first option on show, found by walking the children, so one option's change needs no pass over all of them. */
+  #firstShown(): SwellSelectOption | undefined {
+    let child = this.firstElementChild;
+    // Only children of the default slot are options, as for the full pass.
+    while (
+      child &&
+      !(child instanceof SwellSelectOption && !child.hidden && !child.slot)
+    )
+      child = child.nextElementSibling;
+    return child instanceof SwellSelectOption ? child : undefined;
+  }
+
+  /** Tells an option whether it is chosen, disabled and the first on show; a hidden option is neither chosen nor first. */
+  #syncOption(option: SwellSelectOption, first: SwellSelectOption | undefined) {
+    syncOption(option, {
+      selected: !option.hidden && option === this.#current,
+      disabled: option.disabled,
+      first: option === first,
+    });
   }
 
   #sync() {
@@ -467,11 +495,10 @@ export class SwellSelect extends SwellShadowElement {
         ? undefined
         : options.find((option) => option.value === choice);
     this.#current = chosen;
-    for (const option of options)
-      syncOption(option, {
-        selected: option === chosen,
-        disabled: option.disabled,
-      });
+    this.#first = options[0];
+    for (const option of this.#slot.assignedElements())
+      if (option instanceof SwellSelectOption)
+        this.#syncOption(option, this.#first);
     const sent = chosen && !chosen.disabled && !inactive ? chosen : undefined;
     this.internals.setFormValue(sent ? choice : null, choice);
     if (this.required && !sent)

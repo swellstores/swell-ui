@@ -1070,4 +1070,101 @@ describe("swell-select", () => {
     const field = el.shadowRoot?.querySelector(".field") as Element;
     expect(getComputedStyle(field).backgroundColor).toBe("rgb(27, 25, 22)");
   });
+
+  describe("hidden options", () => {
+    const HIDDEN = `
+      <swell-select label="Country" value="CA">
+        <swell-select-option value="US" hidden>United States</swell-select-option>
+        <swell-select-option value="CA">Canada</swell-select-option>
+        <swell-select-option value="FR" hidden>France</swell-select-option>
+        <swell-select-option value="MX">Mexico</swell-select-option>
+      </swell-select>`;
+
+    it("leaves hidden options out of the list, the keys and the divider", async () => {
+      const select = mount<SwellSelect>(HIDDEN);
+      const [us, ca, fr, mx] = options(select);
+      select.focus();
+      await userEvent.keyboard("{ArrowDown}");
+      expect(document.activeElement).toBe(ca);
+      await userEvent.keyboard("{ArrowDown}");
+      expect(document.activeElement).toBe(mx);
+      await userEvent.keyboard("{Home}");
+      expect(document.activeElement).toBe(ca);
+      expect(us?.checkVisibility()).toBe(false);
+      expect(fr?.checkVisibility()).toBe(false);
+      expect(getComputedStyle(ca as Element).borderTopStyle).toBe("none");
+      expect(getComputedStyle(mx as Element).borderTopStyle).toBe("solid");
+    });
+
+    it("moves the divider to the next option on show as the first one hides and shows", () => {
+      const select = mount<SwellSelect>(HIDDEN);
+      const [us, ca, , mx] = options(select);
+      (us as HTMLElement).hidden = false;
+      expect(getComputedStyle(us as Element).borderTopStyle).toBe("none");
+      expect(getComputedStyle(ca as Element).borderTopStyle).toBe("solid");
+      (us as HTMLElement).hidden = true;
+      expect(getComputedStyle(ca as Element).borderTopStyle).toBe("none");
+      (ca as HTMLElement).hidden = true;
+      expect(getComputedStyle(mx as Element).borderTopStyle).toBe("none");
+    });
+
+    it("moves the divider when a first option that isn't chosen hides", () => {
+      const select = mount<SwellSelect>(
+        '<swell-select label="Country"><swell-select-option value="US">United States</swell-select-option><swell-select-option value="CA">Canada</swell-select-option></swell-select>',
+      );
+      const [us, ca] = options(select);
+      (us as HTMLElement).hidden = true;
+      expect(getComputedStyle(ca as Element).borderTopStyle).toBe("none");
+    });
+
+    it("counts only the options of its list as the first one", () => {
+      const select = mount<SwellSelect>(
+        '<swell-select label="Country"><swell-select-option value="X" slot="other">Other</swell-select-option><swell-select-option value="US">United States</swell-select-option><swell-select-option value="CA">Canada</swell-select-option><swell-select-option value="MX">Mexico</swell-select-option></swell-select>',
+      );
+      const [, us, , mx] = options(select);
+      (mx as HTMLElement).toggleAttribute("disabled", true);
+      expect(getComputedStyle(us as Element).borderTopStyle).toBe("none");
+    });
+
+    it("unmarks a chosen option that hides and clears the field", () => {
+      const select = mount<SwellSelect>(HIDDEN);
+      const [, ca] = options(select);
+      (ca as HTMLElement).hidden = true;
+      expect(ca?.getAttribute("aria-selected")).toBe("false");
+      expect(ca?.matches(":state(selected)")).toBe(false);
+      expect(part(select, "value").hidden).toBe(true);
+    });
+
+    it("updates the options in one pass as many arrive, not one pass per option", async () => {
+      const select = mount<SwellSelect>(
+        '<swell-select label="Country"></swell-select>',
+      );
+      let writes = 0;
+      const observer = new MutationObserver((records) => {
+        writes += records.length;
+      });
+      observer.observe(select, {
+        attributeFilter: ["aria-selected"],
+        subtree: true,
+      });
+      select.insertAdjacentHTML(
+        "beforeend",
+        Array.from(
+          { length: 300 },
+          (_, i) =>
+            `<swell-select-option value="${i}">${i}</swell-select-option>`,
+        ).join(""),
+      );
+      await new Promise((resolve) => setTimeout(resolve));
+      observer.disconnect();
+      // A few writes per option; a pass per option would make tens of thousands.
+      expect(writes).toBeLessThan(300 * 6);
+    });
+
+    it("takes no value of a hidden option", () => {
+      const select = mount<SwellSelect>(HIDDEN);
+      select.value = "US";
+      expect(part(select, "value").hidden).toBe(true);
+    });
+  });
 });

@@ -1178,4 +1178,14 @@ describe("swell-lookup focus and updates", () => {
       .element(page.getByRole("combobox", { name: "Address" }))
       .toHaveAccessibleDescription("Or enter it by hand");
   });
+
+  it("draws no divider above the first suggestion on show, also when the first one hides", async () => {
+    const el = mount(LOOKUP);
+    const [first, second] = el.querySelectorAll("swell-lookup-option");
+    expect(getComputedStyle(first as Element).borderTopStyle).toBe("none");
+    expect(getComputedStyle(second as Element).borderTopStyle).toBe("solid");
+    (first as HTMLElement).hidden = true;
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(getComputedStyle(second as Element).borderTopStyle).toBe("none");
+  });
 });

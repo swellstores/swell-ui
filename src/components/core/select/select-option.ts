@@ -6,6 +6,8 @@ import styles from "./select-option.css?inline";
 export interface OptionState {
   selected: boolean;
   disabled: boolean;
+  /** The option is the first one on show, which draws no divider above it. */
+  first: boolean;
 }
 
 /** What an option asks of its select. */
@@ -58,6 +60,7 @@ const TEMPLATE = `
  * @attr {string} hint - A second line under the label.
  * @attr {boolean} disabled - Disables the option.
  * @cssstate disabled - The option is disabled.
+ * @cssstate first - The option is the first one on show; it draws no divider above it.
  */
 export abstract class SwellOptionElement extends SwellShadowElement {
   static override styles = styles;
@@ -67,6 +70,7 @@ export abstract class SwellOptionElement extends SwellShadowElement {
     "value",
     "hint",
     "disabled",
+    "hidden",
   ];
   /** Whether the option takes the focus itself; a lookup's options leave it in the field. */
   static focusable = true;
@@ -163,7 +167,7 @@ export abstract class SwellOptionElement extends SwellShadowElement {
     if (name === "hint") {
       this.#hint.textContent = this.getAttribute("hint") ?? "";
       this.#hint.hidden = !this.#hint.textContent;
-    } else if (name === "value" || name === "disabled")
+    } else if (name === "value" || name === "disabled" || name === "hidden")
       this.#currentLink()?.refresh(this);
   }
 
@@ -182,6 +186,7 @@ export abstract class SwellOptionElement extends SwellShadowElement {
     for (const [name, on] of [
       ["selected", state.selected],
       ["disabled", state.disabled],
+      ["first", state.first],
     ] as const) {
       if (on) this.internals.states.add(name);
       else this.internals.states.delete(name);
