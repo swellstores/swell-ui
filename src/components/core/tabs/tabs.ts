@@ -1,6 +1,6 @@
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
-import { CHECK, linkTabs, SwellTab, syncTab } from "./tab.ts";
+import { CHECK, SwellTab, tabGroup } from "./tab.ts";
 import styles from "./tabs.css?inline";
 
 /**
@@ -48,7 +48,7 @@ export class SwellTabs extends SwellShadowElement {
     this.#list = root.querySelector(".list") as HTMLElement;
     this.#slot = root.querySelector("slot") as HTMLSlotElement;
     this.#slot.addEventListener("slotchange", () => this.#sync());
-    linkTabs(this, {
+    tabGroup.link(this, {
       refresh: () => this.#sync(),
       choose: (tab) => this.#choose(tab),
     });
@@ -172,7 +172,7 @@ export class SwellTabs extends SwellShadowElement {
         (
           button as unknown as { ariaControlsElements: Element[] }
         ).ariaControlsElements = [tab];
-      syncTab(tab, {
+      tabGroup.sync(tab, {
         selected: tab === selected,
         vertical: this.#vertical,
         position: index + 1,

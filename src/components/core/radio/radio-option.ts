@@ -1,11 +1,12 @@
 import { resolveSetting } from "../../../runtime/config.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
+import { groupLink } from "../../../runtime/link.ts";
 import { SETTINGS } from "../../../runtime/tokens.generated.ts";
 import styles from "./radio-option.css?inline";
 
 /** What the group tells each of its options. */
-export interface OptionState {
+interface OptionState {
   checked: boolean;
   /** The option is the group's Tab stop. */
   tabbable: boolean;
@@ -17,35 +18,18 @@ export interface OptionState {
 }
 
 /** What an option asks of its group. */
-export interface GroupLink {
+interface GroupLink {
   /** The user chose the option. */
   choose(option: SwellRadioOption): void;
   /** The options or their values changed. */
   refresh(): void;
 }
 
-const links = new WeakMap<Element, GroupLink>();
-
-/** Registers a radio group, so the options among its children can reach it. */
-export function linkGroup(group: HTMLElement, link: GroupLink): void {
-  links.set(group, link);
-}
-
-/** The group of an option: its parent, when the parent is a radio group. */
-export function groupOf(option: Element): HTMLElement | undefined {
-  const parent = option.parentElement;
-  return parent && links.has(parent) ? parent : undefined;
-}
-
-let apply: (option: SwellRadioOption, state: OptionState) => void;
+/** A radio group and its options. */
+export const radioGroup = groupLink<GroupLink, SwellRadioOption, OptionState>();
 
 /** The positions of the circle, from the `radio.indicator.position` setting. */
 const POSITIONS = SETTINGS["radio.indicator.position"]?.values ?? [];
-
-/** Applies the group's state to an option. */
-export function syncOption(option: SwellRadioOption, state: OptionState): void {
-  apply(option, state);
-}
 
 const TEMPLATE = `
   <div class="frame">
@@ -108,7 +92,7 @@ export class SwellRadioOption extends SwellShadowElement {
   ];
 
   static {
-    apply = (option, state) => option.#apply(state);
+    radioGroup.receive((option, state) => option.#apply(state));
   }
 
   #radio: HTMLElement;
@@ -126,7 +110,7 @@ export class SwellRadioOption extends SwellShadowElement {
     this.#hint = root.querySelector(".hint") as HTMLElement;
     root
       .querySelector(".row")
-      ?.addEventListener("click", () => this.#currentLink()?.choose(this));
+      ?.addEventListener("click", () => radioGroup.linkOf(this)?.choose(this));
     this.#details = root.querySelector(
       'slot[name="details"]',
     ) as HTMLSlotElement;
@@ -168,7 +152,7 @@ export class SwellRadioOption extends SwellShadowElement {
     upgradeProperty(this, "disabled");
     super.connectedCallback();
     this.#syncSlots();
-    this.#link = this.#currentLink();
+    this.#link = radioGroup.linkOf(this);
     this.#link?.refresh();
   }
 
@@ -179,12 +163,12 @@ export class SwellRadioOption extends SwellShadowElement {
   }
 
   protected override appearanceSource(): Element {
-    return groupOf(this) ?? this;
+    return radioGroup.groupOf(this) ?? this;
   }
 
   /** The circle's position: the group's `indicator-position`, else the setting. */
   protected override extraStates(): string[] {
-    const own = groupOf(this)?.getAttribute("indicator-position");
+    const own = radioGroup.groupOf(this)?.getAttribute("indicator-position");
     if (own && POSITIONS.includes(own)) return [own];
     return [resolveSetting("radio.indicator", "position") ?? "start"];
   }
@@ -196,7 +180,7 @@ export class SwellRadioOption extends SwellShadowElement {
       if (this.#hint.hidden) this.#radio.removeAttribute("aria-describedby");
       else this.#radio.setAttribute("aria-describedby", "hint");
     } else if (name === "value" || name === "disabled" || name === "hidden")
-      this.#currentLink()?.refresh();
+      radioGroup.linkOf(this)?.refresh();
   }
 
   /** Marks whether the option has `start` and `details` content; on connect too, since `slotchange` comes after the current task. */
@@ -210,14 +194,8 @@ export class SwellRadioOption extends SwellShadowElement {
     }
   }
 
-  /** The link of the group the option sits in now; looked up on use, since the group may be defined after the option connected. */
-  #currentLink(): GroupLink | undefined {
-    const group = groupOf(this);
-    return group ? links.get(group) : undefined;
-  }
-
   #apply(state: OptionState) {
-    this.#link = this.#currentLink() ?? this.#link;
+    this.#link = radioGroup.linkOf(this) ?? this.#link;
     this.#checked = state.checked;
     this.updateStates();
     const radio = this.#radio;

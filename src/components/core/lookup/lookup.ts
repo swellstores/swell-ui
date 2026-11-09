@@ -3,7 +3,7 @@ import { defineElement } from "../../../runtime/define.ts";
 import { follow, place } from "../../../runtime/popup.ts";
 import inputStyles from "../input/input.css?inline";
 import { SwellInput } from "../input/input.ts";
-import { linkSelect, syncOption } from "../select/select-option.ts";
+import { optionList } from "../select/select-option.ts";
 import { ownId } from "./lookup-list.ts";
 import { activate, SwellLookupOption } from "./lookup-option.ts";
 import styles from "./lookup.css?inline";
@@ -174,7 +174,10 @@ export class SwellLookup extends SwellInput {
     const list = this.#list();
     if (list) {
       // Linked on every pass, so a list moved from another lookup reports to this one.
-      linkSelect(list, { choose: () => {}, refresh: () => this.#schedule() });
+      optionList.link(list, {
+        choose: () => {},
+        refresh: () => this.#schedule(),
+      });
       ownId(list, "swell-lookup-list");
       // The list takes the field's label as its name, unless the host named it.
       const label = (this.#label as HTMLElement).id;
@@ -199,7 +202,7 @@ export class SwellLookup extends SwellInput {
       ])
         control.removeAttribute(name);
     this.#options().forEach((option, index) =>
-      syncOption(option, {
+      optionList.sync(option, {
         selected: false,
         disabled: option.disabled,
         first: index === 0,
