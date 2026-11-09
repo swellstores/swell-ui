@@ -1,4 +1,4 @@
-/* Every measure of a size follows its text (TOKENS.md → Size): the label above and the hint one step smaller, at least 12px; the raised label two smaller, between 11px and 13px. */
+/* Every measure of a size follows its text (TOKENS.md → Size): the label above and the hint one step smaller, at least 12px; the raised label two smaller, between 11px and 13px. The raised label rises from the middle by 0.6 of the text and 1.6px more, and stays 2px inside a low field. */
 swell-input {
   --_swell-input-small-text: max(
     12px,
@@ -13,6 +13,13 @@ swell-input {
     up,
     calc(var(--_swell-input-raised) * 4 / 3),
     2px
+  );
+  --_swell-input-rise: min(
+    calc(0.6 * var(--swell-control-font-size) + 1.6px),
+    calc(
+      var(--swell-control-height) / 2 - var(--_swell-input-raised-line) / 2 -
+        2px
+    )
   );
 
   display: grid;
@@ -299,7 +306,7 @@ swell-input:state(floating):has(
   font-size: var(--_swell-input-raised);
   font-weight: 500;
   line-height: var(--_swell-input-raised-line);
-  transform: translateY(calc(-0.6 * var(--swell-control-font-size) - 1.6px));
+  transform: translateY(calc(-1 * var(--_swell-input-rise)));
 }
 
 /* After start or end content, the floating label starts and ends where the text does. */

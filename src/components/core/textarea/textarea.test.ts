@@ -120,6 +120,25 @@ describe("swell-textarea", () => {
     );
   });
 
+  it("keeps its raised label 2px inside a frame whose height leaves little room for its text", () => {
+    configure({ font: { size: "15px" }, control: { height: "40px" } });
+    const el = mount('<swell-textarea label="Note"></swell-textarea>');
+    control(el).focus();
+    const label = part(el, "label");
+    for (const animation of label.getAnimations()) animation.finish();
+    expect(
+      label.getBoundingClientRect().top - frame(el).getBoundingClientRect().top,
+    ).toBeGreaterThanOrEqual(1.9);
+  });
+
+  it("puts its label above at size xsmall, where a floating label has no room", () => {
+    configure({ field: { label: { position: "floating" } } });
+    const el = mount(
+      '<swell-textarea label="Note" size="xsmall"></swell-textarea>',
+    );
+    expect(el.matches(":state(above)")).toBe(true);
+  });
+
   it("raises its label to the size its text gives", () => {
     configure({ control: { font: { size: "13px" } } });
     const el = mount('<swell-textarea label="Note"></swell-textarea>');

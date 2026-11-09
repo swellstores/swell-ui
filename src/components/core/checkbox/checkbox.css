@@ -33,6 +33,16 @@ swell-checkbox .swell-checkbox-target {
   place-items: center;
   width: var(--_swell-checkbox-target);
   height: var(--_swell-checkbox-target);
+  margin-block-start: max(
+    0px,
+    calc(
+      (
+          var(--swell-control-font-size) * var(--swell-font-leading) -
+            var(--_swell-checkbox-target)
+        ) /
+        2
+    )
+  );
 }
 
 swell-checkbox .swell-checkbox-control {
@@ -98,7 +108,7 @@ swell-checkbox .swell-checkbox-control:focus-visible + .swell-checkbox-box {
   outline-offset: var(--swell-focus-offset);
 }
 
-/* The padding puts the middle of the first line on the middle of the box. */
+/* The padding, or the target's margin under a tall line, puts the middle of the first line on the middle of the box. */
 swell-checkbox .swell-checkbox-label {
   padding-top: calc(
     (

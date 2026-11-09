@@ -888,6 +888,37 @@ describe("swell-select", () => {
       expect(Math.abs(top - 6)).toBeLessThanOrEqual(0.5);
     });
 
+    it("keeps its raised label 2px inside a field whose height leaves little room for its text", () => {
+      configure({ font: { size: "15px" }, control: { height: "40px" } });
+      const select = mount<SwellSelect>(COUNTRY);
+      settle(select);
+      expect(
+        part(select, "label").getBoundingClientRect().top -
+          field(select).getBoundingClientRect().top,
+      ).toBeGreaterThanOrEqual(1.9);
+    });
+
+    it.each([
+      ["xsmall", 12],
+      ["xlarge", 18],
+    ])(
+      "gives its options and the gap of its value the text of size %s",
+      (size, text) => {
+        const select = mount(
+          COUNTRY.replace("<swell-select ", `<swell-select size="${size}" `),
+        );
+        const style = getComputedStyle(options(select)[1] as Element);
+        expect([style.fontSize, style.paddingTop, style.paddingLeft]).toEqual([
+          `${text}px`,
+          `${text - 2}px`,
+          `${text + 2}px`,
+        ]);
+        expect(getComputedStyle(part(select, "value")).columnGap).toBe(
+          `${text - 6}px`,
+        );
+      },
+    );
+
     it("rings an invalid field at 9%, shakes it and slides its error in", () => {
       const select = mount(
         COUNTRY.replace(

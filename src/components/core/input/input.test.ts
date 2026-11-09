@@ -656,6 +656,18 @@ describe("swell-input", () => {
       expect(Math.abs(top - 6)).toBeLessThanOrEqual(0.5);
     });
 
+    it("keeps its raised label 2px inside a frame whose height leaves little room for its text", () => {
+      configure({ font: { size: "15px" }, control: { height: "40px" } });
+      const el = mount('<swell-input label="City"></swell-input>');
+      control(el).focus();
+      const label = part(el, "label");
+      for (const animation of label.getAnimations()) animation.finish();
+      expect(
+        label.getBoundingClientRect().top -
+          frame(el).getBoundingClientRect().top,
+      ).toBeGreaterThanOrEqual(1.9);
+    });
+
     it.each([
       ["small", "11px"],
       ["medium", "12px"],

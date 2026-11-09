@@ -848,6 +848,16 @@ describe("swell-radio-option", () => {
       },
     );
 
+    it("keeps the circle on the middle of the first line under a tall line height", () => {
+      configure({ font: { leading: 2 } });
+      const [standard] = options(of("plain", "xlarge")) as [SwellRadioOption];
+      const label = part(standard, "label");
+      const ring = box(part(standard, "indicator"));
+      expect(
+        box(label).top + parseFloat(getComputedStyle(label).lineHeight) / 2,
+      ).toBeCloseTo((ring.top + ring.bottom) / 2, 1);
+    });
+
     it.each([
       ["xsmall", 10, 14],
       ["medium", 12, 16],

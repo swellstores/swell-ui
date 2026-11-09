@@ -42,7 +42,7 @@ const PASSED = [
  * @attr {string} min - The smallest allowed value.
  * @attr {string} max - The largest allowed value.
  * @attr {string} step - The step between allowed values.
- * @slot start - Content before the text, such as an icon; an svg is drawn at 18px in the quiet color.
+ * @slot start - Content before the text, such as an icon; an svg is drawn 4px larger than the text, in the quiet color.
  * @slot end - Content after the text, such as a card logo, a check or a button; hide it with `hidden`, and disable a button in it along with the field.
  * @csspart frame - The box that draws the field around the native input, its start and its end.
  * @csspart start - The box of the start content.

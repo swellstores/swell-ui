@@ -42,7 +42,7 @@ function requiredMessage(): string {
 }
 
 /**
- * A select: a field that opens a list of its `<swell-select-option>` children and shows the chosen one, with its start content; an svg there is drawn at 18px in the quiet color.
+ * A select: a field that opens a list of its `<swell-select-option>` children and shows the chosen one, with its start content; an svg there is drawn 4px larger than the text, in the quiet color.
  * It holds the choice and takes part in its form.
  *
  * @tag swell-select

@@ -204,6 +204,21 @@ describe("swell-checkbox", () => {
     },
   );
 
+  it("keeps the box on the middle of the first line under a tall line height", () => {
+    configure({ font: { leading: 2 } });
+    const el = mount(
+      '<swell-checkbox size="xlarge" label="Subscribe"></swell-checkbox>',
+    );
+    const label = part(el, "label");
+    const style = getComputedStyle(label);
+    const square = box(el).getBoundingClientRect();
+    expect(
+      label.getBoundingClientRect().top +
+        parseFloat(style.paddingTop) +
+        parseFloat(style.lineHeight) / 2,
+    ).toBeCloseTo((square.top + square.bottom) / 2, 1);
+  });
+
   it("pops the check with the spring", () => {
     const el = mount('<swell-checkbox label="News"></swell-checkbox>');
     const check = getComputedStyle(box(el).querySelector("svg") as Element);

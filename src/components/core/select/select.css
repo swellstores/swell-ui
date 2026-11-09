@@ -14,7 +14,13 @@
     calc(var(--_swell-select-raised) * 4 / 3),
     2px
   );
-  --_swell-select-rise: calc(0.6 * var(--swell-control-font-size) + 1.6px);
+  --_swell-select-rise: min(
+    calc(0.6 * var(--swell-control-font-size) + 1.6px),
+    calc(
+      var(--swell-control-height) / 2 - var(--_swell-select-raised-line) / 2 -
+        2px
+    )
+  );
 
   display: grid;
   gap: 6px;
@@ -132,7 +138,7 @@
 :host .value {
   display: flex;
   flex: 1;
-  gap: 8px;
+  gap: calc(var(--swell-control-font-size) - 6px);
   align-items: center;
   min-width: 0;
 }
@@ -147,7 +153,7 @@
   display: none;
 }
 
-/* The chosen option's svg is a field icon here, as in the start of an input: 18px in the quiet color. */
+/* The chosen option's svg is a field icon here, as in the start of an input: 4px larger than the text, in the quiet color. */
 :host .start svg {
   display: block;
   width: calc(var(--swell-control-font-size) + 4px);

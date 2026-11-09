@@ -28,8 +28,8 @@ const SHAKE: Keyframe[] = [
  *
  * @tag swell-button
  * @slot - The label of the button.
- * @slot start - An icon before the label, drawn at 18px.
- * @slot end - An icon after the label, drawn at 18px; it moves toward the end on hover.
+ * @slot start - An icon before the label, drawn 4px larger than the text.
+ * @slot end - An icon after the label, drawn 4px larger than the text; it moves toward the end on hover.
  * @attr {"primary" | "secondary"} variant - Which colors the button takes.
  * @attr {"filled" | "outline" | "plain"} appearance - How the button is drawn; the variant's setting by default.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the button is; `medium` by default. `xsmall` fits an action inside a status message.

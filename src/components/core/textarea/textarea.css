@@ -1,7 +1,7 @@
 /*
  * Every measure of a size follows its text (TOKENS.md → Size): the label above and the hint one step smaller, at least 12px;
  * the raised label two smaller, between 11px and 13px. A floating label rests in the middle of a one-line field and rises
- * by half the text's line and 1.6px more; the text starts 2px under it.
+ * by 0.6 of the text and 1.6px more, staying 2px inside a low field; the text starts 2px under it.
  */
 swell-textarea {
   --_swell-textarea-small-text: max(
@@ -18,7 +18,13 @@ swell-textarea {
     calc(var(--_swell-textarea-raised) * 4 / 3),
     2px
   );
-  --_swell-textarea-rise: calc(0.6 * var(--swell-control-font-size) + 1.6px);
+  --_swell-textarea-rise: min(
+    calc(0.6 * var(--swell-control-font-size) + 1.6px),
+    calc(
+      var(--swell-control-height) / 2 - var(--_swell-textarea-raised-line) / 2 -
+        2px
+    )
+  );
   --_swell-textarea-top: calc(
     var(--swell-control-height) / 2 - var(--_swell-textarea-rise) +
       var(--_swell-textarea-raised-line) / 2 + 2px

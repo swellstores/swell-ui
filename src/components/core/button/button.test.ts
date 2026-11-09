@@ -168,6 +168,24 @@ describe("swell-button", () => {
       expect(icon(el, "end").getBoundingClientRect().width).toBe(0);
     });
 
+    it.each([
+      ["xsmall", 14, 18],
+      ["medium", 16, 20],
+      ["xlarge", 20, 24],
+    ])(
+      "draws the spinner and the success check from the text of size %s: %spx and %spx",
+      (size, ring, tick) => {
+        const loading = mount(
+          `<swell-button size="${size}" loading>Pay</swell-button>`,
+        );
+        expect(spinner(loading).getBoundingClientRect().width).toBe(ring);
+        const paid = mount(
+          `<swell-button size="${size}" success>Paid</swell-button>`,
+        );
+        expect(check(paid).getBoundingClientRect().width).toBe(tick);
+      },
+    );
+
     it("keeps the spinner visible with motion off, and doesn't fade", () => {
       configure({
         motion: { duration: { fast: "0ms", base: "0ms", slow: "0ms" } },

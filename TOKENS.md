@@ -50,7 +50,7 @@ Each attribute of an element answers one question:
 |---|---|---|---|
 | `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card` | the default, as a setting |
-| `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure` and `popover`, and the options of a radio group take the group's | the size tokens |
+| `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure` and `popover`; the options of a radio group, a select and a lookup take the group's | the size tokens |
 | `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning`; `font`: `caption`, `footnote` | `text`: fonts; `status`: colors; `font`: the small sizes |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
@@ -130,13 +130,14 @@ The rules, with `text` and `height` from the component's step:
 
 | Measure | Rule | Medium |
 |---|---|---|
-| line of a field's value | `text` × 4⁄3, rounded up to an even number | 20 |
+| line of a resting floating label | `text` × 4⁄3, rounded up to an even number | 20 |
 | side padding of a button, badge and chip | `height` ÷ 2 − 4 | 20 for a button |
 | side padding of a field | `text` | 14 |
 | icon in a button, field and status message | `text` + 4 | 18 |
 | gap between an icon and the text of a button or field | `text` − 6 | 8 |
 | label above a field, hint, error, plain status message, plain link | max(12, `text` − 1) | 13 |
 | raised floating label | clamp(11, `text` − 2, 13) | 12 |
+| rise of the raised label above the middle of the field | 0.6 × `text` + 1.6, at most what keeps the label 2 inside the field | 10 |
 | padding above a status message and an outline radio option | `text` − 2 | 12 |
 | side padding of a status message, an outline radio option and a skeleton card | `text` + 2 | 16 |
 | checkbox box | `text` + 2 | 16 |
@@ -144,7 +145,9 @@ The rules, with `text` and `height` from the component's step:
 | radio option drawn as a button | max(24, `height` − 12) | 36 |
 | skeleton bar | `text` − 4 | 10 |
 
-A field of size `xsmall` puts its label above, whatever `field.label.position` says: a floating label needs about 40px. Every target stays at least 24px: a checkbox, a radio option, the steps of a quantity and the remove button of a chip, which is as high as the chip. A badge's side padding leaves room for a digit inside its height, so a one-digit count is a circle at every size.
+A field of size `xsmall` puts its label above, whatever `field.label.position` says: a floating label needs about 40px. Every target stays at least 24px: a checkbox, a radio option, the steps of a quantity and the remove button of a chip, which is as high as the chip. A badge's side padding leaves room for a digit inside its height, so a filled one-digit count is a circle at every size.
+
+The smaller measures inside a component, such as the gaps of a radio option or the icon of a chip, follow its text the same way: `text` plus or minus a constant that keeps the medium value, written in the component's CSS.
 
 ### Type
 

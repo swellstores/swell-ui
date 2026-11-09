@@ -30,7 +30,7 @@ const CLEAR_MS = 7000;
  *
  * @tag swell-status
  * @slot - The message.
- * @slot start - An icon before the message, drawn 4px larger than the text; it replaces the type's icon and is hidden from screen readers.
+ * @slot start - An icon before the message, drawn 4px larger than the text, or 2px larger than the smaller text of a plain message; it replaces the type's icon and is hidden from screen readers.
  * @slot end - An action after the message, such as a `<swell-button size="xsmall">`; it is left out of the announcement.
  * @attr {"danger" | "success" | "warning"} type - What the message means: its color, icon and how it is announced.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the message is: its text, padding and icon follow the text of the size; `medium` by default.

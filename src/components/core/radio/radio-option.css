@@ -1,4 +1,4 @@
-/* The group's size sets the text; the circle is text + 6, an outline card's sides text + 2, and `top` puts the middle of the first line on the middle of the circle. */
+/* The group's size sets the text; the circle is text + 6, an outline card's sides text + 2, and `top`, or the circle's margin under a tall line, puts the middle of the first line on the middle of the circle. */
 :host {
   --_swell-radio-circle: calc(var(--swell-control-font-size) + 6px);
   --_swell-radio-inline: calc(var(--swell-control-font-size) + 2px);
@@ -120,6 +120,13 @@
   width: var(--_swell-radio-circle);
   height: var(--_swell-radio-circle);
   margin: 2px;
+  margin-block-start: max(
+    2px,
+    calc(
+      var(--swell-control-font-size) * var(--swell-font-leading) / 2 -
+        var(--_swell-radio-circle) / 2
+    )
+  );
   border: 1.5px solid var(--swell-field-color-border);
   border-radius: 50%;
   background: transparent;

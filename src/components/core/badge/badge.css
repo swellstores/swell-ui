@@ -1,4 +1,4 @@
-/* The height is also the least width, so a one-digit count is a circle: the sides are half the height less 4px, as on a button, but leave room for a digit, up to ⅔ em, inside the height. An icon is 1px larger than the text and 7px less than the text from it. */
+/* The height is also the least width, so a filled one-digit count is a circle: the sides are half the height less 4px, as on a button, but leave room for a digit, up to ⅔ em, inside the height. An icon is 1px larger than the text and 7px less than the text from it. */
 :host {
   display: inline-flex;
   align-items: center;

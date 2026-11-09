@@ -58,7 +58,7 @@ describe("swell-lookup", () => {
   });
 
   for (const appearance of ["outline", "filled", "underline"])
-    for (const size of ["small", "medium", "large"])
+    for (const size of ["xsmall", "small", "medium", "large", "xlarge"])
       it(`draws its field as swell-input does: ${appearance}, ${size}`, () => {
         const attributes = `label="Address" appearance="${appearance}" size="${size}" value="1600"`;
         const input = mount(`<swell-input ${attributes}></swell-input>`);
@@ -67,6 +67,31 @@ describe("swell-lookup", () => {
         );
         expect(look(lookup)).toEqual(look(input));
       });
+
+  it("puts its label above at size xsmall, where a floating label has no room", () => {
+    configure({ field: { label: { position: "floating" } } });
+    const el = mount(
+      LOOKUP.replace("<swell-lookup", '<swell-lookup size="xsmall"'),
+    );
+    expect(el.matches(":state(above)")).toBe(true);
+  });
+
+  it.each([
+    ["xsmall", 12],
+    ["xlarge", 18],
+  ])("gives its options the text of size %s", (size, text) => {
+    const el = mount(
+      LOOKUP.replace("<swell-lookup", `<swell-lookup size="${size}"`),
+    );
+    const style = getComputedStyle(
+      el.querySelector("swell-lookup-option") as Element,
+    );
+    expect([style.fontSize, style.paddingTop, style.paddingLeft]).toEqual([
+      `${text}px`,
+      `${text - 2}px`,
+      `${text + 2}px`,
+    ]);
+  });
 
   it("draws the optional marker as swell-input does", () => {
     const marker = (el: Element) =>
