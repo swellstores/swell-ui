@@ -4,7 +4,7 @@ import {
   describe,
   type Description,
 } from "./description.ts";
-import { SwellFieldElement } from "./element.ts";
+import { cloneTemplate, SwellFieldElement } from "./element.ts";
 
 type Control = HTMLInputElement | HTMLTextAreaElement;
 
@@ -64,7 +64,7 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
   constructor() {
     super();
     const root = this.attachShadow({ mode: "open" });
-    root.innerHTML = this.#field.template;
+    root.append(cloneTemplate(this.#field, this.#field.template));
     // A press anywhere in the frame focuses the control, as on a native field; the control and interactive content keep their press.
     root
       .querySelector('[part="frame"]')
