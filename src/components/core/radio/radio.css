@@ -12,11 +12,11 @@
 }
 
 :host .label {
-  font: var(--swell-control-field-label-font-weight)
-    var(--swell-control-field-label-font-size) / var(--swell-font-leading)
-    var(--swell-control-field-label-font-family);
-  letter-spacing: var(--swell-control-field-label-font-tracking);
-  color: var(--swell-control-field-label-color-foreground);
+  font: var(--swell-field-label-font-weight)
+    var(--swell-field-label-font-size) / var(--swell-font-leading)
+    var(--swell-field-label-font-family);
+  letter-spacing: var(--swell-field-label-font-tracking);
+  color: var(--swell-field-label-color-foreground);
 }
 
 :host .options {
@@ -55,7 +55,7 @@
   gap: 0;
   height: var(--swell-control-height);
   padding: 4px;
-  border-radius: calc(var(--swell-control-border-radius) + 4px);
+  border-radius: calc(var(--swell-border-radius) + 4px);
   background: var(--swell-color-secondary-background);
 }
 
@@ -72,11 +72,11 @@
   );
   box-sizing: border-box;
   width: calc((100% - 8px) / var(--marker-count));
-  border-radius: var(--swell-control-border-radius);
+  border-radius: var(--swell-border-radius);
   background: var(--swell-radio-color-background);
   box-shadow:
     0 1px 3px rgb(0 0 0 / 10%),
-    0 0 0 1px var(--swell-control-color-border);
+    0 0 0 1px var(--swell-field-color-border);
   transition:
     left var(--swell-motion-duration-slow) var(--swell-motion-easing),
     right var(--swell-motion-duration-slow) var(--swell-motion-easing);

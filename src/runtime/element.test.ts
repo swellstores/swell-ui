@@ -13,7 +13,7 @@ class TestShadow extends SwellShadowElement {
 }
 
 class TestField extends SwellFieldElement {
-  static override appearance = "control.field";
+  static override appearance = "field";
   static override styles =
     "swell-test-field input { color: var(--swell-color-accent); }";
   protected override render() {
@@ -135,7 +135,7 @@ describe("label position state", () => {
   it("follows the configuration", () => {
     const el = mount("<swell-test-field></swell-test-field>");
     expect(el.matches(":state(floating)")).toBe(true);
-    configure({ control: { field: { label: { position: "above" } } } });
+    configure({ field: { label: { position: "above" } } });
     expect(el.matches(":state(above)")).toBe(true);
     expect(el.matches(":state(floating)")).toBe(false);
   });

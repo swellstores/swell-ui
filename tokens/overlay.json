@@ -4,7 +4,7 @@
     "border": {
       "radius": {
         "$type": "dimension",
-        "$value": "{control.border.radius}",
+        "$value": "{border.radius}",
         "$description": "Corner radius of a floating surface."
       }
     },

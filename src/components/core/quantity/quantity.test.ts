@@ -395,7 +395,6 @@ describe("swell-quantity", () => {
     it("is a 28px pill in the palette's colors whatever the radius configuration", () => {
       configure({
         border: { radius: "0px" },
-        control: { border: { radius: "0px" } },
       });
       const style = getComputedStyle(mount(QUANTITY));
       expect(style.height).toBe("28px");

@@ -49,7 +49,6 @@ describe("swell-badge", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     configure({
       border: { radius: "0px" },
-      control: { border: { radius: "0px" } },
       components: { badge: { border: { radius: "0px" } } },
     } as never);
     expect(String(warn.mock.calls[0]?.[0])).toContain(

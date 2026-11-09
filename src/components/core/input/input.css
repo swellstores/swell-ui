@@ -13,11 +13,11 @@ swell-input [hidden] {
 }
 
 swell-input .swell-input-label {
-  font: var(--swell-control-field-label-font-weight)
-    var(--swell-control-field-label-font-size) / var(--swell-font-leading)
-    var(--swell-control-field-label-font-family);
-  letter-spacing: var(--swell-control-field-label-font-tracking);
-  color: var(--swell-control-field-label-color-foreground);
+  font: var(--swell-field-label-font-weight)
+    var(--swell-field-label-font-size) / var(--swell-font-leading)
+    var(--swell-field-label-font-family);
+  letter-spacing: var(--swell-field-label-font-tracking);
+  color: var(--swell-field-label-color-foreground);
 }
 
 /* The frame in the shadow root draws the field; the native input and a floating label share its cell. */
@@ -27,8 +27,8 @@ swell-input::part(frame) {
   align-items: center;
   box-sizing: border-box;
   height: var(--swell-control-height);
-  border: 1px solid var(--swell-control-color-border);
-  border-radius: var(--swell-control-border-radius);
+  border: 1px solid var(--swell-field-color-border);
+  border-radius: var(--swell-border-radius);
   background: transparent;
   transition:
     border-color var(--swell-motion-duration-fast) var(--swell-motion-easing),
@@ -45,13 +45,13 @@ swell-input .swell-input-control {
   border: 0;
 
   /* The input rounds the corners it shares with the frame, so an autofill tint keeps them. */
-  border-radius: calc(var(--swell-control-border-radius) - 1px);
+  border-radius: calc(var(--swell-border-radius) - 1px);
   outline: none;
   font: var(--swell-font-weight) var(--swell-control-font-size) / normal
     var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   background: transparent;
-  color: var(--swell-control-field-color-foreground);
+  color: var(--swell-field-color-foreground);
 }
 
 swell-input[disabled]::part(frame) {
@@ -65,8 +65,8 @@ swell-input[disabled] .swell-input-control {
 swell-input::part(frame):hover {
   border-color: color-mix(
     in srgb,
-    var(--swell-control-color-border) 60%,
-    var(--swell-control-field-color-foreground)
+    var(--swell-field-color-border) 60%,
+    var(--swell-field-color-foreground)
   );
 }
 
@@ -77,9 +77,8 @@ swell-input .swell-input-control::placeholder {
 
 swell-input:state(filled)::part(frame) {
   border-width: 0 0 1px;
-  border-radius: var(--swell-control-border-radius)
-    var(--swell-control-border-radius) 0 0;
-  background: var(--swell-control-field-color-background);
+  border-radius: var(--swell-border-radius) var(--swell-border-radius) 0 0;
+  background: var(--swell-field-color-background);
 }
 
 swell-input:state(underline)::part(frame) {
@@ -88,8 +87,7 @@ swell-input:state(underline)::part(frame) {
 }
 
 swell-input:state(filled) .swell-input-control {
-  border-radius: var(--swell-control-border-radius)
-    var(--swell-control-border-radius) 0 0;
+  border-radius: var(--swell-border-radius) var(--swell-border-radius) 0 0;
 }
 
 swell-input:state(underline) .swell-input-control {

@@ -62,7 +62,7 @@ export const Playground: Story = {
     labelPosition: {
       name: "label position",
       description:
-        "The `control.field.label.position` setting; it applies to every field on the page.",
+        "The `field.label.position` setting; it applies to every field on the page.",
       control: "inline-radio",
       options: ["above", "floating"],
     },
@@ -83,7 +83,7 @@ export const Playground: Story = {
       configure(
         frameSettings(globals, {
           swellConfig: {
-            control: { field: { label: { position: args.labelPosition } } },
+            field: { label: { position: args.labelPosition } },
           },
         }).config,
       );
@@ -292,7 +292,7 @@ export const LabelAbove: Story = {
   parameters: {
     controls: { disable: true },
     docs: { story: { inline: false, iframeHeight: 420 } },
-    swellConfig: { control: { field: { label: { position: "above" } } } },
+    swellConfig: { field: { label: { position: "above" } } },
   },
   render: () => html`
     <div style=${column}>

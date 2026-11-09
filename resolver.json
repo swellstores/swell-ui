@@ -25,6 +25,9 @@
           "$ref": "tokens/control.json"
         },
         {
+          "$ref": "tokens/field.json"
+        },
+        {
           "$ref": "tokens/overlay.json"
         }
       ]
@@ -69,7 +72,7 @@
             "$ref": "tokens/color.dark.json"
           },
           {
-            "$ref": "tokens/control.dark.json"
+            "$ref": "tokens/field.dark.json"
           }
         ]
       },

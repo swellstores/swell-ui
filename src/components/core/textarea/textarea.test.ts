@@ -201,7 +201,7 @@ describe("swell-textarea", () => {
       "1px",
     ]);
     expect(style.backgroundColor).toBe(
-      probe("var(--swell-control-field-color-background)"),
+      probe("var(--swell-field-color-background)"),
     );
   });
 

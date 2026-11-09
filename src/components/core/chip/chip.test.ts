@@ -97,7 +97,6 @@ describe("swell-chip", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     configure({
       border: { radius: "0px" },
-      control: { border: { radius: "0px" } },
       components: { chip: { border: { radius: "0px" } } },
     } as never);
     expect(String(warn.mock.calls[0]?.[0])).toContain("components.chip.border");

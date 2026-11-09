@@ -116,7 +116,7 @@ describe("swell-checkbox", () => {
       '<swell-checkbox label="News"></swell-checkbox>',
     );
     expect(getComputedStyle(box(el)).borderTopColor).toBe(
-      probe("var(--swell-control-color-border)", "border-top-color"),
+      probe("var(--swell-field-color-border)", "border-top-color"),
     );
     expect(getComputedStyle(box(el)).borderTopLeftRadius).toBe("3px");
     el.checked = true;

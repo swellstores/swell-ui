@@ -238,7 +238,7 @@ describe("swell-select", () => {
       expect(raised.color).toBe(
         probe("var(--swell-color-secondary-foreground)", "color"),
       );
-      configure({ control: { field: { label: { position: "above" } } } });
+      configure({ field: { label: { position: "above" } } });
       expect(getComputedStyle(part(select, "optional")).fontWeight).toBe("400");
     });
   });
@@ -336,7 +336,7 @@ describe("swell-select", () => {
   });
 
   it("focuses its field when its label is clicked", async () => {
-    configure({ control: { field: { label: { position: "above" } } } });
+    configure({ field: { label: { position: "above" } } });
     const select = mount<SwellSelect>(COUNTRY);
     await userEvent.click(part(select, "label"));
     expect(document.activeElement).toBe(select);
@@ -633,21 +633,21 @@ describe("swell-select", () => {
         for (const animation of node.getAnimations()) animation.finish();
     };
     const floating = () =>
-      configure({ control: { field: { label: { position: "floating" } } } });
+      configure({ field: { label: { position: "floating" } } });
 
     it("styles the label from the field label tokens", () => {
-      configure({ control: { field: { label: { position: "above" } } } });
+      configure({ field: { label: { position: "above" } } });
       const label = style(mount(COUNTRY), "label");
       expect([label.fontSize, label.fontWeight]).toEqual(["13px", "600"]);
       expect(label.color).toBe(
-        probe("var(--swell-control-field-label-color-foreground)", "color"),
+        probe("var(--swell-field-label-color-foreground)", "color"),
       );
     });
 
     it("takes the label sizes from the font group", () => {
       configure({
         font: { type: { caption: { size: "15px" } } },
-        control: { field: { label: { position: "above" } } },
+        field: { label: { position: "above" } },
       });
       expect(style(mount(COUNTRY), "label").fontSize).toBe("15px");
       document.body.replaceChildren();
@@ -665,7 +665,7 @@ describe("swell-select", () => {
         box.borderBottomWidth,
       ]).toEqual(["1px", "1px", "1px"]);
       expect(box.borderTopColor).toBe(
-        probe("var(--swell-control-color-border)", "border-top-color"),
+        probe("var(--swell-field-color-border)", "border-top-color"),
       );
       expect(box.backgroundColor).toBe(TRANSPARENT);
     });
@@ -682,7 +682,7 @@ describe("swell-select", () => {
         ),
       );
       expect(box.backgroundColor).toBe(
-        probe("var(--swell-control-field-color-background)"),
+        probe("var(--swell-field-color-background)"),
       );
       expect([box.borderTopWidth, box.borderBottomWidth]).toEqual([
         "0px",
@@ -822,7 +822,7 @@ describe("swell-select", () => {
     });
 
     it("shows the placeholder in the quiet color", () => {
-      configure({ control: { field: { label: { position: "above" } } } });
+      configure({ field: { label: { position: "above" } } });
       const select = mount(COUNTRY.replace(' value="US"', ""));
       expect(style(select, "placeholder").color).toBe(
         probe("var(--swell-color-secondary-foreground)", "color"),

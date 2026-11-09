@@ -255,7 +255,7 @@ export const LabelAbove: Story = {
   parameters: {
     controls: { disable: true },
     docs: { story: { inline: false, iframeHeight: 420 } },
-    swellConfig: { control: { field: { label: { position: "above" } } } },
+    swellConfig: { field: { label: { position: "above" } } },
   },
   render: () => html`
     <div style="display: grid; gap: 24px; max-width: 360px">

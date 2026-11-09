@@ -23,7 +23,7 @@
   box-sizing: border-box;
   height: 36px;
   border: 1px solid var(--swell-radio-color-border);
-  border-radius: var(--swell-control-border-radius);
+  border-radius: var(--swell-border-radius);
   background: var(--swell-radio-color-background);
   transition:
     border-color var(--swell-motion-duration-base) var(--swell-motion-easing),
@@ -111,7 +111,7 @@
   width: 20px;
   height: 20px;
   margin: 2px;
-  border: 1.5px solid var(--swell-control-color-border);
+  border: 1.5px solid var(--swell-field-color-border);
   border-radius: 50%;
   background: transparent;
   color: var(--swell-color-background);
@@ -206,7 +206,7 @@
   .indicator {
   border-color: color-mix(
     in srgb,
-    var(--swell-control-color-border) 60%,
+    var(--swell-field-color-border) 60%,
     var(--swell-text-color-foreground)
   );
 }
@@ -219,7 +219,7 @@
       ):hover
   )
   .frame {
-  border-color: var(--swell-control-color-border);
+  border-color: var(--swell-field-color-border);
 }
 
 :host(:state(disabled)) .row {
@@ -304,7 +304,7 @@
 :host(:state(segmented)) :is(.frame, .row) {
   box-sizing: border-box;
   height: 100%;
-  border-radius: var(--swell-control-border-radius);
+  border-radius: var(--swell-border-radius);
 }
 
 :host(:state(segmented)) .row {

@@ -1,0 +1,27 @@
+{
+  "field": {
+    "$description": "Dark theme values of field.",
+    "color": {
+      "border": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4784, 0.4863, 0.5098],
+          "hex": "#7a7c82"
+        }
+      }
+    },
+    "label": {
+      "color": {
+        "foreground": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.7098, 0.7176, 0.7412],
+            "hex": "#b5b7bd"
+          }
+        }
+      }
+    }
+  }
+}

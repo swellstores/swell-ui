@@ -202,7 +202,7 @@ describe("resolveSetting", () => {
   it("returns the kit's default for each node", () => {
     expect(resolveSetting("button", "appearance")).toBe("filled");
     expect(resolveSetting("button.secondary", "appearance")).toBe("outline");
-    expect(resolveSetting("control.field.label", "position")).toBe("floating");
+    expect(resolveSetting("field.label", "position")).toBe("floating");
   });
 
   it("returns the host's value, per node", () => {

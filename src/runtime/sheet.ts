@@ -27,7 +27,7 @@ export const THEMES: readonly Theme[] = ["light", "dark", "system"];
 
 const SERVICE_KEYS = new Set<string>(["variant", "size", "type"]);
 
-/** Every name that groups tokens or settings, such as `button.color` and `control.field.label`. */
+/** Every name that groups tokens or settings, such as `button.color` and `field.label`. */
 const GROUP_NAMES = new Set(
   [...Object.keys(TOKENS), ...Object.keys(SETTINGS)].flatMap((name) =>
     name

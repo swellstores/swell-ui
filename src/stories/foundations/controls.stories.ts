@@ -12,7 +12,7 @@ export default meta;
 
 const box = (style: string) =>
   html`<div
-    style="width: 160px; box-sizing: border-box; border: 1px solid var(--swell-control-color-border); ${style}"
+    style="width: 160px; box-sizing: border-box; border: 1px solid var(--swell-field-color-border); ${style}"
   ></div>`;
 
 export const Shapes: StoryObj = {
@@ -24,19 +24,19 @@ export const Shapes: StoryObj = {
           example(
             "control.small.height",
             box(
-              "height: var(--swell-control-small-height); border-radius: var(--swell-control-border-radius)",
+              "height: var(--swell-control-small-height); border-radius: var(--swell-border-radius)",
             ),
           ),
           example(
             "control.height",
             box(
-              "height: var(--swell-control-height); border-radius: var(--swell-control-border-radius)",
+              "height: var(--swell-control-height); border-radius: var(--swell-border-radius)",
             ),
           ),
           example(
             "control.large.height",
             box(
-              "height: var(--swell-control-large-height); border-radius: var(--swell-control-border-radius)",
+              "height: var(--swell-control-large-height); border-radius: var(--swell-border-radius)",
             ),
           ),
         ),
@@ -48,12 +48,6 @@ export const Shapes: StoryObj = {
           example(
             "border.radius",
             box("height: 56px; border-radius: var(--swell-border-radius)"),
-          ),
-          example(
-            "control.border.radius",
-            box(
-              "height: 56px; border-radius: var(--swell-control-border-radius)",
-            ),
           ),
           example(
             "overlay.border.radius",
@@ -69,7 +63,7 @@ export const Shapes: StoryObj = {
           example(
             "focus.color, focus.width, focus.offset",
             box(
-              "height: 48px; border-radius: var(--swell-control-border-radius); outline: var(--swell-focus-width) solid var(--swell-focus-color); outline-offset: var(--swell-focus-offset)",
+              "height: 48px; border-radius: var(--swell-border-radius); outline: var(--swell-focus-width) solid var(--swell-focus-color); outline-offset: var(--swell-focus-offset)",
             ),
           ),
         ),

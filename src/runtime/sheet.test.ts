@@ -41,13 +41,22 @@ describe("flatten", () => {
           variant: { secondary: { appearance: "filled" } },
         },
       },
-      control: { field: { label: { position: "floating" } } },
+      field: { appearance: "filled", label: { position: "floating" } },
     });
     expect(Object.fromEntries(settings)).toEqual({
       "button.appearance": "plain",
       "button.secondary.appearance": "filled",
-      "control.field.label.position": "floating",
+      "field.appearance": "filled",
+      "field.label.position": "floating",
     });
+  });
+
+  it("keeps the look of fields out of control, which holds sizes", () => {
+    const { tokens, warnings } = flatten({
+      control: { height: "44px", field: { appearance: "filled" } },
+    });
+    expect(Object.fromEntries(tokens)).toEqual({ "control.height": "44px" });
+    expect(warnings).toEqual([expect.stringContaining("control.field")]);
   });
 
   it("warns about an unknown key and skips it", () => {

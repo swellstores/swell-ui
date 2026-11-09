@@ -45,7 +45,7 @@ swell-checkbox .swell-checkbox-box {
   width: 16px;
   height: 16px;
   padding: 2px;
-  border: 1px solid var(--swell-control-color-border);
+  border: 1px solid var(--swell-field-color-border);
   border-radius: var(--swell-checkbox-border-radius);
   background: transparent;
   color: transparent;
@@ -74,7 +74,7 @@ swell-checkbox[invalid] .swell-checkbox-box {
 swell-checkbox .swell-checkbox-control:hover + .swell-checkbox-box {
   border-color: color-mix(
     in srgb,
-    var(--swell-control-color-border) 60%,
+    var(--swell-field-color-border) 60%,
     var(--swell-text-color-foreground)
   );
 }

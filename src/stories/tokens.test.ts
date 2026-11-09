@@ -9,7 +9,7 @@ describe("token tables", () => {
     expect(rows).toContainEqual({
       name: "button.border.radius",
       css: "--swell-button-border-radius",
-      default: "{control.border.radius}",
+      default: "{border.radius}",
       description: "Corner radius of buttons.",
     });
     expect(

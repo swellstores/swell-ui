@@ -69,7 +69,7 @@ describe("swell-radio-option", () => {
       "50%",
     );
     expect(style(express as Element, "indicator").borderTopColor).toBe(
-      color("--swell-control-color-border"),
+      color("--swell-field-color-border"),
     );
     settle(standard as Element);
     expect(style(standard as Element, "indicator").backgroundColor).toBe(
@@ -142,7 +142,7 @@ describe("swell-radio-option", () => {
     await userEvent.hover(part(express as Element, "row"));
     settle(express as Element);
     expect(style(express as Element, "frame").borderTopColor).toBe(
-      color("--swell-control-color-border"),
+      color("--swell-field-color-border"),
     );
   });
 
@@ -421,11 +421,11 @@ describe("swell-radio-option", () => {
   it("draws the group's label like a field label", () => {
     const label = style(mount(group()), "label");
     expect(label.fontSize).toBe(
-      color("--swell-control-field-label-font-size", "font-size"),
+      color("--swell-field-label-font-size", "font-size"),
     );
     expect(label.fontWeight).toBe("600");
     expect(label.color).toBe(
-      color("--swell-control-field-label-color-foreground", "color"),
+      color("--swell-field-label-color-foreground", "color"),
     );
   });
 
@@ -492,7 +492,7 @@ describe("swell-radio-option", () => {
 
     it("draws the marker and the text from the tokens", () => {
       configure({
-        control: { border: { radius: "6px" } },
+        border: { radius: "6px" },
         components: {
           radio: {
             color: { background: "#fafafa" },
@@ -615,7 +615,7 @@ describe("swell-radio-option", () => {
     it("draws the marker's ring in the control border, at 3:1", () => {
       const element = mount(segmented());
       expect(getComputedStyle(marker(element)).boxShadow).toContain(
-        color("--swell-control-color-border"),
+        color("--swell-field-color-border"),
       );
     });
 
@@ -727,7 +727,7 @@ describe("swell-radio-option", () => {
 
     it("draws each option as a button: a 1px frame, the control's corners, a centered 13px label", () => {
       configure({
-        control: { border: { radius: "6px" } },
+        border: { radius: "6px" },
         components: { radio: { color: { background: "#fafafa" } } },
       });
       const [, de] = options(groupOf(buttons()));
@@ -790,7 +790,7 @@ describe("swell-radio-option", () => {
       await userEvent.hover(part(de as Element, "row"));
       settle(de as Element);
       expect(style(de as Element, "frame").borderTopColor).toBe(
-        color("--swell-control-color-border"),
+        color("--swell-field-color-border"),
       );
     });
 

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html } from "lit";
 import color from "../../../tokens/color.json";
-import control from "../../../tokens/control.json";
+import field from "../../../tokens/field.json";
 import focus from "../../../tokens/focus.json";
 import overlay from "../../../tokens/overlay.json";
 import { example, grid, section, sections } from "../sections.ts";
@@ -42,9 +42,9 @@ export const Palette: StoryObj = {
         "The global palette by role. Each column shows the theme it is drawn in.",
       ),
       section(
-        "Controls and focus",
-        swatches([...colors(control), ...colors(focus)]),
-        "The boundary of fields and controls, the fill and text of fields, field labels and the focus outline.",
+        "Fields and focus",
+        swatches([...colors(field), ...colors(focus)]),
+        "The border of fields, checkboxes and radios, the fill and text of fields, labels and the focus outline.",
       ),
       section(
         "Overlays",
