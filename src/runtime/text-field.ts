@@ -35,7 +35,7 @@ const INTERACTIVE =
 export abstract class SwellTextFieldElement extends SwellFieldElement {
   static override appearance = "field";
   /** The shadow root's markup; a floating label goes into the frame's `control` slot, a label above into `label`. */
-  static template = `<slot name="label"></slot><div part="frame"><slot name="control"></slot></div><slot name="description"></slot>`;
+  static template = `<slot name="label"></slot><div part="frame"><slot name="control"></slot></div><slot name="hint"></slot><slot name="description"></slot>`;
   /** The tag of the native control. */
   static control: "input" | "textarea" = "input";
   /** The prefix of the classes and ids of the field's parts, such as `swell-input`. */
@@ -77,6 +77,14 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
         event.preventDefault();
         this.#control?.focus();
       });
+    root
+      .querySelector('slot[name="hint"]')
+      ?.addEventListener("slotchange", () => this.#describe());
+    // Hiding the host's hint fires no `slotchange`; the field's own hint and error change `hidden` themselves, so only the host's hint counts.
+    new MutationObserver((records) => {
+      if (records.some((record) => (record.target as Element).slot === "hint"))
+        this.#describe();
+    }).observe(this, { attributeFilter: ["hidden"], subtree: true });
   }
 
   get #field(): typeof SwellTextFieldElement {
@@ -215,7 +223,18 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
     else if (name === "value") control.defaultValue = value ?? "";
     else if (name === "placeholder") control.placeholder = value ?? " ";
     else if (name === "label" || name === "optional") this.#syncLabel();
-    else describe(this, control, this.#description as Description);
+    else this.#describe();
+  }
+
+  /** Shows the hint and the error; the host's content in the `hint` slot, unless hidden, takes the place of the `hint` text and gets an id if it has none. */
+  #describe() {
+    const control = this.#control;
+    if (!control) return;
+    const hint =
+      this.querySelector<HTMLElement>(':scope > [slot="hint"]:not([hidden])') ??
+      undefined;
+    if (hint && !hint.id) hint.id = `${control.id}-hint-content`;
+    describe(this, control, this.#description as Description, hint);
   }
 
   /** Writes the label and, after a space, the host's optional marker, which joins the field's name. */

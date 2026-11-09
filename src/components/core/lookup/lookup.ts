@@ -25,6 +25,7 @@ const POPUP = `<div part="list" popover="manual" tabindex="-1"><slot></slot><slo
  *
  * @tag swell-lookup
  * @slot - The list of suggestions, a `<swell-lookup-list>`. While it is there, the input is a combobox and the list can open: keep it in the field, even empty, for as long as the field takes suggestions.
+ * @slot hint - Help content under the field in place of the `hint` text, as on an input.
  * @slot action - A row at the end of the list, such as a `<button type="button">` that opens a manual form; the list opens for it alone, and a click on it closes the list.
  * @csspart list - The popup that holds the list and the action.
  */

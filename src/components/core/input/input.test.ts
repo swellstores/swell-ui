@@ -3,6 +3,7 @@ import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, probe, tabFromField } from "../../../testing/probe.ts";
 import "../button/button.ts";
+import "../link/link.ts";
 import { SwellInput } from "./input.ts";
 
 const DANGER = "rgb(215, 55, 61)";
@@ -1031,5 +1032,64 @@ describe("swell-input", () => {
     const resting = field.getBoundingClientRect().width;
     (field.querySelector("input") as HTMLElement).focus();
     expect(field.getBoundingClientRect().width).toBe(resting);
+  });
+
+  describe("hint slot", () => {
+    const HINT =
+      '<span slot="hint">Did you mean <swell-link>gmail.com</swell-link>?</span>';
+
+    it("shows the host's hint content in place of its hint text and describes the input with it", async () => {
+      const el = mount(
+        `<swell-input label="Email" hint="For the receipt">${HINT}</swell-input>`,
+      );
+      const hint = el.querySelector('[slot="hint"]') as HTMLElement;
+      expect(part(el, "hint").hidden).toBe(true);
+      expect(hint.id).not.toBe("");
+      expect(control(el).getAttribute("aria-describedby")).toBe(hint.id);
+      await expect
+        .element(page.getByLabelText("Email"))
+        .toHaveAccessibleDescription(/^Did you mean gmail\.com ?\?$/);
+      expect(getComputedStyle(hint).fontSize).toBe("13px");
+      expect(getComputedStyle(hint).color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+      expect(hint.getBoundingClientRect().top).toBeGreaterThan(
+        frame(el).getBoundingClientRect().bottom - 0.5,
+      );
+    });
+
+    it("keeps its error after the host's hint", async () => {
+      const el = mount(
+        `<swell-input label="Email" error="Enter an email" invalid>${HINT}</swell-input>`,
+      );
+      const hint = el.querySelector('[slot="hint"]') as HTMLElement;
+      expect(part(el, "error").getBoundingClientRect().top).toBeGreaterThan(
+        hint.getBoundingClientRect().top,
+      );
+      await expect
+        .element(page.getByLabelText("Email"))
+        .toHaveAccessibleDescription(
+          /^Did you mean gmail\.com ?\? Enter an email$/,
+        );
+    });
+
+    it("goes back to its hint text when the host's content goes or is hidden", async () => {
+      const el = mount(
+        `<swell-input label="Email" hint="For the receipt">${HINT}</swell-input>`,
+      );
+      const hint = el.querySelector('[slot="hint"]') as HTMLElement;
+      hint.hidden = true;
+      await settle();
+      expect(part(el, "hint").hidden).toBe(false);
+      await expect
+        .element(page.getByLabelText("Email"))
+        .toHaveAccessibleDescription("For the receipt");
+      hint.hidden = false;
+      await settle();
+      expect(part(el, "hint").hidden).toBe(true);
+      hint.remove();
+      await settle();
+      expect(part(el, "hint").hidden).toBe(false);
+    });
   });
 });

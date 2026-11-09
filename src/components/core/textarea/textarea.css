@@ -163,6 +163,7 @@ swell-textarea:is(:state(filled), :state(underline)):has(
 }
 
 swell-textarea .swell-textarea-hint,
+swell-textarea > [slot="hint"],
 swell-textarea .swell-textarea-error {
   font: var(--swell-font-weight) var(--_swell-textarea-small-text) /
     var(--swell-font-leading) var(--swell-font-family);

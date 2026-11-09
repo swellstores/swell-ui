@@ -259,4 +259,13 @@ describe("swell-textarea", () => {
     (field.querySelector("textarea") as HTMLElement).focus();
     expect(field.getBoundingClientRect().width).toBe(resting);
   });
+
+  it("shows the host's hint content in place of its hint text", async () => {
+    mount(
+      '<swell-textarea label="Note" hint="For the courier"><span slot="hint">Up to <b>200</b> characters</span></swell-textarea>',
+    );
+    await expect
+      .element(page.getByLabelText("Note"))
+      .toHaveAccessibleDescription("Up to 200 characters");
+  });
 });

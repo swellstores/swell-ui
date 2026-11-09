@@ -212,6 +212,7 @@ swell-input:is(:state(filled), :state(underline)):has(
 }
 
 swell-input .swell-input-hint,
+swell-input > [slot="hint"],
 swell-input .swell-input-error {
   font: var(--swell-font-weight) var(--_swell-input-small-text) /
     var(--swell-font-leading) var(--swell-font-family);

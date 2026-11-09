@@ -16,21 +16,28 @@ export function createDescription(prefix: string, id: string): Description {
   return { hint, error };
 }
 
-/** Shows the field's `hint`, and its `error` while it is `invalid`, and points the control (a native input or a radio group) to them. */
+/**
+ * Shows the field's `hint`, and its `error` while it is `invalid`, and points the control (a native input or a radio group) to them.
+ * The host's own hint content, `custom`, takes the place of the `hint` text.
+ */
 export function describe(
   field: HTMLElement,
   control: HTMLElement,
   { hint, error }: Description,
+  custom?: HTMLElement,
 ): void {
   const invalid = field.hasAttribute("invalid");
-  hint.textContent = field.getAttribute("hint") ?? "";
+  hint.textContent = custom ? "" : (field.getAttribute("hint") ?? "");
   hint.hidden = !hint.textContent;
   const message = field.getAttribute("error") ?? "";
   (error.lastElementChild as HTMLElement).textContent = message;
   error.hidden = !invalid || !message;
   if (invalid) control.setAttribute("aria-invalid", "true");
   else control.removeAttribute("aria-invalid");
-  const ids = [hint.hidden ? "" : hint.id, error.hidden ? "" : error.id]
+  const ids = [
+    custom?.id ?? (hint.hidden ? "" : hint.id),
+    error.hidden ? "" : error.id,
+  ]
     .filter(Boolean)
     .join(" ");
   if (ids) control.setAttribute("aria-describedby", ids);

@@ -12,6 +12,7 @@ import {
   sizeCaption,
   SIZES,
 } from "../../../stories/sections.ts";
+import "../link/link.ts";
 import "./input.ts";
 
 /** The check a host shows while the e-mail is valid, in the prototype's success color. */
@@ -239,6 +240,20 @@ export const Overview: Story = {
           ),
         ),
         "The host passes the marker in its language; it follows the label in the quiet color and joins the field's name.",
+      ),
+      section(
+        "Hint content",
+        grid(
+          example(
+            "A suggestion",
+            html`<swell-input label="Email" value="ada@gmial.com" type="email"
+              ><span slot="hint"
+                >Did you mean <swell-link>ada@gmail.com</swell-link>?</span
+              ></swell-input
+            >`,
+          ),
+        ),
+        "Content in the hint slot takes the place of the hint text and describes the field, such as a suggestion the shopper can take with one press.",
       ),
       section(
         "Start and end content",
