@@ -275,4 +275,14 @@ describe("swell-textarea", () => {
     const frame = el.shadowRoot?.querySelector('[part="frame"]') as Element;
     expect(getComputedStyle(frame).backgroundColor).toBe("rgb(27, 25, 22)");
   });
+
+  it("hides its placeholder while the label rests on it, and shows it on focus", () => {
+    const el = mount(
+      '<swell-textarea label="Note" placeholder="Leave at the door"></swell-textarea>',
+    );
+    const control = el.querySelector("textarea") as HTMLTextAreaElement;
+    expect(getComputedStyle(control, "::placeholder").opacity).toBe("0");
+    control.focus();
+    expect(getComputedStyle(control, "::placeholder").opacity).toBe("1");
+  });
 });

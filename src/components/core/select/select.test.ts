@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import {
+  emulatesForcedColors,
+  inForcedColors,
+  mount,
+  probe,
+  tabFromField,
+} from "../../../testing/probe.ts";
 import { SwellSelect } from "./select.ts";
 import type { SwellSelectOption } from "./select-option.ts";
 
@@ -855,7 +861,7 @@ describe("swell-select", () => {
       expect(
         Math.abs(center(part(select, "label")) - center(field(select))),
       ).toBeLessThan(2);
-      expect(style(select, "placeholder").color).toBe(TRANSPARENT);
+      expect(style(select, "placeholder").opacity).toBe("0");
       await userEvent.click(combobox());
       settle(select);
       expect(center(part(select, "label"))).toBeLessThan(
@@ -1166,5 +1172,37 @@ describe("swell-select", () => {
       select.value = "US";
       expect(part(select, "value").hidden).toBe(true);
     });
+  });
+
+  it("shows its placeholder when it has no label to rest on it", () => {
+    const select = mount<SwellSelect>(
+      '<swell-select aria-label="Country" placeholder="Select a country"><swell-select-option value="US">United States</swell-select-option></swell-select>',
+    );
+    expect(select.matches(":state(floating)")).toBe(true);
+    expect(getComputedStyle(part(select, "placeholder")).opacity).toBe("1");
+  });
+
+  describe("forced colors", () => {
+    it.skipIf(!emulatesForcedColors)(
+      "draws the option under the focus in the highlight colors, its hint too, without a backplate",
+      () =>
+        inForcedColors(async () => {
+          const select = mount<SwellSelect>(COUNTRY);
+          select.value = "CA";
+          select.focus();
+          await userEvent.keyboard("{Enter}");
+          const option = options(select)[1] as Element;
+          for (const animation of option.getAnimations()) animation.finish();
+          const style = getComputedStyle(option);
+          expect(style.forcedColorAdjust).toBe("none");
+          expect(style.color).toBe(probe("HighlightText", "color"));
+          expect(style.backgroundColor).toBe(probe("Highlight"));
+          expect(getComputedStyle(part(option, "hint")).color).toBe(
+            probe("HighlightText", "color"),
+          );
+          expect(style.outlineColor).toBe(probe("HighlightText", "color"));
+          expect(style.transitionDuration).toBe("0s");
+        }),
+    );
   });
 });

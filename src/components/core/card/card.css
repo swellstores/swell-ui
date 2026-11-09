@@ -13,8 +13,10 @@
   background: var(--swell-color-secondary-background);
 }
 
+/* Forced colors drop the fill, so every card keeps a border. */
 @media (forced-colors: active) {
-  :host {
+  :host,
+  :host(:state(filled)) {
     border: 1px solid CanvasText;
   }
 }

@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cdp, page, server, userEvent } from "vitest/browser";
+import { page, server, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import {
+  emulatesForcedColors,
+  inForcedColors,
   mount,
   mountZoomed,
   probe,
@@ -152,21 +154,14 @@ describe("swell-button", () => {
       ]);
     });
 
-    it.skipIf(server.browser !== "chromium")(
+    it.skipIf(!emulatesForcedColors)(
       "keeps the gap of its spinner in forced colors, so the turn shows",
-      async () => {
-        const session = cdp();
-        await session.send("Emulation.setEmulatedMedia", {
-          features: [{ name: "forced-colors", value: "active" }],
-        });
-        try {
+      () =>
+        inForcedColors(() => {
           const el = mount("<swell-button loading>Processing</swell-button>");
           const style = getComputedStyle(spinner(el));
           expect(style.borderInlineEndColor).not.toBe(style.borderTopColor);
-        } finally {
-          await session.send("Emulation.setEmulatedMedia", { features: [] });
-        }
-      },
+        }),
     );
 
     it("ignores clicks, Enter and Space while loading", async () => {

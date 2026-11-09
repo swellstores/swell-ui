@@ -357,7 +357,7 @@
 }
 
 :host(:state(segmented):state(checked)) .radio,
-:host(:state(segmented):not(:state(disabled)):hover) .radio {
+:host(:state(segmented):not(:state(disabled), :state(checked)):hover) .radio {
   color: var(--swell-color-foreground);
 }
 
@@ -406,7 +406,18 @@
     border-width: 2px;
   }
 
+  /* The label switches with the marker, which jumps, so it never fades from an author color. */
+  :host(:state(segmented)) .radio {
+    transition: none;
+  }
+
+  /* The chosen segmented option stands on the highlight and keeps its text color: the browser's backplate would hide it. Its focus ring sits on the highlight too. */
   :host(:state(segmented):state(checked)) .radio {
+    forced-color-adjust: none;
     color: HighlightText;
+  }
+
+  :host(:state(segmented):state(checked)) .frame {
+    outline-color: HighlightText;
   }
 }

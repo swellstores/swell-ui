@@ -221,4 +221,16 @@
   :host(:state(steps)) .node {
     border-color: CanvasText;
   }
+
+  /* The chosen tab stands on the highlight and keeps its text color: the browser's backplate would hide it. */
+  :host(:state(segmented)) .tab[aria-selected="true"] {
+    forced-color-adjust: none;
+    outline-color: HighlightText;
+    color: HighlightText;
+  }
+
+  /* The marker and the labels switch at once, so the chosen label never sits on the bare track or fades from an author color. */
+  :host(:state(segmented)) :is(.marker, .tab) {
+    transition: none;
+  }
 }

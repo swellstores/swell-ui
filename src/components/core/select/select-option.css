@@ -87,9 +87,26 @@
   visibility: visible;
 }
 
+/* The option under the focus takes the highlight colors and keeps them: the browser's backplate would hide its text. */
 @media (forced-colors: active) {
+  /* The highlight comes at once: a fade would put its text on the bare list first. */
+  :host {
+    transition: none;
+  }
+
   :host(:focus-visible) {
+    forced-color-adjust: none;
+    outline-color: HighlightText;
     background: Highlight;
     color: HighlightText;
+  }
+
+  :host(:focus-visible) :is(.hint, .check) {
+    color: inherit;
+  }
+
+  /* An icon takes the text color: the quiet color would stay on the highlight. */
+  :host ::slotted(svg[slot="start"]) {
+    color: inherit;
   }
 }

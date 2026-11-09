@@ -621,11 +621,9 @@ describe("swell-input", () => {
           '<swell-input label="Name" placeholder="Ada Lovelace"></swell-input>',
         ),
       );
-      expect(getComputedStyle(input, "::placeholder").color).toBe(TRANSPARENT);
+      expect(getComputedStyle(input, "::placeholder").opacity).toBe("0");
       input.focus();
-      expect(getComputedStyle(input, "::placeholder").color).not.toBe(
-        TRANSPARENT,
-      );
+      expect(getComputedStyle(input, "::placeholder").opacity).toBe("1");
     });
 
     it("keeps the quiet label color while raised", async () => {

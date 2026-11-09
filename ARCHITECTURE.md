@@ -141,7 +141,7 @@ Every component meets WCAG 2.2 at level AA:
 - Screen readers announce a status message when it is added after the page loads and when its text or type changes. A message that is on the page while it loads is read with the rest of the page.
 - Text has a contrast of at least 4.5:1, interface parts at least 3:1. An inactive control is exempt, as WCAG 2.2 allows: a disabled button, and a successful one, which ignores clicks while the page moves on; a disabled quantity, and the step of a quantity at its limit. For the kit's defaults, axe checks every story in both themes and the token tests check the interface parts; the checkout editor checks the merchant's values.
 - Every target is at least 24×24px.
-- In forced colors mode, components use the system colors.
+- In forced colors mode, components use the system colors. A highlighted item, such as the option under the focus or the chosen segmented tab, draws its text, icons and focus ring in `HighlightText` on `Highlight`, with `forced-color-adjust: none`, so the browser's backplate doesn't cover them; content that a component hides while a label rests on it hides by opacity, which forced colors leave alone.
 
 ### Motion
 

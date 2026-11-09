@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import {
+  emulatesForcedColors,
+  inForcedColors,
+  mount,
+  probe,
+  tabFromField,
+} from "../../../testing/probe.ts";
 import type { SwellRadio } from "./radio.ts";
 import type { SwellRadioOption } from "./radio-option.ts";
 import "./radio.ts";
@@ -945,4 +951,35 @@ describe("swell-radio-option", () => {
       expect(bottomRoom()).toBeGreaterThanOrEqual(padding - ring - 0.5);
     }
   });
+
+  it.skipIf(!emulatesForcedColors)(
+    "draws the label of the chosen segmented option in the highlight text color, without a backplate",
+    () =>
+      inForcedColors(async () => {
+        tabFromField();
+        const group = mount(
+          '<swell-radio value="ship" appearance="segmented" aria-label="Method"><swell-radio-option value="ship">Ship</swell-radio-option><swell-radio-option value="pickup">Pickup</swell-radio-option></swell-radio>',
+        );
+        await userEvent.tab();
+        const root = group.querySelector("swell-radio-option")
+          ?.shadowRoot as ShadowRoot;
+        const chosen = root.querySelector(".radio") as Element;
+        const style = getComputedStyle(chosen);
+        expect(style.forcedColorAdjust).toBe("none");
+        expect(style.color).toBe(probe("HighlightText", "color"));
+        expect(style.transitionDuration).toBe("0s");
+        // The focus ring sits on the highlight, so it takes the highlight's text color.
+        expect(
+          getComputedStyle(root.querySelector(".frame") as Element)
+            .outlineColor,
+        ).toBe(probe("HighlightText", "color"));
+        await userEvent.hover(
+          group.querySelector("swell-radio-option") as Element,
+        );
+        for (const animation of chosen.getAnimations()) animation.finish();
+        expect(getComputedStyle(chosen).color).toBe(
+          probe("HighlightText", "color"),
+        );
+      }),
+  );
 });
