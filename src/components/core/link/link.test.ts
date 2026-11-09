@@ -68,6 +68,18 @@ describe("swell-link", () => {
     expect(anchor(el).hasAttribute("aria-label")).toBe(false);
   });
 
+  it("keeps its aria-label as an href comes and goes: the anchor's name, then the button's", async () => {
+    const el = mount(
+      '<swell-link aria-label="Menu"><svg slot="start" viewBox="0 0 24 24" aria-hidden="true"></svg></swell-link>',
+    );
+    el.setAttribute("href", "/menu");
+    await expect
+      .element(page.getByRole("link", { name: "Menu" }))
+      .toBeInTheDocument();
+    el.removeAttribute("href");
+    await expect.element(page.getByRole("button", { name: "Menu" })).toBe(el);
+  });
+
   it("passes target and rel to its anchor", () => {
     const el = mount(
       '<swell-link href="/terms" target="_blank" rel="noopener">Terms</swell-link>',

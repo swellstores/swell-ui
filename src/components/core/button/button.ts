@@ -29,7 +29,7 @@ const SHAKE: Keyframe[] = [
 
 /**
  * A button. It submits or resets the form it belongs to, like a native button.
- * With `href` it is a link that looks like the button: an anchor in its shadow root fills it inside the border, takes the focus and follows the link, named by the button's content or by the element's own `aria-label`; `type`, `disabled`, `loading` and `success` belong to the button without `href`.
+ * With `href` it is a link that looks like the button: an anchor in its shadow root fills it inside the border, takes the focus and follows the link, named by the element's own `aria-label`, or else by its content; `type`, `disabled`, `loading` and `success` belong to the button without `href`.
  * `role="button"` and `tabindex="0"` count as the kit's and leave when `href` comes; any other role or tabindex is the host's and stays.
  *
  * While `loading`, the button shows a spinner in place of its `start` content, hides its `end` content and ignores clicks; it keeps its focus.
@@ -43,7 +43,7 @@ const SHAKE: Keyframe[] = [
  * @attr {"filled" | "outline" | "plain"} appearance - How the button is drawn; the variant's setting by default.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the button is; `medium` by default. `xsmall` fits an action inside a status message.
  * @attr {"pill"} shape - Rounds the corners fully, in every variant, appearance and size, whatever the corner radius of the host's buttons.
- * @attr {string} href - Where the button leads; with it the element is a link.
+ * @attr {string} href - Where the button leads; with it the element is a link, named by its own `aria-label`, or else by its content.
  * @attr {string} target - Where to open the link.
  * @attr {string} rel - How the link's target relates to the page.
  * @attr {"submit" | "reset" | "button"} type - What the button does in a form; `submit` by default.
