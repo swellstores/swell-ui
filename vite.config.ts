@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 import pkg from "./package.json" with { type: "json" };
 import { swellTokens } from "./scripts/tokens/vite-plugin.ts";
 
-/** The oldest browsers with `:state()` and `light-dark()`. */
+/** The oldest browsers with `:state()` and `light-dark()`; README.md → Browser support. */
 const BROWSERS = ["chrome125", "firefox126", "safari17.5"];
 
 export default defineConfig({

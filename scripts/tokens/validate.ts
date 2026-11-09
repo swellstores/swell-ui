@@ -32,6 +32,10 @@ const PART_AND_PROPERTY_WORDS = new Set([
   "accent",
   "ring",
   "shadow",
+  "spring",
+  "fast",
+  "base",
+  "slow",
 ]);
 
 const THEMES: Theme[] = ["light", "dark"];

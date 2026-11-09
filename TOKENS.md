@@ -37,7 +37,7 @@ A palette names its colors by role:
 - The global palette has a `secondary` variant: a quieter background and text. A component's `secondary` variant takes its colors from the palette, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
 - `color.danger` colors errors: invalid fields, error messages and danger status messages. `color.success` colors success messages and fills a successful button, whose text takes `color.background`. `color.warning` colors warning messages.
 - Every color is the value of a token as it is: a concrete color, with alpha when it is translucent, or a reference to another color. A color follows another one when its default references it, as `button.color.background` follows `color.accent`; a concrete color keeps its value. A host that changes a base color also sets the concrete colors drawn from it:
-  - `color.background` and `color.foreground`: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `field.label.color.foreground`;
+  - `color.background` and `color.foreground`: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `field.label.color.foreground`, and `button.secondary.color.shadow`, drawn from `color.secondary.background`;
   - `color.accent` and `focus.color`: `field.focus.color.ring`, `radio.checked.color.background`, `button.color.shadow`;
   - `color.danger`: `field.invalid.color.ring`, `status.danger.color.background`, `status.danger.color.border`;
   - `color.success` and `color.warning`: the background and border of their status type.
@@ -52,7 +52,7 @@ Each attribute of an element answers one question:
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card`; `card`: `outline`, `filled`; `tabs`: `underline`, `segmented`, `steps` | the default, as a setting |
 | `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure`, `popover` and `ui`; the options of a radio group, a select and a lookup and the tabs of a tab group take the group's | the size tokens |
 | `shape` | which corners | `button`: `pill`; `thumbnail`: `circle` | none |
-| `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning`; `font`: `caption`, `footnote`, `heading` | `text`: fonts; `status`: colors; `font`: the small sizes and the heading font |
+| `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, the group's corner radius, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
 
@@ -164,7 +164,7 @@ The smaller measures inside a component, such as the gaps of a radio option or t
 ### Type
 
 - On `text`, `type` picks the fonts, and `eyebrow` is uppercase. `text.font.family` sets the family of body text; `title`, `heading` and `subheading` take theirs from `font.heading.family`, which the labels of vertical steps share. `title`, `heading` and `subheading` also give the element the heading role, with level 1, 2 and 3. The `level` attribute sets the level and gives text of any type the heading role.
-- In `font`, `caption` and `footnote` hold the two small sizes and `heading` the font of headings. No element picks them with its `type` attribute: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size` and `text.heading.font.family` → `font.heading.family`.
+- In `font`, `caption` and `footnote` hold the two small sizes and `heading` the font of headings. The group lists them as values of `type`, which no element has: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size` and `text.heading.font.family` → `font.heading.family`, and the configuration sets them under `type`, as `font: { type: { caption: { size } } }`.
 - On `status`, `type` picks the type's colors — its accent for the icon, its background and border — the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success`, `warning` and a status without a type.
 
 ## Themes
@@ -183,8 +183,8 @@ A token's name is its path from the general to the specific, and the last part i
 - **attribute value**: a value of `variant`, `size` or `type` other than the default: `secondary`, `small`, `heading`;
 - **appearance**: a value of the group's `appearance` setting whose look has a value of its own: `outline` in `field.outline.color.background`;
 - **state**: a state with colors of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`;
-- **part**: `color`, `border`, `font`, `label` (in `field`), `indicator` (in `radio`);
-- **property**: `radius`, `height`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, and, in a `color` part, a role.
+- **part**: `color`, `border`, `font`, `duration` (in `motion`), `label` (in `field`), `indicator` (in `radio`);
+- **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`.
 
 Examples: `border.radius`, `control.small.height`, `button.secondary.color.background`, `field.outline.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
 
@@ -266,7 +266,7 @@ An element's attribute for a setting is named after the setting's path inside it
 
 ## Configuration
 
-A host configures the kit from JavaScript, before the components render:
+A host configures the kit from JavaScript, at any time; the components on the page follow each call:
 
 ```js
 SwellUI.configure({
