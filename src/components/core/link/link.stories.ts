@@ -35,9 +35,11 @@ export const Playground: Story = {
     size: "medium",
   },
   argTypes: {
+    // A link in text takes the font around it, so only a plain link has sizes.
     size: {
       control: { type: "inline-radio", labels: { medium: "medium (default)" } },
       options: SIZES,
+      if: { arg: "appearance", eq: "plain" },
     },
     variant: {
       control: {

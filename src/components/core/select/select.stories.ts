@@ -84,7 +84,10 @@ export const Playground: Story = {
       control: { type: "inline-radio", labels: { medium: "medium (default)" } },
       options: ["xsmall", "small", "medium", "large", "xlarge"],
     },
-    value: { control: "inline-radio", options: ["", "US", "CA", "GB", "DE"] },
+    value: {
+      control: { type: "inline-radio", labels: { "": "none" } },
+      options: ["", "US", "CA", "GB", "DE"],
+    },
   },
   render: ({
     appearance,

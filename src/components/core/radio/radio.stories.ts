@@ -162,7 +162,7 @@ export const Playground: Story = {
       options: ["plain", "outline", "segmented", "button"],
     },
     value: {
-      control: "inline-radio",
+      control: { type: "inline-radio", labels: { "": "none" } },
       options: ["", "standard", "express", "overnight"],
     },
   },
