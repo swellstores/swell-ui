@@ -4,7 +4,7 @@ import styles from "./thumbnail.css?inline";
 
 /**
  * A thumbnail: a picture, an icon or initials in a small box, such as the photo of a cart line or a person's avatar.
- * It is decoration, hidden from screen readers; with `aria-label` it is an image with that name.
+ * It is decoration, hidden from screen readers, with its badge; with `aria-label` it is an image with that name, which then carries what the badge says, such as the quantity.
  * `aria-hidden="true"` and `role="img"` count as the kit's; any other value is the host's and stays.
  *
  * @tag swell-thumbnail

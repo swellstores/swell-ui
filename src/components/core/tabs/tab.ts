@@ -1,4 +1,4 @@
-import { defineElement } from "../../../runtime/define.ts";
+import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
 import styles from "./tab.css?inline";
 
@@ -34,7 +34,7 @@ export function syncTab(tab: SwellTab, state: TabState): void {
   apply(tab, state);
 }
 
-const CHECK = `<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+export const CHECK = `<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
 /** The step's button has an explicit tabindex, so WebKit's Tab, which skips native buttons as Safari does, reaches it. */
 const TEMPLATE = `<span class="node" aria-hidden="true"><span class="number"></span>${CHECK}</span><span class="line" aria-hidden="true"></span><div class="head"><div class="heading" role="heading"><button type="button" class="toggle" id="toggle" tabindex="0" aria-controls="content"></button></div><slot name="end"></slot></div><div class="summary"><slot name="summary"></slot></div><div class="content" id="content"><div class="clip"><slot></slot></div></div>`;
@@ -54,6 +54,7 @@ const TEMPLATE = `<span class="node" aria-hidden="true"><span class="number"></s
  * @attr {boolean} disabled - The tab can't be chosen, such as a step that isn't open yet.
  * @cssstate selected - The tab is chosen.
  * @cssstate vertical - The tab is a step of vertical steps.
+ * @cssstate last - The tab is the last of its group, so a vertical step draws no line to a next one.
  */
 export class SwellTab extends SwellShadowElement {
   static override group = "tabs";
@@ -67,6 +68,7 @@ export class SwellTab extends SwellShadowElement {
     "label",
     "done",
     "disabled",
+    "hidden",
   ];
 
   static {
@@ -99,19 +101,37 @@ export class SwellTab extends SwellShadowElement {
     return this.getAttribute("value") ?? this.label;
   }
 
+  set value(value: string) {
+    this.setAttribute("value", value);
+  }
+
   get label(): string {
     return this.getAttribute("label") ?? "";
+  }
+
+  set label(value: string) {
+    this.setAttribute("label", value);
   }
 
   get done(): boolean {
     return this.hasAttribute("done");
   }
 
+  set done(value: boolean) {
+    this.toggleAttribute("done", Boolean(value));
+  }
+
   get disabled(): boolean {
     return this.hasAttribute("disabled");
   }
 
+  set disabled(value: boolean) {
+    this.toggleAttribute("disabled", Boolean(value));
+  }
+
   override connectedCallback(): void {
+    for (const name of ["value", "label", "done", "disabled"])
+      upgradeProperty(this, name);
     super.connectedCallback();
     this.#refreshGroup();
   }
@@ -155,7 +175,8 @@ export class SwellTab extends SwellShadowElement {
     const toggle = this.#part("toggle");
     toggle.textContent = this.label;
     toggle.setAttribute("aria-expanded", String(selected));
-    if (this.disabled) toggle.setAttribute("aria-disabled", "true");
+    // The open step stays open: its button opens it only.
+    if (this.disabled || selected) toggle.setAttribute("aria-disabled", "true");
     else toggle.removeAttribute("aria-disabled");
     (root.querySelector(".heading") as HTMLElement).setAttribute(
       "aria-level",

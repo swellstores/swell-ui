@@ -101,7 +101,9 @@ export function componentReference(
     entries("###", "Events", "Event", element?.events),
     element ? states("###", element) : "",
     ...manifest.modules
-      .filter((module) => module.path?.includes(`/${folder}/`))
+      .filter((module) =>
+        new RegExp(`components/[^/]+/${folder}/`).test(module.path ?? ""),
+      )
       .flatMap((module) => module.declarations ?? [])
       .flatMap(({ tagName }) =>
         tagName && tagName !== tag ? [child(tagName)] : [],

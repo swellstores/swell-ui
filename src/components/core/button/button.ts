@@ -28,7 +28,7 @@ const SHAKE: Keyframe[] = [
 
 /**
  * A button. It submits or resets the form it belongs to, like a native button.
- * With `href` it is a link that looks like the button: an anchor in its shadow root fills it inside the border, takes the focus and follows the link; `type`, `disabled`, `loading` and `success` belong to the button without `href`.
+ * With `href` it is a link that looks like the button: an anchor in its shadow root fills it inside the border, takes the focus and follows the link, named by the button's content; `type`, `disabled`, `loading` and `success` belong to the button without `href`.
  * `role="button"` and `tabindex="0"` count as the kit's and leave when `href` comes; any other role or tabindex is the host's and stays.
  *
  * While `loading`, the button shows a spinner in place of its `start` content, hides its `end` content and ignores clicks; it keeps its focus.
@@ -157,7 +157,8 @@ export class SwellButton extends SwellShadowElement {
 
   /** A successful button is done, so it isn't busy even while `loading` is still set. */
   #syncLoading() {
-    if (this.loading && !this.success) this.setAttribute("aria-busy", "true");
+    if (this.loading && !this.success && !this.hasAttribute("href"))
+      this.setAttribute("aria-busy", "true");
     else this.removeAttribute("aria-busy");
   }
 
@@ -203,6 +204,7 @@ export class SwellButton extends SwellShadowElement {
 
   /** Stops a click on an inactive, loading or successful button before any other listener sees it. */
   #onClick = (event: MouseEvent) => {
+    if (this.hasAttribute("href")) return;
     if (!this.#inactive && !this.loading && !this.success) return;
     event.preventDefault();
     event.stopImmediatePropagation();

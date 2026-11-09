@@ -861,6 +861,16 @@ describe("swell-button", () => {
       },
     );
 
+    it("leaves loading to the button without href: it follows the link and shows no spinner", async () => {
+      const el = mount(
+        '<swell-button href="#account" loading>My account</swell-button>',
+      );
+      expect(el.hasAttribute("aria-busy")).toBe(false);
+      expect(getComputedStyle(spinner(el)).display).toBe("none");
+      await userEvent.click(page.getByRole("link", { name: "My account" }));
+      expect(location.hash).toBe("#account");
+    });
+
     it("turns back into the button as its href goes, keeping its content and the focus", async () => {
       const el = mount(
         `<swell-button href="/account">${ICON("start")}My account</swell-button>`,

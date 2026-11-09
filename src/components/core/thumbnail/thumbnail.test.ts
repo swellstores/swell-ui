@@ -44,6 +44,9 @@ describe("swell-thumbnail", () => {
     expect(getComputedStyle(frame(primary)).backgroundColor).toBe(
       probe("var(--swell-color-accent)"),
     );
+    expect(getComputedStyle(frame(primary), "::after").borderTopColor).toBe(
+      "rgba(0, 0, 0, 0)",
+    );
     expect(getComputedStyle(primary).color).toBe(
       probe("var(--swell-color-background)", "color"),
     );

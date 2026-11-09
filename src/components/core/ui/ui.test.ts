@@ -2,6 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { configSheet, configure, getConfig } from "../../../runtime/config.ts";
 import { mount } from "../../../testing/probe.ts";
 import "../button/button.ts";
+import "../input/input.ts";
+import "../link/link.ts";
+import "../status/status.ts";
+import "../text/text.ts";
 import "./ui.ts";
 
 const AREA = "summary";
@@ -70,6 +74,42 @@ describe("swell-ui", () => {
     const style = getComputedStyle(button);
     expect(style.backgroundColor).toBe("rgb(17, 34, 51)");
     expect(style.color).toBe("rgb(250, 250, 250)");
+  });
+
+  it("draws text, links, fields and messages inside it in its values too", () => {
+    configure(
+      {
+        color: {
+          foreground: "#223344",
+          accent: "#112233",
+        },
+        field: { color: { border: "#556677" } },
+      },
+      AREA,
+    );
+    const inside = area();
+    inside.innerHTML =
+      '<swell-text>Order</swell-text><swell-link href="#">Policy</swell-link><swell-input label="Code"></swell-input><swell-status>Note</swell-status>';
+    expect(
+      getComputedStyle(inside.querySelector("swell-text") as Element).color,
+    ).toBe("rgb(34, 51, 68)");
+    const anchor = inside
+      .querySelector("swell-link")
+      ?.shadowRoot?.querySelector("a") as Element;
+    expect(getComputedStyle(anchor).color).toBe("rgb(17, 34, 51)");
+    const frame = inside
+      .querySelector("swell-input")
+      ?.shadowRoot?.querySelector('[part="frame"]') as Element;
+    expect(getComputedStyle(frame).borderTopColor).toBe("rgb(85, 102, 119)");
+  });
+
+  it("takes an id that isn't a CSS word", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    configure({ color: { accent: "#112233" } }, '1 "a"');
+    const inside = mount(`<swell-ui config='1 "a"'><div></div></swell-ui>`)
+      .firstElementChild as HTMLElement;
+    expect(color(inside, "var(--swell-color-accent)")).toBe("rgb(17, 34, 51)");
+    configure(undefined, '1 "a"');
   });
 
   it("sets the color scheme of its theme", () => {

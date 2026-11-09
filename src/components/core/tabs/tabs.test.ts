@@ -93,6 +93,55 @@ describe("swell-tabs", () => {
       expect(el.value).toBe("in");
     });
 
+    it("follows its value attribute after the user's choice", async () => {
+      const el = mount<SwellTabs>(TABS());
+      await userEvent.click(page.getByRole("tab", { name: "Create account" }));
+      await tick();
+      expect(el.value).toBe("up");
+      el.setAttribute("value", "in");
+      expect(el.value).toBe("in");
+      expect(shown(el)).toEqual([panels(el)[0]]);
+    });
+
+    it("takes properties set on a tab, also before it upgrades", () => {
+      const tab = document.createElement("swell-tab") as HTMLElement & {
+        value: string;
+        label: string;
+        done: boolean;
+        disabled: boolean;
+      };
+      tab.label = "Contact";
+      tab.value = "contact";
+      tab.done = true;
+      tab.disabled = true;
+      expect([
+        tab.getAttribute("label"),
+        tab.getAttribute("value"),
+        tab.hasAttribute("done"),
+        tab.hasAttribute("disabled"),
+      ]).toEqual(["Contact", "contact", true, true]);
+    });
+
+    it("drops the tab of a child that hides or leaves, and renumbers the rest", async () => {
+      const el = mount<SwellTabs>(
+        TABS(
+          'appearance="steps"',
+          '<swell-tab value="a" label="A"></swell-tab><swell-tab value="b" label="B"></swell-tab><swell-tab value="c" label="C"></swell-tab>',
+        ),
+      );
+      (panels(el)[1] as HTMLElement).hidden = true;
+      expect(buttons(el)).toHaveLength(2);
+      expect(
+        buttons(el).map(
+          (button) => button.querySelector(".number")?.textContent,
+        ),
+      ).toEqual(["1", "2"]);
+      panels(el)[0]?.remove();
+      await tick();
+      expect(buttons(el)).toHaveLength(1);
+      expect(el.value).toBe("c");
+    });
+
     it("follows a tab that changes its label", async () => {
       const el = mount<SwellTabs>(TABS());
       panels(el)[0]?.setAttribute("label", "Log in");
@@ -142,6 +191,13 @@ describe("swell-tabs", () => {
       buttons(el)[0]?.focus();
       await userEvent.keyboard("{ArrowLeft}");
       expect(el.value).toBe("up");
+    });
+
+    it("moves on from a disabled tab that has the focus", async () => {
+      const el = mount<SwellTabs>(TABS('appearance="steps"'));
+      buttons(el)[2]?.focus();
+      await userEvent.keyboard("{ArrowRight}");
+      expect(el.shadowRoot?.activeElement).toBe(buttons(el)[0]);
     });
 
     it("moves only the focus in steps, and Enter chooses", async () => {
@@ -284,6 +340,16 @@ describe("swell-tabs", () => {
       expect(content(contact as Element).inert).toBe(true);
       expect(summary(contact as Element).checkVisibility()).toBe(true);
       expect(summary(payment as Element).checkVisibility()).toBe(true);
+    });
+
+    it("marks the open step's button as one that doesn't close it", async () => {
+      mount(STEPS());
+      await expect
+        .element(page.getByRole("button", { name: "Delivery" }))
+        .toHaveAttribute("aria-disabled", "true");
+      await expect
+        .element(page.getByRole("button", { name: "Contact" }))
+        .not.toHaveAttribute("aria-disabled");
     });
 
     it("takes the heading level from level", async () => {

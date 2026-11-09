@@ -1,9 +1,7 @@
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
-import { linkTabs, SwellTab, syncTab } from "./tab.ts";
+import { CHECK, linkTabs, SwellTab, syncTab } from "./tab.ts";
 import styles from "./tabs.css?inline";
-
-const CHECK = `<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
 /**
  * Tabs: a set of `<swell-tab>` children, one of them chosen, with its content shown.
@@ -39,7 +37,7 @@ export class SwellTabs extends SwellShadowElement {
 
   #list: HTMLElement;
   #slot: HTMLSlotElement;
-  /** The value chosen since connect, or `undefined` to follow the `value` attribute. */
+  /** The value chosen by the user or by script since the `value` attribute last changed, or `undefined` to follow the attribute. */
   #chosen: string | undefined;
 
   constructor() {
@@ -74,6 +72,7 @@ export class SwellTabs extends SwellShadowElement {
 
   /** The orientation decides whether the group is vertical, a state of its own and of its tabs. */
   protected override update(name: string): void {
+    if (name === "value") this.#chosen = undefined;
     if (name === "orientation") this.updateStates();
     else this.#sync();
   }
@@ -173,7 +172,10 @@ export class SwellTabs extends SwellShadowElement {
         vertical: this.#vertical,
         position: index + 1,
         last: index === tabs.length - 1,
-        level: Number(this.getAttribute("level")) || 2,
+        level: Math.min(
+          Math.max(Math.min(Number(this.getAttribute("level")) || 2, 6), 1),
+          6,
+        ),
       });
     });
     const name = this.getAttribute("aria-label");
@@ -213,21 +215,26 @@ export class SwellTabs extends SwellShadowElement {
     const buttons = this.#buttons();
     const tabs = this.#tabs();
     const enabled = buttons.filter((_, index) => !tabs[index]?.disabled);
-    const current = enabled.indexOf(event.target as HTMLButtonElement);
+    const current = buttons.indexOf(event.target as HTMLButtonElement);
     const forward = getComputedStyle(this).direction === "rtl" ? -1 : 1;
-    const steps: Record<string, number> = {
-      ArrowRight: forward,
-      ArrowLeft: -forward,
-    };
+    const step =
+      event.key === "ArrowRight"
+        ? forward
+        : event.key === "ArrowLeft"
+          ? -forward
+          : 0;
     let next: HTMLButtonElement | undefined;
     if (event.key === "Home") next = enabled[0];
     else if (event.key === "End") next = enabled.at(-1);
-    else if (event.key in steps && current >= 0)
-      next =
-        enabled[
-          (current + (steps[event.key] as number) + enabled.length) %
-            enabled.length
-        ];
+    else if (step && current >= 0)
+      // The next enabled tab in the arrow's direction, around the ends; from a disabled tab too.
+      for (let offset = 1; offset <= buttons.length && !next; offset++) {
+        const index =
+          (((current + step * offset) % buttons.length) + buttons.length) %
+          buttons.length;
+        const candidate = buttons[index];
+        if (candidate && enabled.includes(candidate)) next = candidate;
+      }
     if (!next) return;
     event.preventDefault();
     next.focus();

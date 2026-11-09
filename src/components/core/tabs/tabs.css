@@ -110,6 +110,7 @@
 
 :host(:state(steps)) .tab {
   gap: 8px;
+  min-height: 24px;
   font-size: max(12px, calc(var(--swell-control-font-size) - 1px));
 }
 
