@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page, server, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import {
   mount,
@@ -764,6 +764,126 @@ describe("swell-button", () => {
       await userEvent.tab();
       expect(getComputedStyle(el).outlineWidth).toBe("2px");
       expect(getComputedStyle(el).outlineColor).toBe(ACCENT);
+    });
+  });
+
+  describe("with href", () => {
+    const anchor = (el: Element) =>
+      el.shadowRoot?.querySelector("a") as HTMLAnchorElement;
+    // WebKit's Tab skips links by default, as Safari does.
+    const tabReachesLinks = server.browser !== "webkit";
+
+    afterEach(() => {
+      history.replaceState(null, "", location.pathname + location.search);
+    });
+
+    it("is a link named by its content, with its href, target and rel", async () => {
+      const el = mount(
+        '<swell-button href="/account" target="_blank" rel="noopener">My account</swell-button>',
+      );
+      await expect
+        .element(page.getByRole("link", { name: "My account" }))
+        .toHaveAttribute("href", "/account");
+      await expect.element(page.getByRole("button")).not.toBeInTheDocument();
+      expect([anchor(el).target, anchor(el).rel]).toEqual([
+        "_blank",
+        "noopener",
+      ]);
+      expect(el.hasAttribute("tabindex")).toBe(false);
+    });
+
+    it.skipIf(!tabReachesLinks)(
+      "takes the focus with Tab on its anchor",
+      async () => {
+        tabFromField();
+        const el = mount(
+          '<swell-button href="/account">My account</swell-button>',
+        );
+        await userEvent.tab();
+        expect(el.shadowRoot?.activeElement).toBe(anchor(el));
+      },
+    );
+
+    it("follows its href on Enter and on a click, and never submits its form", async () => {
+      const form = mount<HTMLFormElement>(
+        '<form><swell-button href="#account">My account</swell-button></form>',
+      );
+      const submit = vi.fn((event: Event) => event.preventDefault());
+      form.addEventListener("submit", submit);
+      const el = form.querySelector("swell-button") as SwellButton;
+      el.focus();
+      expect(el.shadowRoot?.activeElement).toBe(anchor(el));
+      await userEvent.keyboard("{Enter}");
+      expect(location.hash).toBe("#account");
+      history.replaceState(null, "", location.pathname);
+      await userEvent.click(page.getByRole("link", { name: "My account" }));
+      expect(location.hash).toBe("#account");
+      await settle();
+      expect(submit).not.toHaveBeenCalled();
+    });
+
+    it("looks like the button, and its anchor covers it inside the border", () => {
+      const button = mount("<swell-button>My account</swell-button>");
+      const link = mount(
+        '<swell-button href="/account">My account</swell-button>',
+      );
+      const style = getComputedStyle(link);
+      expect(style.backgroundColor).toBe(
+        getComputedStyle(button).backgroundColor,
+      );
+      expect(link.getBoundingClientRect().height).toBe(48);
+      const outer = link.getBoundingClientRect();
+      const inner = anchor(link).getBoundingClientRect();
+      expect(Math.abs(inner.width - (outer.width - 2))).toBeLessThanOrEqual(
+        0.5,
+      );
+      expect(Math.abs(inner.height - (outer.height - 2))).toBeLessThanOrEqual(
+        0.5,
+      );
+      expect(getComputedStyle(anchor(link)).paddingInlineStart).toBe("20px");
+      expect(
+        Math.abs(outer.width - button.getBoundingClientRect().width),
+      ).toBeLessThanOrEqual(0.5);
+      expect(getComputedStyle(anchor(link)).textDecorationLine).toBe("none");
+      expect(getComputedStyle(anchor(link)).color).toBe(style.color);
+    });
+
+    it.skipIf(!tabReachesLinks)(
+      "shows the focus outline from the focus tokens",
+      async () => {
+        tabFromField();
+        const el = mount(
+          '<swell-button href="/account">My account</swell-button>',
+        );
+        await userEvent.tab();
+        expect(getComputedStyle(anchor(el)).outlineWidth).toBe("2px");
+        expect(getComputedStyle(anchor(el)).outlineColor).toBe(ACCENT);
+      },
+    );
+
+    it("turns back into the button as its href goes, keeping its content and the focus", async () => {
+      const el = mount(
+        `<swell-button href="/account">${ICON("start")}My account</swell-button>`,
+      );
+      el.focus();
+      el.removeAttribute("href");
+      expect(anchor(el)).toBeNull();
+      expect(document.activeElement).toBe(el);
+      expect([el.getAttribute("role"), el.getAttribute("tabindex")]).toEqual([
+        "button",
+        "0",
+      ]);
+      expect(
+        (
+          el.shadowRoot?.querySelector('slot[name="start"]') as HTMLSlotElement
+        ).assignedElements(),
+      ).toEqual([icon(el, "start")]);
+      el.setAttribute("href", "/account");
+      expect(el.hasAttribute("role")).toBe(false);
+      expect(el.shadowRoot?.activeElement).toBe(anchor(el));
+      await expect
+        .element(page.getByRole("link", { name: "My account" }))
+        .toBeInTheDocument();
     });
   });
 });

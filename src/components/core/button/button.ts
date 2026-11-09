@@ -9,6 +9,8 @@ import styles from "./button.css?inline";
 
 type ButtonType = "submit" | "reset" | "button";
 
+const PASSED = ["href", "target", "rel"];
+
 const TEMPLATE = `<span class="sweep" aria-hidden="true"></span><span class="spinner" aria-hidden="true"></span><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><slot name="start"></slot><slot></slot><slot name="end"></slot>`;
 
 /** The shake of an invalid field (`swell-input-shake`): each offset with its shift in px. */
@@ -26,6 +28,8 @@ const SHAKE: Keyframe[] = [
 
 /**
  * A button. It submits or resets the form it belongs to, like a native button.
+ * With `href` it is a link that looks like the button: an anchor in its shadow root fills it inside the border, takes the focus and follows the link; `type`, `disabled`, `loading` and `success` belong to the button without `href`.
+ * `role="button"` and `tabindex="0"` count as the kit's and leave when `href` comes; any other role or tabindex is the host's and stays.
  *
  * While `loading`, the button shows a spinner in place of its `start` content, hides its `end` content and ignores clicks; it keeps its focus.
  * With `success`, it is filled with the success color and shows a check in place of its icons and its spinner. It is inactive, as after a payment, but keeps its focus and doesn't fade.
@@ -38,6 +42,9 @@ const SHAKE: Keyframe[] = [
  * @attr {"filled" | "outline" | "plain"} appearance - How the button is drawn; the variant's setting by default.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the button is; `medium` by default. `xsmall` fits an action inside a status message.
  * @attr {"pill"} shape - Rounds the corners fully, in every variant, appearance and size, whatever the corner radius of the host's buttons.
+ * @attr {string} href - Where the button leads; with it the element is a link.
+ * @attr {string} target - Where to open the link.
+ * @attr {string} rel - How the link's target relates to the page.
  * @attr {"submit" | "reset" | "button"} type - What the button does in a form; `submit` by default.
  * @attr {boolean} disabled - Removes the button from the tab order and ignores clicks.
  * @attr {boolean} loading - Shows a spinner, marks the button busy and ignores clicks; the button stays in the tab order.
@@ -57,6 +64,7 @@ export class SwellButton extends SwellShadowElement {
     "disabled",
     "loading",
     "success",
+    ...PASSED,
   ];
 
   #formDisabled = false;
@@ -124,8 +132,7 @@ export class SwellButton extends SwellShadowElement {
     upgradeProperty(this, "disabled");
     upgradeProperty(this, "loading");
     upgradeProperty(this, "success");
-    if (!this.hasAttribute("role")) this.setAttribute("role", "button");
-    this.#syncDisabled();
+    this.#syncLink();
     this.#syncLoading();
     super.connectedCallback();
   }
@@ -135,7 +142,15 @@ export class SwellButton extends SwellShadowElement {
     this.#syncDisabled();
   }
 
+  /** Focuses the anchor with `href`, and the button itself without it. */
+  override focus(options?: FocusOptions): void {
+    const anchor = this.shadowRoot?.querySelector("a");
+    if (anchor) anchor.focus(options);
+    else super.focus(options);
+  }
+
   protected override update(name: string): void {
+    if (PASSED.includes(name)) this.#syncLink();
     if (name === "disabled" || name === "success") this.#syncDisabled();
     if (name === "loading" || name === "success") this.#syncLoading();
   }
@@ -150,12 +165,40 @@ export class SwellButton extends SwellShadowElement {
     return this.disabled || this.#formDisabled;
   }
 
-  /** A disabled button leaves the tab order; a successful one is inactive too, but keeps its tab stop so the focus stays. */
+  /** A disabled button leaves the tab order; a successful one is inactive too, but keeps its tab stop so the focus stays. A link's anchor holds its tab stop. */
   #syncDisabled() {
-    if (this.#inactive || this.success)
+    const link = this.hasAttribute("href");
+    if (!link && (this.#inactive || this.success))
       this.setAttribute("aria-disabled", "true");
     else this.removeAttribute("aria-disabled");
-    syncTabStop(this, !this.#inactive);
+    syncTabStop(this, !link && !this.#inactive);
+  }
+
+  /** Wraps the content in an anchor with the passed attributes while the element has `href`, and unwraps it without; the focus stays. */
+  #syncLink() {
+    const root = this.shadowRoot as ShadowRoot;
+    const href = this.hasAttribute("href");
+    const focused =
+      (this.getRootNode() as Document | ShadowRoot).activeElement === this;
+    if (!href && !this.hasAttribute("role"))
+      this.setAttribute("role", "button");
+    else if (href && this.getAttribute("role") === "button")
+      this.removeAttribute("role");
+    this.#syncDisabled();
+    let anchor = root.querySelector("a");
+    if (href) {
+      if (!anchor) {
+        anchor = this.ownerDocument.createElement("a");
+        anchor.append(...root.childNodes);
+        root.append(anchor);
+      }
+      for (const name of PASSED) {
+        const value = this.getAttribute(name);
+        if (value === null) anchor.removeAttribute(name);
+        else anchor.setAttribute(name, value);
+      }
+    } else anchor?.replaceWith(...anchor.childNodes);
+    if (focused) this.focus({ preventScroll: true });
   }
 
   /** Stops a click on an inactive, loading or successful button before any other listener sees it. */
@@ -169,7 +212,7 @@ export class SwellButton extends SwellShadowElement {
   #onActivate = (event: MouseEvent) => {
     setTimeout(() => {
       const form = this.internals.form;
-      if (event.defaultPrevented || !form) return;
+      if (event.defaultPrevented || !form || this.hasAttribute("href")) return;
       if (this.type === "submit") form.requestSubmit();
       else if (this.type === "reset") form.reset();
     });

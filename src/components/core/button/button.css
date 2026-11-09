@@ -33,6 +33,32 @@
   border-radius: 999px;
 }
 
+/* With href the anchor is the button's face: it fills the box inside the border and takes the side padding, so every point of the button follows the link. */
+:host([href]) {
+  padding: 0;
+}
+
+:host a {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  gap: inherit;
+  padding: 0 calc(var(--swell-button-height) / 2 - 4px);
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+:host a:focus-visible {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: calc(var(--swell-focus-offset) + 1px);
+}
+
+:host(:state(outline)) a:focus-visible {
+  outline-offset: calc(var(--swell-focus-offset) + 1.5px);
+}
+
 :host slot[name="start"]::slotted(:is(svg, img)),
 :host slot[name="end"]::slotted(:is(svg, img)) {
   flex: none;

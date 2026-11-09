@@ -18,6 +18,7 @@ interface Args {
   appearance: "" | "filled" | "outline" | "plain";
   size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   shape: "" | "pill";
+  href: string;
   disabled: boolean;
   loading: boolean;
   success: boolean;
@@ -40,6 +41,7 @@ export const Playground: Story = {
     appearance: "filled",
     size: "medium",
     shape: "",
+    href: "",
     disabled: false,
     loading: false,
     success: false,
@@ -76,6 +78,7 @@ export const Playground: Story = {
     appearance,
     size,
     shape,
+    href,
     disabled,
     loading,
     success,
@@ -86,6 +89,7 @@ export const Playground: Story = {
       appearance=${appearance || nothing}
       size=${size}
       shape=${shape || nothing}
+      href=${href || nothing}
       ?disabled=${disabled}
       ?loading=${loading}
       ?success=${success}
@@ -184,6 +188,18 @@ export const Overview: Story = {
           ),
         ),
         "A pill's corners are fully round in every variant, appearance and size, whatever the corner radius of the host's buttons. It pads its sides by its size, as every button does.",
+      ),
+      section(
+        "A link",
+        grid(
+          example(
+            "With href",
+            html`<swell-button href="#" variant="secondary"
+              >My account</swell-button
+            >`,
+          ),
+        ),
+        "With href the button is a link: it follows its href and never submits a form.",
       ),
       section(
         "States",
