@@ -1,6 +1,6 @@
 {
   "control": {
-    "$description": "The sizes of every interactive element: the height and text size of each of the five steps, shared by buttons, fields, selects, lookups, quantities, radio cards and options, and the segmented group. Every other measure of a sized component follows from these two.",
+    "$description": "The control scale: the height and text size of each of the five steps, shared by buttons, fields, selects, lookups, quantities, checkboxes, radio groups, status messages, plain links and skeletons. Every other measure of a sized component follows from these two.",
     "$extensions": {
       "is.swell.ui": {
         "attributes": {
