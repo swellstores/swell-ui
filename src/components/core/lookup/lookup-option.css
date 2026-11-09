@@ -13,11 +13,12 @@
 @media (forced-colors: active) {
   :host(:state(focused)) {
     forced-color-adjust: none;
+    outline-color: HighlightText;
     background: Highlight;
     color: HighlightText;
   }
 
-  :host(:state(focused)) :is(.start, .hint) {
+  :host(:state(focused)) .hint {
     color: inherit;
   }
 }

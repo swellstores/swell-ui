@@ -225,6 +225,12 @@
   /* The chosen tab stands on the highlight and keeps its text color: the browser's backplate would hide it. */
   :host(:state(segmented)) .tab[aria-selected="true"] {
     forced-color-adjust: none;
+    outline-color: HighlightText;
     color: HighlightText;
+  }
+
+  /* The marker jumps, so the chosen label never sits on the bare track. */
+  :host(:state(segmented)) .marker {
+    transition: none;
   }
 }

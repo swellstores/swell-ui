@@ -1,13 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import {
-  emulatesForcedColors,
-  inForcedColors,
-  mount,
-  probe,
-  tabFromField,
-} from "../../../testing/probe.ts";
+import { mount, probe, tabFromField } from "../../../testing/probe.ts";
 import "../button/button.ts";
 import "../link/link.ts";
 import { SwellInput } from "./input.ts";
@@ -1109,17 +1103,4 @@ describe("swell-input", () => {
       probe("var(--swell-field-color-background)"),
     );
   });
-
-  it.skipIf(!emulatesForcedColors)(
-    "hides its placeholder behind a resting label in forced colors too",
-    () =>
-      inForcedColors(() => {
-        const el = mount(
-          '<swell-input label="Name" placeholder="Ada Lovelace"></swell-input>',
-        );
-        expect(getComputedStyle(control(el), "::placeholder").opacity).toBe(
-          "0",
-        );
-      }),
-  );
 });

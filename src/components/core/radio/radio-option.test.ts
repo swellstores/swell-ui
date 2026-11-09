@@ -955,7 +955,7 @@ describe("swell-radio-option", () => {
   it.skipIf(!emulatesForcedColors)(
     "draws the label of the chosen segmented option in the highlight text color, without a backplate",
     () =>
-      inForcedColors(() => {
+      inForcedColors(async () => {
         const group = mount(
           '<swell-radio value="ship" appearance="segmented" aria-label="Method"><swell-radio-option value="ship">Ship</swell-radio-option><swell-radio-option value="pickup">Pickup</swell-radio-option></swell-radio>',
         );
@@ -965,6 +965,13 @@ describe("swell-radio-option", () => {
         const style = getComputedStyle(chosen);
         expect(style.forcedColorAdjust).toBe("none");
         expect(style.color).toBe(probe("HighlightText", "color"));
+        await userEvent.hover(
+          group.querySelector("swell-radio-option") as Element,
+        );
+        for (const animation of chosen.getAnimations()) animation.finish();
+        expect(getComputedStyle(chosen).color).toBe(
+          probe("HighlightText", "color"),
+        );
       }),
   );
 });

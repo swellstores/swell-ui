@@ -263,6 +263,7 @@
 }
 
 :host(:state(floating):state(empty):not(:state(open), :focus-within))
+  .box:has(.label:not([hidden]))
   .placeholder {
   /* Opacity, not a transparent color, which forced colors would paint over the label. */
   opacity: 0;

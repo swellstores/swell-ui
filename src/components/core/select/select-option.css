@@ -91,11 +91,17 @@
 @media (forced-colors: active) {
   :host(:focus-visible) {
     forced-color-adjust: none;
+    outline-color: HighlightText;
     background: Highlight;
     color: HighlightText;
   }
 
-  :host(:focus-visible) :is(.start, .hint, .check) {
+  :host(:focus-visible) :is(.hint, .check) {
+    color: inherit;
+  }
+
+  /* An icon takes the text color: the quiet color would stay on the highlight. */
+  :host ::slotted(svg[slot="start"]) {
     color: inherit;
   }
 }

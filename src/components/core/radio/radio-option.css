@@ -357,7 +357,7 @@
 }
 
 :host(:state(segmented):state(checked)) .radio,
-:host(:state(segmented):not(:state(disabled)):hover) .radio {
+:host(:state(segmented):not(:state(disabled), :state(checked)):hover) .radio {
   color: var(--swell-color-foreground);
 }
 

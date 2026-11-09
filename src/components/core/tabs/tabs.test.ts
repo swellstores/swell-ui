@@ -532,6 +532,7 @@ describe("swell-tabs", () => {
         const style = getComputedStyle(chosen);
         expect(style.forcedColorAdjust).toBe("none");
         expect(style.color).toBe(probe("HighlightText", "color"));
+        expect(style.outlineColor).toBe(probe("HighlightText", "color"));
       }),
   );
 });

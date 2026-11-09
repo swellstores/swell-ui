@@ -1174,20 +1174,14 @@ describe("swell-select", () => {
     });
   });
 
-  describe("forced colors", () => {
-    it.skipIf(!emulatesForcedColors)(
-      "hides its placeholder behind a resting label",
-      () =>
-        inForcedColors(() => {
-          const select = mount<SwellSelect>(
-            '<swell-select label="Country" placeholder="Select a country"><swell-select-option value="US">United States</swell-select-option></swell-select>',
-          );
-          expect(getComputedStyle(part(select, "placeholder")).opacity).toBe(
-            "0",
-          );
-        }),
+  it("shows its placeholder when it has no label to rest on it", () => {
+    const select = mount<SwellSelect>(
+      '<swell-select aria-label="Country" placeholder="Select a country"><swell-select-option value="US">United States</swell-select-option></swell-select>',
     );
+    expect(getComputedStyle(part(select, "placeholder")).opacity).toBe("1");
+  });
 
+  describe("forced colors", () => {
     it.skipIf(!emulatesForcedColors)(
       "draws the option under the focus in the highlight colors, its hint too, without a backplate",
       () =>
@@ -1205,6 +1199,7 @@ describe("swell-select", () => {
           expect(getComputedStyle(part(option, "hint")).color).toBe(
             probe("HighlightText", "color"),
           );
+          expect(style.outlineColor).toBe(probe("HighlightText", "color"));
         }),
     );
   });

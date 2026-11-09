@@ -1,3 +1,5 @@
+import { cdp, server } from "vitest/browser";
+
 /** Test helpers: mounting markup and reading the computed value of a CSS expression. */
 
 export function mount<T extends Element = HTMLElement>(html: string): T {
@@ -36,13 +38,12 @@ export function mountZoomed<T extends Element = HTMLElement>(html: string): T {
 }
 
 /** Whether the browser can emulate forced colors here: Chromium, through its DevTools protocol. */
-export const emulatesForcedColors = /Chrome/.test(navigator.userAgent);
+export const emulatesForcedColors = server.browser === "chromium";
 
 /** Runs `check` with forced colors emulated, then turns them off again. */
 export async function inForcedColors(
   check: () => void | Promise<void>,
 ): Promise<void> {
-  const { cdp } = await import("vitest/browser");
   const session = cdp();
   await session.send("Emulation.setEmulatedMedia", {
     features: [{ name: "forced-colors", value: "active" }],

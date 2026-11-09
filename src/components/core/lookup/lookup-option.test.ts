@@ -98,10 +98,14 @@ describe("swell-lookup-option", () => {
         expect(style.forcedColorAdjust).toBe("none");
         expect(style.color).toBe(probe("HighlightText", "color"));
         expect(style.backgroundColor).toBe(probe("Highlight"));
-        for (const name of ["hint", "start"])
-          expect(getComputedStyle(part(first as Element, name)).color).toBe(
-            probe("HighlightText", "color"),
-          );
+        expect(getComputedStyle(part(first as Element, "hint")).color).toBe(
+          probe("HighlightText", "color"),
+        );
+        const icon = first?.querySelector('svg[slot="start"]') as Element;
+        expect(getComputedStyle(icon).color).toBe(
+          probe("HighlightText", "color"),
+        );
+        expect(style.outlineColor).toBe(probe("HighlightText", "color"));
       }),
   );
 });

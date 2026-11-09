@@ -1,13 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
-import {
-  emulatesForcedColors,
-  inForcedColors,
-  mount,
-  probe,
-  tabFromField,
-} from "../../../testing/probe.ts";
+import { mount, probe, tabFromField } from "../../../testing/probe.ts";
 import "../button/button.ts";
 import { SwellTextarea } from "./textarea.ts";
 
@@ -282,15 +276,13 @@ describe("swell-textarea", () => {
     expect(getComputedStyle(frame).backgroundColor).toBe("rgb(27, 25, 22)");
   });
 
-  it.skipIf(!emulatesForcedColors)(
-    "hides its placeholder behind a resting label in forced colors too",
-    () =>
-      inForcedColors(() => {
-        const el = mount(
-          '<swell-textarea label="Note" placeholder="Leave at the door"></swell-textarea>',
-        );
-        const control = el.querySelector("textarea") as Element;
-        expect(getComputedStyle(control, "::placeholder").opacity).toBe("0");
-      }),
-  );
+  it("hides its placeholder while the label rests on it, and shows it on focus", () => {
+    const el = mount(
+      '<swell-textarea label="Note" placeholder="Leave at the door"></swell-textarea>',
+    );
+    const control = el.querySelector("textarea") as HTMLTextAreaElement;
+    expect(getComputedStyle(control, "::placeholder").opacity).toBe("0");
+    control.focus();
+    expect(getComputedStyle(control, "::placeholder").opacity).toBe("1");
+  });
 });
