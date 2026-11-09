@@ -11,7 +11,8 @@ const TEMPLATE = `<slot name="start"></slot><slot></slot><button type="button" p
  *
  * @tag swell-chip
  * @slot - The value.
- * @slot start - An icon before the value, drawn at 15px.
+ * @slot start - An icon before the value, drawn 2px larger than the text.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the chip is; `medium` by default. Its remove button is as high as the chip, at least 24px.
  * @attr {string} remove-label - The name of the remove button in the host's language, such as `Remove WELCOME10`; every chip needs one.
  * @fires remove - The shopper pressed the remove button; it bubbles, and the chip stays in the page.
  * @csspart remove - The remove button.

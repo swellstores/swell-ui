@@ -343,10 +343,30 @@ export interface Config {
         weight?: number | string;
       };
       size?: {
+        xsmall?: {
+          height?: string;
+          font?: {
+            size?: string;
+            weight?: number | string;
+          };
+        };
         small?: {
           height?: string;
           font?: {
+            size?: string;
             weight?: number | string;
+          };
+        };
+        large?: {
+          height?: string;
+          font?: {
+            size?: string;
+          };
+        };
+        xlarge?: {
+          height?: string;
+          font?: {
+            size?: string;
           };
         };
       };
@@ -374,6 +394,32 @@ export interface Config {
         size?: string;
         weight?: number | string;
         tracking?: number;
+      };
+      size?: {
+        xsmall?: {
+          height?: string;
+          font?: {
+            size?: string;
+          };
+        };
+        small?: {
+          height?: string;
+          font?: {
+            size?: string;
+          };
+        };
+        large?: {
+          height?: string;
+          font?: {
+            size?: string;
+          };
+        };
+        xlarge?: {
+          height?: string;
+          font?: {
+            size?: string;
+          };
+        };
       };
       color?: {
         background?: Color;
@@ -795,11 +841,35 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "badge.font.weight": {
     "type": "fontWeight"
   },
+  "badge.xsmall.height": {
+    "type": "dimension"
+  },
+  "badge.xsmall.font.size": {
+    "type": "dimension"
+  },
+  "badge.xsmall.font.weight": {
+    "type": "fontWeight"
+  },
   "badge.small.height": {
+    "type": "dimension"
+  },
+  "badge.small.font.size": {
     "type": "dimension"
   },
   "badge.small.font.weight": {
     "type": "fontWeight"
+  },
+  "badge.large.height": {
+    "type": "dimension"
+  },
+  "badge.large.font.size": {
+    "type": "dimension"
+  },
+  "badge.xlarge.height": {
+    "type": "dimension"
+  },
+  "badge.xlarge.font.size": {
+    "type": "dimension"
   },
   "badge.color.background": {
     "type": "color"
@@ -837,6 +907,30 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "chip.font.tracking": {
     "type": "number",
     "unit": "em"
+  },
+  "chip.xsmall.height": {
+    "type": "dimension"
+  },
+  "chip.xsmall.font.size": {
+    "type": "dimension"
+  },
+  "chip.small.height": {
+    "type": "dimension"
+  },
+  "chip.small.font.size": {
+    "type": "dimension"
+  },
+  "chip.large.height": {
+    "type": "dimension"
+  },
+  "chip.large.font.size": {
+    "type": "dimension"
+  },
+  "chip.xlarge.height": {
+    "type": "dimension"
+  },
+  "chip.xlarge.font.size": {
+    "type": "dimension"
   },
   "chip.color.background": {
     "type": "color"
@@ -984,10 +1078,20 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "secondary"
     ],
     "size": [
-      "small"
+      "xsmall",
+      "small",
+      "large",
+      "xlarge"
     ]
   },
-  "chip": {}
+  "chip": {
+    "size": [
+      "xsmall",
+      "small",
+      "large",
+      "xlarge"
+    ]
+  }
 };
 
 export const STATES: Readonly<Record<string, readonly string[]>> = {

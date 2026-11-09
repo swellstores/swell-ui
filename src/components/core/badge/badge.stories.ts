@@ -7,7 +7,7 @@ interface Args {
   label: string;
   variant: "primary" | "secondary";
   appearance: "" | "filled" | "outline";
-  size: "small" | "medium";
+  size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   icon: boolean;
 }
 
@@ -19,6 +19,8 @@ const meta: Meta<Args> = {
 export default meta;
 
 type Story = StoryObj<Args>;
+
+const SIZES = ["xsmall", "small", "medium", "large", "xlarge"];
 
 /** The repeat icon of a subscription, for the `start` slot. */
 const repeat = html`<svg
@@ -56,7 +58,7 @@ export const Playground: Story = {
     },
     size: {
       control: { type: "inline-radio", labels: { medium: "medium (default)" } },
-      options: ["small", "medium"],
+      options: SIZES,
     },
     icon: { name: "start icon", description: "An icon in the `start` slot." },
   },
@@ -97,13 +99,14 @@ export const Overview: Story = {
       section(
         "Sizes",
         grid(
-          example(
-            "Medium",
-            html`<swell-badge appearance="filled">12</swell-badge>`,
-          ),
-          example(
-            "Small",
-            html`<swell-badge appearance="filled" size="small">2</swell-badge>`,
+          ...SIZES.map((size) =>
+            example(
+              size === "medium" ? "Medium (default)" : name(size),
+              html`<div style="display: flex; gap: 8px; align-items: center">
+                <swell-badge size=${size}>${repeat}Every 2 weeks</swell-badge>
+                <swell-badge appearance="filled" size=${size}>2</swell-badge>
+              </div>`,
+            ),
           ),
         ),
         "The height is also the least width, so a one-digit count is a circle.",

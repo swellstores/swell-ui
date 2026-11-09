@@ -36,14 +36,33 @@ describe("swell-badge", () => {
     expect([style.fontSize, style.fontWeight]).toEqual(["12px", "600"]);
   });
 
-  it("is 20px high with 6px sides and a 12px/700 label when small", () => {
-    const style = getComputedStyle(
-      mount('<swell-badge size="small">25% off</swell-badge>'),
-    );
-    expect(style.height).toBe("20px");
-    expect(style.paddingInlineStart).toBe("6px");
-    expect([style.fontSize, style.fontWeight]).toEqual(["12px", "700"]);
-  });
+  it.each([
+    ["xsmall", 16, 4, 10, "700"],
+    ["small", 20, 6, 11, "700"],
+    ["medium", 24, 8, 12, "600"],
+    ["large", 28, 9.67, 13, "600"],
+    ["xlarge", 32, 11.33, 14, "600"],
+  ])(
+    "takes size %s: %spx high with %spx sides, a %spx/%s label and an icon 1px larger",
+    (size, height, side, text, weight) => {
+      const el = mount(
+        `<swell-badge size="${size}">${ICON}Every 2 weeks</swell-badge>`,
+      );
+      const style = getComputedStyle(el);
+      expect(style.height).toBe(`${height}px`);
+      expect(parseFloat(style.paddingInlineStart)).toBeCloseTo(side, 1);
+      expect([style.fontSize, style.fontWeight]).toEqual([`${text}px`, weight]);
+      const icon = (
+        el.querySelector("svg") as SVGElement
+      ).getBoundingClientRect();
+      expect([icon.width, icon.height]).toEqual([text + 1, text + 1]);
+      expect(style.columnGap).toBe(`${text - 7}px`);
+      const count = mount(
+        `<swell-badge appearance="filled" size="${size}">2</swell-badge>`,
+      ).getBoundingClientRect();
+      expect([count.width, count.height]).toEqual([height, height]);
+    },
+  );
 
   it("is a pill whatever the configuration says", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -61,12 +80,12 @@ describe("swell-badge", () => {
     warn.mockRestore();
   });
 
-  it("takes its size from font.footnote.size", () => {
-    configure({ font: { type: { footnote: { size: "11px" } } } });
+  it("takes the text of a medium badge from font.footnote.size", () => {
+    configure({ font: { type: { footnote: { size: "13px" } } } });
     const size = (attributes: string) =>
       getComputedStyle(mount(`<swell-badge ${attributes}>2</swell-badge>`))
         .fontSize;
-    expect([size(""), size('size="small"')]).toEqual(["11px", "11px"]);
+    expect([size(""), size('size="small"')]).toEqual(["13px", "11px"]);
   });
 
   it("makes a circle of a one-digit count", () => {
