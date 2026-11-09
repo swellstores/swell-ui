@@ -12,8 +12,8 @@ export interface SwellTokensOptions {
   root?: string;
 }
 
-/** A component stylesheet: `<name>.css`, or `<name>-option.css` for the component's option element. */
-const COMPONENT_CSS = /src\/components\/[^/]+\/([^/]+)\/\1(?:-option)?\.css$/;
+/** A component stylesheet: any stylesheet in a component's folder, the component's own `<name>.css` or a child element's, such as `radio-option.css`. */
+const COMPONENT_CSS = /src\/components\/[^/]+\/([^/]+)\/[^/]+\.css$/;
 const TOKEN_USE = /var\(\s*(--swell-[A-Za-z0-9-]+)\s*([,)])/g;
 /** A token inside `color-mix()` or a relative color; a mix of `currentcolor` with `transparent` is transparency and stays. */
 const MIXED_TOKEN =
@@ -82,8 +82,8 @@ export function transformComponentCss(
     used.add(name);
   }
 
-  // An option sits inside its component and takes its size: it reads the size aliases its component declares.
-  const option = file.replace(/\?.*$/, "").endsWith("-option.css");
+  // A child element, such as an option, sits inside its component and takes its size: it reads the size aliases its component declares.
+  const option = path.basename(file.replace(/\?.*$/, ""), ".css") !== component;
   const inherited = new Set<string>();
   const shadow = /:host\b/.test(code);
   const tag = `swell-${path.basename(file, ".css")}`;

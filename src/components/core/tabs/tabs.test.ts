@@ -1,0 +1,244 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { configure } from "../../../runtime/config.ts";
+import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import "./tab.ts";
+import type { SwellTabs } from "./tabs.ts";
+import "./tabs.ts";
+
+const TABS = (attributes = "", tabs = "") =>
+  `<swell-tabs aria-label="Account" ${attributes}>${
+    tabs ||
+    '<swell-tab value="in" label="Sign in"><input aria-label="Email"></swell-tab><swell-tab value="up" label="Create account"><input aria-label="Password"></swell-tab><swell-tab value="guest" label="Guest" disabled>Guest</swell-tab>'
+  }</swell-tabs>`;
+
+const buttons = (el: Element) => [
+  ...(el.shadowRoot?.querySelectorAll<HTMLElement>('[role="tab"]') ?? []),
+];
+const panels = (el: Element) => [...el.querySelectorAll("swell-tab")];
+const shown = (el: Element) =>
+  panels(el).filter((panel) => panel.checkVisibility());
+const tick = () => new Promise((resolve) => setTimeout(resolve));
+
+afterEach(() => {
+  configure({});
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+});
+
+describe("swell-tabs", () => {
+  describe("roles", () => {
+    it("is a tab list named by its aria-label, a tab per child named by its label, and the chosen panel", async () => {
+      const el = mount<SwellTabs>(TABS());
+      await expect
+        .element(page.getByRole("tablist", { name: "Account" }))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByRole("tab", { name: "Sign in", selected: true }))
+        .toBeInTheDocument();
+      await expect
+        .element(page.getByRole("tab", { name: "Create account" }))
+        .toHaveAttribute("aria-selected", "false");
+      await expect
+        .element(page.getByRole("tab", { name: "Guest" }))
+        .toHaveAttribute("aria-disabled", "true");
+      await expect
+        .element(page.getByRole("tabpanel", { name: "Sign in" }))
+        .toBeInTheDocument();
+      expect(shown(el)).toEqual([panels(el)[0]]);
+    });
+  });
+
+  describe("value", () => {
+    it("chooses the tab of its value, else the first one that isn't disabled", () => {
+      const el = mount<SwellTabs>(TABS('value="up"'));
+      expect(el.value).toBe("up");
+      expect(shown(el)).toEqual([panels(el)[1]]);
+      const first = mount<SwellTabs>(
+        TABS(
+          "",
+          '<swell-tab label="A" disabled></swell-tab><swell-tab label="B"></swell-tab>',
+        ),
+      );
+      expect(first.value).toBe("B");
+    });
+
+    it("takes a value from script and from its attribute", () => {
+      const el = mount<SwellTabs>(TABS());
+      el.value = "up";
+      expect(shown(el)).toEqual([panels(el)[1]]);
+      expect(buttons(el)[1]?.getAttribute("aria-selected")).toBe("true");
+    });
+
+    it("chooses a tab on a click and fires change once; a disabled tab stays unchosen", async () => {
+      const el = mount<SwellTabs>(TABS());
+      const change = vi.fn();
+      el.addEventListener("change", change);
+      await userEvent.click(page.getByRole("tab", { name: "Create account" }));
+      await tick();
+      expect(el.value).toBe("up");
+      expect(change).toHaveBeenCalledTimes(1);
+      buttons(el)[2]?.click();
+      await tick();
+      expect(el.value).toBe("up");
+      expect(change).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps its choice when a listener cancels the press on a tab", async () => {
+      const el = mount<SwellTabs>(TABS());
+      el.addEventListener("click", (event) => event.preventDefault());
+      await userEvent.click(page.getByRole("tab", { name: "Create account" }));
+      await tick();
+      expect(el.value).toBe("in");
+    });
+
+    it("follows a tab that changes its label", async () => {
+      const el = mount<SwellTabs>(TABS());
+      panels(el)[0]?.setAttribute("label", "Log in");
+      await expect
+        .element(page.getByRole("tab", { name: "Log in" }))
+        .toBeInTheDocument();
+      el.append(document.createElement("swell-tab"));
+      (el.lastElementChild as HTMLElement).setAttribute("label", "More");
+      await tick();
+      expect(
+        buttons(el).map(
+          (button) => button.querySelector(".label")?.textContent,
+        ),
+      ).toEqual(["Log in", "Create account", "Guest", "More"]);
+    });
+  });
+
+  describe("keyboard", () => {
+    it("has one tab stop, the chosen tab, and Tab goes on into its panel", async () => {
+      tabFromField();
+      const el = mount<SwellTabs>(TABS());
+      await userEvent.tab();
+      expect(el.shadowRoot?.activeElement).toBe(buttons(el)[0]);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(el.querySelector("input"));
+    });
+
+    it("moves the choice with the arrows, past disabled tabs and around, and to the ends with Home and End", async () => {
+      const el = mount<SwellTabs>(TABS());
+      buttons(el)[0]?.focus();
+      await userEvent.keyboard("{ArrowRight}");
+      expect(el.value).toBe("up");
+      expect(el.shadowRoot?.activeElement).toBe(buttons(el)[1]);
+      await userEvent.keyboard("{ArrowRight}");
+      expect(el.value).toBe("in");
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(el.value).toBe("up");
+      await userEvent.keyboard("{Home}");
+      expect(el.value).toBe("in");
+      await userEvent.keyboard("{End}");
+      expect(el.value).toBe("up");
+    });
+
+    it("turns the arrows around in RTL", async () => {
+      const el = mount(`<div dir="rtl">${TABS()}</div>`)
+        .firstElementChild as SwellTabs;
+      buttons(el)[0]?.focus();
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(el.value).toBe("up");
+    });
+
+    it("moves only the focus in steps, and Enter chooses", async () => {
+      const el = mount<SwellTabs>(TABS('appearance="steps"'));
+      buttons(el)[0]?.focus();
+      await userEvent.keyboard("{ArrowRight}");
+      expect(el.value).toBe("in");
+      expect(el.shadowRoot?.activeElement).toBe(buttons(el)[1]);
+      await userEvent.keyboard("{Enter}");
+      await tick();
+      expect(el.value).toBe("up");
+    });
+  });
+
+  describe("look", () => {
+    const style = (node: Element, pseudo?: string) =>
+      getComputedStyle(node, pseudo);
+
+    it("underlines the chosen tab in the accent by default, over a line under the list", () => {
+      const el = mount<SwellTabs>(TABS());
+      const list = el.shadowRoot?.querySelector('[role="tablist"]') as Element;
+      expect(el.matches(":state(underline)")).toBe(true);
+      expect(style(list).borderBottomColor).toBe(
+        probe("var(--swell-color-border)", "color"),
+      );
+      const chosen = buttons(el)[0] as HTMLElement;
+      expect(style(chosen, "::after").backgroundColor).toBe(
+        probe("var(--swell-color-accent)"),
+      );
+      expect(style(chosen).color).toBe(
+        probe("var(--swell-color-foreground)", "color"),
+      );
+      expect(style(buttons(el)[1] as Element).color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
+      expect(chosen.getBoundingClientRect().height).toBe(48);
+    });
+
+    it("draws segmented tabs on a track with a marker under the chosen one", () => {
+      const el = mount<SwellTabs>(TABS('appearance="segmented" value="up"'));
+      const list = el.shadowRoot?.querySelector('[role="tablist"]') as Element;
+      const marker = el.shadowRoot?.querySelector(".marker") as Element;
+      expect(style(list).backgroundColor).toBe(
+        probe("var(--swell-color-secondary-background)"),
+      );
+      expect(list.getBoundingClientRect().height).toBe(48);
+      const box = marker.getBoundingClientRect();
+      const tab = (buttons(el)[1] as Element).getBoundingClientRect();
+      expect(Math.abs(box.left - tab.left)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(box.width - tab.width)).toBeLessThanOrEqual(0.5);
+    });
+
+    it("takes the appearance from the setting, and steps from the attribute only", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      configure({ components: { tabs: { appearance: "segmented" } } });
+      expect(mount(TABS()).matches(":state(segmented)")).toBe(true);
+      configure({ components: { tabs: { appearance: "steps" } } as never });
+      expect(warn).toHaveBeenCalled();
+      expect(mount(TABS()).matches(":state(underline)")).toBe(true);
+    });
+
+    it("numbers steps, checks the done ones and fills the line after them", () => {
+      const el = mount<SwellTabs>(
+        TABS(
+          'appearance="steps" value="b"',
+          '<swell-tab value="a" label="Contact" done></swell-tab><swell-tab value="b" label="Delivery"></swell-tab><swell-tab value="c" label="Payment"></swell-tab>',
+        ),
+      );
+      const nodes = buttons(el).map(
+        (button) => button.querySelector(".node") as HTMLElement,
+      );
+      expect(nodes.map((node) => node.textContent?.trim())).toEqual([
+        "",
+        "2",
+        "3",
+      ]);
+      expect(
+        (nodes[0]?.querySelector(".check") as Element).checkVisibility(),
+      ).toBe(true);
+      expect(style(nodes[0] as Element).backgroundColor).toBe(
+        probe("var(--swell-color-accent)"),
+      );
+      expect(style(nodes[1] as Element).borderTopColor).toBe(
+        probe("var(--swell-color-accent)", "color"),
+      );
+      expect(style(nodes[2] as Element).borderTopColor).toBe(
+        probe("var(--swell-field-color-border)", "color"),
+      );
+      const lines = [
+        ...(el.shadowRoot?.querySelectorAll(".line") ?? []),
+      ] as Element[];
+      expect(lines).toHaveLength(2);
+      expect(style(lines[0] as Element).backgroundColor).toBe(
+        probe("var(--swell-color-accent)"),
+      );
+      expect(style(lines[1] as Element).backgroundColor).toBe(
+        probe("var(--swell-color-border)"),
+      );
+    });
+  });
+});

@@ -1,0 +1,215 @@
+import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
+import { SwellShadowElement } from "../../../runtime/element.ts";
+import { linkTabs, SwellTab, syncTab } from "./tab.ts";
+import styles from "./tabs.css?inline";
+
+const CHECK = `<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+/**
+ * Tabs: a set of `<swell-tab>` children, one of them chosen, with its content shown.
+ * The group draws a tab list: a tab per child, named by its label. The arrows move between the tabs and Home and End to the ends; underlined and segmented tabs are chosen as the focus moves, steps with Enter or Space.
+ *
+ * @tag swell-tabs
+ * @slot - The tabs, `<swell-tab>` elements.
+ * @attr {string} value - The value of the chosen tab; the first tab that isn't disabled by default.
+ * @attr {"underline" | "segmented" | "steps"} appearance - How the tabs are drawn: a line under the chosen tab, a track with a marker under it, or numbered steps joined by lines, each a check once done. `steps` is set with this attribute only; the `tabs.appearance` setting gives the default.
+ * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the tabs are: they take the height and the text of a control of the size; `medium` by default.
+ * @fires change - The user chose another tab. A listener that cancels the click on a tab, also a framework's handler on the page, keeps the choice.
+ * @cssstate underline - A line marks the chosen tab.
+ * @cssstate segmented - The tabs share a track.
+ * @cssstate steps - The tabs are numbered steps.
+ */
+export class SwellTabs extends SwellShadowElement {
+  static override group = "tabs";
+  static override appearance = "tabs";
+  static override appearances = ["steps"];
+  static override styles = styles;
+  static override template = `<div class="list" role="tablist"><span class="marker" aria-hidden="true"></span></div><slot></slot>`;
+  static override observedAttributes = [
+    ...SwellShadowElement.observedAttributes,
+    "value",
+    "aria-label",
+  ];
+
+  #list: HTMLElement;
+  #slot: HTMLSlotElement;
+  /** The value chosen since connect, or `undefined` to follow the `value` attribute. */
+  #chosen: string | undefined;
+
+  constructor() {
+    super();
+    const root = this.shadowRoot as ShadowRoot;
+    this.#list = root.querySelector(".list") as HTMLElement;
+    this.#slot = root.querySelector("slot") as HTMLSlotElement;
+    this.#slot.addEventListener("slotchange", () => this.#sync());
+    linkTabs(this, () => this.#sync());
+    this.#list.addEventListener("click", this.#onClick);
+    this.#list.addEventListener("keydown", this.#onKeyDown);
+  }
+
+  /** The value of the chosen tab. */
+  get value(): string {
+    return this.#selected(this.#tabs())?.value ?? "";
+  }
+
+  set value(value: string) {
+    this.#chosen = String(value);
+    this.#sync();
+  }
+
+  override connectedCallback(): void {
+    upgradeProperty(this, "value");
+    super.connectedCallback();
+    this.#sync();
+  }
+
+  protected override update(): void {
+    this.#sync();
+  }
+
+  /** The tabs take the group's appearance, so they follow it. */
+  protected override updateStates(): void {
+    super.updateStates();
+    this.#sync();
+  }
+
+  #tabs(): SwellTab[] {
+    return this.#slot
+      .assignedElements()
+      .filter(
+        (element): element is SwellTab =>
+          element instanceof SwellTab && !element.hidden,
+      );
+  }
+
+  /** The tab of the chosen value, else the first one that isn't disabled. */
+  #selected(tabs: SwellTab[]): SwellTab | undefined {
+    const value = this.#chosen ?? this.getAttribute("value");
+    return (
+      tabs.find((tab) => value !== null && tab.value === value) ??
+      tabs.find((tab) => !tab.disabled)
+    );
+  }
+
+  #buttons(): HTMLButtonElement[] {
+    return [...this.#list.querySelectorAll<HTMLButtonElement>(".tab")];
+  }
+
+  /** Draws a tab per child, with a line between steps, and tells each child whether it is chosen. */
+  #sync() {
+    const tabs = this.#tabs();
+    const selected = this.#selected(tabs);
+    const buttons = this.#buttons();
+    while (buttons.length > tabs.length) {
+      const button = buttons.pop() as HTMLButtonElement;
+      const line = button.previousElementSibling;
+      if (line?.classList.contains("line")) line.remove();
+      button.remove();
+    }
+    while (buttons.length < tabs.length) {
+      if (buttons.length) {
+        const line = document.createElement("span");
+        line.className = "line";
+        line.setAttribute("aria-hidden", "true");
+        this.#list.append(line);
+      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "tab";
+      button.setAttribute("role", "tab");
+      button.innerHTML = `<span class="node" aria-hidden="true"><span class="number"></span>${CHECK}</span><span class="label"></span>`;
+      this.#list.append(button);
+      buttons.push(button);
+    }
+    const stop =
+      selected && !selected.disabled
+        ? selected
+        : tabs.find((tab) => !tab.disabled);
+    tabs.forEach((tab, index) => {
+      const button = buttons[index] as HTMLButtonElement;
+      (button.querySelector(".label") as HTMLElement).textContent = tab.label;
+      (button.querySelector(".number") as HTMLElement).textContent = tab.done
+        ? ""
+        : String(index + 1);
+      button.toggleAttribute("data-done", tab.done);
+      button.setAttribute("aria-selected", String(tab === selected));
+      // An explicit tabindex keeps the tab in WebKit's Tab order, which skips native buttons as Safari does.
+      button.tabIndex = tab === stop ? 0 : -1;
+      if (tab.disabled) button.setAttribute("aria-disabled", "true");
+      else button.removeAttribute("aria-disabled");
+      const line = button.nextElementSibling;
+      if (line?.classList.contains("line"))
+        line.toggleAttribute("data-done", tab.done);
+      if ("ariaControlsElements" in button)
+        (
+          button as unknown as { ariaControlsElements: Element[] }
+        ).ariaControlsElements = [tab];
+      syncTab(tab, { selected: tab === selected });
+    });
+    const name = this.getAttribute("aria-label");
+    if (name) this.#list.setAttribute("aria-label", name);
+    else this.#list.removeAttribute("aria-label");
+    const marker = this.#list.querySelector(".marker") as HTMLElement;
+    marker.style.setProperty(
+      "--marker-index",
+      String(Math.max(selected ? tabs.indexOf(selected) : 0, 0)),
+    );
+    marker.style.setProperty(
+      "--marker-count",
+      String(Math.max(tabs.length, 1)),
+    );
+  }
+
+  /** Chooses `tab` and tells the host, unless it is disabled or chosen already. */
+  #choose(tab: SwellTab | undefined) {
+    if (!tab || tab.disabled || tab === this.#selected(this.#tabs())) return;
+    this.#chosen = tab.value;
+    this.#sync();
+    this.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  #onClick = (event: MouseEvent) => {
+    const button = (event.target as Element).closest(".tab");
+    const tab =
+      this.#tabs()[this.#buttons().indexOf(button as HTMLButtonElement)];
+    // The choice comes after the click has reached every handler, so a framework's handler on the page can still cancel it.
+    setTimeout(() => {
+      if (!event.defaultPrevented && this.isConnected) this.#choose(tab);
+    });
+  };
+
+  #onKeyDown = (event: KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const buttons = this.#buttons();
+    const tabs = this.#tabs();
+    const enabled = buttons.filter((_, index) => !tabs[index]?.disabled);
+    const current = enabled.indexOf(event.target as HTMLButtonElement);
+    const forward = getComputedStyle(this).direction === "rtl" ? -1 : 1;
+    const steps: Record<string, number> = {
+      ArrowRight: forward,
+      ArrowLeft: -forward,
+    };
+    let next: HTMLButtonElement | undefined;
+    if (event.key === "Home") next = enabled[0];
+    else if (event.key === "End") next = enabled.at(-1);
+    else if (event.key in steps && current >= 0)
+      next =
+        enabled[
+          (current + (steps[event.key] as number) + enabled.length) %
+            enabled.length
+        ];
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+    if (!this.matches(":state(steps)"))
+      this.#choose(tabs[buttons.indexOf(next)]);
+  };
+}
+
+defineElement("swell-tabs", SwellTabs);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "swell-tabs": SwellTabs;
+  }
+}

@@ -4,6 +4,7 @@ import { componentDescription, componentReference } from "./docs.ts";
 const manifest = {
   modules: [
     {
+      path: "src/components/core/radio/radio.ts",
       declarations: [
         {
           tagName: "swell-radio",
@@ -18,6 +19,11 @@ const manifest = {
             },
           ],
         },
+      ],
+    },
+    {
+      path: "src/components/core/radio/radio-option.ts",
+      declarations: [
         {
           tagName: "swell-radio-option",
           description: "One option of a radio group.",
@@ -31,16 +37,34 @@ const manifest = {
             { name: "checked", description: "The option is chosen." },
           ],
         },
-        { tagName: "swell-input", description: "A text field." },
+      ],
+    },
+    {
+      path: "src/components/core/input/input.ts",
+      declarations: [{ tagName: "swell-input", description: "A text field." }],
+    },
+    {
+      path: "src/components/core/lookup/lookup.ts",
+      declarations: [
         {
           tagName: "swell-lookup",
           description: "A text field with suggestions.",
         },
+      ],
+    },
+    {
+      path: "src/components/core/lookup/lookup-list.ts",
+      declarations: [
         {
           tagName: "swell-lookup-list",
           description: "The list of a lookup's suggestions.",
           slots: [{ name: "", description: "The suggestions." }],
         },
+      ],
+    },
+    {
+      path: "src/components/core/lookup/lookup-option.ts",
+      declarations: [
         {
           tagName: "swell-lookup-option",
           description: "One suggestion of a lookup.",

@@ -16,7 +16,7 @@ interface Declaration {
 }
 
 interface Manifest {
-  modules: { declarations?: Declaration[] }[];
+  modules: { path?: string; declarations?: Declaration[] }[];
 }
 
 const declarationOf = (manifest: Manifest, tag: string) =>
@@ -69,7 +69,7 @@ export function componentDescription(tag: string, manifest: Manifest): string {
 
 /**
  * The reference under a component's attributes on its Docs page, drawn from the manifest and the token files:
- * its slots, parts, events and CSS states, its list and option elements when it has them, and its tokens. A new component needs nothing written by hand.
+ * its slots, parts, events and CSS states, the child elements declared in its folder, such as its list and options, and its tokens. A new component needs nothing written by hand.
  */
 export function componentReference(
   tag: string,
@@ -100,8 +100,12 @@ export function componentReference(
     entries("###", "CSS parts", "Part", element?.cssParts),
     entries("###", "Events", "Event", element?.events),
     element ? states("###", element) : "",
-    child(`${tag}-list`),
-    child(`${tag}-option`),
+    ...manifest.modules
+      .filter((module) => module.path?.includes(`/${folder}/`))
+      .flatMap((module) => module.declarations ?? [])
+      .flatMap(({ tagName }) =>
+        tagName && tagName !== tag ? [child(tagName)] : [],
+      ),
     tokensMarkdown(tokens),
   ]
     .filter(Boolean)

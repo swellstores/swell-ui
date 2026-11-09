@@ -18,6 +18,8 @@ import "./select/select-option.ts";
 import "./select/select.ts";
 import "./skeleton/skeleton.ts";
 import "./status/status.ts";
+import "./tabs/tab.ts";
+import "./tabs/tabs.ts";
 import "./text/text.ts";
 import "./textarea/textarea.ts";
 import "./thumbnail/thumbnail.ts";

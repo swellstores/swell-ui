@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+
+:host(:not(:state(selected))) {
+  display: none;
+}
