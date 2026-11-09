@@ -524,15 +524,21 @@ describe("swell-tabs", () => {
   });
 
   it.skipIf(!emulatesForcedColors)(
-    "draws the chosen segmented tab in the highlight colors, without a backplate",
+    "draws the chosen segmented tab in the highlight colors, its focus ring too, without a backplate or a fade",
     () =>
-      inForcedColors(() => {
+      inForcedColors(async () => {
+        tabFromField();
         const el = mount<SwellTabs>(TABS('appearance="segmented"'));
+        await userEvent.tab();
         const chosen = buttons(el)[0] as Element;
+        expect(chosen.matches(":focus-visible")).toBe(true);
         const style = getComputedStyle(chosen);
         expect(style.forcedColorAdjust).toBe("none");
         expect(style.color).toBe(probe("HighlightText", "color"));
         expect(style.outlineColor).toBe(probe("HighlightText", "color"));
+        expect(style.transitionDuration).toBe("0s");
+        const marker = el.shadowRoot?.querySelector(".marker") as Element;
+        expect(getComputedStyle(marker).transitionDuration).toBe("0s");
       }),
   );
 });

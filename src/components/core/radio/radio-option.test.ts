@@ -956,15 +956,23 @@ describe("swell-radio-option", () => {
     "draws the label of the chosen segmented option in the highlight text color, without a backplate",
     () =>
       inForcedColors(async () => {
+        tabFromField();
         const group = mount(
           '<swell-radio value="ship" appearance="segmented" aria-label="Method"><swell-radio-option value="ship">Ship</swell-radio-option><swell-radio-option value="pickup">Pickup</swell-radio-option></swell-radio>',
         );
-        const chosen = group
-          .querySelector("swell-radio-option")
-          ?.shadowRoot?.querySelector(".radio") as Element;
+        await userEvent.tab();
+        const root = group.querySelector("swell-radio-option")
+          ?.shadowRoot as ShadowRoot;
+        const chosen = root.querySelector(".radio") as Element;
         const style = getComputedStyle(chosen);
         expect(style.forcedColorAdjust).toBe("none");
         expect(style.color).toBe(probe("HighlightText", "color"));
+        expect(style.transitionDuration).toBe("0s");
+        // The focus ring sits on the highlight, so it takes the highlight's text color.
+        expect(
+          getComputedStyle(root.querySelector(".frame") as Element)
+            .outlineColor,
+        ).toBe(probe("HighlightText", "color"));
         await userEvent.hover(
           group.querySelector("swell-radio-option") as Element,
         );

@@ -1178,6 +1178,7 @@ describe("swell-select", () => {
     const select = mount<SwellSelect>(
       '<swell-select aria-label="Country" placeholder="Select a country"><swell-select-option value="US">United States</swell-select-option></swell-select>',
     );
+    expect(select.matches(":state(floating)")).toBe(true);
     expect(getComputedStyle(part(select, "placeholder")).opacity).toBe("1");
   });
 
@@ -1200,6 +1201,7 @@ describe("swell-select", () => {
             probe("HighlightText", "color"),
           );
           expect(style.outlineColor).toBe(probe("HighlightText", "color"));
+          expect(style.transitionDuration).toBe("0s");
         }),
     );
   });

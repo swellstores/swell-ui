@@ -229,8 +229,8 @@
     color: HighlightText;
   }
 
-  /* The marker jumps, so the chosen label never sits on the bare track. */
-  :host(:state(segmented)) .marker {
+  /* The marker and the labels switch at once, so the chosen label never sits on the bare track or fades from an author color. */
+  :host(:state(segmented)) :is(.marker, .tab) {
     transition: none;
   }
 }
