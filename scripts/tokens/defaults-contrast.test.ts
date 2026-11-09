@@ -15,6 +15,7 @@ const PAIRS: [string, string, number][] = [
   ["color.danger", "color.background", 4.5],
   ["color.success", "color.background", 3],
   ["color.success", "color.secondary.background", 3],
+  ["color.warning", "color.background", 3],
   ["control.field.label.color.foreground", "color.background", 4.5],
   ["button.color.foreground", "button.color.background", 4.5],
   [

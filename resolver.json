@@ -70,9 +70,6 @@
           },
           {
             "$ref": "tokens/control.dark.json"
-          },
-          {
-            "$ref": "src/components/core/status/tokens.dark.json"
           }
         ]
       },

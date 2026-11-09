@@ -1,6 +1,6 @@
 {
   "color": {
-    "$description": "The global palette. The group level is the primary palette; `secondary` is the quieter one, with the same roles.",
+    "$description": "The global palette. The group level is the primary palette; `secondary` is the quieter one: its background and its text.",
     "$extensions": {
       "is.swell.ui": {
         "attributes": {
@@ -62,6 +62,15 @@
       },
       "$description": "Success: success messages and a successful button."
     },
+    "warning": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.7255, 0.4392, 0.0392],
+        "hex": "#b9700a"
+      },
+      "$description": "Warnings: warning messages."
+    },
     "secondary": {
       "background": {
         "$type": "color",
@@ -80,16 +89,6 @@
           "hex": "#6a6b6f"
         },
         "$description": "Quiet text: hints, captions, placeholders, secondary text."
-      },
-      "border": {
-        "$type": "color",
-        "$value": "{color.border}",
-        "$description": "Borders in quiet areas."
-      },
-      "accent": {
-        "$type": "color",
-        "$value": "{color.foreground}",
-        "$description": "The quiet palette's color where there is no fill: secondary links and outlines."
       }
     }
   }

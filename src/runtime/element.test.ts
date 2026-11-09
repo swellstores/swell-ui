@@ -8,7 +8,7 @@ class TestShadow extends SwellShadowElement {
   static override appearance = "button";
   static override styles = `
     :host { --_swell-button-color-accent: var(--swell-button-color-accent, var(--swell-color-accent)); color: var(--_swell-button-color-accent); }
-    :host([variant="secondary"]) { --_swell-button-color-accent: var(--swell-button-secondary-color-accent, var(--swell-color-secondary-accent)); }
+    :host([variant="secondary"]) { --_swell-button-color-accent: var(--swell-button-secondary-color-accent, var(--swell-color-foreground)); }
   `;
 }
 
