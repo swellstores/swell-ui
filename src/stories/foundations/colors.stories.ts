@@ -49,7 +49,7 @@ export const Palette: StoryObj = {
       section(
         "Overlays",
         swatches(colors(overlay)),
-        "Surfaces that float above the page, such as the list of a select: their background, and their border and dividers.",
+        "Surfaces that float above the page, such as the list of a select: their background, their border and dividers, and their shadow.",
       ),
     ),
 };
