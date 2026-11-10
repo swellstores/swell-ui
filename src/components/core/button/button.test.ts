@@ -137,22 +137,6 @@ describe("swell-button", () => {
   });
 
   describe("loading", () => {
-    it("sweeps over the whole plain button, its border's room too", () => {
-      const el = mount(
-        '<swell-button appearance="plain" loading>Processing</swell-button>',
-      );
-      const sweep = el.shadowRoot?.querySelector(".sweep") as Element;
-      for (const animation of sweep.getAnimations()) animation.finish();
-      const outer = el.getBoundingClientRect();
-      const inner = sweep.getBoundingClientRect();
-      expect([inner.left, inner.top, inner.right, inner.bottom]).toEqual([
-        outer.left,
-        outer.top,
-        outer.right,
-        outer.bottom,
-      ]);
-    });
-
     it.skipIf(!emulatesForcedColors)(
       "keeps the gap of its spinner in forced colors, so the turn shows",
       () =>
@@ -234,15 +218,6 @@ describe("swell-button", () => {
       const el = mount("<swell-button loading>Pay</swell-button>");
       expect(spinner(el).getBoundingClientRect().width).toBe(16);
       expect(getComputedStyle(el).opacity).toBe("1");
-    });
-
-    it("sweeps its fill over the border of a filled button", () => {
-      const el = mount("<swell-button loading>Pay</swell-button>");
-      const sweep = el.shadowRoot?.querySelector(".sweep") as HTMLElement;
-      for (const animation of sweep.getAnimations()) animation.finish();
-      const fill = sweep.getBoundingClientRect();
-      const box = el.getBoundingClientRect();
-      expect([fill.width, fill.height]).toEqual([box.width, box.height]);
     });
 
     it("hides the spinner when not loading", () => {

@@ -12,7 +12,7 @@ type ButtonType = "submit" | "reset" | "button";
 /** The attributes the anchor takes from the element: its own `aria-label` names a link of an icon alone. */
 const PASSED = ["href", "target", "rel", "aria-label"];
 
-const TEMPLATE = `<span class="sweep" aria-hidden="true"></span><span class="spinner" aria-hidden="true"></span><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><slot name="start"></slot><slot></slot><slot name="end"></slot>`;
+const TEMPLATE = `<span class="spinner" aria-hidden="true"></span><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><slot name="start"></slot><slot></slot><slot name="end"></slot>`;
 
 /** The shake of an invalid field (`swell-input-shake`): each offset with its shift in px. */
 const SHAKE: Keyframe[] = [
