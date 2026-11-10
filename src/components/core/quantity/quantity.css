@@ -51,6 +51,16 @@
   cursor: default;
 }
 
+/* A busy quantity keeps its focus and fades as a disabled one does while it waits. */
+:host([busy]) {
+  opacity: var(--swell-control-disabled-opacity);
+}
+
+:host([busy]) .step {
+  background: none;
+  cursor: progress;
+}
+
 :host .step svg {
   width: calc(var(--swell-control-font-size) + 4px);
   height: calc(var(--swell-control-font-size) + 4px);

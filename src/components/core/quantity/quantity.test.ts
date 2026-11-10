@@ -318,6 +318,55 @@ describe("swell-quantity", () => {
     });
   });
 
+  describe("busy", () => {
+    it("keeps its focus, count and tab stop, says it is busy and ignores steps", async () => {
+      const el = quantity();
+      const events = record(el);
+      el.focus();
+      el.busy = true;
+      expect(el.getAttribute("busy")).toBe("");
+      expect(el.getAttribute("aria-busy")).toBe("true");
+      expect(el.hasAttribute("aria-disabled")).toBe(false);
+      expect(el.tabIndex).toBe(0);
+      expect(document.activeElement).toBe(el);
+      await userEvent.keyboard("{ArrowUp}");
+      await userEvent.click(steps(el)[1]);
+      expect(el.value).toBe(2);
+      expect(events).toEqual([]);
+      expect(document.activeElement).toBe(el);
+      el.busy = false;
+      expect(el.hasAttribute("aria-busy")).toBe(false);
+      await userEvent.keyboard("{ArrowUp}");
+      expect(el.value).toBe(3);
+      expect(events).toEqual(["input", "change"]);
+    });
+
+    it("keeps the arrows from scrolling the page while busy", () => {
+      const el = quantity('value="2" max="9" busy');
+      const key = new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        bubbles: true,
+        cancelable: true,
+      });
+      el.dispatchEvent(key);
+      expect(key.defaultPrevented).toBe(true);
+      expect(el.value).toBe(2);
+    });
+
+    it("takes a count from a script while busy, as the cart answers", () => {
+      const el = quantity('value="2" max="9" busy');
+      el.value = 5;
+      expect(count(el).textContent).toBe("5");
+      expect(el.getAttribute("aria-valuenow")).toBe("5");
+    });
+
+    it("fades by control.disabled.opacity and shows the pointer it waits", () => {
+      const el = quantity('value="2" max="9" busy');
+      expect(getComputedStyle(el).opacity).toBe("0.5");
+      expect(getComputedStyle(steps(el)[1]).cursor).toBe("progress");
+    });
+  });
+
   describe("form", () => {
     it("takes part in its form", async () => {
       const form = mount<HTMLFormElement>(`<form>${QUANTITY}</form>`);
