@@ -32,7 +32,7 @@ describe("React wrappers", () => {
     expect(entry).toBe("payment");
     expect(js).toContain('import "../payment.js";');
     expect(js).toContain(
-      'export const SwellCard = createComponent("swell-card", {"onToggle":"toggle"});',
+      'export const SwellCard = createComponent("swell-card", {"onToggle":"toggle"}, ["value"]);',
     );
     expect(dts).toContain(
       'import type { SwellCard as SwellCardElement } from "../types/components/payment/card/card.js";',
@@ -40,6 +40,8 @@ describe("React wrappers", () => {
     expect(dts).toContain('Partial<Pick<SwellCardElement, "value">>');
     expect(dts).toContain('"size"?: "small" | "large";');
     expect(dts).not.toContain('"value"?: string;');
-    expect(dts).toContain("onToggle?: (event: ToggleEvent) => void;");
+    expect(dts).toContain(
+      "onToggle?: (event: ToggleEvent & { currentTarget: SwellCardElement }) => void;",
+    );
   });
 });

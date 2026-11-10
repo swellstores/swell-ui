@@ -202,7 +202,7 @@ A token's name is its path from the general to the specific, and the last part i
 - **appearance**: a value of the group's `appearance` setting whose look has a value of its own: `outline` in `field.outline.color.background`;
 - **state**: a state with values of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`, `hover` in `button`, `disabled` in `control`;
 - **part**: `color`, `border`, `font`, `duration` (in `motion`), `label` and `ring` (in `field`), `indicator` (in `radio` and `tabs`);
-- **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, `opacity`, `shadow`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`, `loop`.
+- **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `gap`, `position`, `opacity`, `shadow`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`, `loop`.
 
 Examples: `border.radius`, `control.small.height`, `color.secondary.background`, `field.outline.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
 

@@ -26,16 +26,24 @@ export function missingTargets(exports: Exports, files: string[]): string[] {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
     exports: Exports;
+    types: string;
+    "web-types": string;
   };
   const [packed] = JSON.parse(
     execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
       encoding: "utf8",
     }),
   ) as [{ files: { path: string }[] }];
+  const fields = { types: pkg.types, "web-types": pkg["web-types"] };
   const problems = missingTargets(
-    pkg.exports,
+    { ...fields, exports: pkg.exports },
     packed.files.map((file) => file.path),
-  ).map((target) => `package.json exports ${target}, which the package lacks`);
+  ).map((target) => `package.json names ${target}, which the package lacks`);
+  for (const [field, target] of Object.entries(fields))
+    if (!target.startsWith("./"))
+      problems.push(
+        `package.json ${field} is ${target}, not a path inside the package`,
+      );
   if (!/^export\s*\{/m.test(readFileSync("dist/index.js", "utf8")))
     problems.push("dist/index.js is not an ES module");
   if (problems.length > 0) {

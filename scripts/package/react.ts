@@ -56,7 +56,7 @@ export function wrappers(
               event.name,
             ]),
           ),
-        )});`,
+        )}, ${JSON.stringify(properties(declaration))});`,
     ),
     "",
   ].join("\n");
@@ -70,7 +70,7 @@ export function wrappers(
     ...elements.flatMap(({ declaration }) => {
       const handlers = (declaration.events ?? []).map(
         (event) =>
-          `  ${handlerName(event.name)}?: (event: ${event.type?.text ?? "Event"}) => void;`,
+          `  ${handlerName(event.name)}?: (event: ${event.type?.text ?? "Event"} & { currentTarget: ${declaration.name}Element }) => void;`,
       );
       const own = properties(declaration);
       const attributes = (declaration.attributes ?? [])

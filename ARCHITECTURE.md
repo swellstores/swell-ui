@@ -80,7 +80,7 @@ The Custom Elements Manifest is generated from `src/components/` and the text fi
 
 ### `src/react/`
 
-The factory of the React wrappers: a wrapper sets its element's own properties, writes every other prop as an attribute, as React 19 writes them, and listens to the element's events through handler props, such as `onToggle`, so it works in every React version from 16.8.
+The factory of the React wrappers, which works in every React version from 16.8: a wrapper sets its element's writable properties, which the build lists from the manifest, and `hidden` and `inert`; writes `className` as `class`, ARIA and data booleans as text, and other booleans as an attribute present or absent; writes every other prop as an attribute; and listens to the element's events through handler props, such as `onToggle`.
 
 ### Storybook
 
