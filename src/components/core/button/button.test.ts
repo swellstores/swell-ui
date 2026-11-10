@@ -295,16 +295,19 @@ describe("swell-button", () => {
       expect(el.getAttribute("aria-busy")).toBe("true");
     });
 
-    it("keeps the success fill of a plain button on hover", async () => {
-      const el = mount(
-        '<swell-button appearance="plain" success>Paid</swell-button>',
-      );
-      await userEvent.hover(el);
-      for (const animation of el.getAnimations()) animation.finish();
-      expect(getComputedStyle(el).backgroundColor).toBe(
-        probe("var(--swell-color-success)"),
-      );
-    });
+    it.each(["", 'href="#paid"'])(
+      "keeps the success fill of a plain button on hover: %s",
+      async (attributes) => {
+        const el = mount(
+          `<swell-button appearance="plain" ${attributes} success>Paid</swell-button>`,
+        );
+        await userEvent.hover(el);
+        for (const animation of el.getAnimations()) animation.finish();
+        expect(getComputedStyle(el).backgroundColor).toBe(
+          probe("var(--swell-color-success)"),
+        );
+      },
+    );
 
     it("doesn't lift on hover", async () => {
       const el = mount("<swell-button success>Paid</swell-button>");
@@ -776,6 +779,7 @@ describe("swell-button", () => {
       );
       await userEvent.hover(el, { force: true });
       for (const animation of el.getAnimations()) animation.finish();
+      expect(el.matches(":hover")).toBe(true);
       expect(getComputedStyle(el).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     });
 

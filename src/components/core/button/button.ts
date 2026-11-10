@@ -52,7 +52,7 @@ const SHAKE: Keyframe[] = [
  * @attr {boolean} success - Fills the button with the success color, draws a check and makes the button inactive; it keeps its tab stop and isn't busy.
  * @cssstate filled - The button is filled.
  * @cssstate outline - The button has an outline.
- * @cssstate plain - The button has neither a fill nor a border.
+ * @cssstate plain - The button has neither a fill nor a border at rest; under the pointer it takes the quiet fill.
  */
 export class SwellButton extends SwellShadowElement {
   static override group = "button";

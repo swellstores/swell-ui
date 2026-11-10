@@ -16,7 +16,8 @@ export interface SwellTokensOptions {
 const COMPONENT_CSS = /src\/components\/[^/]+\/([^/]+)\/[^/]+\.css$/;
 const TOKEN_USE = /var\(\s*(--swell-[A-Za-z0-9-]+)\s*([,)])/g;
 /** A mixed or relative color: the kit computes no color, every color is a token as it is. */
-const MIXED_COLOR = /color-mix\(|\(\s*from\s/;
+const MIXED_COLOR =
+  /color-mix\(|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s/;
 const COMMENT = /\/\*[\s\S]*?\*\//g;
 
 /** Loads and validates the contract; throws with every problem. */

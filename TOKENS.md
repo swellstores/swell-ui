@@ -13,7 +13,7 @@ Tokens are the design values of the components. The kit has a default for each t
 - `font` holds the body font that every text starts from, such as `font.family` and `font.size`, the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge, and the heading font: `font.heading.family` and `font.heading.weight`, for titles, headings, subheadings and the labels of vertical steps.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
-- `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links, skeletons, thumbnails and cards share, see [Size](#size); and the look of every disabled control, `control.disabled.opacity`, which also fades the disabled options of a choice and the step of a quantity at its limit.
+- `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links, skeletons, thumbnails and cards share; see [Size](#size). It also holds `control.disabled.opacity`, the fade of a disabled control, a disabled option and the step of a quantity at its limit.
 - `field` holds the look of text fields — input, textarea, select and lookup: their appearance, fill, text and border, the colors of their states, and their label. Checkboxes and radios take its border, and a radio group takes its label.
 - `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border, shadow and corner radius.
 
@@ -243,7 +243,7 @@ Swell UI keeps its own data in `$extensions` under the key `is.swell.ui`, built 
 |---|---|---|
 | `attributes` | a group | the values of each attribute that have a subgroup: `{ "size": ["small", "large"] }`; in `color`, the variants: `{ "variant": ["secondary"] }` |
 | `variants` | a component | `true` when its elements take the variants of `color` |
-| `states` | a group | its states with colors of their own, each a subgroup: `["hover", "focus", "invalid"]` |
+| `states` | a group | its states with values of their own, each a subgroup: `["hover", "focus", "invalid"]`, `["disabled"]` in `control` |
 | `settings` | a group or a subgroup | its settings, each with its `description`, its allowed `values` and its `default` |
 | `unit` | a `number` token | the CSS unit: `em` for `tracking` |
 

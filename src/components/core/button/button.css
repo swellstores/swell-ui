@@ -110,7 +110,7 @@
 }
 
 /* A plain button under the pointer takes the quiet fill that options take there too. */
-:host(:state(plain):hover:not([aria-disabled="true"])) {
+:host(:state(plain):hover:not([aria-disabled="true"], [success])) {
   background-color: var(--swell-color-secondary-background);
 }
 

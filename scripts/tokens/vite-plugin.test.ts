@@ -141,12 +141,11 @@ describe("swellTokens transform", () => {
       ":host { background: oklch( from currentcolor l c h / 0.5); }",
     ])
       expect(() => transform(css, BUTTON)).toThrow(/button\.css.*mix/);
-    expect(
-      transform(
-        ":host { /* no color-mix() here */ color: var(--swell-button-color-accent); }",
-        BUTTON,
-      ),
-    ).not.toBeNull();
+    for (const css of [
+      ":host { /* no color-mix() here */ color: var(--swell-button-color-accent); }",
+      ":host { background: conic-gradient(from 90deg, var(--swell-color-accent), transparent); }",
+    ])
+      expect(transform(css, BUTTON)).not.toBeNull();
   });
 
   it("rejects a written fallback", () => {
