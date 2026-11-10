@@ -10,12 +10,28 @@
       "types": "./dist/types/components/core/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./preact": {
+      "types": "./dist/frameworks/preact.d.ts"
+    },
+    "./solid": {
+      "types": "./dist/frameworks/solid.d.ts"
+    },
+    "./vue": {
+      "types": "./dist/frameworks/vue.d.ts"
+    },
+    "./svelte": {
+      "types": "./dist/frameworks/svelte.d.ts"
+    },
     "./custom-elements.json": "./custom-elements.json",
     "./resolver.json": "./resolver.json",
     "./tokens/*": "./tokens/*",
-    "./components/*": "./src/components/*"
+    "./components/*": "./src/components/*",
+    "./web-types.json": "./dist/editors/web-types.json",
+    "./vscode.html-custom-data.json": "./dist/editors/vscode.html-custom-data.json",
+    "./vscode.css-custom-data.json": "./dist/editors/vscode.css-custom-data.json"
   },
   "types": "./dist/types/components/core/index.d.ts",
+  "web-types": "/Users/vladislav/Projects/swell-ui/dist/editors/web-types.json",
   "files": [
     "dist",
     "custom-elements.json",
@@ -32,7 +48,7 @@
     "format": "prettier --write . && eslint --fix . && stylelint \"src/**/*.css\" --fix --allow-empty-input",
     "test": "vitest run",
     "tokens": "node scripts/tokens/cli.ts",
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/package/types.ts",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/package/types.ts && npm run analyze && node scripts/package/editors.ts",
     "analyze": "cem analyze --config custom-elements-manifest.config.js",
     "storybook": "npm run analyze && storybook dev -p 6006",
     "build-storybook": "npm run analyze && storybook build",
@@ -51,6 +67,11 @@
     "@types/node": "22.20.5",
     "@vitest/browser": "5.1.0",
     "@vitest/browser-playwright": "5.1.0",
+    "@wc-toolkit/jsx-types": "1.8.2",
+    "@wc-toolkit/svelte-types": "1.0.3",
+    "@wc-toolkit/vuejs-types": "1.0.3",
+    "custom-element-jet-brains-integration": "1.8.0",
+    "custom-element-vs-code-integration": "1.5.0",
     "eslint": "10.14.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-storybook": "10.6.6",
