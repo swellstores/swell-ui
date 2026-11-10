@@ -157,6 +157,28 @@ describe("variants", () => {
     expect(getComputedStyle(el).color).toBe("rgb(17, 34, 51)");
   });
 
+  it("draws a host's variant once the configuration defines it", () => {
+    const el = mount('<swell-test-shadow variant="promo"></swell-test-shadow>');
+    expect(getComputedStyle(el).color).toBe(ACCENT);
+    configure({
+      color: {
+        promo: {
+          background: "#ff5a00",
+          foreground: "#ffffff",
+          border: "#ff5a00",
+          accent: "#aa3300",
+        },
+      },
+    });
+    expect(getComputedStyle(el).color).toBe("rgb(170, 51, 0)");
+    const inner = mount(
+      '<swell-test-shadow variant="promo"><swell-test-shadow></swell-test-shadow></swell-test-shadow>',
+    ).firstElementChild as Element;
+    expect(getComputedStyle(inner).color).toBe(ACCENT);
+    configure({});
+    expect(getComputedStyle(el).color).toBe(ACCENT);
+  });
+
   it("leaves an element of a component that takes no variants as it is", () => {
     const el = mount(
       '<swell-test-plain variant="secondary"></swell-test-plain>',

@@ -54,6 +54,17 @@ export const atTokenNames: Config = {
   },
 };
 
+export const hostVariant: Config = {
+  color: {
+    promo: {
+      background: "#ff5a00",
+      foreground: "#ffffff",
+      border: { light: "#ff5a00", dark: "#ff7a33" },
+      accent: "#ff5a00",
+    },
+  },
+};
+
 export const underAServiceKey: Config = {
   control: {
     // @ts-expect-error: a size sits at its name, not under `size`

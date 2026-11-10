@@ -2,12 +2,15 @@
 
 export type Theme = "light" | "dark" | "system";
 export type Color = string | { light: string; dark: string };
+/** The palette of a variant: the kit's `secondary`, or a host's own in `color`. */
+export interface Variant { background?: Color; foreground?: Color; border?: Color; accent?: Color; shadow?: Color }
 export type TokenType = "color" | "dimension" | "fontFamily" | "fontWeight" | "number" | "duration" | "cubicBezier";
 export type Attribute = "variant" | "size" | "type";
 
 export interface Config {
   theme?: Theme;
   color?: {
+    [variant: string]: Color | Variant | undefined;
     background?: Color;
     foreground?: Color;
     border?: Color;

@@ -49,17 +49,25 @@ function insert(tree: TypeTree, path: string[], leaf: string) {
 const propertyKey = (key: string) =>
   /^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key);
 
+/** The key of a type's index signature, emitted as it is. */
+const INDEX = /^\[.*\]$/;
+
 function emitType(tree: TypeTree, depth: number): string {
   const pad = "  ".repeat(depth + 1);
-  const lines = Object.entries(tree).map(
-    ([key, value]) =>
-      `${pad}${propertyKey(key)}?: ${typeof value === "string" ? value : emitType(value, depth + 1)};`,
+  const lines = Object.entries(tree).map(([key, value]) =>
+    INDEX.test(key)
+      ? `${pad}${key}: ${value as string};`
+      : `${pad}${propertyKey(key)}?: ${typeof value === "string" ? value : emitType(value, depth + 1)};`,
   );
   return `{\n${lines.join("\n")}\n${"  ".repeat(depth)}}`;
 }
 
 function configType(contract: Contract): string {
-  const tree: TypeTree = { theme: "Theme" };
+  const tree: TypeTree = {
+    theme: "Theme",
+    // A host adds its own variants to the palette.
+    color: { "[variant: string]": "Color | Variant | undefined" },
+  };
   for (const token of contract.tokens.values())
     insert(tree, configPath(contract, token.name), leafType(token));
   for (const setting of contract.settings) {
@@ -123,6 +131,8 @@ export function generateRuntimeModule(contract: Contract): string {
     "",
     'export type Theme = "light" | "dark" | "system";',
     "export type Color = string | { light: string; dark: string };",
+    "/** The palette of a variant: the kit's `secondary`, or a host's own in `color`. */",
+    "export interface Variant { background?: Color; foreground?: Color; border?: Color; accent?: Color; shadow?: Color }",
     `export type TokenType = ${TOKEN_TYPES.map((type) => JSON.stringify(type)).join(" | ")};`,
     `export type Attribute = ${ATTRIBUTES.map((attribute) => JSON.stringify(attribute)).join(" | ")};`,
     "",

@@ -29,6 +29,51 @@ describe("flatten", () => {
     expect(warnings).toEqual([]);
   });
 
+  const PROMO = {
+    background: "#ff5a00",
+    foreground: "#ffffff",
+    border: { light: "#ff5a00", dark: "#ff7a33" },
+    accent: "#ff5a00",
+  };
+
+  it("reads a host's variant as a palette of color", () => {
+    const { tokens, variants, warnings } = flatten({ color: { promo: PROMO } });
+    expect(warnings).toEqual([]);
+    expect(variants).toEqual(["promo"]);
+    expect(Object.fromEntries(tokens)).toEqual({
+      "color.promo.background": "#ff5a00",
+      "color.promo.foreground": "#ffffff",
+      "color.promo.border": { light: "#ff5a00", dark: "#ff7a33" },
+      "color.promo.accent": "#ff5a00",
+    });
+    expect(
+      flatten({
+        color: { promo: { ...PROMO, shadow: "#00000033" } },
+      }).tokens.get("color.promo.shadow"),
+    ).toBe("#00000033");
+  });
+
+  it.each([
+    [{ promo: { ...PROMO, accent: undefined } }, "color.promo", "accent"],
+    [{ promo: { ...PROMO, ring: "#000000" } }, "color.promo.ring", "role"],
+    [{ promo: { ...PROMO, accent: "red; }" } }, "color.promo.accent", ""],
+    [{ primary: PROMO }, "color.primary", "name"],
+    [{ Promo: PROMO }, "color.Promo", "name"],
+    [{ ring: PROMO }, "color.ring", "name"],
+  ])(
+    "reports and skips a variant that isn't a whole palette or a fitting name: %j",
+    (color, path, word) => {
+      const { tokens, variants, warnings } = flatten({ color });
+      expect(tokens.size).toBe(0);
+      expect(variants).toEqual([]);
+      expect(warnings).toEqual([
+        expect.stringMatching(
+          new RegExp(`${path.replace(".", "\\.")}.*${word}`),
+        ),
+      ]);
+    },
+  );
+
   it("reports a key that names no token, such as one under variant", () => {
     const { tokens, warnings } = flatten({
       control: { size: { small: { height: "36px" } } },
@@ -196,6 +241,21 @@ describe("buildConfigCss", () => {
     expect(css({ font: { tracking: -0.02 } })).toContain(
       "--swell-font-tracking: -0.02em;",
     );
+  });
+
+  it("writes a host's variant by its names", () => {
+    expect(
+      css({
+        color: {
+          promo: {
+            background: "#ff5a00",
+            foreground: "#ffffff",
+            border: { light: "#ff5a00", dark: "#ff7a33" },
+            accent: "#ff5a00",
+          },
+        },
+      }),
+    ).toContain("--swell-color-promo-border: light-dark(#ff5a00, #ff7a33);");
   });
 
   it("writes component tokens by their names", () => {

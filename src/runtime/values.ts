@@ -12,9 +12,20 @@ const UNSAFE = /[;{}!]|\/\*|\*\//;
 
 const safe = (value: string) => !UNSAFE.test(value);
 
+/** The tokens of a host's own variant, a palette of `color`, such as `color.promo.accent`. */
+const HOST_VARIANT_TOKEN =
+  /^color\.[a-z][a-z0-9-]*\.(background|foreground|border|accent|shadow)$/;
+
+/** The token of `name`: the kit's, or a color of a host's variant. */
+const tokenOf = (
+  name: string,
+): { readonly type: string; readonly unit?: string } | undefined =>
+  TOKENS[name] ??
+  (HOST_VARIANT_TOKEN.test(name) ? { type: "color" } : undefined);
+
 /** Whether `value` fits a token of `name` and stays inside its own declaration. */
 export function isTokenValue(name: string, value: unknown): boolean {
-  const token = TOKENS[name];
+  const token = tokenOf(name);
   if (!token) return false;
   switch (token.type) {
     case "color":
@@ -45,7 +56,7 @@ export function plain(value: unknown): unknown {
 
 /** The CSS text of a configured value of token `name`. */
 export function toCss(name: string, value: unknown): string {
-  const token = TOKENS[name];
+  const token = tokenOf(name);
   if (token?.type === "color" && isPair(value))
     return `light-dark(${value.light}, ${value.dark})`;
   if (token?.type === "fontFamily" && Array.isArray(value)) {

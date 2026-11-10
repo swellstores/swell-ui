@@ -198,6 +198,28 @@ describe("swell-ui", () => {
     expect(getConfig("missing")).toEqual({});
   });
 
+  it("draws a variant its configuration defines inside it", () => {
+    configure(
+      {
+        color: {
+          promo: {
+            background: "#ff5a00",
+            foreground: "#112233",
+            border: "#ff5a00",
+            accent: "#ff5a00",
+          },
+        },
+      },
+      AREA,
+    );
+    const inside = area();
+    inside.innerHTML =
+      '<swell-button variant="promo" appearance="filled">Get 25% off</swell-button>';
+    const button = inside.firstElementChild as Element;
+    expect(getComputedStyle(button).backgroundColor).toBe("rgb(255, 90, 0)");
+    expect(getComputedStyle(button).color).toBe("rgb(17, 34, 51)");
+  });
+
   it("keeps the layout of its content and hides it with hidden", () => {
     const inside = area();
     const host = inside.parentElement as HTMLElement;

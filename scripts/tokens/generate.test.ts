@@ -67,6 +67,12 @@ describe("generateRuntimeModule", () => {
     );
   });
 
+  it("lets a host add its own variants to the palette", () => {
+    expect(module).toMatch(
+      /color\?: \{\n\s*\[variant: string\]: Color \| Variant \| undefined;/,
+    );
+  });
+
   it("lists the states of each group", () => {
     expect(module).toContain('"field": [\n    "hover"\n  ]');
   });

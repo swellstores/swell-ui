@@ -24,6 +24,8 @@ interface Runtime {
   getConfig: (id?: string) => Config;
   resolveSetting: (node: string, name: string) => string | undefined;
   onChange: (listener: () => void) => () => void;
+  /** The host's own variants in the page's and the areas' configurations; a first copy older than this member lacks it. */
+  variants?: () => readonly string[];
 }
 
 const RUNTIME = Symbol.for("swell-ui.runtime");
@@ -95,6 +97,13 @@ function createRuntime(): Runtime {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    variants() {
+      return [
+        ...new Set(
+          [current, ...areas.values()].flatMap((each) => each.variants),
+        ),
+      ];
+    },
   };
 }
 
@@ -143,6 +152,9 @@ export const setTheme = runtime.setTheme;
 
 /** A copy of the page's applied configuration with the theme in effect; with `id`, a copy of that area's own configuration. */
 export const getConfig = runtime.getConfig;
+
+/** The host's own variants, the palettes its configurations add to `color`. */
+export const hostVariants = (): readonly string[] => runtime.variants?.() ?? [];
 
 /** Calls `listener` after every `configure` and `setTheme`; returns the unsubscribe function. */
 export const onChange = runtime.onChange;

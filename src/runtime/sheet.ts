@@ -22,7 +22,15 @@ export interface Flattened {
   warnings: string[];
   /** The area the configuration belongs to; none for the page's. */
   area?: string;
+  /** The host's own variants, the palettes the configuration adds to `color`. */
+  variants: string[];
 }
+
+/** The roles every variant holds, and the one it may leave out. */
+const VARIANT_ROLES = ["background", "foreground", "border", "accent"];
+const ROLES = [...VARIANT_ROLES, "shadow"];
+/** The words a variant can't be named after: the element without a variant, and the roles of a palette. */
+const NOT_VARIANTS = new Set(["primary", ...ROLES, "ring"]);
 
 export const THEMES: readonly Theme[] = ["light", "dark", "system"];
 
@@ -62,6 +70,7 @@ export function flatten(config: unknown, area?: string): Flattened {
     config: {},
     warnings: [],
     area,
+    variants: [],
   };
   if (config === undefined || config === null) return result;
   if (!isObject(config)) {
@@ -153,9 +162,60 @@ function read(
       read(result, `${name}.${key}`, child, `${configPath}.${key}`);
     return;
   }
+  const [group, variant, ...deeper] = name.split(".");
+  if (group === "color" && variant && deeper.length === 0 && isObject(value)) {
+    readVariant(result, variant, value, configPath);
+    return;
+  }
   result.warnings.push(
     `Swell UI: unknown key ${configPath} in the configuration`,
   );
+}
+
+/** Reads a host's own variant, a palette of `color`; one that isn't a whole palette with a fitting name is reported and skipped. */
+function readVariant(
+  result: Flattened,
+  variant: string,
+  palette: Record<string, unknown>,
+  configPath: string,
+) {
+  if (!/^[a-z][a-z0-9-]*$/.test(variant) || NOT_VARIANTS.has(variant)) {
+    result.warnings.push(
+      `Swell UI: ${configPath} isn't a variant's name: a variant is a lowercase word other than primary and the palette roles`,
+    );
+    return;
+  }
+  const colors = new Map<string, unknown>();
+  let whole = true;
+  for (const [role, value] of Object.entries(palette)) {
+    if (value === undefined) continue;
+    const name = `color.${variant}.${role}`;
+    const copy = plain(value);
+    if (!ROLES.includes(role)) {
+      result.warnings.push(
+        `Swell UI: ${configPath}.${role} is not a palette role; a variant holds ${ROLES.join(", ")}`,
+      );
+      whole = false;
+    } else if (!isTokenValue(name, copy)) {
+      result.warnings.push(
+        `Swell UI: ${configPath}.${role} takes a color without ; { } ! or comments, not ${JSON.stringify(value)}`,
+      );
+      whole = false;
+    } else colors.set(name, copy);
+  }
+  const missing = VARIANT_ROLES.filter(
+    (role) => !colors.has(`color.${variant}.${role}`),
+  );
+  if (missing.length > 0 && whole)
+    result.warnings.push(
+      `Swell UI: ${configPath} is a variant without ${missing.join(", ")}; a variant holds ${VARIANT_ROLES.join(", ")}`,
+    );
+  if (missing.length > 0 || !whole) return;
+  for (const [name, value] of colors) {
+    result.tokens.set(name, value);
+    place(result, `${configPath}.${name.split(".").at(-1)}`, value);
+  }
+  result.variants.push(variant);
 }
 
 const COLOR_SCHEME: Record<Theme, string> = {

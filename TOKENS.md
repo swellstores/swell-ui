@@ -62,7 +62,7 @@ An element without an attribute uses the values of its group: the `primary` vari
 - Any other variant is a palette of `color`. An element with `variant="secondary"` draws each of its group's `color` tokens from the role of the same name in `color.secondary`: a filled secondary button's fill is `color.secondary.background`, a secondary link's color `color.secondary.accent`. The part each role colors stays in the component's appearance table. A secondary value the host doesn't pass takes the kit's default for `secondary`, not the host's primary value.
 - A component's appearance setting for a variant sits at the variant's name: `button.secondary.appearance`.
 - A variant changes colors and the appearance setting, and only on the element it is set on.
-- The kit adds new variants; a host uses the ones the kit has.
+- A host adds a variant of its own as a palette of `color`, with the four roles and, optionally, `shadow`: `color: { promo: { background, foreground, border, accent } }`, and an element takes it with `variant="promo"`. Its name is a lowercase word other than `primary` and the palette roles; a variant with another name or without one of the four roles is reported and skipped. A variant that an area's configuration adds applies inside that area. A host's variant takes each component's own appearance setting.
 
 ### Appearance
 
@@ -294,6 +294,7 @@ SwellUI.setTheme("dark");
 ```
 
 - **The keys are the token names.** A global token sits at its name, `control.small.height` at `control: { small: { height } }`, and a component's under `components`, `button.large.height` at `components: { button: { large: { height } } }`. Settings sit at their names: `field: { appearance }`, `components: { button: { secondary: { appearance } } }`; `theme` sits at the top level.
+- **A host's variant is a palette in `color`** at its name, as [Variants](#variants) describes.
 - **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
 - **Font families are names.** The host loads the font files.
 - **`configure` replaces the page's configuration,** the theme included, on each call; a token the host leaves out takes its default, and `configure()` with no configuration restores the defaults. The configurations of areas stay until `configure(undefined, id)` removes them.

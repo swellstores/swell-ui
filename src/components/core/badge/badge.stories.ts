@@ -9,6 +9,7 @@ import {
   sizeCaption,
   SIZES,
 } from "../../../stories/sections.ts";
+import { withPromo } from "../../../stories/variant.ts";
 import "./badge.ts";
 
 interface Args {
@@ -98,6 +99,22 @@ export const Overview: Story = {
           ),
         )}`,
         "Without an appearance, a badge is an outline.",
+      ),
+      section(
+        "A host's variant",
+        withPromo(
+          grid(
+            ...APPEARANCES.map((appearance) =>
+              example(
+                `Promo · ${appearance}`,
+                html`<swell-badge variant="promo" appearance=${appearance}
+                  >25% off</swell-badge
+                >`,
+              ),
+            ),
+          ),
+        ),
+        'A host adds a variant as a palette of color, here promo: configure({ color: { promo: { background, foreground, border, accent } } }). An element takes it with variant="promo"; this one is the configuration of an area, so the page keeps its own.',
       ),
       section(
         "Sizes",
