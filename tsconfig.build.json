@@ -9,6 +9,6 @@
     "outDir": "dist/types",
     "types": ["vite/client"]
   },
-  "include": ["src/env.d.ts", "src/components", "src/runtime"],
+  "include": ["src/env.d.ts", "src/components", "src/runtime", "src/react"],
   "exclude": ["**/*.test.ts", "**/*.test-d.ts", "**/*.stories.ts"]
 }

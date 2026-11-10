@@ -30,11 +30,14 @@ export default defineConfig({
     cssTarget: BROWSERS,
     // ES modules only: the code modules share goes into chunks, so a module never carries a second copy of the runtime or core.
     lib: {
-      entry: MODULES,
+      entry: { ...MODULES, "react/create": "src/react/create.ts" },
       formats: ["es"],
       fileName: (_, name) => `${name}.js`,
     },
-    rolldownOptions: { output: { chunkFileNames: "chunks/[name]-[hash].js" } },
+    rolldownOptions: {
+      external: ["react"],
+      output: { chunkFileNames: "chunks/[name]-[hash].js" },
+    },
   },
   test: {
     projects: [
