@@ -904,19 +904,27 @@ describe("swell-lookup action", () => {
     );
   });
 
-  it("opens with the action alone, without a divider", async () => {
+  it("shows the action only with a suggestion, so the host keeps it in the field", async () => {
     const el = mount(withAction("<swell-lookup-list></swell-lookup-list>"));
-    await userEvent.type(control(el), "zz");
-    expect(isOpen(el)).toBe(true);
-    rest(el);
-    expect(getComputedStyle(action(el)).borderTopWidth).toBe("0px");
-  });
-
-  it("keeps no room for a hidden action, and doesn't open for it", async () => {
-    const el = mount(withAction("<swell-lookup-list></swell-lookup-list>"));
-    action(el).hidden = true;
     await userEvent.type(control(el), "zz");
     expect(isOpen(el)).toBe(false);
+    list(el).innerHTML =
+      "<swell-lookup-option disabled>No addresses match</swell-lookup-option>";
+    await expect.poll(() => isOpen(el)).toBe(true);
+    rest(el);
+    expect(action(el).getBoundingClientRect().height).toBeGreaterThan(0);
+  });
+
+  it("brings the focus back to the input when the suggestions go while the action has it", async () => {
+    const el = mount(withAction());
+    await userEvent.type(control(el), "1");
+    action(el).focus();
+    list(el).replaceChildren();
+    await expect.poll(() => isOpen(el)).toBe(false);
+    expect(document.activeElement).toBe(control(el));
+  });
+
+  it("keeps no room for a hidden action", async () => {
     const full = mount(withAction());
     action(full).hidden = true;
     await userEvent.type(control(full), "1");
@@ -924,14 +932,14 @@ describe("swell-lookup action", () => {
     expect(action(full).getBoundingClientRect().height).toBe(0);
   });
 
-  it("takes in an action or a suggestion the host hides or shows", async () => {
-    const el = mount(withAction("<swell-lookup-list></swell-lookup-list>"));
-    await userEvent.type(control(el), "zz");
+  it("takes in a suggestion the host hides or shows", async () => {
+    const el = mount(withAction());
+    await userEvent.type(control(el), "1");
     expect(isOpen(el)).toBe(true);
-    action(el).hidden = true;
+    for (const option of options(el)) (option as HTMLElement).hidden = true;
     await expect.poll(() => isOpen(el)).toBe(false);
-    // The user typed and the field keeps the focus, so the action shown again is a result that arrives.
-    action(el).hidden = false;
+    // The user typed and the field keeps the focus, so the suggestion shown again is a result that arrives.
+    (options(el)[0] as HTMLElement).hidden = false;
     await expect.poll(() => isOpen(el)).toBe(true);
     const full = mount(LOOKUP);
     await userEvent.type(control(full), "1");

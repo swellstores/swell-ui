@@ -320,11 +320,9 @@ const addressForm = () => {
     if (event.inputType === "insertReplacementText") return;
     const lookup = event.currentTarget as SwellLookup;
     const list = lookup.querySelector("swell-lookup-list") as HTMLElement;
-    const manual = lookup.querySelector('[slot="action"]') as HTMLElement;
     const query = lookup.value.trim().toLowerCase();
     clearTimeout(timer);
     if (query.length < 3) {
-      manual.hidden = true;
       render(nothing, list);
       return;
     }
@@ -332,7 +330,6 @@ const addressForm = () => {
       const found = PLACES.filter((place) =>
         `${place.street} ${place.city}`.toLowerCase().includes(query),
       );
-      manual.hidden = false;
       render(
         found.length
           ? found.map(
@@ -380,7 +377,7 @@ const addressForm = () => {
         @input=${onInput}
         @click=${onClick}
         >${search("start")}<swell-lookup-list></swell-lookup-list
-        ><button slot="action" type="button" hidden @click=${onManual}>
+        ><button slot="action" type="button" @click=${onManual}>
           Enter the address manually
         </button></swell-lookup
       >

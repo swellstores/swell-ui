@@ -26,7 +26,7 @@ const POPUP = `<div part="list" popover="manual" tabindex="-1"><slot></slot><slo
  * @tag swell-lookup
  * @slot - The list of suggestions, a `<swell-lookup-list>`. While it is there, the input is a combobox and the list can open: keep it in the field, even empty, for as long as the field takes suggestions.
  * @slot hint - Help content under the field in place of the `hint` text, as on an input.
- * @slot action - A row at the end of the list, such as a `<button type="button">` that opens a manual form; the list opens for it alone, and a click on it closes the list.
+ * @slot action - A row at the end of the list, such as a `<button type="button">` that opens a manual form; it shows with at least one suggestion, so it stays in the field, and a click on it closes the list.
  * @csspart list - The popup that holds the list and the action.
  */
 export class SwellLookup extends SwellInput {
@@ -132,20 +132,12 @@ export class SwellLookup extends SwellInput {
     );
   }
 
-  /** The host's action, while it isn't hidden. */
-  #action(): HTMLElement | null {
-    return this.querySelector(':scope > [slot="action"]:not([hidden])');
-  }
-
   /**
-   * Whether the popup has anything to show: a suggestion, even a disabled one that says nothing was found, or the action.
+   * Whether the popup has anything to show: a suggestion, even a disabled one that says nothing was found; the action comes with it.
    * It shows only with a list, so the input is a combobox whenever it does.
    */
   #filled(): boolean {
-    return (
-      this.#list() !== undefined &&
-      (this.#options().length > 0 || this.#action() !== null)
-    );
+    return this.#list() !== undefined && this.#options().length > 0;
   }
 
   /** The focused element in the field's own tree: the document, or a host's shadow root. */
@@ -275,6 +267,8 @@ export class SwellLookup extends SwellInput {
       this.#unfollow = follow(this.#place);
       this.#enter(above);
     } else {
+      // The action goes with the list: its focus goes back to the input.
+      if (this.#actionOf(this.#focused())) this.#control?.focus();
       if (this.#popup.isConnected && this.#popup.matches(":popover-open"))
         this.#popup.hidePopover();
       this.#point(undefined);
