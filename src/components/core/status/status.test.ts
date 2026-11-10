@@ -63,10 +63,8 @@ describe("swell-status", () => {
     configure({
       components: {
         status: {
-          type: {
-            danger: {
-              color: { background: "#112233", border: "#445566" },
-            },
+          danger: {
+            color: { background: "#112233", border: "#445566" },
           },
         },
       },
@@ -176,7 +174,7 @@ describe("swell-status", () => {
     configure({
       color: { success: "#0a7d4a" },
       components: {
-        status: { type: { success: { color: { accent: "#123456" } } } },
+        status: { success: { color: { accent: "#123456" } } },
       },
     });
     expect(getComputedStyle(icon(el)).color).toBe("rgb(18, 52, 86)");

@@ -52,7 +52,7 @@ const SUMMARY: Config = {
     foreground: "#2b2118",
     accent: "#2b2118",
     border: "#c79a2b",
-    variant: { secondary: { background: "#ffe49a", foreground: "#5e4a2c" } },
+    secondary: { background: "#ffe49a", foreground: "#5e4a2c" },
   },
   field: { color: { border: "#8a6a2c" } },
 };
@@ -85,7 +85,7 @@ export const Playground: Story = {
         foreground,
         accent,
         border,
-        variant: { secondary: { foreground: quiet } },
+        secondary: { foreground: quiet },
       },
       field: { color: { border } },
     }),

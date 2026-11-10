@@ -81,7 +81,7 @@ describe("swell-badge", () => {
   });
 
   it("takes the text of a medium badge from font.footnote.size", () => {
-    configure({ font: { type: { footnote: { size: "13px" } } } });
+    configure({ font: { footnote: { size: "13px" } } });
     const size = (attributes: string) =>
       getComputedStyle(mount(`<swell-badge ${attributes}>2</swell-badge>`))
         .fontSize;
@@ -120,7 +120,7 @@ describe("swell-badge", () => {
     expect(style.color).toBe(probe("var(--swell-color-background)", "color"));
   });
 
-  it("draws an outline secondary badge apart from a primary one, in the quiet text", () => {
+  it("draws an outline secondary badge in the quiet text, apart from a primary one", () => {
     const primary = getComputedStyle(mount("<swell-badge>New</swell-badge>"));
     const secondary = getComputedStyle(
       mount('<swell-badge variant="secondary">New</swell-badge>'),
@@ -129,6 +129,17 @@ describe("swell-badge", () => {
       probe("var(--swell-color-secondary-foreground)", "color"),
     );
     expect(secondary.color).not.toBe(primary.color);
+  });
+
+  it("draws an outline secondary badge from the secondary palette", () => {
+    configure({ color: { secondary: { accent: "#112233" } } });
+    const secondary = getComputedStyle(
+      mount('<swell-badge variant="secondary">New</swell-badge>'),
+    );
+    expect(secondary.color).toBe("rgb(17, 34, 51)");
+    expect(secondary.borderTopColor).toBe(
+      probe("var(--swell-color-secondary-border)", "color"),
+    );
   });
 
   it("fills a secondary badge from the quiet palette", () => {
@@ -151,8 +162,9 @@ describe("swell-badge", () => {
     expect(el.matches(":state(filled)")).toBe(true);
   });
 
-  it("draws each look from its own color token", () => {
+  it("draws each look from its own color token, and the secondary variant from its palette", () => {
     configure({
+      color: { secondary: { border: "#505050", accent: "#606060" } },
       components: {
         badge: {
           color: {
@@ -160,9 +172,6 @@ describe("swell-badge", () => {
             foreground: "#202020",
             border: "#303030",
             accent: "#404040",
-          },
-          variant: {
-            secondary: { color: { border: "#505050", accent: "#606060" } },
           },
         },
       },
@@ -195,17 +204,9 @@ describe("swell-badge", () => {
     expect(parseFloat(getComputedStyle(el).letterSpacing) || 0).toBe(0);
   });
 
-  it("follows configured colors", () => {
+  it("draws a filled secondary badge from the secondary palette", () => {
     configure({
-      components: {
-        badge: {
-          variant: {
-            secondary: {
-              color: { background: "#e4e7ec", foreground: "#0e1117" },
-            },
-          },
-        },
-      },
+      color: { secondary: { background: "#e4e7ec", foreground: "#0e1117" } },
     });
     const style = getComputedStyle(
       mount(

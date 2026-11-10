@@ -5,7 +5,6 @@ import { mount, probe, tabFromField } from "../../../testing/probe.ts";
 import "./link.ts";
 
 const ACCENT = "rgb(58, 102, 245)";
-const FOREGROUND = "rgb(14, 17, 23)";
 // WebKit's Tab skips links by default, as Safari does.
 const tabReachesLinks = server.browser !== "webkit";
 
@@ -87,7 +86,7 @@ describe("swell-link", () => {
     expect([anchor(el).target, anchor(el).rel]).toEqual(["_blank", "noopener"]);
   });
 
-  it("draws a primary link in the accent and a secondary one in the text color", () => {
+  it("draws a primary link in the accent and a secondary one in the quiet text color", () => {
     expect(
       getComputedStyle(anchor(mount('<swell-link href="/a">A</swell-link>')))
         .color,
@@ -95,7 +94,9 @@ describe("swell-link", () => {
     const secondary = getComputedStyle(
       anchor(mount('<swell-link href="/b" variant="secondary">B</swell-link>')),
     );
-    expect(secondary.color).toBe(FOREGROUND);
+    expect(secondary.color).toBe(
+      probe("var(--swell-color-secondary-foreground)", "color"),
+    );
     expect(secondary.textDecorationLine).toBe("underline");
   });
 

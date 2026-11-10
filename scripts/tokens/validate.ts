@@ -1,4 +1,8 @@
-import { cssVar } from "../../src/runtime/css.ts";
+import {
+  cssVar,
+  REQUIRED_VARIANT_ROLES,
+  VARIANT_ROLES,
+} from "../../src/runtime/css.ts";
 import {
   referenceOf,
   resolve,
@@ -40,9 +44,6 @@ const PART_AND_PROPERTY_WORDS = new Set([
 
 const THEMES: Theme[] = ["light", "dark"];
 
-/** The keys that group the configuration; a state can't be named after one. */
-const SERVICE_KEYS = new Set(["variant", "size", "type", "state"]);
-
 /** Every problem of the contract; an empty list means it is valid. */
 export function validateContract(
   contract: Contract,
@@ -53,6 +54,7 @@ export function validateContract(
     ...checkCssNames(contract),
     ...checkAttributes(contract),
     ...checkStates(contract),
+    ...checkVariants(contract),
     ...[...contract.tokens.values()].flatMap((token) => [
       ...checkReferences(contract, token),
       ...checkCycles(contract, token),
@@ -109,9 +111,7 @@ function checkStates(contract: Contract): string[] {
   for (const group of contract.groups.values()) {
     const attributeValues = Object.values(group.attributes).flat();
     for (const state of group.states) {
-      if (SERVICE_KEYS.has(state)) {
-        problems.push(`${group.name}: state "${state}" is a service key`);
-      } else if (PART_AND_PROPERTY_WORDS.has(state)) {
+      if (PART_AND_PROPERTY_WORDS.has(state)) {
         problems.push(
           `${group.name}: state "${state}" is a part or property name`,
         );
@@ -137,6 +137,52 @@ function checkStates(contract: Contract): string[] {
       problems.push(
         `${token.name}: a state follows the group, not an attribute value`,
       );
+  }
+  return problems;
+}
+
+/**
+ * Variants are palettes of `color`: only `color` lists them, each holds the palette roles,
+ * and a component takes them with `variants: true`, drawing only those roles from its `color` part and holding no colors of its own under a variant.
+ */
+function checkVariants(contract: Contract): string[] {
+  const problems: string[] = [];
+  const variants = contract.groups.get("color")?.attributes.variant ?? [];
+  const roles: readonly string[] = VARIANT_ROLES;
+  for (const variant of variants)
+    for (const role of REQUIRED_VARIANT_ROLES)
+      if (!contract.tokens.has(`color.${variant}.${role}`))
+        problems.push(
+          `color.${variant}: lacks ${role}; a variant holds ${REQUIRED_VARIANT_ROLES.join(", ")}`,
+        );
+  for (const group of contract.groups.values()) {
+    if (group.name !== "color" && group.attributes.variant)
+      problems.push(
+        `${group.name}: lists variant values; only color lists variants, and a component takes them with variants: true`,
+      );
+    if (!group.variants) continue;
+    if (group.layer === "global")
+      problems.push(
+        `${group.name}: a global group takes no variants; color holds them`,
+      );
+    for (const token of contract.tokens.values()) {
+      if (token.group !== group.name) continue;
+      const [, second, third, ...rest] = token.name.split(".");
+      if (second && variants.includes(second))
+        problems.push(
+          `${token.name}: a subgroup named after variant ${second} holds only settings; its colors live in color.${second}`,
+        );
+      else if (
+        token.type === "color" &&
+        (second !== "color" ||
+          !third ||
+          rest.length > 0 ||
+          !roles.includes(third))
+      )
+        problems.push(
+          `${token.name}: a component that takes variants draws its colors from its color part, in the palette roles ${roles.join(", ")}`,
+        );
+    }
   }
   return problems;
 }

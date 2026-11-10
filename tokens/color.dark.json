@@ -29,7 +29,7 @@
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
-        "components": [0.3569, 0.549, 1.0],
+        "components": [0.3569, 0.549, 1],
         "hex": "#5b8cff"
       }
     },
@@ -72,6 +72,15 @@
           "colorSpace": "srgb",
           "components": [0.5922, 0.6039, 0.6235],
           "hex": "#979a9f"
+        }
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1098, 0.1216, 0.1451],
+          "hex": "#1c1f25",
+          "alpha": 0.6
         }
       }
     }

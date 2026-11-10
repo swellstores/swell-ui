@@ -31,6 +31,7 @@ Shared by every module. It ships in `ui.js`, and every other module uses it.
 - `configure` and `setTheme` set the theme: light, dark or the system setting. Until the host sets one, the kit follows the page's `color-scheme` and writes none.
 - Provides the base element class for both kinds of components, and attaches each component's stylesheet: to the shadow root of a shadow DOM component, and to the root that holds a field component, the document or a shadow root.
 - Provides the class that text fields share: an input and a textarea build the same label, hint and error, lay them out in the same shadow root, and differ in their native control and the attributes they pass to it.
+- Points the colors of an element with `variant` to that palette of `color`, with one rule per variant, the kit's and the host's, in the shadow root of every component that takes variants; a configuration that adds or removes a host's variant rewrites them.
 - Links a group with its child elements, such as a radio group with its options or a tab group with its tabs: a child reaches its group through its parent, and the group tells each child its state.
 - Moves the focus into revealed content, such as a disclosure's or a popover's: to its first control that takes the focus, else to the content itself.
 - Places a popup at its anchor, such as the list of a select under its field or the panel of a popover under its trigger: below the anchor, or above it when there is more room there; at the anchor's start edge, or at its end edge when the popup would leave the window there; and with the page as it scrolls.
@@ -72,7 +73,7 @@ The names of child elements follow the component's: the options of a choice are 
 
 **Architecture Invariant:** every color a component draws is the value of a token as it is. A component's CSS takes each color from a token with `var()`; a color of a state, such as the border of a field under the pointer, is a token of its own, and a translucent color is a token value with alpha. A translucent layer of the current text color, such as the hover tint of a plain button, is `color-mix()` of `currentcolor` and `transparent`.
 
-**Architecture Invariant:** the `variant`, `appearance`, `size` and `type` attributes change only the element they are set on; an element of the same kind inside it keeps its own values. The options of a radio group, a select and a lookup, and the tabs of a tab group, are parts of their group and take its size. A component's CSS reads the values of the element without attributes, and the build adds, for each attribute value its group lists, the rule that points the element to that value's tokens.
+**Architecture Invariant:** the `variant`, `appearance`, `size` and `type` attributes change only the element they are set on; an element of the same kind inside it keeps its own values. The options of a radio group, a select and a lookup, and the tabs of a tab group, are parts of their group and take its size. A component's CSS reads the values of the element without attributes; the build adds, for each value of `size` and `type` its group lists, the rule that points the element to that value's tokens, and the runtime adds, for each variant, the rule that points its colors to the variant's palette.
 
 **Architecture Invariant:** the base element reads the `appearance` attribute, or the appearance setting of the element's variant when it has none, and exposes it as a custom state, such as `:state(outline)`; an element's attribute may also take values its setting leaves out, such as the radio's `segmented`; a radio option and a tab read them from their group; a field component and a select expose their label position the same way, as `:state(floating)`. A component's CSS styles appearances through these states.
 
@@ -88,7 +89,7 @@ The stories of every component; the visual check runs on them. The sidebar start
 
 The build tooling, run by Node:
 
-- `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, states, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings, attribute values and states, and the TypeScript type of the configuration.
+- `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, states, variants, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings, attribute values and states, the components that take variants with the colors they draw, and the TypeScript type of the configuration.
 - Its Vite plugin rewrites each component stylesheet: every component token is read through an alias declared on the element, with one rule per attribute value, so an attribute changes only its element. A child element's stylesheet, such as an option's, reads the `control` tokens through the aliases its group declares, so the options take the group's size. It stops a stylesheet that mixes a token in `color-mix()`. Only `npm run tokens` writes the generated module: a build stops when the module is stale, and the dev server warns.
 - `scripts/stylelint/` holds the rule that starts every selector of a component stylesheet with its tag or with `:host`.
 
@@ -98,7 +99,7 @@ The build tooling, run by Node:
 
 The host passes:
 
-- its configuration, through `configure`: values of any tokens and settings, with colors for each theme;
+- its configuration, through `configure`: values of any tokens and settings, with colors for each theme, and the palettes of its own variants;
 - the values of an area of the page, such as an order summary in the brand's colors: tokens and a theme, through `configure(config, id)`, applied inside `<swell-ui config="id">`;
 - the theme, through `configure` or `setTheme`;
 - font files: the host loads them, and the configuration carries the family names;

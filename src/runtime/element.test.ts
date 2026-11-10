@@ -8,7 +8,6 @@ class TestShadow extends SwellShadowElement {
   static override appearance = "button";
   static override styles = `
     :host { --_swell-button-color-accent: var(--swell-button-color-accent, var(--swell-color-accent)); color: var(--_swell-button-color-accent); }
-    :host([variant="secondary"]) { --_swell-button-color-accent: var(--swell-button-secondary-color-accent, var(--swell-color-foreground)); }
   `;
 }
 
@@ -37,13 +36,20 @@ class TestExtra extends SwellShadowElement {
   static override appearances = ["segmented"];
 }
 
+/** An element of a component that takes no variants. */
+class TestPlain extends SwellShadowElement {
+  static override group = "radio";
+  static override appearance = "radio";
+}
+
 defineElement("swell-test-shadow", TestShadow);
+defineElement("swell-test-plain", TestPlain);
 defineElement("swell-test-extra", TestExtra);
 defineElement("swell-test-option", TestOption);
 defineElement("swell-test-field", TestField);
 
 const ACCENT = "rgb(58, 102, 245)";
-const FOREGROUND = "rgb(14, 17, 23)";
+const QUIET = "rgb(106, 107, 111)";
 
 function mount<T extends HTMLElement>(html: string): T {
   const host = document.createElement("div");
@@ -141,13 +147,58 @@ describe("label position state", () => {
   });
 });
 
+describe("variants", () => {
+  it("draws a variant from its palette in color", () => {
+    const el = mount(
+      '<swell-test-shadow variant="secondary"></swell-test-shadow>',
+    );
+    expect(getComputedStyle(el).color).toBe(QUIET);
+    configure({ color: { secondary: { accent: "#112233" } } });
+    expect(getComputedStyle(el).color).toBe("rgb(17, 34, 51)");
+  });
+
+  it("draws a host's variant once the configuration defines it", () => {
+    const el = mount('<swell-test-shadow variant="promo"></swell-test-shadow>');
+    expect(getComputedStyle(el).color).toBe(ACCENT);
+    configure({
+      color: {
+        promo: {
+          background: "#ff5a00",
+          foreground: "#ffffff",
+          border: "#ff5a00",
+          accent: "#aa3300",
+        },
+      },
+    });
+    expect(getComputedStyle(el).color).toBe("rgb(170, 51, 0)");
+    const inner = mount(
+      '<swell-test-shadow variant="promo"><swell-test-shadow></swell-test-shadow></swell-test-shadow>',
+    ).firstElementChild as Element;
+    expect(getComputedStyle(inner).color).toBe(ACCENT);
+    configure({});
+    expect(getComputedStyle(el).color).toBe(ACCENT);
+  });
+
+  it("leaves an element of a component that takes no variants as it is", () => {
+    const el = mount(
+      '<swell-test-plain variant="secondary"></swell-test-plain>',
+    );
+    expect(el.shadowRoot?.adoptedStyleSheets).toHaveLength(2);
+    expect(el.matches(":state(plain)")).toBe(true);
+    expect(
+      mount("<swell-test-shadow></swell-test-shadow>").shadowRoot
+        ?.adoptedStyleSheets,
+    ).toHaveLength(3);
+  });
+});
+
 describe("attributes stay on their element", () => {
   it("keeps the primary values on a nested element of the same kind", () => {
     const outer = mount(
       '<swell-test-shadow variant="secondary"><swell-test-shadow></swell-test-shadow></swell-test-shadow>',
     );
     const inner = outer.firstElementChild as HTMLElement;
-    expect(getComputedStyle(outer).color).toBe(FOREGROUND);
+    expect(getComputedStyle(outer).color).toBe(QUIET);
     expect(getComputedStyle(inner).color).toBe(ACCENT);
   });
 });

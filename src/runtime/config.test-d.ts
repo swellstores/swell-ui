@@ -13,9 +13,9 @@ export const fromTokens: Config = {
   components: {
     button: {
       border: { radius: "12px" },
-      variant: { secondary: { appearance: "filled" } },
+      secondary: { appearance: "filled" },
     },
-    text: { type: { heading: { font: { size: "22px", weight: 700 } } } },
+    text: { heading: { font: { size: "22px", weight: 700 } } },
   },
 };
 
@@ -27,9 +27,9 @@ export const fieldInControl: Config = {
 };
 
 export const withState: Config = {
-  field: { state: { hover: { color: { border: "#595b5f" } } } },
+  field: { hover: { color: { border: "#595b5f" } } },
   components: {
-    radio: { state: { checked: { color: { background: "#f1f4fe" } } } },
+    radio: { checked: { color: { background: "#f1f4fe" } } },
   },
 };
 
@@ -40,13 +40,36 @@ export const unknownTheme: Config = {
   theme: "auto",
 };
 
-export const withServiceKeys: Config = {
+export const atTokenNames: Config = {
   color: {
     accent: "#0a7c4a",
-    variant: { secondary: { foreground: "#667085" } },
+    secondary: { foreground: "#667085" },
   },
-  control: { size: { small: { height: "36px" } } },
-  font: { family: ["Inter", "sans-serif"], tracking: -0.01, leading: 1.6 },
+  control: { small: { height: "36px" } },
+  font: {
+    family: ["Inter", "sans-serif"],
+    tracking: -0.01,
+    leading: 1.6,
+    caption: { size: "13px" },
+  },
+};
+
+export const hostVariant: Config = {
+  color: {
+    promo: {
+      background: "#ff5a00",
+      foreground: "#ffffff",
+      border: { light: "#ff5a00", dark: "#ff7a33" },
+      accent: "#ff5a00",
+    },
+  },
+};
+
+export const underAServiceKey: Config = {
+  control: {
+    // @ts-expect-error: a size sits at its name, not under `size`
+    size: { small: { height: "36px" } },
+  },
 };
 
 export const unknownToken: Config = {
@@ -86,10 +109,8 @@ export const oneTheme: Config = {
 export const unknownVariant: Config = {
   components: {
     button: {
-      variant: {
-        // @ts-expect-error: a variant the kit doesn't have
-        tertiary: {},
-      },
+      // @ts-expect-error: a variant the kit doesn't have
+      tertiary: {},
     },
   },
 };

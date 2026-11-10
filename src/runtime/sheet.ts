@@ -1,12 +1,9 @@
-import { cssVar } from "./css.ts";
+import { cssVar, REQUIRED_VARIANT_ROLES, VARIANT_ROLES } from "./css.ts";
 import {
-  ATTRIBUTES,
   DEFAULTS_CSS,
   GROUPS,
   SETTINGS,
-  STATES,
   TOKENS,
-  type Attribute,
   type Config,
   type Theme,
 } from "./tokens.generated.ts";
@@ -25,11 +22,23 @@ export interface Flattened {
   warnings: string[];
   /** The area the configuration belongs to; none for the page's. */
   area?: string;
+  /** The host's own variants, the palettes the configuration adds to `color`. */
+  variants: string[];
 }
 
-export const THEMES: readonly Theme[] = ["light", "dark", "system"];
+const ROLES: readonly string[] = VARIANT_ROLES;
+/** The words a variant can't be named after: the element without a variant, the roles of a palette, and the keys that grouped an older configuration. */
+const NOT_VARIANTS = new Set([
+  "primary",
+  ...ROLES,
+  "ring",
+  "variant",
+  "size",
+  "type",
+  "state",
+]);
 
-const SERVICE_KEYS = new Set<string>(["variant", "size", "type", "state"]);
+export const THEMES: readonly Theme[] = ["light", "dark", "system"];
 
 /** Every name that groups tokens or settings, such as `button.color` and `field.label`. */
 const GROUP_NAMES = new Set(
@@ -56,7 +65,7 @@ function place(result: Flattened, configPath: string, value: unknown) {
 }
 
 /**
- * Reads a configuration into token and setting names, without the service keys.
+ * Reads a configuration into token and setting names: each key sits at its name, a component's under `components`.
  * No configuration, `undefined` or `null`, reads as an empty one.
  * The configuration of an area, named by `area`, holds tokens and a theme: its settings are reported and skipped.
  */
@@ -67,6 +76,7 @@ export function flatten(config: unknown, area?: string): Flattened {
     config: {},
     warnings: [],
     area,
+    variants: [],
   };
   if (config === undefined || config === null) return result;
   if (!isObject(config)) {
@@ -104,19 +114,6 @@ export function flatten(config: unknown, area?: string): Flattened {
   return result;
 }
 
-/** The service key `key` goes under in `group`: its attribute, such as `variant` for `secondary`, or `state` for a state. */
-function serviceKeyOf(group: string, key: string): string | undefined {
-  if (STATES[group]?.includes(key)) return "state";
-  const attributes = ATTRIBUTES[group] ?? {};
-  return Object.keys(attributes).find((attribute) =>
-    attributes[attribute as Attribute]?.includes(key),
-  );
-}
-
-/** The values of service key `key` in `group`: an attribute's values or the states. */
-const serviceValues = (group: string, key: string) =>
-  key === "state" ? STATES[group] : ATTRIBUTES[group]?.[key as Attribute];
-
 function readGroup(
   result: Flattened,
   group: string,
@@ -127,36 +124,8 @@ function readGroup(
     result.warnings.push(`Swell UI: ${configPath} is not an object`);
     return;
   }
-  for (const [key, child] of Object.entries(value)) {
-    const misplaced = serviceKeyOf(group, key);
-    if (misplaced) {
-      result.warnings.push(
-        `Swell UI: ${configPath}.${key} goes under ${misplaced}: ${configPath}.${misplaced}.${key}`,
-      );
-      continue;
-    }
-    const values = SERVICE_KEYS.has(key)
-      ? serviceValues(group, key)
-      : undefined;
-    if (values && isObject(child)) {
-      for (const [attributeValue, nested] of Object.entries(child)) {
-        if (values.includes(attributeValue)) {
-          read(
-            result,
-            `${group}.${attributeValue}`,
-            nested,
-            `${configPath}.${key}.${attributeValue}`,
-          );
-        } else {
-          result.warnings.push(
-            `Swell UI: unknown ${key} ${configPath}.${key}.${attributeValue} in the configuration`,
-          );
-        }
-      }
-    } else {
-      read(result, `${group}.${key}`, child, `${configPath}.${key}`);
-    }
-  }
+  for (const [key, child] of Object.entries(value))
+    read(result, `${group}.${key}`, child, `${configPath}.${key}`);
 }
 
 function read(
@@ -199,9 +168,60 @@ function read(
       read(result, `${name}.${key}`, child, `${configPath}.${key}`);
     return;
   }
+  const [group, variant, ...deeper] = name.split(".");
+  if (group === "color" && variant && deeper.length === 0 && isObject(value)) {
+    readVariant(result, variant, value, configPath);
+    return;
+  }
   result.warnings.push(
     `Swell UI: unknown key ${configPath} in the configuration`,
   );
+}
+
+/** Reads a host's own variant, a palette of `color`; one that isn't a whole palette with a fitting name is reported and skipped. */
+function readVariant(
+  result: Flattened,
+  variant: string,
+  palette: Record<string, unknown>,
+  configPath: string,
+) {
+  if (!/^[a-z][a-z0-9-]*$/.test(variant) || NOT_VARIANTS.has(variant)) {
+    result.warnings.push(
+      `Swell UI: ${configPath} isn't a variant's name: a variant is a lowercase word other than ${[...NOT_VARIANTS].join(", ")}; the configuration is keyed by token names`,
+    );
+    return;
+  }
+  const colors = new Map<string, unknown>();
+  let whole = true;
+  for (const [role, value] of Object.entries(palette)) {
+    if (value === undefined) continue;
+    const name = `color.${variant}.${role}`;
+    const copy = plain(value);
+    if (!ROLES.includes(role)) {
+      result.warnings.push(
+        `Swell UI: ${configPath}.${role} is not a palette role; a variant holds ${ROLES.join(", ")}`,
+      );
+      whole = false;
+    } else if (!isTokenValue(name, copy)) {
+      result.warnings.push(
+        `Swell UI: ${configPath}.${role} takes a color without ; { } ! or comments, not ${JSON.stringify(value)}`,
+      );
+      whole = false;
+    } else colors.set(name, copy);
+  }
+  const missing = REQUIRED_VARIANT_ROLES.filter(
+    (role) => !colors.has(`color.${variant}.${role}`),
+  );
+  if (missing.length > 0 && whole)
+    result.warnings.push(
+      `Swell UI: ${configPath} is a variant without ${missing.join(", ")}; a variant holds ${REQUIRED_VARIANT_ROLES.join(", ")}`,
+    );
+  if (missing.length > 0 || !whole) return;
+  for (const [name, value] of colors) {
+    result.tokens.set(name, value);
+    place(result, `${configPath}.${name.split(".").at(-1)}`, value);
+  }
+  result.variants.push(variant);
 }
 
 const COLOR_SCHEME: Record<Theme, string> = {

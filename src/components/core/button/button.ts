@@ -39,7 +39,7 @@ const SHAKE: Keyframe[] = [
  * @slot - The label of the button.
  * @slot start - An icon before the label, drawn 4px larger than the text.
  * @slot end - An icon after the label, drawn 4px larger than the text; it moves toward the end on hover.
- * @attr {"primary" | "secondary"} variant - Which colors the button takes.
+ * @attr {string} variant - Which palette of `color` the button takes its colors from: `secondary`, or a variant of the host's own; without it, the button's own.
  * @attr {"filled" | "outline" | "plain"} appearance - How the button is drawn; the variant's setting by default.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the button is; `medium` by default. `xsmall` fits an action inside a status message.
  * @attr {"pill"} shape - Rounds the corners fully, in every variant, appearance and size, whatever the corner radius of the host's buttons.

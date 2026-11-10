@@ -9,6 +9,7 @@ import {
   SIZE_CONTROL,
   SIZES,
 } from "../../../stories/sections.ts";
+import { withPromo } from "../../../stories/variant.ts";
 import type { SwellButton } from "./button.ts";
 import "./button.ts";
 
@@ -153,6 +154,22 @@ export const Overview: Story = {
           ),
         )}`,
         "Without an appearance, a button takes its variant's setting.",
+      ),
+      section(
+        "A host's variant",
+        withPromo(
+          grid(
+            ...APPEARANCES.map((appearance) =>
+              example(
+                `Promo · ${appearance}`,
+                html`<swell-button variant="promo" appearance=${appearance}
+                  >Get 25% off</swell-button
+                >`,
+              ),
+            ),
+          ),
+        ),
+        'A host adds a variant as a palette of color, here promo: configure({ color: { promo: { background, foreground, border, accent } } }). An element takes it with variant="promo"; this one is the configuration of an area, so the page keeps its own.',
       ),
       section(
         "Sizes",

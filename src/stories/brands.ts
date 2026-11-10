@@ -9,40 +9,20 @@ export const BRANDS: Record<string, Config> = {
   default: {},
   kindred: {
     color: {
-      variant: {
-        secondary: { background: { light: "#f1f3f6", dark: "#1c1f25" } },
+      secondary: {
+        background: { light: "#f1f3f6", dark: "#1c1f25" },
+        border: { light: "#d3d8e1", dark: "#2b2e34" },
+        accent: { light: "#646e83", dark: "#979a9f" },
       },
     },
     components: {
-      button: {
-        border: { radius: "10px" },
-        variant: {
-          secondary: {
-            color: { border: { light: "#d3d8e1", dark: "#2b2e34" } },
-          },
-        },
-      },
+      button: { border: { radius: "10px" } },
       radio: {
         border: { radius: "12px" },
         color: { border: { light: "#d3d8e1", dark: "#2b2e34" } },
       },
       link: {
         color: { accent: { light: "#2c55e0", dark: "#5b8cff" } },
-        variant: {
-          secondary: {
-            color: { accent: { light: "#667085", dark: "#e8eaef" } },
-          },
-        },
-      },
-      badge: {
-        variant: {
-          secondary: {
-            color: {
-              background: { light: "#e4e7ec", dark: "#1c1f25" },
-              foreground: { light: "#0e1117", dark: "#979a9f" },
-            },
-          },
-        },
       },
       status: {
         color: {

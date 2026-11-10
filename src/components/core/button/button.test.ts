@@ -23,7 +23,6 @@ const check = (el: Element) =>
   el.shadowRoot?.querySelector(".check") as SVGElement;
 
 const ACCENT = "rgb(58, 102, 245)";
-const FOREGROUND = "rgb(14, 17, 23)";
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
 /** Waits one task: the button runs its form action after the click finishes dispatching. */
@@ -563,12 +562,8 @@ describe("swell-button", () => {
 
     it("colors the shadow of a filled button from its variant", () => {
       configure({
-        components: {
-          button: {
-            color: { shadow: "#112233" },
-            variant: { secondary: { color: { shadow: "#445566" } } },
-          },
-        },
+        color: { secondary: { shadow: "#445566" } },
+        components: { button: { color: { shadow: "#112233" } } },
       });
       expect(
         getComputedStyle(mount("<swell-button>Pay</swell-button>")).boxShadow,
@@ -588,24 +583,28 @@ describe("swell-button", () => {
       expect(getComputedStyle(el).backgroundColor).toBe(ACCENT);
     });
 
-    it("draws a secondary button with an outline", () => {
+    it("draws a secondary button with an outline, in the quiet text color", () => {
       const el = mount('<swell-button variant="secondary">Edit</swell-button>');
       expect(el.matches(":state(outline)")).toBe(true);
       expect(getComputedStyle(el).backgroundColor).toBe(TRANSPARENT);
       expect(getComputedStyle(el).borderTopColor).toBe(
         probe("var(--swell-color-border)", "border-top-color"),
       );
-      expect(getComputedStyle(el).color).toBe(FOREGROUND);
+      expect(getComputedStyle(el).color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
     });
 
-    it("fills a secondary button with the quiet background", () => {
+    it("fills a secondary button from the secondary palette", () => {
       const el = mount(
         '<swell-button variant="secondary" appearance="filled">Edit</swell-button>',
       );
       expect(getComputedStyle(el).backgroundColor).toBe(
         probe("var(--swell-color-secondary-background)"),
       );
-      expect(getComputedStyle(el).color).toBe(FOREGROUND);
+      expect(getComputedStyle(el).color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
     });
 
     it("draws a plain button without a border", () => {
@@ -619,7 +618,7 @@ describe("swell-button", () => {
     it("takes the height of the control of its size", () => {
       const el = mount('<swell-button size="small">Apply</swell-button>');
       expect(getComputedStyle(el).height).toBe("40px");
-      configure({ control: { size: { small: { height: "36px" } } } });
+      configure({ control: { small: { height: "36px" } } });
       expect(getComputedStyle(el).height).toBe("36px");
       expect(
         getComputedStyle(mount("<swell-button>Pay</swell-button>")).height,
@@ -646,7 +645,8 @@ describe("swell-button", () => {
     it("takes its smallest and largest steps from the control scale", () => {
       configure({
         control: {
-          size: { xsmall: { height: "30px" }, xlarge: { height: "70px" } },
+          xsmall: { height: "30px" },
+          xlarge: { height: "70px" },
         },
       });
       expect(

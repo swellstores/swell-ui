@@ -12,7 +12,7 @@
       "$type": "color",
       "$value": {
         "colorSpace": "srgb",
-        "components": [1.0, 1.0, 1.0],
+        "components": [1, 1, 1],
         "hex": "#ffffff"
       },
       "$description": "Page background."
@@ -89,6 +89,26 @@
           "hex": "#6a6b6f"
         },
         "$description": "Quiet text: hints, captions, placeholders, secondary text."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.border}",
+        "$description": "Borders of secondary buttons, badges and thumbnails."
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{color.secondary.foreground}",
+        "$description": "The quiet color where there is no fill: secondary text and links, and the text of outline and plain secondary buttons and badges."
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9608, 0.9608, 0.9647],
+          "hex": "#f5f5f6",
+          "alpha": 0.6
+        },
+        "$description": "Shadow of filled secondary buttons."
       }
     }
   }

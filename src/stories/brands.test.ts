@@ -5,24 +5,16 @@ import { BRANDS } from "./brands.ts";
 
 /** Each color the kindred brand sets, with the kit's default it replaces, as CSS. */
 const COLORS: [string, string][] = [
-  ["--swell-button-secondary-color-border", "var(--swell-color-border)"],
+  ["--swell-color-secondary-border", "var(--swell-color-border)"],
+  ["--swell-color-secondary-accent", "var(--swell-color-secondary-foreground)"],
   ["--swell-radio-color-border", "var(--swell-color-border)"],
   ["--swell-link-color-accent", "var(--swell-color-accent)"],
-  ["--swell-link-secondary-color-accent", "var(--swell-color-foreground)"],
   [
     "--swell-status-color-background",
     "var(--swell-color-secondary-background)",
   ],
   ["--swell-status-color-border", "var(--swell-color-border)"],
   ["--swell-status-color-foreground", "var(--swell-color-foreground)"],
-  [
-    "--swell-badge-secondary-color-background",
-    "var(--swell-color-secondary-background)",
-  ],
-  [
-    "--swell-badge-secondary-color-foreground",
-    "var(--swell-color-secondary-foreground)",
-  ],
   ["--swell-color-secondary-background", "light-dark(#f5f5f6, #1c1f25)"],
 ];
 
@@ -84,7 +76,13 @@ describe("kindred", () => {
       contrast(color("link-color-accent"), color("color-background")),
     ).toBeGreaterThanOrEqual(4.5);
     expect(
-      contrast(color("link-secondary-color-accent"), color("color-background")),
+      contrast(color("color-secondary-accent"), color("color-background")),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrast(
+        color("color-secondary-accent"),
+        color("color-secondary-background"),
+      ),
     ).toBeGreaterThanOrEqual(4.5);
     expect(
       contrast(

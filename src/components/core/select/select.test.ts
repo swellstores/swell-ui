@@ -809,7 +809,7 @@ describe("swell-select", () => {
     it("draws the hint and the error from the base font and the quiet color", () => {
       configure({
         font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
-        color: { variant: { secondary: { foreground: "#008000" } } },
+        color: { secondary: { foreground: "#008000" } },
       });
       const select = mount(
         COUNTRY.replace(

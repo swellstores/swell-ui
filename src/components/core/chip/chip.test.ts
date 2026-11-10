@@ -105,7 +105,7 @@ describe("swell-chip", () => {
   });
 
   it("takes the text of a medium chip from font.caption.size", () => {
-    configure({ font: { type: { caption: { size: "15px" } } } });
+    configure({ font: { caption: { size: "15px" } } });
     expect(getComputedStyle(mount(CHIP)).fontSize).toBe("15px");
   });
 
