@@ -100,6 +100,7 @@ describe("configure", () => {
     "none",
     "0 1px 3px rgba(0, 0, 0, 0.1)",
     "0 1px 2px, 0 4px 8px",
+    "inset 0 1px 2px",
     "red",
   ])(
     "takes a shadow as one layer of geometry, so it reports %j and keeps the default",

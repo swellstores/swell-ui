@@ -50,6 +50,7 @@ export function isTokenValue(name: string, value: unknown): boolean {
         typeof value === "string" &&
         safe(value) &&
         !value.includes(",") &&
+        !/\binset\b/.test(value) &&
         CSS.supports("box-shadow", `${value} red`)
       );
     default:

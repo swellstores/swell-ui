@@ -54,10 +54,13 @@ function outsideForcedColors(css: string): string {
 }
 
 /** The spinner's stroke is part of its drawing, as an icon's is. */
-const DRAWINGS = new Set(["core/button/button.css: a border width"]);
+const DRAWINGS = ["border: 2px solid currentcolor;"];
 
 const LITERALS: [string, RegExp][] = [
-  ["a border width", /\b\d+(\.\d+)?px\s+solid\b/],
+  [
+    "a border width",
+    /\b\d+(\.\d+)?px\s+solid\b|border(-[a-z]+)*-width:[^;]*\d(\.\d+)?px/,
+  ],
   ["a font weight", /font-weight:\s*\d|\bfont:\s*\d/],
   ["a shadow's geometry", /box-shadow:[^;]*?(^|[\s(])-?[1-9]\d*(\.\d+)?px/m],
 ];
@@ -70,15 +73,18 @@ describe("component stylesheets take strokes, weights and shadows from tokens", 
         "",
       ),
     );
-    const found = LITERALS.filter(([, literal]) => literal.test(css))
-      .map(([what]) => `${file}: ${what}`)
-      .filter((literal) => !DRAWINGS.has(literal));
+    const drawn = DRAWINGS.reduce((rest, line) => rest.replace(line, ""), css);
+    const found = LITERALS.filter(([, literal]) => literal.test(drawn)).map(
+      ([what]) => what,
+    );
     expect(found).toEqual([]);
   });
 
   it("would catch each literal", () => {
     for (const css of [
       ":host { border: 1px solid red; }",
+      ":host { border-width: 1.5px; }",
+      ":host { border-width: 0 0 1px; }",
       ":host { font-weight: 600; }",
       ":host { font: 700 14px / 1 serif; }",
       ":host { box-shadow: 0 2px 4px red; }",
