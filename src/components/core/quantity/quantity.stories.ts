@@ -20,6 +20,7 @@ interface Args {
   step: number;
   size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   disabled: boolean;
+  busy: boolean;
 }
 
 const meta: Meta<Args> = {
@@ -32,11 +33,19 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Playground: Story = {
-  args: { value: 2, min: 1, max: 9, step: 1, size: "medium", disabled: false },
+  args: {
+    value: 2,
+    min: 1,
+    max: 9,
+    step: 1,
+    size: "medium",
+    disabled: false,
+    busy: false,
+  },
   argTypes: {
     size: SIZE_CONTROL,
   },
-  render: ({ value, min, max, step, size, disabled }) => html`
+  render: ({ value, min, max, step, size, disabled, busy }) => html`
     <swell-quantity
       aria-label="Quantity, House Blend"
       value=${value}
@@ -45,6 +54,7 @@ export const Playground: Story = {
       step=${step}
       size=${size}
       ?disabled=${disabled}
+      ?busy=${busy}
     ></swell-quantity>
   `,
 };
@@ -135,8 +145,17 @@ export const Overview: Story = {
               disabled
             ></swell-quantity>`,
           ),
+          example(
+            "Busy",
+            html`<swell-quantity
+              aria-label="Quantity"
+              value="2"
+              max="9"
+              busy
+            ></swell-quantity>`,
+          ),
         ),
-        "The up and down arrows change the count, Home and End set the limits; − and + are for the pointer and fade at a limit.",
+        "The up and down arrows change the count, Home and End set the limits; − and + are for the pointer and fade at a limit. A busy quantity, such as one whose cart updates, keeps the focus and ignores steps.",
       ),
       section(
         "Sizes",

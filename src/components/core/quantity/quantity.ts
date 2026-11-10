@@ -19,7 +19,7 @@ function whole(text: string | null): number | undefined {
  * A quantity: a count the shopper changes with − and +, such as the quantity of a cart line or of a product before it goes into the cart.
  * It is a spinbutton with one tab stop: the up and down arrows change the count by `step`, and Home and End move it to `min` and `max`.
  * Name it with `aria-label`, such as `Quantity, House Blend`, or with `aria-labelledby`. It holds the count and takes part in its form.
- * Keep it enabled while the cart updates: a disabled quantity leaves the tab order, so disabling the focused one drops the focus to the page.
+ * While the cart updates, set `busy` rather than `disabled`: a disabled quantity leaves the tab order, so disabling the focused one drops the focus to the page.
  *
  * @tag swell-quantity
  * @attr {number} value - The starting count, a whole number; `min` by default. A count outside the limits is clamped, and a count the user or a script set stays at the limit that clamped it.
@@ -29,6 +29,7 @@ function whole(text: string | null): number | undefined {
  * @attr {string} name - The name sent with the form.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the quantity is: it shares a height with buttons and fields of its size; `medium` by default. A cart line takes `xsmall`.
  * @attr {boolean} disabled - Removes the quantity from the tab order and ignores steps.
+ * @attr {boolean} busy - The quantity waits, such as while the cart updates: it keeps the focus, its count and its tab stop, ignores steps, fades and tells screen readers it is busy; a script can still set its count.
  * @fires input - The user changed the count.
  * @fires change - The user changed the count, after `input`.
  */
@@ -43,6 +44,7 @@ export class SwellQuantity extends SwellShadowElement {
     "max",
     "step",
     "disabled",
+    "busy",
   ];
 
   /** The count the user or a script set; without one, the `value` attribute holds it. */
@@ -91,12 +93,20 @@ export class SwellQuantity extends SwellShadowElement {
     this.toggleAttribute("disabled", Boolean(value));
   }
 
+  get busy(): boolean {
+    return this.hasAttribute("busy");
+  }
+
+  set busy(value: boolean) {
+    this.toggleAttribute("busy", Boolean(value));
+  }
+
   get form(): HTMLFormElement | null {
     return this.internals.form;
   }
 
   override connectedCallback(): void {
-    for (const name of ["value", "name", "disabled"])
+    for (const name of ["value", "name", "disabled", "busy"])
       upgradeProperty(this, name);
     if (!this.hasAttribute("role")) this.setAttribute("role", "spinbutton");
     this.#sync();
@@ -173,7 +183,7 @@ export class SwellQuantity extends SwellShadowElement {
 
   /** A step by the user: it fires `input` and `change` when the count moves. */
   #change(next: number) {
-    if (this.#inactive) return;
+    if (this.#inactive || this.busy) return;
     const count = this.#clamp(next);
     if (count === this.value) return;
     this.#count = count;
@@ -204,8 +214,10 @@ export class SwellQuantity extends SwellShadowElement {
     this.#syncInactive();
   }
 
-  /** An inactive quantity leaves the tab order. */
+  /** An inactive quantity leaves the tab order; a busy one keeps it. */
   #syncInactive() {
+    if (this.busy) this.setAttribute("aria-busy", "true");
+    else this.removeAttribute("aria-busy");
     if (this.#inactive) this.setAttribute("aria-disabled", "true");
     else this.removeAttribute("aria-disabled");
     syncTabStop(this, !this.#inactive);

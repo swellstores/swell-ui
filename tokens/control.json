@@ -108,7 +108,7 @@
       "opacity": {
         "$type": "number",
         "$value": 0.5,
-        "$description": "Opacity of a disabled control, the disabled options of a choice and the step of a quantity at its limit."
+        "$description": "Opacity of a disabled control, the disabled options of a choice, a busy quantity and the step of a quantity at its limit."
       }
     }
   }
