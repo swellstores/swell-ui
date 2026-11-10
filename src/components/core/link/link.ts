@@ -23,7 +23,7 @@ const PASSED = ["href", "target", "rel", "aria-label"];
  * @attr {string} href - Where the link goes; without it the element is a button. With it, the anchor is named by the element's own `aria-label`, as a link of an icon alone needs, or else by its content.
  * @attr {string} target - Where to open the link.
  * @attr {string} rel - How the target relates to the page.
- * @attr {string} variant - Which palette of `color` the link takes its color from: `secondary`, the text color, or a variant of the host's own; without it, the link color.
+ * @attr {string} variant - Which palette of `color` the link takes its color from: `secondary`, quiet text, or a variant of the host's own; without it, the link color.
  * @attr {"underline" | "plain"} appearance - How the link is drawn: `underline`, the default, in the font of the text around it; `plain`, for a link on its own, without an underline, in the text of a field hint, at least 24px high. Only the attribute sets it.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large a plain link is: its text is one step smaller than the text of the size, at least 12px; `medium` by default. A link in text takes the font around it.
  * @csspart link - The anchor, or the content of the button without `href`.

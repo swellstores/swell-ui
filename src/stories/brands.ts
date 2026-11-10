@@ -12,7 +12,7 @@ export const BRANDS: Record<string, Config> = {
       secondary: {
         background: { light: "#f1f3f6", dark: "#1c1f25" },
         border: { light: "#d3d8e1", dark: "#2b2e34" },
-        accent: { light: "#667085", dark: "#979a9f" },
+        accent: { light: "#646e83", dark: "#979a9f" },
       },
     },
     components: {

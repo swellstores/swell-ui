@@ -80,6 +80,12 @@ describe("kindred", () => {
     ).toBeGreaterThanOrEqual(4.5);
     expect(
       contrast(
+        color("color-secondary-accent"),
+        color("color-secondary-background"),
+      ),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrast(
         color("status-color-foreground"),
         color("status-color-background"),
       ),
