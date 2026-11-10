@@ -32,7 +32,15 @@
     "./components/*": "./src/components/*",
     "./web-types.json": "./dist/editors/web-types.json",
     "./vscode.html-custom-data.json": "./dist/editors/vscode.html-custom-data.json",
-    "./vscode.css-custom-data.json": "./dist/editors/vscode.css-custom-data.json"
+    "./vscode.css-custom-data.json": "./dist/editors/vscode.css-custom-data.json",
+    "./*/react": {
+      "types": "./dist/react/*.d.ts",
+      "default": "./dist/react/*.js"
+    },
+    "./*": {
+      "types": "./dist/types/components/*/index.d.ts",
+      "default": "./dist/*.js"
+    }
   },
   "types": "./dist/types/components/core/index.d.ts",
   "web-types": "/Users/vladislav/Projects/swell-ui/dist/editors/web-types.json",

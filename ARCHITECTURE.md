@@ -11,7 +11,7 @@ Swell UI is one set of UI components for every Swell surface:
 - app components inside the checkout and the dashboard;
 - merchants' custom storefronts.
 
-A host loads the kit from a CDN, configures it from JavaScript, and uses the components as HTML elements. The host owns the page and its layout; the kit provides the controls, text, badges and status messages inside it. Every value that can differ between hosts comes from a token, and every token has a default, so the kit looks finished with no configuration and one component looks native in every host.
+A host installs the kit as a package, configures it from JavaScript, and uses the components as HTML elements, in any framework or none. The host owns the page and its layout; the kit provides the controls, text, badges and status messages inside it. Every value that can differ between hosts comes from a token, and every token has a default, so the kit looks finished with no configuration and one component looks native in every host.
 
 ## Code Map
 
@@ -23,7 +23,7 @@ The global groups of the token contract, in the W3C Design Tokens format (2025.1
 
 ### `src/runtime/`
 
-Shared by every module. It ships in `ui.js`, and every other module uses it.
+Shared by every module. It ships with `core`, and every other module shares that copy.
 
 - Adopts the global defaults into the document: the default of every global token on the page root.
 - `configure` writes the host's values as `--swell-*` CSS variables on the page root, after the defaults, and the values of each area it is given an id for on every `<swell-ui config="id">`.
@@ -35,20 +35,17 @@ Shared by every module. It ships in `ui.js`, and every other module uses it.
 - Links a group with its child elements, such as a radio group with its options or a tab group with its tabs: a child reaches its group through its parent, and the group tells each child its state.
 - Moves the focus into revealed content, such as a disclosure's or a popover's: to its first control that takes the focus, else to the content itself.
 - Places a popup at its anchor, such as the list of a select under its field or the panel of a popover under its trigger: below the anchor, or above it when there is more room there; at the anchor's start edge, or at its end edge when the popup would leave the window there; and with the page as it scrolls.
-- Loads on-demand modules.
 
 **Architecture Invariant:** references between tokens are compiled into the components' CSS as chains of fallback values that end at a global variable, such as `var(--swell-button-color-background, var(--swell-button-color-accent, var(--swell-color-accent)))`. The runtime writes the defaults and the page's values on the page root and an area's values on its `<swell-ui>`, and resolves no references: inside an area, a global token whose default references another one is declared again with that reference, so it follows the area's values.
 
 **Architecture Invariant:** a color is written as `light-dark(light, dark)`, so switching the theme changes only `color-scheme`.
 
-**Architecture Invariant:** the loader fetches modules from the release folder of the running base bundle, so all files on a page come from one release.
-
 ### `src/components/<module>/`
 
-Each folder in `src/components/` is a module, and each module becomes one file on the CDN:
+Each folder in `src/components/` is a module, and each module is an entry of the package, which defines its elements when it is imported:
 
-- `core` is the base bundle, `ui.js`, with the components every interface is built from.
-- Every other module is loaded on demand.
+- `core`, the package's main entry `@swell/swell-ui`, holds the components every interface is built from, and its entry also sets the `SwellUI` global.
+- Every other module is `@swell/swell-ui/<module>`. A page downloads only the modules it imports: the code that modules share goes into shared chunks, so a module carries no second copy of the runtime or of `core`.
 
 **Architecture Invariant:** `core` imports nothing from other modules. Other modules may import `core`.
 
@@ -79,7 +76,11 @@ The names of child elements follow the component's: the options of a choice are 
 
 ### `custom-elements.json`
 
-The Custom Elements Manifest is generated from `src/components/` and the text field class in `src/runtime/`, which the text fields inherit their properties from. It is the single source for the components' TypeScript types, their React wrappers and the component reference.
+The Custom Elements Manifest is generated from `src/components/` and the text field class in `src/runtime/`, which the text fields inherit their properties from. The build generates from it the React wrappers, the type entries of the other frameworks and the editor data, and ships it in the package; Storybook builds the component reference from it.
+
+### `src/react/`
+
+The factory of the React wrappers: a wrapper sets its element's own properties, writes every other prop as an attribute, as React 19 writes them, and listens to the element's events through handler props, such as `onToggle`, so it works in every React version from 16.8.
 
 ### Storybook
 
@@ -91,6 +92,7 @@ The build tooling, run by Node:
 
 - `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, states, variants, shadows, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings, attribute values and states, the components that take variants with the colors they draw, and the TypeScript type of the configuration.
 - Its Vite plugin rewrites each component stylesheet: every component token is read through an alias declared on the element, with one rule per attribute value, so an attribute changes only its element. A child element's stylesheet, such as an option's, reads the `control` tokens through the aliases its group declares, so the options take the group's size. It stops a stylesheet that computes a color, with `color-mix()` or a relative color. Only `npm run tokens` writes the generated module: a build stops when the module is stale, and the dev server warns.
+- `scripts/package/` completes the package after the Vite build: it points the declarations' imports at `.js`, generates the React wrappers, the type entries for Preact, Solid, Vue and Svelte and the editor data for VS Code and JetBrains from `custom-elements.json`, and checks that the package holds every file its `exports` name.
 - `scripts/stylelint/` holds the rule that starts every selector of a component stylesheet with its tag or with `:host`.
 
 ## Boundaries
@@ -156,6 +158,7 @@ Within a major version, the public surface keeps its names and meaning, and a mi
 - each element's slots, CSS parts and custom states;
 - the tokens, and the settings with their values;
 - the shape of the configuration: the keys `configure` takes and `getConfig` returns;
+- the package's entries, `@swell/swell-ui`, each module, `react` and the framework type entries, and the names and props of the React wrappers;
 - the `SwellUI` global: `configure`, `setTheme`, `getConfig` and `version`;
 - the members of the runtime a page shares between copies of the kit.
 
@@ -163,4 +166,4 @@ The markup a component renders belongs to the component, including the classes a
 
 ### Delivery
 
-One CDN serves every host. A release folder `/<version>/` stays unchanged after it is published.
+The kit ships as the package `@swell/swell-ui`: ES modules, one entry per module, with their TypeScript declarations, the React wrappers, the type entries of the other frameworks, the editor data, `custom-elements.json` and the token files with `resolver.json`. `npm run release` runs the full check and packs it.
