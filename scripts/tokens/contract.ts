@@ -46,6 +46,8 @@ export interface Group {
   attributes: Partial<Record<Attribute, string[]>>;
   /** The states with their own tokens, such as `hover`: `field.hover.color.border`. */
   states: string[];
+  /** The component takes the variants of `color`: `variant="secondary"` points its colors to `color.secondary`. */
+  variants: boolean;
   /** Keys of the group's own level: parts, properties, attribute and state subgroups. */
   keys: string[];
 }
@@ -205,7 +207,7 @@ function loadBase(
       }
     }
     for (const key of Object.keys(swell(node))) {
-      if (!["attributes", "states", "settings"].includes(key))
+      if (!["attributes", "states", "settings", "variants"].includes(key))
         contract.problems.push(`${name}: the "${key}" extension is unknown`);
     }
     const declaredStates = swell(node).states;
@@ -213,7 +215,16 @@ function loadBase(
       ? declaredStates.map(String)
       : [];
     const keys = Object.keys(node).filter((key) => !key.startsWith("$"));
-    const group: Group = { name, layer, file, attributes, states, keys };
+    const variants = swell(node).variants === true;
+    const group: Group = {
+      name,
+      layer,
+      file,
+      attributes,
+      states,
+      variants,
+      keys,
+    };
     contract.groups.set(name, group);
     walkBase(contract, group, node, [name]);
   }

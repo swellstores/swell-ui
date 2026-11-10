@@ -38,8 +38,16 @@ describe("swellTokens transform", () => {
     expect(out).toContain(
       ":host { --_swell-button-color-background: var(--swell-button-color-background, var(--swell-button-color-accent, var(--swell-color-accent))); }",
     );
+    expect(out).not.toContain("[variant");
+  });
+
+  it("points an element with an attribute value to that value's tokens", () => {
+    const out = transform(
+      ":host { height: var(--swell-button-height); }",
+      BUTTON,
+    )?.code;
     expect(out).toContain(
-      ':host([variant="secondary"]) { --_swell-button-color-background: var(--swell-button-secondary-color-background, var(--swell-color-secondary-background)); }',
+      ':host([size="large"]) { --_swell-button-height: var(--swell-button-large-height, var(--swell-control-large-height)); }',
     );
   });
 

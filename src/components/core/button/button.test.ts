@@ -563,12 +563,8 @@ describe("swell-button", () => {
 
     it("colors the shadow of a filled button from its variant", () => {
       configure({
-        components: {
-          button: {
-            color: { shadow: "#112233" },
-            secondary: { color: { shadow: "#445566" } },
-          },
-        },
+        color: { secondary: { shadow: "#445566" } },
+        components: { button: { color: { shadow: "#112233" } } },
       });
       expect(
         getComputedStyle(mount("<swell-button>Pay</swell-button>")).boxShadow,
@@ -598,14 +594,16 @@ describe("swell-button", () => {
       expect(getComputedStyle(el).color).toBe(FOREGROUND);
     });
 
-    it("fills a secondary button with the quiet background", () => {
+    it("fills a secondary button from the secondary palette", () => {
       const el = mount(
         '<swell-button variant="secondary" appearance="filled">Edit</swell-button>',
       );
       expect(getComputedStyle(el).backgroundColor).toBe(
         probe("var(--swell-color-secondary-background)"),
       );
-      expect(getComputedStyle(el).color).toBe(FOREGROUND);
+      expect(getComputedStyle(el).color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
     });
 
     it("draws a plain button without a border", () => {

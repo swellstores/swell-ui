@@ -9,7 +9,7 @@ Tokens are the design values of the components. The kit has a default for each t
 | Global | values that several components share | `color`, `font`, `border`, `focus`, `motion`, `control`, `field`, `overlay` | top level |
 | Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
-- `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, `warning`, and `secondary`, a quieter background and text.
+- `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, `warning`, and the palettes of the variants, such as `secondary`, a quieter one.
 - `font` holds the body font that every text starts from, such as `font.family` and `font.size`, the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge, and the heading font: `font.heading.family` and `font.heading.weight`, for titles, headings, subheadings and the labels of vertical steps.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
@@ -34,10 +34,10 @@ A palette names its colors by role:
 
 - Every group names its colors with these roles: `color.accent`, `button.color.background`, `status.color.accent`.
 - A color that several components use belongs to a global group. A color that one component uses belongs to that component: `status.danger.color.background`.
-- The global palette has a `secondary` variant: a quieter background and text. A component's `secondary` variant takes its colors from the palette, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
+- A variant is a palette of `color` with the roles `background`, `foreground`, `border`, `accent` and, optionally, `shadow`: the kit's `secondary` is a quieter one, `color.secondary.background` and `color.secondary.foreground`, with the page's border and text, `{color.border}` and `{color.foreground}`. Every component that takes variants draws its secondary elements from it, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
 - `color.danger` colors errors: invalid fields, error messages and danger status messages. `color.success` colors success messages and fills a successful button, whose text takes `color.background`. `color.warning` colors warning messages.
 - Every color is the value of a token as it is: a concrete color, with alpha when it is translucent, or a reference to another color. A color follows another one when its default references it, as `button.color.background` follows `color.accent`; a concrete color keeps its value. A host that changes a base color also sets the concrete colors drawn from it:
-  - `color.background` and `color.foreground`: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `field.label.color.foreground`, and `button.secondary.color.shadow`, drawn from `color.secondary.background`;
+  - `color.background` and `color.foreground`: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `field.label.color.foreground`, and `color.secondary.shadow`, drawn from `color.secondary.background`;
   - `color.accent` and `focus.color`: `field.focus.color.ring`, `radio.checked.color.background`, `button.color.shadow`;
   - `color.danger`: `field.invalid.color.ring`, `status.danger.color.background`, `status.danger.color.border`;
   - `color.success` and `color.warning`: the background and border of their status type.
@@ -48,7 +48,7 @@ Each attribute of an element answers one question:
 
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
-| `variant` | which colors | `primary`, `secondary` | the colors and the appearance setting of each variant |
+| `variant` | which colors | `primary`, `secondary`, on `button`, `badge`, `link`, `text` and `thumbnail` | the variant's palette in `color`, and each component's appearance setting for it |
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card`; `card`: `outline`, `filled`; `tabs`: `underline`, `segmented`, `steps` | the default, as a setting |
 | `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure`, `popover` and `ui`; the options of a radio group, a select and a lookup and the tabs of a tab group take the group's | the size tokens |
 | `shape` | which corners | `button`: `pill`; `thumbnail`: `circle` | none |
@@ -59,7 +59,8 @@ An element without an attribute uses the values of its group: the `primary` vari
 ### Variants
 
 - `primary` is the element without a `variant` attribute. Its values are the group's tokens.
-- `secondary` holds the colors of the secondary variant and its `appearance` setting. A secondary value the host doesn't pass takes the kit's default for `secondary`, not the host's primary value.
+- Any other variant is a palette of `color`. An element with `variant="secondary"` draws each of its group's `color` tokens from the role of the same name in `color.secondary`: a filled secondary button's fill is `color.secondary.background`, a secondary link's color `color.secondary.accent`. The part each role colors stays in the component's appearance table. A secondary value the host doesn't pass takes the kit's default for `secondary`, not the host's primary value.
+- A component's appearance setting for a variant sits at the variant's name: `button.secondary.appearance`.
 - A variant changes colors and the appearance setting, and only on the element it is set on.
 - The kit adds new variants; a host uses the ones the kit has.
 
@@ -98,7 +99,7 @@ Tabs: `underline`, the default, marks the chosen tab with a 2px line in `color.a
 
 A card: `outline`, the default, takes `card.color.background` and a 1px `card.color.border`; `filled` takes `color.secondary.background` without a border. Both take `card.border.radius`.
 
-A thumbnail: primary fills its box with `thumbnail.color.background`, the accent, and draws initials and icons in `thumbnail.color.foreground`; `secondary` takes `color.secondary.background` and `color.secondary.foreground` with a border in `color.border`, drawn over a photo too. A circle is fully round; any other thumbnail takes `thumbnail.border.radius`.
+A thumbnail: primary fills its box with `thumbnail.color.background`, the accent, and draws initials and icons in `thumbnail.color.foreground`; `secondary` takes `color.secondary.background` and `color.secondary.foreground` with a border in `color.secondary.border`, drawn over a photo too. A circle is fully round; any other thumbnail takes `thumbnail.border.radius`.
 
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 
@@ -180,17 +181,17 @@ A token's name is its path from the general to the specific, and the last part i
 ```
 
 - **group**: a global group or a component: `color`, `control`, `button`;
-- **attribute value**: a value of `variant`, `size` or `type` other than the default: `secondary`, `small`, `heading`;
+- **attribute value**: a value of `size` or `type` other than the default, or a variant in `color`: `small`, `heading`, `secondary`;
 - **appearance**: a value of the group's `appearance` setting whose look has a value of its own: `outline` in `field.outline.color.background`;
 - **state**: a state with colors of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`;
 - **part**: `color`, `border`, `font`, `duration` (in `motion`), `label` (in `field`), `indicator` (in `radio`);
 - **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`.
 
-Examples: `border.radius`, `control.small.height`, `button.secondary.color.background`, `field.outline.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
+Examples: `border.radius`, `control.small.height`, `color.secondary.background`, `field.outline.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
 
 Within a group, each attribute value and state is a word of its own, different from the other attributes' values, the states, the parts and the properties.
 
-In CSS, each token is available as `--swell-` followed by its name, with dots replaced by hyphens: `--swell-button-secondary-color-background`.
+In CSS, each token is available as `--swell-` followed by its name, with dots replaced by hyphens: `--swell-color-secondary-background`.
 
 | Token type | CSS value |
 |---|---|
@@ -209,7 +210,7 @@ A default written as `{name}` is a reference: the token takes the value of the t
 
 - A component token references a global token or a token of its own group: `button.height` → `control.height`, `button.color.background` → `button.color.accent`.
 - A global token references another global token: `focus.color` → `color.accent`, `field.color.foreground` → `color.foreground`.
-- A component token under an attribute value references the palette or another global token, so it keeps its value when the host changes the group's own token: `button.secondary.color.background` → `color.secondary.background`.
+- A component token under an attribute value references a global token, so it keeps its value when the host changes the group's own token: `button.large.height` → `control.large.height`.
 
 Concrete defaults belong to:
 
@@ -240,7 +241,8 @@ Swell UI keeps its own data in `$extensions` under the key `is.swell.ui`, built 
 
 | Key | On | Holds |
 |---|---|---|
-| `attributes` | a group | the values of each attribute that have a subgroup: `{ "variant": ["secondary"], "size": ["small", "large"] }` |
+| `attributes` | a group | the values of each attribute that have a subgroup: `{ "size": ["small", "large"] }`; in `color`, the variants: `{ "variant": ["secondary"] }` |
+| `variants` | a component | `true` when its elements take the variants of `color` |
 | `states` | a group | its states with colors of their own, each a subgroup: `["hover", "focus", "invalid"]` |
 | `settings` | a group or a subgroup | its settings, each with its `description`, its allowed `values` and its `default` |
 | `unit` | a `number` token | the CSS unit: `em` for `tracking` |
@@ -291,7 +293,7 @@ SwellUI.configure({
 SwellUI.setTheme("dark");
 ```
 
-- **The keys are the token names.** A global token sits at its name, `control.small.height` at `control: { small: { height } }`, and a component's under `components`, `button.secondary.color.background` at `components: { button: { secondary: { color: { background } } } }`. Settings sit at their names: `field: { appearance }`, `components: { button: { secondary: { appearance } } }`; `theme` sits at the top level.
+- **The keys are the token names.** A global token sits at its name, `control.small.height` at `control: { small: { height } }`, and a component's under `components`, `button.large.height` at `components: { button: { large: { height } } }`. Settings sit at their names: `field: { appearance }`, `components: { button: { secondary: { appearance } } }`; `theme` sits at the top level.
 - **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
 - **Font families are names.** The host loads the font files.
 - **`configure` replaces the page's configuration,** the theme included, on each call; a token the host leaves out takes its default, and `configure()` with no configuration restores the defaults. The configurations of areas stay until `configure(undefined, id)` removes them.
@@ -319,7 +321,7 @@ SwellUI.setTheme("dark");
 
 **A state's colors** go into a subgroup named after the state, listed in the group's `states`: `field.hover.color.border`.
 
-**An attribute value**, such as a new variant, is a subgroup of the component listed in its `attributes`. A variant holds colors and its `appearance` setting, and its defaults reference the palette.
+**An attribute value**, such as a new size, is a subgroup of the group listed in its `attributes`. **A variant** is a subgroup of `color` listed in its `attributes`, with the palette roles; a component takes the variants with `variants: true`, and its appearance setting for one sits in a subgroup named after it.
 
 **A setting** is added when hosts need to choose how components are built. It lists its allowed values and its default.
 

@@ -28,9 +28,9 @@ const FILES: Record<string, unknown> = {
   },
   "src/components/core/button/tokens.json": {
     button: {
-      ...ext({ attributes: { variant: ["secondary"] } }),
+      ...ext({ attributes: { size: ["small"] }, variants: true }),
       color: { background: token("color", "{field.color.border}") },
-      secondary: {
+      small: {
         color: { background: token("color", "{field.color.border}") },
       },
     },
@@ -45,8 +45,8 @@ describe("configPath", () => {
     ["field.color.border", ["field", "color", "border"]],
     ["field.hover.color.border", ["field", "hover", "color", "border"]],
     [
-      "button.secondary.color.background",
-      ["components", "button", "secondary", "color", "background"],
+      "button.small.color.background",
+      ["components", "button", "small", "color", "background"],
     ],
   ])("%s → %j", (name, path) => {
     expect(configPath(contract, name)).toEqual(path);
@@ -59,6 +59,12 @@ describe("generateRuntimeModule", () => {
   it("types a state at its name", () => {
     expect(module).toMatch(/field\?: \{[^]*\n\s*hover\?: \{/);
     expect(module).not.toMatch(/state\?: \{/);
+  });
+
+  it("lists the components that take variants, with the roles each draws", () => {
+    expect(module).toContain(
+      'export const VARIANT_ROLES: Readonly<Record<string, readonly string[]>> = {\n  "button": [\n    "background"\n  ]\n};',
+    );
   });
 
   it("lists the states of each group", () => {

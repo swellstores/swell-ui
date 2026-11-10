@@ -120,15 +120,15 @@ describe("swell-badge", () => {
     expect(style.color).toBe(probe("var(--swell-color-background)", "color"));
   });
 
-  it("draws an outline secondary badge apart from a primary one, in the quiet text", () => {
-    const primary = getComputedStyle(mount("<swell-badge>New</swell-badge>"));
+  it("draws an outline secondary badge from the secondary palette", () => {
+    configure({ color: { secondary: { accent: "#112233" } } });
     const secondary = getComputedStyle(
       mount('<swell-badge variant="secondary">New</swell-badge>'),
     );
-    expect(secondary.color).toBe(
-      probe("var(--swell-color-secondary-foreground)", "color"),
+    expect(secondary.color).toBe("rgb(17, 34, 51)");
+    expect(secondary.borderTopColor).toBe(
+      probe("var(--swell-color-secondary-border)", "color"),
     );
-    expect(secondary.color).not.toBe(primary.color);
   });
 
   it("fills a secondary badge from the quiet palette", () => {
@@ -151,8 +151,9 @@ describe("swell-badge", () => {
     expect(el.matches(":state(filled)")).toBe(true);
   });
 
-  it("draws each look from its own color token", () => {
+  it("draws each look from its own color token, and the secondary variant from its palette", () => {
     configure({
+      color: { secondary: { border: "#505050", accent: "#606060" } },
       components: {
         badge: {
           color: {
@@ -161,7 +162,6 @@ describe("swell-badge", () => {
             border: "#303030",
             accent: "#404040",
           },
-          secondary: { color: { border: "#505050", accent: "#606060" } },
         },
       },
     });
@@ -193,15 +193,9 @@ describe("swell-badge", () => {
     expect(parseFloat(getComputedStyle(el).letterSpacing) || 0).toBe(0);
   });
 
-  it("follows configured colors", () => {
+  it("draws a filled secondary badge from the secondary palette", () => {
     configure({
-      components: {
-        badge: {
-          secondary: {
-            color: { background: "#e4e7ec", foreground: "#0e1117" },
-          },
-        },
-      },
+      color: { secondary: { background: "#e4e7ec", foreground: "#0e1117" } },
     });
     const style = getComputedStyle(
       mount(

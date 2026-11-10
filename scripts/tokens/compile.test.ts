@@ -16,9 +16,9 @@ describe("chain", () => {
     );
   });
 
-  it("points an attribute value to the palette", () => {
-    expect(chain(contract, "button.secondary.color.background")).toBe(
-      "var(--swell-button-secondary-color-background, var(--swell-color-secondary-background))",
+  it("points an attribute value to the control scale", () => {
+    expect(chain(contract, "button.large.height")).toBe(
+      "var(--swell-button-large-height, var(--swell-control-large-height))",
     );
   });
 
@@ -56,9 +56,13 @@ describe("defaultsCss", () => {
     expect(css).toContain(declaration);
   });
 
-  it("has no copies in the palette", () => {
-    expect(css).not.toContain("--swell-color-secondary-border");
-    expect(css).not.toContain("--swell-color-secondary-accent");
+  it("points the roles a variant shares with the page to the page's colors", () => {
+    expect(css).toContain(
+      "--swell-color-secondary-border: var(--swell-color-border);",
+    );
+    expect(css).toContain(
+      "--swell-color-secondary-accent: var(--swell-color-foreground);",
+    );
   });
 
   it("declares only global tokens, on :root", () => {

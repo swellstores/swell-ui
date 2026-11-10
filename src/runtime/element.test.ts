@@ -8,7 +8,6 @@ class TestShadow extends SwellShadowElement {
   static override appearance = "button";
   static override styles = `
     :host { --_swell-button-color-accent: var(--swell-button-color-accent, var(--swell-color-accent)); color: var(--_swell-button-color-accent); }
-    :host([variant="secondary"]) { --_swell-button-color-accent: var(--swell-button-secondary-color-accent, var(--swell-color-foreground)); }
   `;
 }
 
@@ -37,7 +36,14 @@ class TestExtra extends SwellShadowElement {
   static override appearances = ["segmented"];
 }
 
+/** An element of a component that takes no variants. */
+class TestPlain extends SwellShadowElement {
+  static override group = "radio";
+  static override appearance = "radio";
+}
+
 defineElement("swell-test-shadow", TestShadow);
+defineElement("swell-test-plain", TestPlain);
 defineElement("swell-test-extra", TestExtra);
 defineElement("swell-test-option", TestOption);
 defineElement("swell-test-field", TestField);
@@ -138,6 +144,29 @@ describe("label position state", () => {
     configure({ field: { label: { position: "above" } } });
     expect(el.matches(":state(above)")).toBe(true);
     expect(el.matches(":state(floating)")).toBe(false);
+  });
+});
+
+describe("variants", () => {
+  it("draws a variant from its palette in color", () => {
+    const el = mount(
+      '<swell-test-shadow variant="secondary"></swell-test-shadow>',
+    );
+    expect(getComputedStyle(el).color).toBe(FOREGROUND);
+    configure({ color: { secondary: { accent: "#112233" } } });
+    expect(getComputedStyle(el).color).toBe("rgb(17, 34, 51)");
+  });
+
+  it("leaves an element of a component that takes no variants as it is", () => {
+    const el = mount(
+      '<swell-test-plain variant="secondary"></swell-test-plain>',
+    );
+    expect(el.shadowRoot?.adoptedStyleSheets).toHaveLength(2);
+    expect(el.matches(":state(plain)")).toBe(true);
+    expect(
+      mount("<swell-test-shadow></swell-test-shadow>").shadowRoot
+        ?.adoptedStyleSheets,
+    ).toHaveLength(3);
   });
 });
 

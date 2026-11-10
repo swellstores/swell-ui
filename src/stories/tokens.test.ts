@@ -13,9 +13,9 @@ describe("token tables", () => {
       default: "{border.radius}",
       description: "Corner radius of buttons.",
     });
-    expect(
-      rows.find((row) => row.name === "button.secondary.color.background")?.css,
-    ).toBe("--swell-button-secondary-color-background");
+    expect(rows.find((row) => row.name === "button.large.height")?.css).toBe(
+      "--swell-button-large-height",
+    );
     expect(
       rows.find((row) => row.name === "radio.border.radius"),
     ).toBeUndefined();

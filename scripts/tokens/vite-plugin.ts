@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { Plugin } from "vite";
-import { cssVar } from "../../src/runtime/css.ts";
+import { alias, cssVar } from "../../src/runtime/css.ts";
 import { chain } from "./compile.ts";
 import { loadContract, type Contract, type Token } from "./contract.ts";
 import { tokenFilesOnDisk } from "./files.ts";
@@ -28,8 +28,6 @@ export function validContract(root: string): Contract {
     throw new Error(`The token contract has problems:\n${problems.join("\n")}`);
   return contract;
 }
-
-const alias = (name: string) => cssVar(name).replace("--swell-", "--_swell-");
 
 /** The token of `name` for attribute value `value`: `button.color.background` → `button.secondary.color.background`. */
 const counterpart = (name: string, value: string) =>

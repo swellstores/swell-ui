@@ -41,9 +41,16 @@ function fixture(): Files {
     },
     "tokens/color.json": {
       color: {
+        ...ext({ attributes: { variant: ["secondary"] } }),
         background: token("color", color("#ffffff")),
         foreground: token("color", color("#0e1117")),
         border: token("color", color("#87888b")),
+        secondary: {
+          background: token("color", "{color.border}"),
+          foreground: token("color", "{color.foreground}"),
+          border: token("color", "{color.border}"),
+          accent: token("color", "{color.foreground}"),
+        },
       },
     },
     "tokens/color.dark.json": {
@@ -62,8 +69,9 @@ function fixture(): Files {
     [BUTTON]: {
       button: {
         ...ext({
-          attributes: { variant: ["secondary"] },
+          attributes: { size: ["small"] },
           states: ["hover"],
+          variants: true,
           settings: {
             appearance: {
               description: "How it is drawn.",
@@ -77,7 +85,7 @@ function fixture(): Files {
           background: token("color", "{color.foreground}"),
           foreground: token("color", "{color.background}"),
         },
-        secondary: { color: { background: token("color", "{color.border}") } },
+        small: { color: { background: token("color", "{color.border}") } },
         hover: { color: { background: token("color", "{color.border}") } },
       },
     },
@@ -198,15 +206,18 @@ describe("validateContract", () => {
   it("5: attribute values are listed, present and distinct", () => {
     expectMessage(
       edit((f) => {
-        f[BUTTON].button.$extensions["is.swell.ui"].attributes.size = ["small"];
+        f[BUTTON].button.$extensions["is.swell.ui"].attributes.size = [
+          "small",
+          "large",
+        ];
       }),
       "button",
-      "small",
+      "large",
     );
     expectMessage(
       edit((f) => {
         f[BUTTON].button.$extensions["is.swell.ui"].attributes = {
-          variant: ["secondary", "color"],
+          size: ["small", "color"],
         };
       }),
       "button",
@@ -215,7 +226,7 @@ describe("validateContract", () => {
     expectMessage(
       edit((f) => {
         f[BUTTON].button.$extensions["is.swell.ui"].attributes = {
-          variant: ["secondary", "indicator"],
+          size: ["small", "indicator"],
         };
       }),
       "button",
@@ -226,20 +237,20 @@ describe("validateContract", () => {
       edit((f) => {
         const attributes =
           f[BUTTON].button.$extensions["is.swell.ui"].attributes;
-        attributes.type = ["secondary"];
+        attributes.type = ["small"];
       }),
       "button",
-      "secondary",
+      "small",
     );
   });
 
   it("6: a component token under an attribute value doesn't reference its own group-level token", () => {
     expectMessage(
       edit((f) => {
-        f[BUTTON].button.secondary.color.background.$value =
+        f[BUTTON].button.small.color.background.$value =
           "{button.color.background}";
       }),
-      "button.secondary.color.background",
+      "button.small.color.background",
       "button.color.background",
     );
   });
@@ -301,13 +312,10 @@ describe("validateContract", () => {
     );
     expectMessage(
       edit((f) => {
-        f[BUTTON].button.$extensions["is.swell.ui"].states = [
-          "hover",
-          "secondary",
-        ];
+        f[BUTTON].button.$extensions["is.swell.ui"].states = ["hover", "small"];
       }),
       "button",
-      "secondary",
+      "small",
       "attribute value",
     );
   });
@@ -315,12 +323,56 @@ describe("validateContract", () => {
   it("9c: a state follows the group", () => {
     expectMessage(
       edit((f) => {
-        f[BUTTON].button.secondary.hover = {
+        f[BUTTON].button.small.hover = {
           color: { background: token("color", "{color.border}") },
         };
       }),
-      "button.secondary.hover.color.background",
+      "button.small.hover.color.background",
       "state",
+    );
+  });
+
+  it("9e: variants are palettes of color, which components take with variants: true", () => {
+    expectMessage(
+      edit((f) => {
+        delete f["tokens/color.json"].color.secondary.accent;
+      }),
+      "color.secondary",
+      "accent",
+    );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.$extensions["is.swell.ui"].attributes.variant = [
+          "small",
+        ];
+      }),
+      "button",
+      "lists variant values",
+    );
+    expectMessage(
+      edit((f) => {
+        f["tokens/size.json"].size.$extensions = {
+          "is.swell.ui": { variants: true },
+        };
+      }),
+      "size",
+      "takes no variants",
+    );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.secondary = {
+          color: { background: token("color", "{color.border}") },
+        };
+      }),
+      "button.secondary.color.background",
+      "color.secondary",
+    );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.color.ring = token("color", "{color.border}");
+      }),
+      "button.color.ring",
+      "palette roles",
     );
   });
 

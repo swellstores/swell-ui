@@ -1,5 +1,6 @@
 import { onChange, resolveSetting } from "./config.ts";
-import { ATTRIBUTES, SETTINGS } from "./tokens.generated.ts";
+import { SETTINGS } from "./tokens.generated.ts";
+import { takesVariant, variantSheet } from "./variants.ts";
 
 const sheets = new WeakMap<object, CSSStyleSheet>();
 
@@ -120,7 +121,7 @@ export abstract class SwellElement extends HTMLElement {
     const attribute = source.getAttribute("appearance");
     if (attribute && values.includes(attribute)) return attribute;
     const variant = source.getAttribute("variant");
-    if (variant && group && ATTRIBUTES[group]?.variant?.includes(variant)) {
+    if (variant && takesVariant(group, variant)) {
       const own = resolveSetting(`${node}.${variant}`, "appearance");
       if (own) return own;
     }
@@ -178,7 +179,12 @@ export abstract class SwellShadowElement extends SwellElement {
     super();
     const definition = this.definition as typeof SwellShadowElement;
     const root = this.attachShadow(definition.shadowOptions);
-    root.adoptedStyleSheets = [hiddenSheet(), this.stylesheet()];
+    const variants = variantSheet(definition.group);
+    root.adoptedStyleSheets = [
+      hiddenSheet(),
+      this.stylesheet(),
+      ...(variants ? [variants] : []),
+    ];
     root.append(cloneTemplate(definition));
   }
 }

@@ -14,7 +14,7 @@ describe("flatten", () => {
       field: { hover: { color: { border: "#112233" } } },
       font: { caption: { size: "13px" } },
       components: {
-        button: { secondary: { color: { background: "#dddddd" } } },
+        button: { large: { height: "56px" } },
         text: { heading: { font: { size: "22px" } } },
       },
     });
@@ -23,7 +23,7 @@ describe("flatten", () => {
       "control.small.height": "36px",
       "field.hover.color.border": "#112233",
       "font.caption.size": "13px",
-      "button.secondary.color.background": "#dddddd",
+      "button.large.height": "56px",
       "text.heading.font.size": "22px",
     });
     expect(warnings).toEqual([]);
@@ -106,7 +106,8 @@ describe("the applied configuration", () => {
       components: {
         button: {
           colour: {},
-          secondary: { appearance: "filled", color: { background: "#eee" } },
+          secondary: { appearance: "filled" },
+          color: { background: "#eee" },
         },
       },
     });
@@ -115,7 +116,8 @@ describe("the applied configuration", () => {
       font: { family: ["Inter", "sans-serif"] },
       components: {
         button: {
-          secondary: { appearance: "filled", color: { background: "#eee" } },
+          secondary: { appearance: "filled" },
+          color: { background: "#eee" },
         },
       },
     });
@@ -201,11 +203,11 @@ describe("buildConfigCss", () => {
       css({
         components: {
           button: {
-            secondary: { color: { border: "#d0d5dd" } },
+            large: { height: "60px" },
           },
         },
       }),
-    ).toContain("--swell-button-secondary-color-border: #d0d5dd;");
+    ).toContain("--swell-button-large-height: 60px;");
   });
 
   it.each([
