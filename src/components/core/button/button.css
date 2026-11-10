@@ -9,7 +9,8 @@
   padding: 0 calc(var(--swell-button-height) / 2 - 4px);
   border: var(--swell-border-width) solid var(--swell-button-color-border);
   border-radius: var(--swell-button-border-radius);
-  font: 650 var(--swell-button-font-size) / 1 var(--swell-font-family);
+  font: var(--swell-button-font-weight) var(--swell-button-font-size) / 1
+    var(--swell-font-family);
   letter-spacing: var(--swell-button-font-tracking);
   white-space: nowrap;
   background: var(--swell-button-color-background);

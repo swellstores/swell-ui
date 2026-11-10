@@ -228,7 +228,7 @@ swell-input .swell-input-error {
 }
 
 swell-input .swell-input-error:not([hidden]) {
-  font-weight: 600;
+  font-weight: var(--swell-font-strong-weight);
   color: var(--swell-color-danger);
   animation: swell-input-enter var(--swell-motion-duration-base)
     var(--swell-motion-easing);
@@ -315,7 +315,7 @@ swell-input:state(floating):has(
   )
   .swell-input-label {
   font-size: var(--_swell-input-raised);
-  font-weight: 500;
+  font-weight: var(--swell-font-medium-weight);
   line-height: var(--_swell-input-raised-line);
   transform: translateY(calc(-1 * var(--_swell-input-rise)));
 }

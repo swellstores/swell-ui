@@ -5,8 +5,8 @@
   flex: none;
   width: var(--swell-control-height);
   height: var(--swell-control-height);
-  font: 650 calc(var(--swell-control-height) * 0.36) / 1
-    var(--swell-font-family);
+  font: var(--swell-thumbnail-font-weight)
+    calc(var(--swell-control-height) * 0.36) / 1 var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   text-transform: uppercase;
   vertical-align: middle;

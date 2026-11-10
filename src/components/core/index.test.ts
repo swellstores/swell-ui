@@ -260,3 +260,197 @@ describe("strokes", () => {
     ).toBe("5px");
   });
 });
+
+describe("weights", () => {
+  beforeEach(() =>
+    configure({
+      font: {
+        medium: { weight: 410 },
+        strong: { weight: 620 },
+        bold: { weight: 810 },
+        heading: { tracking: -0.05 },
+      },
+      components: {
+        button: { font: { weight: 900 } },
+        thumbnail: { font: { weight: 300 } },
+      },
+    }),
+  );
+  afterEach(() => configure({}));
+
+  const mount = (html: string) => {
+    document.body.insertAdjacentHTML("beforeend", html);
+    return document.body.lastElementChild as Element;
+  };
+  const inner = (el: Element, selector: string) =>
+    el.shadowRoot?.querySelector(selector) as Element;
+  const option = (el: Element) =>
+    el.querySelector("swell-radio-option") as Element;
+  const weight = (el: Element) => getComputedStyle(el).fontWeight;
+
+  const PERU = '<swell-select-option value="pe">Peru</swell-select-option>';
+  const STEPS = "<swell-tab>Cart</swell-tab><swell-tab>Pay</swell-tab>";
+  const RADIO = (appearance: string, extra = "") =>
+    `<swell-radio label="Ship" appearance="${appearance}" ${extra}><swell-radio-option value="a">A<span slot="end">$5</span></swell-radio-option></swell-radio>`;
+
+  it.each([
+    [
+      "a raised input label",
+      '<swell-input label="Name" value="Ann"></swell-input>',
+      (el: Element) => el.querySelector(".swell-input-label") as Element,
+    ],
+    [
+      "a raised textarea label",
+      '<swell-textarea label="Note" value="Hi"></swell-textarea>',
+      (el: Element) => el.querySelector(".swell-textarea-label") as Element,
+    ],
+    [
+      "a raised select label",
+      `<swell-select label="Country" value="pe">${PERU}</swell-select>`,
+      (el: Element) => inner(el, ".label"),
+    ],
+    [
+      "the label of a button option",
+      RADIO("button"),
+      (el: Element) => inner(option(el), ".label"),
+    ],
+  ])("sets %s in font.medium.weight", (_, html, part) => {
+    expect(weight(part(mount(html)))).toBe("410");
+  });
+
+  it.each([
+    [
+      "an input's error",
+      '<swell-input label="Name" error="Required" invalid></swell-input>',
+      (el: Element) => el.querySelector(".swell-input-error") as Element,
+    ],
+    [
+      "a textarea's error",
+      '<swell-textarea label="Note" error="Required" invalid></swell-textarea>',
+      (el: Element) => el.querySelector(".swell-textarea-error") as Element,
+    ],
+    [
+      "a select's error",
+      `<swell-select label="Country" error="Required" invalid>${PERU}</swell-select>`,
+      (el: Element) => inner(el, ".swell-select-error"),
+    ],
+    [
+      "a checkbox's error",
+      '<swell-checkbox label="Agree" error="Required" invalid></swell-checkbox>',
+      (el: Element) => el.querySelector(".swell-checkbox-error") as Element,
+    ],
+    [
+      "a radio group's error",
+      RADIO("plain", 'error="Required" invalid'),
+      (el: Element) => inner(el, ".swell-radio-error"),
+    ],
+    [
+      "a field label",
+      '<swell-input label="Name" size="xsmall"></swell-input>',
+      (el: Element) => el.querySelector(".swell-input-label") as Element,
+    ],
+    [
+      "a plain status message",
+      '<swell-status appearance="plain">Saved</swell-status>',
+      (el: Element) => inner(el, '[part="message"]'),
+    ],
+    [
+      "a lookup's action",
+      '<swell-lookup label="Address"><button slot="action">Enter it manually</button></swell-lookup>',
+      (el: Element) => el.querySelector('[slot="action"]') as Element,
+    ],
+    [
+      "a tab",
+      `<swell-tabs aria-label="Steps">${STEPS}</swell-tabs>`,
+      (el: Element) => inner(el, ".tab"),
+    ],
+    [
+      "the label of an outline option",
+      RADIO("outline"),
+      (el: Element) => inner(option(el), ".label"),
+    ],
+    [
+      "the label of a segmented option",
+      RADIO("segmented"),
+      (el: Element) => inner(option(el), ".label"),
+    ],
+    [
+      "the end of a radio option",
+      RADIO("plain"),
+      (el: Element) => inner(option(el), ".end"),
+    ],
+    [
+      "a plain link",
+      '<swell-link appearance="plain">Edit</swell-link>',
+      (el: Element) => inner(el, '[part="link"]'),
+    ],
+    ["a badge", "<swell-badge>New</swell-badge>", (el: Element) => el],
+    [
+      "strong text",
+      '<swell-text type="strong">Total</swell-text>',
+      (el: Element) => el,
+    ],
+  ])("sets %s in font.strong.weight", (_, html, part) => {
+    expect(weight(part(mount(html)))).toBe("620");
+  });
+
+  it.each([
+    [
+      "the count of a quantity",
+      '<swell-quantity aria-label="Count"></swell-quantity>',
+      (el: Element) => el,
+    ],
+    [
+      "the number of a step",
+      `<swell-tabs appearance="steps" aria-label="Steps">${STEPS}</swell-tabs>`,
+      (el: Element) => inner(el, ".node"),
+    ],
+    [
+      "the number of a vertical step",
+      `<swell-tabs appearance="steps" orientation="vertical" aria-label="Steps">${STEPS}</swell-tabs>`,
+      (el: Element) => inner(el.querySelector("swell-tab") as Element, ".node"),
+    ],
+    [
+      "the label of a chosen button option",
+      RADIO("button", 'value="a"'),
+      (el: Element) => inner(option(el), ".label"),
+    ],
+    ["a chip", "<swell-chip>WELCOME10</swell-chip>", (el: Element) => el],
+    [
+      "a small badge",
+      '<swell-badge size="small">3</swell-badge>',
+      (el: Element) => el,
+    ],
+    [
+      "an eyebrow",
+      '<swell-text type="eyebrow">New</swell-text>',
+      (el: Element) => el,
+    ],
+  ])("sets %s in font.bold.weight", (_, html, part) => {
+    expect(weight(part(mount(html)))).toBe("810");
+  });
+
+  it("sets a button and a thumbnail in their own weights", () => {
+    expect(weight(mount("<swell-button>Pay</swell-button>"))).toBe("900");
+    expect(weight(mount("<swell-thumbnail>AB</swell-thumbnail>"))).toBe("300");
+  });
+
+  it.each([
+    [
+      "a heading",
+      '<swell-text type="heading">Order</swell-text>',
+      (el: Element) => el,
+    ],
+    [
+      "the label of a vertical step",
+      `<swell-tabs appearance="steps" orientation="vertical" aria-label="Steps">${STEPS}</swell-tabs>`,
+      (el: Element) =>
+        inner(el.querySelector("swell-tab") as Element, ".toggle"),
+    ],
+  ])("tracks %s by font.heading.tracking", (_, html, part) => {
+    const style = getComputedStyle(part(mount(html)));
+    expect(
+      parseFloat(style.letterSpacing) / parseFloat(style.fontSize),
+    ).toBeCloseTo(-0.05, 3);
+  });
+});

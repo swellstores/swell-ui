@@ -64,8 +64,8 @@
   gap: calc(var(--_swell-status-small) - 7px);
   padding: 0;
   border: none;
-  font: 600 var(--_swell-status-small) / var(--swell-font-leading)
-    var(--swell-font-family);
+  font: var(--swell-font-strong-weight) var(--_swell-status-small) /
+    var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   background: transparent;
 }

@@ -4,7 +4,7 @@
     "$extensions": {
       "is.swell.ui": {
         "attributes": {
-          "type": ["caption", "footnote", "heading"]
+          "type": ["caption", "footnote", "heading", "medium", "strong", "bold"]
         }
       }
     },
@@ -80,6 +80,37 @@
         "$type": "fontWeight",
         "$value": 650,
         "$description": "Font weight of titles, headings, subheadings and the labels of vertical steps."
+      },
+      "tracking": {
+        "$type": "number",
+        "$value": -0.015,
+        "$description": "Letter spacing of headings and the labels of vertical steps, in em.",
+        "$extensions": {
+          "is.swell.ui": {
+            "unit": "em"
+          }
+        }
+      }
+    },
+    "medium": {
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "A medium weight: a raised field label and the label of a button option."
+      }
+    },
+    "strong": {
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "A strong weight: field labels, errors, plain status messages and links, tabs, the labels of outline and segmented options, badges and strong text."
+      }
+    },
+    "bold": {
+      "weight": {
+        "$type": "fontWeight",
+        "$value": 700,
+        "$description": "A bold weight: the count of a quantity, the numbers of steps, the chosen button option, chips, small badges and eyebrows."
       }
     }
   }

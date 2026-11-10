@@ -179,7 +179,7 @@ swell-textarea .swell-textarea-error {
 }
 
 swell-textarea .swell-textarea-error:not([hidden]) {
-  font-weight: 600;
+  font-weight: var(--swell-font-strong-weight);
   color: var(--swell-color-danger);
   animation: swell-textarea-enter var(--swell-motion-duration-base)
     var(--swell-motion-easing);
@@ -267,7 +267,7 @@ swell-textarea:state(floating):has(
   )
   .swell-textarea-label {
   font-size: var(--_swell-textarea-raised);
-  font-weight: 500;
+  font-weight: var(--swell-font-medium-weight);
   line-height: var(--_swell-textarea-raised-line);
   transform: translateY(calc(-50% - var(--_swell-textarea-rise)));
 }

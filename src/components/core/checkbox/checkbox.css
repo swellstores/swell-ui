@@ -146,7 +146,7 @@ swell-checkbox .swell-checkbox-error {
 }
 
 swell-checkbox .swell-checkbox-error:not([hidden]) {
-  font-weight: 600;
+  font-weight: var(--swell-font-strong-weight);
   color: var(--swell-color-danger);
 }
 

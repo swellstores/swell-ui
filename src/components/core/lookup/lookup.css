@@ -37,7 +37,7 @@ swell-lookup > [slot="action"]:not([hidden]) {
   border: 0;
   border-radius: 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--swell-font-strong-weight);
   letter-spacing: inherit;
   text-align: start;
   background: transparent;

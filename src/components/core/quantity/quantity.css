@@ -6,7 +6,8 @@
   height: var(--swell-control-height);
   border: var(--swell-border-width) solid var(--swell-color-border);
   border-radius: 999px;
-  font: 700 var(--swell-control-font-size) / 1 var(--swell-font-family);
+  font: var(--swell-font-bold-weight) var(--swell-control-font-size) / 1
+    var(--swell-font-family);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-color-background);

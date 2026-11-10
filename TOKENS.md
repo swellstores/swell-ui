@@ -10,7 +10,7 @@ Tokens are the design values of the components. The kit has a default for each t
 | Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
 - `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, `warning`, and the palettes of the variants, such as `secondary`, a quieter one.
-- `font` holds the body font that every text starts from, such as `font.family` and `font.size`, the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge, and the heading font: `font.heading.family` and `font.heading.weight`, for titles, headings, subheadings and the labels of vertical steps.
+- `font` holds the body font that every text starts from, such as `font.family` and `font.size`, the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge, the three weights that components share: `font.medium.weight`, such as a raised field label, `font.strong.weight`, such as field labels and errors, and `font.bold.weight`, such as the count of a quantity, and the heading font: `font.heading.family`, `font.heading.weight` and `font.heading.tracking`, for titles, headings, subheadings and the labels of vertical steps.
 - `border` holds the corner radius, `border.radius`, and the widths of borders: `border.width` for frames and lines, and `border.strong.width` for the borders that mark a control, such as an outline button or a radio circle. A measure that makes room for a border, such as the inner radius of a field, follows its width.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
@@ -90,7 +90,7 @@ Under the pointer the border takes `field.hover.color.border`. A focused field d
 | `plain` | none | `field.color.border`; chosen: filled with `color.accent` |
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
 | `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `field.color.border`, which marks the choice at 3:1, and a shadow in `radio.color.shadow`; the marker takes `border.radius`, the track 4px more | none |
-| `button` | `radio.color.background`, a `radio.color.border` border, `border.radius`, the options in equal columns; chosen: the border and an inner ring in `color.accent`, the fill `radio.checked.color.background` and a bold label | none |
+| `button` | `radio.color.background`, a `radio.color.border` border, `border.radius`, the options in equal columns; chosen: the border and an inner ring in `color.accent`, the fill `radio.checked.color.background` and a label in `font.bold.weight` | none |
 
 A badge: `filled` takes `background` and `foreground` and has no border; `outline`, the default, takes `border` and `accent` on a transparent background.
 
@@ -166,7 +166,7 @@ The smaller measures inside a component, such as the gaps of a radio option or t
 ### Type
 
 - On `text`, `type` picks the fonts, and `eyebrow` is uppercase. `text.font.family` sets the family of body text; `title`, `heading` and `subheading` take theirs from `font.heading.family`, which the labels of vertical steps share. `title`, `heading` and `subheading` also give the element the heading role, with level 1, 2 and 3. The `level` attribute sets the level and gives text of any type the heading role.
-- `font` holds named fonts: `caption` and `footnote`, the two small sizes, and `heading`, the font of headings. `border` holds one named width the same way, `strong`. The group lists them as values of `type`, which no element has: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size` and `text.heading.font.family` → `font.heading.family`.
+- `font` holds named fonts: `caption` and `footnote`, the two small sizes, `medium`, `strong` and `bold`, the three weights, and `heading`, the font of headings. `border` holds one named width the same way, `strong`. The group lists them as values of `type`, which no element has: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size` and `text.heading.font.family` → `font.heading.family`.
 - On `status`, `type` picks the type's colors — its accent for the icon, its background and border — the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success`, `warning` and a status without a type.
 
 ## Themes
@@ -216,7 +216,7 @@ A default written as `{name}` is a reference: the token takes the value of the t
 Concrete defaults belong to:
 
 - the base values, the ones most sites change: `color.background`, `color.foreground`, `color.accent`, `color.danger`, `font.family`, `font.size`, `border.radius`, `control.height`;
-- other global values that no token expresses: `color.border`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `focus.width`, `control.disabled.opacity`, `motion.easing`, `font.caption.size`, `font.footnote.size`;
+- other global values that no token expresses: `color.border`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `focus.width`, `control.disabled.opacity`, `motion.easing`, `font.caption.size`, `font.footnote.size`, `font.medium.weight`, `font.strong.weight`, `font.bold.weight`;
 - values that only one component has: `text.heading.font.size`, `chip.height`, `status.danger.color.background`.
 
 ## Contract files

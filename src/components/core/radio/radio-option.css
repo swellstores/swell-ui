@@ -92,7 +92,7 @@
 }
 
 :host(:state(outline)) .label {
-  font-weight: 600;
+  font-weight: var(--swell-font-strong-weight);
 }
 
 :host .hint {
@@ -106,7 +106,7 @@
 :host .end {
   flex: none;
   padding-top: var(--_swell-radio-top);
-  font-weight: 600;
+  font-weight: var(--swell-font-strong-weight);
   font-variant-numeric: tabular-nums;
 }
 
@@ -375,7 +375,7 @@
 
 :host(:state(segmented)) .label {
   overflow: hidden;
-  font-weight: 600;
+  font-weight: var(--swell-font-strong-weight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -383,13 +383,13 @@
 :host(:state(button)) .label {
   overflow: hidden;
   font-size: max(12px, calc(var(--swell-control-font-size) - 1px));
-  font-weight: 500;
+  font-weight: var(--swell-font-medium-weight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 :host(:state(button):state(checked)) .label {
-  font-weight: 700;
+  font-weight: var(--swell-font-bold-weight);
 }
 
 @media (forced-colors: active) {

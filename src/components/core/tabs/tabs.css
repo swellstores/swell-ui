@@ -24,7 +24,8 @@
   padding: 0;
   border: 0;
   border-radius: 2px;
-  font: 600 var(--swell-control-font-size) / 1 var(--swell-font-family);
+  font: var(--swell-tabs-font-weight) var(--swell-control-font-size) / 1
+    var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   white-space: nowrap;
   background: none;
@@ -123,7 +124,8 @@
   height: calc(var(--swell-control-font-size) + 10px);
   border: var(--swell-border-strong-width) solid var(--swell-field-color-border);
   border-radius: 999px;
-  font: 700 max(11px, calc(var(--swell-control-font-size) - 2px)) / 1
+  font: var(--swell-font-bold-weight)
+    max(11px, calc(var(--swell-control-font-size) - 2px)) / 1
     var(--swell-font-family);
   background: var(--swell-color-background);
   color: var(--swell-color-secondary-foreground);
