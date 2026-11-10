@@ -164,3 +164,46 @@ export const Overview: Story = {
       ),
     ),
 };
+
+/** A press on the locked Payment step acts as Continue: the host checks the open step, then marks it done and opens the next one. */
+export const LockedStep: Story = {
+  name: "Locked step",
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const onRequest = (event: CustomEvent<{ value: string }>) => {
+      const tabs = event.currentTarget as HTMLElement & { value: string };
+      const next = tabs.querySelector<HTMLElement & { disabled: boolean }>(
+        `swell-tab[value="${event.detail.value}"]`,
+      );
+      if (!next?.disabled) return;
+      const open = tabs.querySelector(
+        `swell-tab[value="${tabs.value}"]`,
+      ) as HTMLElement;
+      const address = open.querySelector("swell-input") as HTMLElement & {
+        value: string;
+        invalid: boolean;
+      };
+      address.invalid = !address.value.trim();
+      if (address.invalid) return;
+      open.toggleAttribute("done", true);
+      next.disabled = false;
+      tabs.value = event.detail.value;
+    };
+    return html`<swell-tabs
+      aria-label="Checkout"
+      appearance="steps"
+      value="delivery"
+      style="width: 420px"
+      @request=${onRequest}
+      ><swell-tab value="contact" label="Contact" done>
+        <swell-text>anna@example.com</swell-text>
+      </swell-tab>
+      <swell-tab value="delivery" label="Delivery">
+        <swell-input label="Address" error="Enter an address."></swell-input>
+      </swell-tab>
+      <swell-tab value="payment" label="Payment" disabled>
+        <swell-text>Card, PayPal or Klarna.</swell-text>
+      </swell-tab></swell-tabs
+    >`;
+  },
+};

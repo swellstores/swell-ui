@@ -91,6 +91,36 @@ describe("swell-tabs", () => {
       expect(change).toHaveBeenCalledTimes(1);
     });
 
+    it("asks with a cancellable request before a choice, also for a disabled tab, which stays unchosen", async () => {
+      const el = mount<SwellTabs>(TABS('appearance="steps"'));
+      const requests: string[] = [];
+      const change = vi.fn();
+      el.addEventListener("change", change);
+      el.addEventListener("request", (event) => {
+        const { detail, cancelable, bubbles } = event as CustomEvent<{
+          value: string;
+        }>;
+        expect([cancelable, bubbles]).toEqual([true, true]);
+        requests.push(detail.value);
+      });
+      buttons(el)[2]?.focus();
+      await userEvent.keyboard("{Enter}");
+      await tick();
+      expect(requests).toEqual(["guest"]);
+      expect(el.value).toBe("in");
+      const cancel = (event: Event) => event.preventDefault();
+      el.addEventListener("request", cancel);
+      await userEvent.click(page.getByRole("tab", { name: "Create account" }));
+      await tick();
+      expect(el.value).toBe("in");
+      el.removeEventListener("request", cancel);
+      await userEvent.click(page.getByRole("tab", { name: "Create account" }));
+      await tick();
+      expect(requests).toEqual(["guest", "up", "up"]);
+      expect(el.value).toBe("up");
+      expect(change).toHaveBeenCalledOnce();
+    });
+
     it("keeps its choice when a listener cancels the press on a tab", async () => {
       const el = mount<SwellTabs>(TABS());
       el.addEventListener("click", (event) => event.preventDefault());
@@ -439,9 +469,12 @@ describe("swell-tabs", () => {
       expect(el.value).toBe("contact");
       expect(change).toHaveBeenCalledTimes(1);
       expect(summary(contact as Element).checkVisibility()).toBe(false);
+      const request = vi.fn();
+      el.addEventListener("request", request);
       toggle(payment as Element).click();
       await tick();
       expect(el.value).toBe("contact");
+      expect(request.mock.calls[0]?.[0].detail).toEqual({ value: "payment" });
       el.addEventListener("click", (event) => event.preventDefault());
       await userEvent.click(page.getByRole("button", { name: "Delivery" }));
       await tick();

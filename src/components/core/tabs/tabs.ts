@@ -16,6 +16,7 @@ import styles from "./tabs.css?inline";
  * @attr {number} level - The heading level of vertical steps, 1 to 6; 2 by default.
  * @attr {string} done-label - The word a screen reader hears after the label of a done step, in the host's language, such as `Completed`; the check shows it to the eye.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the tabs are: they take the height and the text of a control of the size; `medium` by default.
+ * @fires {CustomEvent<{ value: string }>} request - The user asks for another tab, by a press or an arrow, with its value in `detail.value`, before the group chooses it; it bubbles. Cancelling it keeps the choice. It fires for a disabled tab too, which stays unchosen, so a host can answer a press on a locked step, such as by checking the open one.
  * @fires change - The user chose another tab. A listener that cancels the click on a tab, also a framework's handler on the page, keeps the choice.
  * @cssstate underline - A line marks the chosen tab.
  * @cssstate segmented - The tabs share a track.
@@ -198,9 +199,15 @@ export class SwellTabs extends SwellShadowElement {
     );
   }
 
-  /** Chooses `tab` and tells the host, unless it is disabled or chosen already. */
+  /** Asks the host with `request`, then chooses `tab` and tells the host with `change`, unless the request was cancelled or the tab is disabled. */
   #choose(tab: SwellTab | undefined) {
-    if (!tab || tab.disabled || tab === this.#selected(this.#tabs())) return;
+    if (!tab || tab === this.#selected(this.#tabs())) return;
+    const request = new CustomEvent("request", {
+      bubbles: true,
+      cancelable: true,
+      detail: { value: tab.value },
+    });
+    if (!this.dispatchEvent(request) || tab.disabled) return;
     this.#chosen = tab.value;
     this.#sync();
     this.dispatchEvent(new Event("change", { bubbles: true }));
