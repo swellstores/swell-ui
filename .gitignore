@@ -6,3 +6,4 @@ custom-elements.json
 *.log
 .DS_Store
 .vitest/
+*.tgz

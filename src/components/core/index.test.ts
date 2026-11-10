@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import manifest from "../../../custom-elements.json";
-import { configure } from "../../runtime/config.ts";
+import {
+  configure,
+  getConfig,
+  setTheme,
+  version,
+} from "../../runtime/config.ts";
 import { probe } from "../../testing/probe.ts";
 import "./index.ts";
 
@@ -17,6 +22,15 @@ const TAGS = (manifest as unknown as Manifest).modules
 afterEach(() => document.body.replaceChildren());
 
 describe("the core bundle", () => {
+  it("sets the SwellUI global for inline scripts", () => {
+    expect(globalThis.SwellUI).toEqual({
+      configure,
+      setTheme,
+      getConfig,
+      version,
+    });
+  });
+
   it("lists its elements in the manifest", () => {
     expect(TAGS).toContain("swell-badge");
     expect(TAGS).toContain("swell-input");

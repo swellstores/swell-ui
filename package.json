@@ -1,10 +1,28 @@
 {
-  "name": "@swell/ui",
-  "version": "0.0.0",
+  "name": "@swell/swell-ui",
+  "version": "0.1.0",
   "private": true,
   "description": "Web components for Swell checkout, dashboard, apps and storefronts, styled by the host through design tokens.",
   "license": "UNLICENSED",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/types/components/core/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./custom-elements.json": "./custom-elements.json",
+    "./resolver.json": "./resolver.json",
+    "./tokens/*": "./tokens/*",
+    "./components/*": "./src/components/*"
+  },
+  "types": "./dist/types/components/core/index.d.ts",
+  "files": [
+    "dist",
+    "custom-elements.json",
+    "resolver.json",
+    "tokens",
+    "src/components/**/tokens*.json"
+  ],
   "engines": {
     "node": ">=22.18"
   },
@@ -14,11 +32,12 @@
     "format": "prettier --write . && eslint --fix . && stylelint \"src/**/*.css\" --fix --allow-empty-input",
     "test": "vitest run",
     "tokens": "node scripts/tokens/cli.ts",
-    "build": "vite build",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/package/types.ts",
     "analyze": "cem analyze --config custom-elements-manifest.config.js",
     "storybook": "npm run analyze && storybook dev -p 6006",
     "build-storybook": "npm run analyze && storybook build",
-    "check": "npm run tokens -- --check && npm run typecheck && npm run lint && npm test && npm run build",
+    "check": "npm run tokens -- --check && npm run typecheck && npm run lint && npm test && npm run build && node scripts/package/check.ts",
+    "release": "npm run check && npm pack",
     "pretypecheck": "npm run analyze",
     "pretest": "npm run analyze"
   },
