@@ -23,7 +23,6 @@ const check = (el: Element) =>
   el.shadowRoot?.querySelector(".check") as SVGElement;
 
 const ACCENT = "rgb(58, 102, 245)";
-const FOREGROUND = "rgb(14, 17, 23)";
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
 
 /** Waits one task: the button runs its form action after the click finishes dispatching. */
@@ -584,14 +583,16 @@ describe("swell-button", () => {
       expect(getComputedStyle(el).backgroundColor).toBe(ACCENT);
     });
 
-    it("draws a secondary button with an outline", () => {
+    it("draws a secondary button with an outline, in the quiet text color", () => {
       const el = mount('<swell-button variant="secondary">Edit</swell-button>');
       expect(el.matches(":state(outline)")).toBe(true);
       expect(getComputedStyle(el).backgroundColor).toBe(TRANSPARENT);
       expect(getComputedStyle(el).borderTopColor).toBe(
         probe("var(--swell-color-border)", "border-top-color"),
       );
-      expect(getComputedStyle(el).color).toBe(FOREGROUND);
+      expect(getComputedStyle(el).color).toBe(
+        probe("var(--swell-color-secondary-foreground)", "color"),
+      );
     });
 
     it("fills a secondary button from the secondary palette", () => {

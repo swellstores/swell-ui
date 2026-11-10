@@ -97,8 +97,8 @@
       },
       "accent": {
         "$type": "color",
-        "$value": "{color.foreground}",
-        "$description": "Text of outline and plain secondary buttons and badges, and secondary links."
+        "$value": "{color.secondary.foreground}",
+        "$description": "The quiet color where there is no fill: secondary text and links, and the text of outline and plain secondary buttons and badges."
       },
       "shadow": {
         "$type": "color",

@@ -4,7 +4,7 @@
     var(--swell-text-font-leading) var(--swell-text-font-family);
   letter-spacing: var(--swell-text-font-tracking);
   text-transform: none;
-  color: var(--swell-text-color-foreground);
+  color: var(--swell-text-color-accent);
 }
 
 :host([type="eyebrow"]) {

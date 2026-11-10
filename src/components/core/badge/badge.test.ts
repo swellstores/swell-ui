@@ -120,6 +120,17 @@ describe("swell-badge", () => {
     expect(style.color).toBe(probe("var(--swell-color-background)", "color"));
   });
 
+  it("draws an outline secondary badge in the quiet text, apart from a primary one", () => {
+    const primary = getComputedStyle(mount("<swell-badge>New</swell-badge>"));
+    const secondary = getComputedStyle(
+      mount('<swell-badge variant="secondary">New</swell-badge>'),
+    );
+    expect(secondary.color).toBe(
+      probe("var(--swell-color-secondary-foreground)", "color"),
+    );
+    expect(secondary.color).not.toBe(primary.color);
+  });
+
   it("draws an outline secondary badge from the secondary palette", () => {
     configure({ color: { secondary: { accent: "#112233" } } });
     const secondary = getComputedStyle(

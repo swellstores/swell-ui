@@ -204,6 +204,21 @@ describe("swell-text", () => {
     );
   });
 
+  it("draws a host's variant in its accent, the color where there is no fill", () => {
+    configure({
+      color: {
+        promo: {
+          background: "#c2410c",
+          foreground: "#ffffff",
+          border: "#c2410c",
+          accent: "#112233",
+        },
+      },
+    });
+    const el = mount('<swell-text variant="promo">Ends tonight</swell-text>');
+    expect(getComputedStyle(el).color).toBe("rgb(17, 34, 51)");
+  });
+
   it("keeps its own color inside secondary text", () => {
     const outer = mount(
       '<swell-text variant="secondary">Total <swell-text>$20</swell-text></swell-text>',

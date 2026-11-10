@@ -6,7 +6,7 @@ import { BRANDS } from "./brands.ts";
 /** Each color the kindred brand sets, with the kit's default it replaces, as CSS. */
 const COLORS: [string, string][] = [
   ["--swell-color-secondary-border", "var(--swell-color-border)"],
-  ["--swell-color-secondary-accent", "var(--swell-color-foreground)"],
+  ["--swell-color-secondary-accent", "var(--swell-color-secondary-foreground)"],
   ["--swell-radio-color-border", "var(--swell-color-border)"],
   ["--swell-link-color-accent", "var(--swell-color-accent)"],
   [

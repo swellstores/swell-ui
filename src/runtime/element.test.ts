@@ -49,7 +49,7 @@ defineElement("swell-test-option", TestOption);
 defineElement("swell-test-field", TestField);
 
 const ACCENT = "rgb(58, 102, 245)";
-const FOREGROUND = "rgb(14, 17, 23)";
+const QUIET = "rgb(106, 107, 111)";
 
 function mount<T extends HTMLElement>(html: string): T {
   const host = document.createElement("div");
@@ -152,7 +152,7 @@ describe("variants", () => {
     const el = mount(
       '<swell-test-shadow variant="secondary"></swell-test-shadow>',
     );
-    expect(getComputedStyle(el).color).toBe(FOREGROUND);
+    expect(getComputedStyle(el).color).toBe(QUIET);
     configure({ color: { secondary: { accent: "#112233" } } });
     expect(getComputedStyle(el).color).toBe("rgb(17, 34, 51)");
   });
@@ -198,7 +198,7 @@ describe("attributes stay on their element", () => {
       '<swell-test-shadow variant="secondary"><swell-test-shadow></swell-test-shadow></swell-test-shadow>',
     );
     const inner = outer.firstElementChild as HTMLElement;
-    expect(getComputedStyle(outer).color).toBe(FOREGROUND);
+    expect(getComputedStyle(outer).color).toBe(QUIET);
     expect(getComputedStyle(inner).color).toBe(ACCENT);
   });
 });

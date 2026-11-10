@@ -56,12 +56,12 @@ describe("defaultsCss", () => {
     expect(css).toContain(declaration);
   });
 
-  it("points the roles a variant shares with the page to the page's colors", () => {
+  it("points the roles a variant shares with other colors to them", () => {
     expect(css).toContain(
       "--swell-color-secondary-border: var(--swell-color-border);",
     );
     expect(css).toContain(
-      "--swell-color-secondary-accent: var(--swell-color-foreground);",
+      "--swell-color-secondary-accent: var(--swell-color-secondary-foreground);",
     );
   });
 

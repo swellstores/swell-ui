@@ -28,13 +28,13 @@ A palette names its colors by role:
 | `background` | the area or the fill |
 | `foreground` | text and icons on it |
 | `border` | borders |
-| `accent` | the color where there is no fill: links, outlines, icons |
+| `accent` | the color where there is no fill: text, links, outlines, icons |
 | `ring` | a soft outline around a control, such as the ring of a focused field |
 | `shadow` | the color of a shadow |
 
 - Every group names its colors with these roles: `color.accent`, `button.color.background`, `status.color.accent`.
 - A color that several components use belongs to a global group. A color that one component uses belongs to that component: `status.danger.color.background`.
-- A variant is a palette of `color` with the roles `background`, `foreground`, `border`, `accent` and, optionally, `shadow`: the kit's `secondary` is a quieter one, `color.secondary.background` and `color.secondary.foreground`, with the page's border and text, `{color.border}` and `{color.foreground}`. Every component that takes variants draws its secondary elements from it, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
+- A variant is a palette of `color` with the roles `background`, `foreground`, `border`, `accent` and, optionally, `shadow`: the kit's `secondary` is a quieter one, `color.secondary.background` and `color.secondary.foreground`, with the page's border, `{color.border}`, and its quiet text where there is no fill, `{color.secondary.foreground}`. Every component that takes variants draws its secondary elements from it, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
 - `color.danger` colors errors: invalid fields, error messages and danger status messages. `color.success` colors success messages and fills a successful button, whose text takes `color.background`. `color.warning` colors warning messages.
 - Every color is the value of a token as it is: a concrete color, with alpha when it is translucent, or a reference to another color. A color follows another one when its default references it, as `button.color.background` follows `color.accent`; a concrete color keeps its value. A host that changes a base color also sets the concrete colors drawn from it:
   - `color.background` and `color.foreground`: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `field.label.color.foreground`, and `color.secondary.shadow`, drawn from `color.secondary.background`;
