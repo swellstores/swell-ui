@@ -18,11 +18,12 @@
   align-items: baseline;
 }
 
-/* A plain link stands on its own: no underline, the text of a field hint at its size, and at least 24px to press. */
+/* A plain link stands on its own: no underline, the text of a field hint at its size, and at least 24px to press. As a flex row it drops the spaces between its items, so the gap keeps its words apart, icons or not. */
 :host(:state(plain)) [part="link"] {
   --_swell-link-text: max(12px, calc(var(--swell-control-font-size) - 1px));
 
   display: inline-flex;
+  gap: calc(1em - 7px);
   align-items: center;
   min-height: 24px;
   font: var(--swell-link-font-weight) var(--_swell-link-text) /

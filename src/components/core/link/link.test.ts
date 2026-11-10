@@ -430,6 +430,18 @@ describe("swell-link", () => {
         `<p style="font: 16px / 30px serif">Shipping to Ada. <swell-link ${attributes}>Change</swell-link></p>`,
       ).querySelector("swell-link") as HTMLElement;
 
+    it("keeps the words of a plain link apart when its text holds elements", () => {
+      const el = mount(
+        '<swell-link appearance="plain">Add <b>apartment</b></swell-link>',
+      );
+      const range = document.createRange();
+      range.selectNodeContents(el.firstChild as Node);
+      const gap =
+        (el.querySelector("b") as Element).getBoundingClientRect().left -
+        range.getBoundingClientRect().right;
+      expect(gap).toBeGreaterThan(2);
+    });
+
     it.each([
       ["xsmall", 12],
       ["medium", 13],
