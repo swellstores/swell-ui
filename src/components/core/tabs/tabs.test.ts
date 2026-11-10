@@ -521,6 +521,9 @@ describe("swell-tabs", () => {
       expect(getComputedStyle(clip(delivery as Element)).transform).toBe(
         "none",
       );
+      expect(
+        getComputedStyle(clip(delivery as Element)).transitionProperty,
+      ).toBe("transform");
     });
 
     it("turns into a row of steps and back as its orientation changes", async () => {

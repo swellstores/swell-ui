@@ -18,8 +18,8 @@ const PASSED = ["href", "target", "rel", "aria-label"];
  *
  * @tag swell-link
  * @slot - The text of the link.
- * @slot start - An icon before the text: 15px in text, 2px larger than the text in a plain link.
- * @slot end - An icon after the text: 15px in text, 2px larger than the text in a plain link.
+ * @slot start - An icon before the text, 2px larger than it.
+ * @slot end - An icon after the text, 2px larger than it.
  * @attr {string} href - Where the link goes; without it the element is a button. With it, the anchor is named by the element's own `aria-label`, as a link of an icon alone needs, or else by its content.
  * @attr {string} target - Where to open the link.
  * @attr {string} rel - How the target relates to the page.
