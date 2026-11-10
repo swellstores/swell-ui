@@ -85,7 +85,7 @@
 
 :host(:state(segmented):disabled) .marker,
 :host(:state(segmented)) .marker.faded {
-  opacity: 0.5;
+  opacity: var(--swell-control-disabled-opacity);
 }
 
 :host(:state(segmented)) ::slotted(swell-radio-option) {

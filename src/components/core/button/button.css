@@ -1,7 +1,5 @@
 :host {
   display: inline-flex;
-  position: relative;
-  isolation: isolate;
   align-items: center;
   justify-content: center;
   gap: calc(var(--swell-button-font-size) - 6px);
@@ -89,26 +87,6 @@
   height: calc(var(--swell-button-font-size) + 6px);
 }
 
-/* A fill that sweeps across a loading button once, under its content; it covers the 1px border too, as the button's own fill does, a plain button's transparent one included. */
-:host .sweep {
-  position: absolute;
-  z-index: -1;
-  inset: -1px;
-  border-radius: inherit;
-  background: color-mix(in srgb, currentcolor 22%, transparent);
-  transform: scaleX(0);
-  transform-origin: left;
-  pointer-events: none;
-}
-
-:host(:dir(rtl)) .sweep {
-  transform-origin: right;
-}
-
-:host(:state(outline)) .sweep {
-  inset: -1.5px;
-}
-
 :host(:state(outline)) {
   border-width: 1.5px;
   background: transparent;
@@ -131,11 +109,9 @@
   box-shadow: 0 16px 30px -16px var(--swell-button-color-shadow);
 }
 
-:host(:state(plain):hover) {
-  background-image: linear-gradient(
-    color-mix(in srgb, currentcolor 6%, transparent),
-    color-mix(in srgb, currentcolor 6%, transparent)
-  );
+/* A plain button under the pointer takes the quiet fill that options take there too. */
+:host(:state(plain):hover:not([aria-disabled="true"], [success])) {
+  background-color: var(--swell-color-secondary-background);
 }
 
 :host(:active) {
@@ -153,7 +129,7 @@
   transform: translateX(-4px);
 }
 
-/* The spinner turns and the fill sweeps at linear speed: an eased turn would pulse. */
+/* The spinner turns at linear speed: an eased turn would pulse. */
 :host([loading]) {
   cursor: progress;
   transform: none;
@@ -165,21 +141,16 @@
     linear infinite;
 }
 
-:host([loading]) .sweep {
-  animation: swell-button-sweep calc(var(--swell-motion-duration-slow) * 3)
-    linear forwards;
-}
-
 :host([loading]) :is(slot[name="start"], slot[name="end"]) {
   display: none;
 }
 
-/* A link button doesn't load: it keeps its pointer and its content, and draws no spinner or sweep. */
+/* A link button doesn't load: it keeps its pointer and its content, and draws no spinner. */
 :host([href][loading]) {
   cursor: pointer;
 }
 
-:host([href]) :is(.spinner, .sweep) {
+:host([href]) .spinner {
   display: none;
 }
 
@@ -190,12 +161,6 @@
 @keyframes swell-button-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes swell-button-sweep {
-  to {
-    transform: scaleX(1);
   }
 }
 
@@ -210,7 +175,7 @@
   transform: none;
 }
 
-:host([success]) :is(slot[name="start"], slot[name="end"], .spinner, .sweep) {
+:host([success]) :is(slot[name="start"], slot[name="end"], .spinner) {
   display: none;
 }
 
@@ -237,8 +202,7 @@
 
 :host([aria-disabled="true"]:not([success])) {
   cursor: not-allowed;
-  opacity: 0.5;
-  background-image: none;
+  opacity: var(--swell-control-disabled-opacity);
   box-shadow: none;
   transform: none;
 }

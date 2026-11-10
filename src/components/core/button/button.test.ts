@@ -137,22 +137,6 @@ describe("swell-button", () => {
   });
 
   describe("loading", () => {
-    it("sweeps over the whole plain button, its border's room too", () => {
-      const el = mount(
-        '<swell-button appearance="plain" loading>Processing</swell-button>',
-      );
-      const sweep = el.shadowRoot?.querySelector(".sweep") as Element;
-      for (const animation of sweep.getAnimations()) animation.finish();
-      const outer = el.getBoundingClientRect();
-      const inner = sweep.getBoundingClientRect();
-      expect([inner.left, inner.top, inner.right, inner.bottom]).toEqual([
-        outer.left,
-        outer.top,
-        outer.right,
-        outer.bottom,
-      ]);
-    });
-
     it.skipIf(!emulatesForcedColors)(
       "keeps the gap of its spinner in forced colors, so the turn shows",
       () =>
@@ -236,15 +220,6 @@ describe("swell-button", () => {
       expect(getComputedStyle(el).opacity).toBe("1");
     });
 
-    it("sweeps its fill over the border of a filled button", () => {
-      const el = mount("<swell-button loading>Pay</swell-button>");
-      const sweep = el.shadowRoot?.querySelector(".sweep") as HTMLElement;
-      for (const animation of sweep.getAnimations()) animation.finish();
-      const fill = sweep.getBoundingClientRect();
-      const box = el.getBoundingClientRect();
-      expect([fill.width, fill.height]).toEqual([box.width, box.height]);
-    });
-
     it("hides the spinner when not loading", () => {
       const el = mount("<swell-button>Pay</swell-button>");
       expect(getComputedStyle(spinner(el)).display).toBe("none");
@@ -320,14 +295,19 @@ describe("swell-button", () => {
       expect(el.getAttribute("aria-busy")).toBe("true");
     });
 
-    it("shows no hover tint on a plain successful button", async () => {
-      const el = mount(
-        '<swell-button appearance="plain" success>Paid</swell-button>',
-      );
-      await userEvent.hover(el);
-      for (const animation of el.getAnimations()) animation.finish();
-      expect(getComputedStyle(el).backgroundImage).toBe("none");
-    });
+    it.each(["", 'href="#paid"'])(
+      "keeps the success fill of a plain button on hover: %s",
+      async (attributes) => {
+        const el = mount(
+          `<swell-button appearance="plain" ${attributes} success>Paid</swell-button>`,
+        );
+        await userEvent.hover(el);
+        for (const animation of el.getAnimations()) animation.finish();
+        expect(getComputedStyle(el).backgroundColor).toBe(
+          probe("var(--swell-color-success)"),
+        );
+      },
+    );
 
     it("doesn't lift on hover", async () => {
       const el = mount("<swell-button success>Paid</swell-button>");
@@ -430,6 +410,13 @@ describe("swell-button", () => {
   });
 
   describe("disabled", () => {
+    it("fades by control.disabled.opacity", () => {
+      const el = mount("<swell-button disabled>Continue</swell-button>");
+      expect(getComputedStyle(el).opacity).toBe("0.5");
+      configure({ control: { disabled: { opacity: 0.3 } } });
+      expect(getComputedStyle(el).opacity).toBe("0.3");
+    });
+
     it("leaves the tab order and blocks clicks", async () => {
       // WebKit's Tab skips native buttons, as Safari does, so inputs surround the button.
       const first = mount('<input aria-label="Before">');
@@ -768,18 +755,32 @@ describe("swell-button", () => {
       expect(getComputedStyle(el).borderTopWidth).toBe("1.5px");
     });
 
-    it("doesn't tint an outline button on hover", async () => {
+    it("doesn't fill an outline button on hover", async () => {
       const el = mount(
         '<swell-button appearance="outline">Edit</swell-button>',
       );
       await userEvent.hover(el);
-      expect(getComputedStyle(el).backgroundImage).toBe("none");
+      for (const animation of el.getAnimations()) animation.finish();
+      expect(getComputedStyle(el).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     });
 
-    it("keeps the tint of a plain button on hover", async () => {
+    it("fills a plain button with the quiet fill on hover", async () => {
       const el = mount('<swell-button appearance="plain">Edit</swell-button>');
       await userEvent.hover(el);
-      expect(getComputedStyle(el).backgroundImage).not.toBe("none");
+      for (const animation of el.getAnimations()) animation.finish();
+      expect(getComputedStyle(el).backgroundColor).toBe(
+        probe("var(--swell-color-secondary-background)"),
+      );
+    });
+
+    it("doesn't fill a disabled plain button on hover", async () => {
+      const el = mount(
+        '<swell-button appearance="plain" disabled>Edit</swell-button>',
+      );
+      await userEvent.hover(el, { force: true });
+      for (const animation of el.getAnimations()) animation.finish();
+      expect(el.matches(":hover")).toBe(true);
+      expect(getComputedStyle(el).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     });
 
     it("rests and lifts with the prototype's shadows", async () => {

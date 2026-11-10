@@ -70,5 +70,17 @@ export const Shapes: StoryObj = {
         ),
         "The outline every interactive component shows on keyboard focus.",
       ),
+      section(
+        "Disabled",
+        grid(
+          example(
+            "control.disabled.opacity",
+            box(
+              "height: 48px; border-radius: var(--swell-border-radius); background: var(--swell-color-accent); opacity: var(--swell-control-disabled-opacity)",
+            ),
+          ),
+        ),
+        "A disabled control, a disabled option and the step of a quantity at its limit fade by this opacity.",
+      ),
     ),
 };

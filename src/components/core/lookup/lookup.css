@@ -49,7 +49,7 @@ swell-lookup > [slot="action"]:not([hidden]) {
 
 swell-lookup > [slot="action"]:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--swell-control-disabled-opacity);
 }
 
 swell-lookup > [slot="action"]:focus-visible {

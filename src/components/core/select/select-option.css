@@ -27,7 +27,7 @@
 
 :host(:state(disabled)) {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: var(--swell-control-disabled-opacity);
 }
 
 :host(:state(disabled):hover) {

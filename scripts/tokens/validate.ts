@@ -30,6 +30,7 @@ const PART_AND_PROPERTY_WORDS = new Set([
   "position",
   "width",
   "offset",
+  "opacity",
   "easing",
   "background",
   "foreground",

@@ -144,9 +144,11 @@ describe("swell-select-option", () => {
     );
   });
 
-  it("fades a disabled option", async () => {
+  it("fades a disabled option by control.disabled.opacity", async () => {
     const [, , mexico] = await open();
     expect(getComputedStyle(mexico as Element).opacity).toBe("0.5");
+    configure({ control: { disabled: { opacity: 0.3 } } });
+    expect(getComputedStyle(mexico as Element).opacity).toBe("0.3");
   });
 
   it("puts the start content before the label", async () => {

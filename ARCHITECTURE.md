@@ -71,7 +71,7 @@ The names of child elements follow the component's: the options of a choice are 
 
 **Architecture Invariant:** every value that can differ between hosts comes from a `--swell-*` variable. Values that are the same on every host are constants of the component.
 
-**Architecture Invariant:** every color a component draws is the value of a token as it is. A component's CSS takes each color from a token with `var()`; a color of a state, such as the border of a field under the pointer, is a token of its own, and a translucent color is a token value with alpha. A translucent layer of the current text color, such as the hover tint of a plain button, is `color-mix()` of `currentcolor` and `transparent`.
+**Architecture Invariant:** every color a component draws is the value of a token as it is. A component's CSS takes each color from a token with `var()`; a color of a state, such as the border of a field under the pointer, is a token of its own, and a translucent color is a token value with alpha.
 
 **Architecture Invariant:** the `variant`, `appearance`, `size` and `type` attributes change only the element they are set on; an element of the same kind inside it keeps its own values. The options of a radio group, a select and a lookup, and the tabs of a tab group, are parts of their group and take its size. A component's CSS reads the values of the element without attributes; the build adds, for each value of `size` and `type` its group lists, the rule that points the element to that value's tokens, and the runtime adds, for each variant, the rule that points its colors to the variant's palette.
 
@@ -90,7 +90,7 @@ The stories of every component; the visual check runs on them. The sidebar start
 The build tooling, run by Node:
 
 - `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, states, variants, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings, attribute values and states, the components that take variants with the colors they draw, and the TypeScript type of the configuration.
-- Its Vite plugin rewrites each component stylesheet: every component token is read through an alias declared on the element, with one rule per attribute value, so an attribute changes only its element. A child element's stylesheet, such as an option's, reads the `control` tokens through the aliases its group declares, so the options take the group's size. It stops a stylesheet that mixes a token in `color-mix()`. Only `npm run tokens` writes the generated module: a build stops when the module is stale, and the dev server warns.
+- Its Vite plugin rewrites each component stylesheet: every component token is read through an alias declared on the element, with one rule per attribute value, so an attribute changes only its element. A child element's stylesheet, such as an option's, reads the `control` tokens through the aliases its group declares, so the options take the group's size. It stops a stylesheet that computes a color, with `color-mix()` or a relative color. Only `npm run tokens` writes the generated module: a build stops when the module is stale, and the dev server warns.
 - `scripts/stylelint/` holds the rule that starts every selector of a component stylesheet with its tag or with `:host`.
 
 ## Boundaries
