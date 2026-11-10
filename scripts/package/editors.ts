@@ -19,7 +19,8 @@ const componentTypePath = (_name: string, _tag?: string, modulePath = "") =>
 /** JSX frameworks that read `IntrinsicElements` from a namespace of their own module, with the type of their elements. */
 const JSX_MODULES = {
   preact: ["preact", "CustomElements"],
-  solid: ["solid-js", "CustomElementsSolidJs"],
+  // Solid's JSX namespace merges through its JSX runtime, not through "solid-js".
+  solid: ["solid-js/jsx-runtime", "CustomElementsSolidJs"],
 };
 
 /** DOM types the generators import from a component's module, where they don't live. */
@@ -40,6 +41,34 @@ export function withoutDomImports(declaration: string): string {
     },
   );
 }
+
+/** Drops a prop a type declares twice, as an attribute and then as a property, keeping the attribute's type and its comment, and the bogus `undefined` prop. */
+export function withoutRepeatedProps(declaration: string): string {
+  const lines = declaration.split("\n");
+  const kept: string[] = [];
+  // The JSX generator also writes a property without an attribute under the key "undefined".
+  const fresh = () => new Set(["undefined"]);
+  let seen = fresh();
+  for (const line of lines) {
+    if (/^export type \w+ = \{$/.test(line)) seen = fresh();
+    const [, key] = /^\s+("[^"]+"|[\w$]+)\?:/.exec(line) ?? [];
+    if (key && seen.has(key)) {
+      if (/^\s*\/\*\*.*\*\/$/.test(kept.at(-1) ?? "")) kept.pop();
+      continue;
+    }
+    if (key) seen.add(key);
+    kept.push(line);
+  }
+  return kept.join("\n");
+}
+
+/** Svelte reads `svelteHTML` from the global scope, which a declaration with exports leaves unless it says `declare global`. */
+export const inGlobalScope = (declaration: string) =>
+  declaration.replace(
+    /^declare namespace svelteHTML \{\n([\s\S]*?)^\}/m,
+    (_, body: string) =>
+      `declare global {\n  namespace svelteHTML {\n${body.replace(/^/gm, "  ").trimEnd()}\n  }\n}`,
+  );
 
 /** The JSX types without the module augmentations the generator adds for every framework, which fail where a framework isn't installed; each framework's own file adds its own. */
 export const withoutAugmentations = (declaration: string) =>
@@ -68,17 +97,26 @@ export function writeEditorFiles(root: string) {
     outdir: out(FRAMEWORKS),
     componentTypePath,
     stronglyTypedEvents: true,
+    useCemTypes: true,
   };
   generateJsxTypes(manifest, { ...types, fileName: "jsx.d.ts" });
   generateVuejsTypes(manifest, { ...types, fileName: "vue.d.ts" });
-  generateSvelteTypes(manifest, { ...types, fileName: "svelte.d.ts" });
+  // Without a component's class, the Svelte generator types each attribute from the manifest.
+  generateSvelteTypes(manifest, {
+    outdir: out(FRAMEWORKS),
+    fileName: "svelte.d.ts",
+  });
   const tidy = (file: string, change: (text: string) => string) => {
     const target = path.join(out(FRAMEWORKS), file);
     writeFileSync(target, change(readFileSync(target, "utf8")));
   };
-  tidy("jsx.d.ts", (text) => withoutAugmentations(withoutDomImports(text)));
+  tidy("jsx.d.ts", (text) =>
+    withoutRepeatedProps(withoutAugmentations(withoutDomImports(text))),
+  );
   tidy("vue.d.ts", withoutDomImports);
-  tidy("svelte.d.ts", withoutDomImports);
+  tidy("svelte.d.ts", (text) =>
+    inGlobalScope(withoutRepeatedProps(withoutDomImports(text))),
+  );
   for (const [name, [module, elements]] of Object.entries(JSX_MODULES))
     writeFileSync(
       path.join(out(FRAMEWORKS), `${name}.d.ts`),
