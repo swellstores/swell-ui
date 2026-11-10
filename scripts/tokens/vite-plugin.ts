@@ -29,7 +29,7 @@ export function validContract(root: string): Contract {
   return contract;
 }
 
-/** The token of `name` for attribute value `value`: `button.color.background` → `button.secondary.color.background`. */
+/** The token of `name` for attribute value `value`: `button.height` → `button.large.height`. */
 const counterpart = (name: string, value: string) =>
   name.replace(/^([^.]+)\./, `$1.${value}.`);
 

@@ -1,6 +1,6 @@
 import { hostVariants, onChange } from "./config.ts";
 import { alias, cssVar } from "./css.ts";
-import { ATTRIBUTES, VARIANT_ROLES } from "./tokens.generated.ts";
+import { ATTRIBUTES, VARIANT_COLORS } from "./tokens.generated.ts";
 
 /** The kit's variants: the palettes `color` lists, such as `secondary`. */
 const VARIANTS = ATTRIBUTES.color?.variant ?? [];
@@ -19,16 +19,19 @@ onChange(() => {
     sheet.replaceSync(variantRules(group, [...VARIANTS, ...hosts]));
 });
 
-/** The rules that point the colors of a component's element to the palette of its variant: `variant="secondary"` reads `color.secondary`. */
+/**
+ * The rules that point the colors of a component's element to the palette of its variant: `variant="secondary"` reads `color.secondary`.
+ * Where the palette is missing, such as outside the area that adds a host's variant, the element keeps its own colors and casts no variant's shadow.
+ */
 function variantRules(group: string, variants: readonly string[]): string {
-  const roles = VARIANT_ROLES[group] ?? [];
+  const colors = Object.entries(VARIANT_COLORS[group] ?? {});
   return variants
     .map(
       (variant) =>
-        `:host([variant="${variant}"]) { ${roles
+        `:host([variant="${variant}"]) { ${colors
           .map(
-            (role) =>
-              `${alias(`${group}.color.${role}`)}: var(${cssVar(`color.${variant}.${role}`)});`,
+            ([role, own]) =>
+              `${alias(`${group}.color.${role}`)}: var(${cssVar(`color.${variant}.${role}`)}, ${role === "shadow" ? "transparent" : own});`,
           )
           .join(" ")} }`,
     )
@@ -37,7 +40,7 @@ function variantRules(group: string, variants: readonly string[]): string {
 
 /** The stylesheet of the variants of a component's elements, or `undefined` for a component that takes none. */
 export function variantSheet(group: string | null): CSSStyleSheet | undefined {
-  if (!group || !VARIANT_ROLES[group]) return undefined;
+  if (!group || !VARIANT_COLORS[group]) return undefined;
   let sheet = sheets.get(group);
   if (!sheet) {
     sheet = new CSSStyleSheet();
@@ -51,7 +54,7 @@ export function variantSheet(group: string | null): CSSStyleSheet | undefined {
 export function takesVariant(group: string | null, variant: string): boolean {
   return Boolean(
     group &&
-    VARIANT_ROLES[group] &&
+    VARIANT_COLORS[group] &&
     (VARIANTS.includes(variant) || hosts.includes(variant)),
   );
 }

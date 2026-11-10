@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { defaultsCss } from "./compile.ts";
+import { VARIANT_ROLES } from "../../src/runtime/css.ts";
+import { chain, defaultsCss } from "./compile.ts";
 import {
   ATTRIBUTES,
   TOKEN_TYPES,
@@ -112,18 +113,23 @@ export function generateRuntimeModule(contract: Contract): string {
       .filter((group) => group.states.length > 0)
       .map((group) => [group.name, group.states]),
   );
-  const variantRoles = Object.fromEntries(
+  const variantColors = Object.fromEntries(
     [...contract.groups.values()]
       .filter((group) => group.variants)
       .map((group) => [
         group.name,
-        [...contract.tokens.values()]
-          .map((token) => token.name.split("."))
-          .filter(
-            ([name, part, role, ...rest]) =>
-              name === group.name && part === "color" && role && !rest.length,
-          )
-          .map(([, , role]) => role),
+        Object.fromEntries(
+          [...contract.tokens.values()]
+            .map((token) => token.name.split("."))
+            .filter(
+              ([name, part, role, ...rest]) =>
+                name === group.name && part === "color" && role && !rest.length,
+            )
+            .map(([, , role]) => [
+              role,
+              chain(contract, `${group.name}.color.${role}`),
+            ]),
+        ),
       ]),
   );
   return [
@@ -132,7 +138,7 @@ export function generateRuntimeModule(contract: Contract): string {
     'export type Theme = "light" | "dark" | "system";',
     "export type Color = string | { light: string; dark: string };",
     "/** The palette of a variant: the kit's `secondary`, or a host's own in `color`. */",
-    "export interface Variant { background?: Color; foreground?: Color; border?: Color; accent?: Color; shadow?: Color }",
+    `export interface Variant { ${VARIANT_ROLES.map((role) => `${role}?: Color;`).join(" ")} }`,
     `export type TokenType = ${TOKEN_TYPES.map((type) => JSON.stringify(type)).join(" | ")};`,
     `export type Attribute = ${ATTRIBUTES.map((attribute) => JSON.stringify(attribute)).join(" | ")};`,
     "",
@@ -150,8 +156,8 @@ export function generateRuntimeModule(contract: Contract): string {
     "",
     `export const STATES: Readonly<Record<string, readonly string[]>> = ${json(states)};`,
     "",
-    "/** The components that take the variants of `color`, with the palette roles each draws from its `color` part. */",
-    `export const VARIANT_ROLES: Readonly<Record<string, readonly string[]>> = ${json(variantRoles)};`,
+    "/** The components that take the variants of `color`: each role they draw, with the chain of their own token, which an element takes where its variant's palette is missing. */",
+    `export const VARIANT_COLORS: Readonly<Record<string, Readonly<Record<string, string>>>> = ${json(variantColors)};`,
     "",
   ].join("\n");
 }

@@ -89,7 +89,7 @@ The stories of every component; the visual check runs on them. The sidebar start
 
 The build tooling, run by Node:
 
-- `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, states, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings, attribute values and states, and the TypeScript type of the configuration.
+- `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, states, variants, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings, attribute values and states, the components that take variants with the colors they draw, and the TypeScript type of the configuration.
 - Its Vite plugin rewrites each component stylesheet: every component token is read through an alias declared on the element, with one rule per attribute value, so an attribute changes only its element. A child element's stylesheet, such as an option's, reads the `control` tokens through the aliases its group declares, so the options take the group's size. It stops a stylesheet that mixes a token in `color-mix()`. Only `npm run tokens` writes the generated module: a build stops when the module is stale, and the dev server warns.
 - `scripts/stylelint/` holds the rule that starts every selector of a component stylesheet with its tag or with `:host`.
 

@@ -60,6 +60,7 @@ describe("flatten", () => {
     [{ primary: PROMO }, "color.primary", "name"],
     [{ Promo: PROMO }, "color.Promo", "name"],
     [{ ring: PROMO }, "color.ring", "name"],
+    [{ variant: { secondary: PROMO } }, "color.variant", "name"],
   ])(
     "reports and skips a variant that isn't a whole palette or a fitting name: %j",
     (color, path, word) => {

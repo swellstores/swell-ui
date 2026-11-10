@@ -1,4 +1,4 @@
-import { cssVar } from "./css.ts";
+import { cssVar, REQUIRED_VARIANT_ROLES, VARIANT_ROLES } from "./css.ts";
 import {
   DEFAULTS_CSS,
   GROUPS,
@@ -26,11 +26,17 @@ export interface Flattened {
   variants: string[];
 }
 
-/** The roles every variant holds, and the one it may leave out. */
-const VARIANT_ROLES = ["background", "foreground", "border", "accent"];
-const ROLES = [...VARIANT_ROLES, "shadow"];
-/** The words a variant can't be named after: the element without a variant, and the roles of a palette. */
-const NOT_VARIANTS = new Set(["primary", ...ROLES, "ring"]);
+const ROLES: readonly string[] = VARIANT_ROLES;
+/** The words a variant can't be named after: the element without a variant, the roles of a palette, and the keys that grouped an older configuration. */
+const NOT_VARIANTS = new Set([
+  "primary",
+  ...ROLES,
+  "ring",
+  "variant",
+  "size",
+  "type",
+  "state",
+]);
 
 export const THEMES: readonly Theme[] = ["light", "dark", "system"];
 
@@ -203,12 +209,12 @@ function readVariant(
       whole = false;
     } else colors.set(name, copy);
   }
-  const missing = VARIANT_ROLES.filter(
+  const missing = REQUIRED_VARIANT_ROLES.filter(
     (role) => !colors.has(`color.${variant}.${role}`),
   );
   if (missing.length > 0 && whole)
     result.warnings.push(
-      `Swell UI: ${configPath} is a variant without ${missing.join(", ")}; a variant holds ${VARIANT_ROLES.join(", ")}`,
+      `Swell UI: ${configPath} is a variant without ${missing.join(", ")}; a variant holds ${REQUIRED_VARIANT_ROLES.join(", ")}`,
     );
   if (missing.length > 0 || !whole) return;
   for (const [name, value] of colors) {

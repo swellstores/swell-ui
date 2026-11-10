@@ -10,7 +10,7 @@ import styles from "./thumbnail.css?inline";
  * @tag swell-thumbnail
  * @slot - An `<img>`, which covers the box, an svg icon, or initials.
  * @slot badge - A `<swell-badge>` over the top end corner, such as the quantity of a cart line.
- * @attr {"primary" | "secondary"} variant - Which colors the box takes: the accent, as for an avatar, or the quiet colors with a border, as for a product without a photo.
+ * @attr {string} variant - Which palette of `color` the box takes its colors from: `secondary`, the quiet colors with a border, as for a product without a photo, or a variant of the host's own; without it, the accent, as for an avatar.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the box is: the height of a control of the size; `medium` by default.
  * @attr {"circle"} shape - Rounds the box fully, as for an avatar.
  */

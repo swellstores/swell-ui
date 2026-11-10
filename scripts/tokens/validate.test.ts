@@ -71,7 +71,6 @@ function fixture(): Files {
         ...ext({
           attributes: { size: ["small"] },
           states: ["hover"],
-          variants: true,
           settings: {
             appearance: {
               description: "How it is drawn.",
@@ -358,21 +357,40 @@ describe("validateContract", () => {
       "size",
       "takes no variants",
     );
+    const takingVariants = (f: Files & Record<string, any>) => {
+      const button = f[BUTTON].button;
+      button.$extensions["is.swell.ui"].variants = true;
+      button.$extensions["is.swell.ui"].attributes = {};
+      button.$extensions["is.swell.ui"].states = [];
+      delete button.small;
+      delete button.hover;
+      return button;
+    };
+    expect(edit(takingVariants)).toEqual([]);
     expectMessage(
       edit((f) => {
-        f[BUTTON].button.secondary = {
-          color: { background: token("color", "{color.border}") },
+        takingVariants(f).secondary = {
+          height: token("dimension", "{size.height}"),
         };
       }),
-      "button.secondary.color.background",
-      "color.secondary",
+      "button.secondary.height",
+      "only settings",
     );
     expectMessage(
       edit((f) => {
-        f[BUTTON].button.color.ring = token("color", "{color.border}");
+        takingVariants(f).color.ring = token("color", "{color.border}");
       }),
       "button.color.ring",
       "palette roles",
+    );
+    expectMessage(
+      edit((f) => {
+        takingVariants(f).hover = {
+          color: { background: token("color", "{color.border}") },
+        };
+      }),
+      "button.hover.color.background",
+      "color part",
     );
   });
 

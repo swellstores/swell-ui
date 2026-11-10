@@ -3,7 +3,7 @@
 export type Theme = "light" | "dark" | "system";
 export type Color = string | { light: string; dark: string };
 /** The palette of a variant: the kit's `secondary`, or a host's own in `color`. */
-export interface Variant { background?: Color; foreground?: Color; border?: Color; accent?: Color; shadow?: Color }
+export interface Variant { background?: Color; foreground?: Color; border?: Color; accent?: Color; shadow?: Color; }
 export type TokenType = "color" | "dimension" | "fontFamily" | "fontWeight" | "number" | "duration" | "cubicBezier";
 export type Attribute = "variant" | "size" | "type";
 
@@ -1124,30 +1124,30 @@ export const STATES: Readonly<Record<string, readonly string[]>> = {
   ]
 };
 
-/** The components that take the variants of `color`, with the palette roles each draws from its `color` part. */
-export const VARIANT_ROLES: Readonly<Record<string, readonly string[]>> = {
-  "text": [
-    "foreground"
-  ],
-  "link": [
-    "accent"
-  ],
-  "button": [
-    "accent",
-    "background",
-    "foreground",
-    "border",
-    "shadow"
-  ],
-  "badge": [
-    "background",
-    "foreground",
-    "border",
-    "accent"
-  ],
-  "thumbnail": [
-    "background",
-    "foreground",
-    "border"
-  ]
+/** The components that take the variants of `color`: each role they draw, with the chain of their own token, which an element takes where its variant's palette is missing. */
+export const VARIANT_COLORS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  "text": {
+    "foreground": "var(--swell-text-color-foreground, var(--swell-color-foreground))"
+  },
+  "link": {
+    "accent": "var(--swell-link-color-accent, var(--swell-color-accent))"
+  },
+  "button": {
+    "accent": "var(--swell-button-color-accent, var(--swell-color-accent))",
+    "background": "var(--swell-button-color-background, var(--swell-button-color-accent, var(--swell-color-accent)))",
+    "foreground": "var(--swell-button-color-foreground, var(--swell-color-background))",
+    "border": "var(--swell-button-color-border, var(--swell-button-color-accent, var(--swell-color-accent)))",
+    "shadow": "var(--swell-button-color-shadow, light-dark(#3a66f599, #5b8cff99))"
+  },
+  "badge": {
+    "background": "var(--swell-badge-color-background, var(--swell-color-foreground))",
+    "foreground": "var(--swell-badge-color-foreground, var(--swell-color-background))",
+    "border": "var(--swell-badge-color-border, var(--swell-color-border))",
+    "accent": "var(--swell-badge-color-accent, var(--swell-color-foreground))"
+  },
+  "thumbnail": {
+    "background": "var(--swell-thumbnail-color-background, var(--swell-color-accent))",
+    "foreground": "var(--swell-thumbnail-color-foreground, var(--swell-color-background))",
+    "border": "var(--swell-thumbnail-color-border, #00000000)"
+  }
 };

@@ -218,6 +218,20 @@ describe("swell-ui", () => {
     const button = inside.firstElementChild as Element;
     expect(getComputedStyle(button).backgroundColor).toBe("rgb(255, 90, 0)");
     expect(getComputedStyle(button).color).toBe("rgb(17, 34, 51)");
+    const outside = mount(
+      '<swell-button variant="promo" appearance="filled">Get 25% off</swell-button>',
+    );
+    const primary = mount(
+      '<swell-button appearance="filled">Get 25% off</swell-button>',
+    );
+    for (const property of [
+      "backgroundColor",
+      "color",
+      "borderTopColor",
+    ] as const)
+      expect(getComputedStyle(outside)[property]).toBe(
+        getComputedStyle(primary)[property],
+      );
   });
 
   it("keeps the layout of its content and hides it with hidden", () => {

@@ -1,4 +1,8 @@
-import { cssVar } from "../../src/runtime/css.ts";
+import {
+  cssVar,
+  REQUIRED_VARIANT_ROLES,
+  VARIANT_ROLES,
+} from "../../src/runtime/css.ts";
 import {
   referenceOf,
   resolve,
@@ -39,10 +43,6 @@ const PART_AND_PROPERTY_WORDS = new Set([
 ]);
 
 const THEMES: Theme[] = ["light", "dark"];
-
-/** The roles a variant of `color` holds; `shadow` may be left out. */
-const VARIANT_ROLES = ["background", "foreground", "border", "accent"];
-const OPTIONAL_VARIANT_ROLES = ["shadow"];
 
 /** Every problem of the contract; an empty list means it is valid. */
 export function validateContract(
@@ -148,11 +148,13 @@ function checkStates(contract: Contract): string[] {
 function checkVariants(contract: Contract): string[] {
   const problems: string[] = [];
   const variants = contract.groups.get("color")?.attributes.variant ?? [];
-  const roles = [...VARIANT_ROLES, ...OPTIONAL_VARIANT_ROLES];
+  const roles: readonly string[] = VARIANT_ROLES;
   for (const variant of variants)
-    for (const role of VARIANT_ROLES)
+    for (const role of REQUIRED_VARIANT_ROLES)
       if (!contract.tokens.has(`color.${variant}.${role}`))
-        problems.push(`color.${variant}: a variant holds ${role}`);
+        problems.push(
+          `color.${variant}: lacks ${role}; a variant holds ${REQUIRED_VARIANT_ROLES.join(", ")}`,
+        );
   for (const group of contract.groups.values()) {
     if (group.name !== "color" && group.attributes.variant)
       problems.push(
@@ -165,14 +167,20 @@ function checkVariants(contract: Contract): string[] {
       );
     for (const token of contract.tokens.values()) {
       if (token.group !== group.name) continue;
-      const [, second, third] = token.name.split(".");
-      if (second === "color" && third && !roles.includes(third))
+      const [, second, third, ...rest] = token.name.split(".");
+      if (second && variants.includes(second))
         problems.push(
-          `${token.name}: a component that takes variants draws only the palette roles ${roles.join(", ")}`,
+          `${token.name}: a subgroup named after variant ${second} holds only settings; its colors live in color.${second}`,
         );
-      if (second && variants.includes(second) && third === "color")
+      else if (
+        token.type === "color" &&
+        (second !== "color" ||
+          !third ||
+          rest.length > 0 ||
+          !roles.includes(third))
+      )
         problems.push(
-          `${token.name}: the colors of variant ${second} live in color.${second}`,
+          `${token.name}: a component that takes variants draws its colors from its color part, in the palette roles ${roles.join(", ")}`,
         );
     }
   }

@@ -61,9 +61,9 @@ describe("generateRuntimeModule", () => {
     expect(module).not.toMatch(/state\?: \{/);
   });
 
-  it("lists the components that take variants, with the roles each draws", () => {
+  it("lists the components that take variants, with each role they draw and the chain of their own token", () => {
     expect(module).toContain(
-      'export const VARIANT_ROLES: Readonly<Record<string, readonly string[]>> = {\n  "button": [\n    "background"\n  ]\n};',
+      'export const VARIANT_COLORS: Readonly<Record<string, Readonly<Record<string, string>>>> = {\n  "button": {\n    "background": "var(--swell-button-color-background, var(--swell-field-color-border))"\n  }\n};',
     );
   });
 

@@ -9,7 +9,7 @@ const LEVELS: Record<string, number> = { title: 1, heading: 2, subheading: 3 };
  *
  * @tag swell-text
  * @slot - The text.
- * @attr {"primary" | "secondary"} variant - Which color the text takes; `secondary` is quiet text.
+ * @attr {string} variant - Which palette of `color` the text takes its color from: `secondary`, quiet text, or a variant of the host's own; without it, the text color.
  * @attr {"title" | "heading" | "subheading" | "strong" | "body" | "caption" | "footnote" | "eyebrow"} type - What the text is; body text by default. An eyebrow is uppercase.
  * @attr {number} level - The heading level, 1 to 6: it makes text of any type a heading. A title, a heading and a subheading are headings of level 1, 2 and 3 by default.
  */
