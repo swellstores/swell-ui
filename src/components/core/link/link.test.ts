@@ -330,25 +330,31 @@ describe("swell-link", () => {
       return range.getBoundingClientRect();
     };
 
-    it("draws its icons at 15px, 6px from the text, centered on it", () => {
-      const el = mount(
-        `<swell-link href="/back" style="font-size: 13px">${icon("start")}Back${icon("end")}</swell-link>`,
-      );
-      const start = el.querySelector('[slot="start"]') as SVGElement;
-      const end = el.querySelector('[slot="end"]') as SVGElement;
-      for (const svg of [start, end]) {
-        expect([box(svg).width, box(svg).height]).toEqual([15, 15]);
-        expect(Math.abs(middle(svg) - middle(anchor(el)))).toBeLessThanOrEqual(
-          0.5,
+    it.each([
+      [13, 15, 6],
+      [20, 22, 13],
+    ])(
+      "draws its icons in %ipx text at %ipx, %ipx from the text, centered on it",
+      (size, side, gap) => {
+        const el = mount(
+          `<swell-link href="/back" style="font-size: ${size}px">${icon("start")}Back${icon("end")}</swell-link>`,
         );
-      }
-      expect(
-        Math.abs(text(el).left - box(start).right - 6),
-      ).toBeLessThanOrEqual(0.5);
-      expect(Math.abs(box(end).left - text(el).right - 6)).toBeLessThanOrEqual(
-        0.5,
-      );
-    });
+        const start = el.querySelector('[slot="start"]') as SVGElement;
+        const end = el.querySelector('[slot="end"]') as SVGElement;
+        for (const svg of [start, end]) {
+          expect([box(svg).width, box(svg).height]).toEqual([side, side]);
+          expect(
+            Math.abs(middle(svg) - middle(anchor(el))),
+          ).toBeLessThanOrEqual(0.5);
+        }
+        expect(
+          Math.abs(text(el).left - box(start).right - gap),
+        ).toBeLessThanOrEqual(0.5);
+        expect(
+          Math.abs(box(end).left - text(el).right - gap),
+        ).toBeLessThanOrEqual(0.5);
+      },
+    );
 
     it("sets start-content and end-content while it has that content", async () => {
       const el = mount(
@@ -396,7 +402,7 @@ describe("swell-link", () => {
 
     it("puts an end icon on the left in RTL", () => {
       const el = mount(
-        `<div dir="rtl"><swell-link href="/next">Next${icon("end")}</swell-link></div>`,
+        `<div dir="rtl" style="font-size: 13px"><swell-link href="/next">Next${icon("end")}</swell-link></div>`,
       ).firstElementChild as HTMLElement;
       const svg = el.querySelector('[slot="end"]') as SVGElement;
       expect(box(svg).width).toBe(15);
