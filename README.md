@@ -4,26 +4,43 @@ Web components for Swell checkout, dashboard, apps and storefronts, styled by th
 
 The components are custom elements (`<swell-button>`, `<swell-input>`, `<swell-checkbox>`, …), so they work with any framework or none. They look finished with no configuration, and each host overrides the design tokens it needs, so the same component looks native in every host.
 
+## Table of Contents
+
+- [Background](#background)
+- [Install](#install)
+- [Usage](#usage)
+- [Frameworks](#frameworks)
+- [App components](#app-components)
+- [Browser support](#browser-support)
+- [API](#api)
+- [Maintainers](#maintainers)
+- [Contributing](#contributing)
+- [License](#license)
+
 ## Background
 
 Swell apps add their own UI to the checkout and the dashboard, and that UI has to look like the host around it. The kit gives every host and app the same components, and each host configures their look from JavaScript: the values the components share, such as the palette, the font and the corner radius, and the values of single components, with a light and a dark value for any color. [TOKENS.md](TOKENS.md) describes the tokens.
 
 ## Install
 
-Load the kit from the Swell UI CDN:
+The package is `@swell/swell-ui`. Build it in a checkout of this repository with `npm run build`, then add it to the host by path:
 
-```html
-<link rel="preconnect" href="https://<cdn>">
-<script src="https://<cdn>/v1/ui.js"></script>
+```sh
+npm install ../swell-ui
 ```
 
-- `/v1/ui.js` serves the latest 1.x release.
-- `/<version>/ui.js`, for example `/1.4.2/ui.js`, serves one exact release.
+Import the kit once; the import defines every element of `core`:
 
-If a page shows a component from an on-demand module on first render, preload that module from the same release:
+```js
+import { configure } from "@swell/swell-ui";
+```
+
+Each other module is an entry of its own, which defines that module's elements, so a page downloads only the modules it imports: `import "@swell/swell-ui/<module>";`.
+
+Without a bundler, load the same entry as a module script; it also sets the `SwellUI` global:
 
 ```html
-<link rel="modulepreload" href="https://<cdn>/<version>/<module>.js">
+<script type="module" src="/node_modules/@swell/swell-ui/dist/index.js"></script>
 ```
 
 ## Usage
@@ -47,7 +64,7 @@ The kit has no icon set. Put your own icon into a component's `start` or `end` s
 Configure their look from JavaScript. The components follow each call, before or after they render:
 
 ```js
-SwellUI.configure({
+configure({
   color: { accent: { light: "#0a7c4a", dark: "#3ecf8e" } },
   components: {
     button: { border: { radius: "12px" } },
@@ -57,6 +74,34 @@ SwellUI.configure({
 ```
 
 [TOKENS.md → Configuration](TOKENS.md#configuration) describes the configuration, the theme and the areas of a page that take values of their own, such as an order summary in the brand's colors (`configure(config, id)` and `<swell-ui config="id">`).
+
+## Frameworks
+
+The elements work in any framework, and the package carries the types and editor data for them.
+
+- **React**, from 16.8: use the typed wrappers, which set properties and listen to the elements' events; `@swell/swell-ui/<module>/react` holds a module's.
+
+  ```jsx
+  import { SwellQuantity } from "@swell/swell-ui/react";
+
+  <SwellQuantity aria-label="Quantity" value={count} onChange={(event) => setCount(event.target.value)} />;
+  ```
+
+- **Preact, Solid, Vue and Svelte**: use the elements by their tags and add the framework's type entry to `tsconfig.json`, which types every element's attributes, properties and events:
+
+  ```json
+  { "compilerOptions": { "types": ["@swell/swell-ui/vue"] } }
+  ```
+
+  The entries are `@swell/swell-ui/preact`, `/solid`, `/vue` and `/svelte`. Vue renders the elements as custom elements when its compiler option `isCustomElement` returns `true` for tags that start with `swell-`.
+- **Editors**: JetBrains IDEs read the package's `web-types.json` by themselves. VS Code reads its custom data from the workspace settings:
+
+  ```json
+  {
+    "html.customData": ["./node_modules/@swell/swell-ui/dist/editors/vscode.html-custom-data.json"],
+    "css.customData": ["./node_modules/@swell/swell-ui/dist/editors/vscode.css-custom-data.json"]
+  }
+  ```
 
 ## App components
 
@@ -68,7 +113,7 @@ Swell UI runs in Chrome 125, Firefox 126, Safari 17.5 and later. The components 
 
 ## API
 
-- Components: attributes and events are generated from the source into `custom-elements.json` (Custom Elements Manifest).
+- Components: their attributes, properties, events, slots, parts and states, in the package's `custom-elements.json` (Custom Elements Manifest), generated from the source.
 - Tokens and settings: [TOKENS.md](TOKENS.md), the files in [`tokens/`](tokens) and each component's `tokens.json`.
 
 ## Maintainers

@@ -25,7 +25,21 @@ import "./textarea/textarea.ts";
 import "./thumbnail/thumbnail.ts";
 import "./ui/ui.ts";
 
-export { configure, getConfig, setTheme } from "../../runtime/index.ts";
+import { configure, getConfig, setTheme } from "../../runtime/index.ts";
+import { version } from "../../runtime/config.ts";
+
+export { configure, getConfig, setTheme, version };
 export type { Color, Config, Theme } from "../../runtime/index.ts";
 
-export { version } from "../../runtime/config.ts";
+declare global {
+  /** The kit's functions for inline scripts and pages without a bundler. */
+  var SwellUI: {
+    configure: typeof configure;
+    setTheme: typeof setTheme;
+    getConfig: typeof getConfig;
+    version: string;
+  };
+}
+
+// The first copy of the kit on a page keeps the global; a later copy shares its runtime anyway.
+globalThis.SwellUI ??= { configure, setTheme, getConfig, version };

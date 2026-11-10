@@ -1,10 +1,56 @@
 {
-  "name": "@swell/ui",
-  "version": "0.0.0",
+  "name": "@swell/swell-ui",
+  "version": "0.1.0",
   "private": true,
   "description": "Web components for Swell checkout, dashboard, apps and storefronts, styled by the host through design tokens.",
   "license": "UNLICENSED",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/types/components/core/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./preact": {
+      "types": "./dist/frameworks/preact.d.ts"
+    },
+    "./solid": {
+      "types": "./dist/frameworks/solid.d.ts"
+    },
+    "./vue": {
+      "types": "./dist/frameworks/vue.d.ts"
+    },
+    "./svelte": {
+      "types": "./dist/frameworks/svelte.d.ts"
+    },
+    "./custom-elements.json": "./custom-elements.json",
+    "./resolver.json": "./resolver.json",
+    "./tokens/*": "./tokens/*",
+    "./components/*": "./src/components/*",
+    "./web-types.json": "./dist/editors/web-types.json",
+    "./vscode.html-custom-data.json": "./dist/editors/vscode.html-custom-data.json",
+    "./vscode.css-custom-data.json": "./dist/editors/vscode.css-custom-data.json",
+    "./*/react": {
+      "types": "./dist/react/*.d.ts",
+      "default": "./dist/react/*.js"
+    },
+    "./*": {
+      "types": "./dist/types/components/*/index.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "types": "./dist/types/components/core/index.d.ts",
+  "web-types": "/Users/vladislav/Projects/swell-ui/dist/editors/web-types.json",
+  "files": [
+    "dist",
+    "custom-elements.json",
+    "resolver.json",
+    "tokens",
+    "src/components/**/tokens*.json"
+  ],
   "engines": {
     "node": ">=22.18"
   },
@@ -14,13 +60,22 @@
     "format": "prettier --write . && eslint --fix . && stylelint \"src/**/*.css\" --fix --allow-empty-input",
     "test": "vitest run",
     "tokens": "node scripts/tokens/cli.ts",
-    "build": "vite build",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/package/types.ts && npm run analyze && node scripts/package/editors.ts && node scripts/package/react.ts",
     "analyze": "cem analyze --config custom-elements-manifest.config.js",
     "storybook": "npm run analyze && storybook dev -p 6006",
     "build-storybook": "npm run analyze && storybook build",
-    "check": "npm run tokens -- --check && npm run typecheck && npm run lint && npm test && npm run build",
+    "check": "npm run tokens -- --check && npm run typecheck && npm run lint && npm test && npm run build && node scripts/package/check.ts",
+    "release": "npm run check && npm pack",
     "pretypecheck": "npm run analyze",
     "pretest": "npm run analyze"
+  },
+  "peerDependencies": {
+    "react": ">=16.8"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "0.11.0",
@@ -30,8 +85,15 @@
     "@storybook/addon-vitest": "10.6.6",
     "@storybook/web-components-vite": "10.6.6",
     "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "@vitest/browser": "5.1.0",
     "@vitest/browser-playwright": "5.1.0",
+    "@wc-toolkit/jsx-types": "1.8.2",
+    "@wc-toolkit/svelte-types": "1.0.3",
+    "@wc-toolkit/vuejs-types": "1.0.3",
+    "custom-element-jet-brains-integration": "1.8.0",
+    "custom-element-vs-code-integration": "1.5.0",
     "eslint": "10.14.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-storybook": "10.6.6",
@@ -40,6 +102,8 @@
     "lit": "3.3.3",
     "playwright": "1.65.0",
     "prettier": "3.9.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "storybook": "10.6.6",
     "stylelint": "18.0.0",
     "stylelint-config-standard": "41.0.0",
