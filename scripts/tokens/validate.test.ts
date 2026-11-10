@@ -469,6 +469,82 @@ describe("validateContract", () => {
     );
   });
 
+  it("13: a shadow holds its geometry and references a color token for its color", () => {
+    const px = (value: number) => ({ value, unit: "px" });
+    const shadow = (color: unknown, geometry: object = {}) =>
+      token("shadow", {
+        color,
+        offsetX: px(0),
+        offsetY: px(12),
+        blur: px(24),
+        spread: px(-16),
+        ...geometry,
+      });
+    expect(
+      edit((f) => {
+        f[BUTTON].button.shadow = shadow("{button.color.background}");
+      }),
+    ).toEqual([]);
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.shadow = shadow(color("#000000"));
+      }),
+      "button.shadow",
+      "color",
+    );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.shadow = shadow("{size.height}");
+      }),
+      "button.shadow",
+      "color",
+    );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.shadow = shadow("{button.color.background}", {
+          blur: undefined,
+        });
+      }),
+      "button.shadow",
+      "blur",
+    );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.shadow = shadow("{button.color.background}", {
+          blur: 24,
+        });
+      }),
+      "button.shadow",
+      "blur",
+    );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.shadow = shadow("{button.color.background}", {
+          inset: true,
+        });
+      }),
+      "button.shadow",
+      "inset",
+    );
+    expectMessage(
+      edit((f) => {
+        f["tokens/size.json"].size.shadow = shadow("{button.color.background}");
+      }),
+      "size.shadow",
+      "component token",
+    );
+    expectMessage(
+      edit((f) => {
+        f["tokens/color.json"].color.glow = shadow("{color.foreground}");
+        f["tokens/color.dark.json"].color.glow = dark("shadow", {
+          color: "{color.background}",
+        });
+      }),
+      "color.glow",
+      "dark",
+    );
+  });
+
   it("12: resolver.json lists every token file and only existing ones", () => {
     const files = fixture();
     expectMessage(

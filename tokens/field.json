@@ -96,8 +96,8 @@
         },
         "weight": {
           "$type": "fontWeight",
-          "$value": 600,
-          "$description": "Font weight of labels above fields; a floating label takes the base font weight at rest and is 500 raised."
+          "$value": "{font.strong.weight}",
+          "$description": "Font weight of labels above fields; a floating label takes the base font weight at rest and font.medium.weight raised."
         },
         "tracking": {
           "$type": "number",
@@ -120,6 +120,16 @@
           },
           "$description": "Color of labels above fields; a floating label takes color.secondary.foreground."
         }
+      }
+    },
+    "ring": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        },
+        "$description": "Width of the ring around a focused or invalid outline field, and of the ring around the current step."
       }
     },
     "outline": {

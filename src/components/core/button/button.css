@@ -7,14 +7,15 @@
   min-width: 24px;
   height: var(--swell-button-height);
   padding: 0 calc(var(--swell-button-height) / 2 - 4px);
-  border: 1px solid var(--swell-button-color-border);
+  border: var(--swell-border-width) solid var(--swell-button-color-border);
   border-radius: var(--swell-button-border-radius);
-  font: 650 var(--swell-button-font-size) / 1 var(--swell-font-family);
+  font: var(--swell-button-font-weight) var(--swell-button-font-size) / 1
+    var(--swell-font-family);
   letter-spacing: var(--swell-button-font-tracking);
   white-space: nowrap;
   background: var(--swell-button-color-background);
   color: var(--swell-button-color-foreground);
-  box-shadow: 0 12px 24px -16px var(--swell-button-color-shadow);
+  box-shadow: var(--swell-button-shadow) var(--swell-button-color-shadow);
   cursor: pointer;
   user-select: none;
   transition:
@@ -50,11 +51,13 @@
 
 :host a:focus-visible {
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
-  outline-offset: calc(var(--swell-focus-offset) + 1px);
+  outline-offset: calc(var(--swell-focus-offset) + var(--swell-border-width));
 }
 
 :host(:state(outline)) a:focus-visible {
-  outline-offset: calc(var(--swell-focus-offset) + 1.5px);
+  outline-offset: calc(
+    var(--swell-focus-offset) + var(--swell-border-strong-width)
+  );
 }
 
 :host slot[name="start"]::slotted(:is(svg, img)),
@@ -88,7 +91,7 @@
 }
 
 :host(:state(outline)) {
-  border-width: 1.5px;
+  border-width: var(--swell-border-strong-width);
   background: transparent;
   color: var(--swell-button-color-accent);
   box-shadow: none;
@@ -106,7 +109,7 @@
 }
 
 :host(:state(filled):hover) {
-  box-shadow: 0 16px 30px -16px var(--swell-button-color-shadow);
+  box-shadow: var(--swell-button-hover-shadow) var(--swell-button-color-shadow);
 }
 
 /* A plain button under the pointer takes the quiet fill that options take there too. */
@@ -170,7 +173,7 @@
   border-color: var(--swell-color-success);
   background: var(--swell-color-success);
   color: var(--swell-color-background);
-  box-shadow: 0 12px 24px -16px var(--swell-color-success);
+  box-shadow: var(--swell-button-shadow) var(--swell-color-success);
   cursor: default;
   transform: none;
 }

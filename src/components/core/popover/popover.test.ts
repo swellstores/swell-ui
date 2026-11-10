@@ -425,7 +425,7 @@ describe("swell-popover", () => {
       );
       expect(style.borderTopLeftRadius).toBe("12px");
       expect(style.paddingTop).toBe("16px");
-      expect(style.boxShadow).toContain("56px");
+      expect(style.boxShadow).toContain("0px 20px 40px -18px");
       configure({ overlay: { color: { shadow: "#112233" } } });
       expect(getComputedStyle(panel(el)).boxShadow).toContain(
         "rgb(17, 34, 51)",

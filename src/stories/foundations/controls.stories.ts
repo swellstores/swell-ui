@@ -51,12 +51,36 @@ export const Shapes: StoryObj = {
             box("height: 56px; border-radius: var(--swell-border-radius)"),
           ),
           example(
-            "overlay.border.radius",
+            "overlay.border.radius, overlay.shadow",
             box(
-              "height: 56px; border-radius: var(--swell-overlay-border-radius)",
+              "height: 56px; border-radius: var(--swell-overlay-border-radius); box-shadow: var(--swell-overlay-shadow) var(--swell-overlay-color-shadow)",
             ),
           ),
         ),
+      ),
+      section(
+        "Border widths",
+        grid(
+          example(
+            "border.width",
+            box(
+              "height: 48px; border-radius: var(--swell-border-radius); border-width: var(--swell-border-width)",
+            ),
+          ),
+          example(
+            "border.strong.width",
+            box(
+              "height: 48px; border-radius: var(--swell-border-radius); border-width: var(--swell-border-strong-width)",
+            ),
+          ),
+          example(
+            "field.ring.width",
+            box(
+              "height: 48px; border-radius: var(--swell-border-radius); box-shadow: 0 0 0 var(--swell-field-ring-width) var(--swell-field-focus-color-ring)",
+            ),
+          ),
+        ),
+        "Frames and lines take border.width; the borders that mark a control, such as an outline button or a radio circle, take border.strong.width; a focused or invalid outline field adds a ring of field.ring.width.",
       ),
       section(
         "Focus",

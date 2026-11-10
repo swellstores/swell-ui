@@ -108,7 +108,7 @@
           "hex": "#f5f5f6",
           "alpha": 0.6
         },
-        "$description": "Shadow of filled secondary buttons."
+        "$description": "Color of the shadow of filled secondary buttons."
       }
     }
   }

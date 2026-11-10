@@ -36,3 +36,64 @@ describe("component stylesheets", () => {
     },
   );
 });
+
+/** The stylesheet without its forced-colors blocks, which draw in system colors and widths of their own. */
+function outsideForcedColors(css: string): string {
+  let out = css;
+  for (;;) {
+    const start = out.search(/@media \(forced-colors: active\)\s*\{/);
+    if (start < 0) return out;
+    let depth = 0;
+    let end = out.indexOf("{", start);
+    for (; end < out.length; end++) {
+      if (out[end] === "{") depth++;
+      if (out[end] === "}" && --depth === 0) break;
+    }
+    out = out.slice(0, start) + out.slice(end + 1);
+  }
+}
+
+/** The spinner's stroke is part of its drawing, as an icon's is. */
+const DRAWINGS = ["border: 2px solid currentcolor;"];
+
+const LITERALS: [string, RegExp][] = [
+  [
+    "a border width",
+    /\b\d+(\.\d+)?px\s+solid\b|border(-[a-z]+)*-width:[^;]*\d(\.\d+)?px/,
+  ],
+  ["a font weight", /font-weight:\s*\d|\bfont:\s*\d/],
+  ["a shadow's geometry", /box-shadow:[^;]*?(^|[\s(])-?[1-9]\d*(\.\d+)?px/m],
+];
+
+describe("component stylesheets take strokes, weights and shadows from tokens", () => {
+  it.each(stylesheets)("%s", (file) => {
+    const css = outsideForcedColors(
+      readFileSync(path.join(root, "src/components", file), "utf8").replace(
+        /\/\*[\s\S]*?\*\//g,
+        "",
+      ),
+    );
+    const drawn = DRAWINGS.reduce((rest, line) => rest.replace(line, ""), css);
+    const found = LITERALS.filter(([, literal]) => literal.test(drawn)).map(
+      ([what]) => what,
+    );
+    expect(found).toEqual([]);
+  });
+
+  it("would catch each literal", () => {
+    for (const css of [
+      ":host { border: 1px solid red; }",
+      ":host { border-width: 1.5px; }",
+      ":host { border-width: 0 0 1px; }",
+      ":host { font-weight: 600; }",
+      ":host { font: 700 14px / 1 serif; }",
+      ":host { box-shadow: 0 2px 4px red; }",
+    ])
+      expect(LITERALS.some(([, literal]) => literal.test(css))).toBe(true);
+    expect(
+      outsideForcedColors(
+        "@media (forced-colors: active) { :host { border: 1px solid CanvasText; } }",
+      ).trim(),
+    ).toBe("");
+  });
+});

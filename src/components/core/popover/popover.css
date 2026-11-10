@@ -11,7 +11,7 @@
   margin: 0;
   padding: 16px;
   overflow: auto;
-  border: 1px solid var(--swell-overlay-color-border);
+  border: var(--swell-border-width) solid var(--swell-overlay-color-border);
   border-radius: var(--swell-overlay-border-radius);
   font: var(--swell-font-weight) var(--swell-font-size) /
     var(--swell-font-leading) var(--swell-font-family);
@@ -19,7 +19,7 @@
   background: var(--swell-overlay-color-background);
   color: var(--swell-color-foreground);
   outline: none;
-  box-shadow: 0 28px 56px -20px var(--swell-overlay-color-shadow);
+  box-shadow: var(--swell-overlay-shadow) var(--swell-overlay-color-shadow);
   overscroll-behavior: contain;
 }
 

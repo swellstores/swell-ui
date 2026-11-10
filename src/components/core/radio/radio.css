@@ -34,7 +34,7 @@
 }
 
 :host .swell-radio-error:not([hidden]) {
-  font-weight: 600;
+  font-weight: var(--swell-font-strong-weight);
   color: var(--swell-color-danger);
 }
 
@@ -61,7 +61,7 @@
 }
 
 :host(:state(segmented)[invalid]) .options {
-  box-shadow: inset 0 0 0 1px var(--swell-color-danger);
+  box-shadow: inset 0 0 0 var(--swell-border-width) var(--swell-color-danger);
 }
 
 :host(:state(segmented)) .marker:not([hidden]) {
@@ -76,8 +76,8 @@
   border-radius: var(--swell-border-radius);
   background: var(--swell-radio-color-background);
   box-shadow:
-    0 1px 3px var(--swell-radio-color-shadow),
-    0 0 0 1px var(--swell-field-color-border);
+    var(--swell-radio-shadow) var(--swell-radio-color-shadow),
+    0 0 0 var(--swell-border-width) var(--swell-field-color-border);
   transition:
     left var(--swell-motion-duration-slow) var(--swell-motion-easing),
     right var(--swell-motion-duration-slow) var(--swell-motion-easing);

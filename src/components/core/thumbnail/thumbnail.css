@@ -5,8 +5,8 @@
   flex: none;
   width: var(--swell-control-height);
   height: var(--swell-control-height);
-  font: 650 calc(var(--swell-control-height) * 0.36) / 1
-    var(--swell-font-family);
+  font: var(--swell-thumbnail-font-weight)
+    calc(var(--swell-control-height) * 0.36) / 1 var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   text-transform: uppercase;
   vertical-align: middle;
@@ -29,7 +29,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border: 1px solid var(--swell-thumbnail-color-border);
+  border: var(--swell-border-width) solid var(--swell-thumbnail-color-border);
   border-radius: inherit;
   pointer-events: none;
 }

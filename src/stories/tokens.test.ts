@@ -33,6 +33,12 @@ describe("token tables", () => {
     ).toBe("#d7373d / 9%");
   });
 
+  it("shows a shadow as its geometry and the color it references", () => {
+    expect(
+      tokenRows(button).find((row) => row.name === "button.shadow")?.default,
+    ).toBe("0px 12px 24px -16px {button.color.shadow}");
+  });
+
   it("lists the settings apart", () => {
     expect(settingRows(radio)).toContainEqual(
       expect.objectContaining({

@@ -27,6 +27,8 @@ function measure(value: unknown): string {
   return String(value);
 }
 
+export const SHADOW_GEOMETRY = ["offsetX", "offsetY", "blur", "spread"];
+
 /** The CSS text of a concrete value. */
 export function cssValue(token: Token, value: unknown): string {
   switch (token.type) {
@@ -41,6 +43,11 @@ export function cssValue(token: Token, value: unknown): string {
         : String(value);
     case "number":
       return token.unit ? `${String(value)}${token.unit}` : String(value);
+    // A shadow's CSS value is its geometry: a component draws it in the color token its `color` references.
+    case "shadow":
+      return isObject(value)
+        ? SHADOW_GEOMETRY.map((key) => measure(value[key])).join(" ")
+        : String(value);
     case "cubicBezier":
       return Array.isArray(value)
         ? `cubic-bezier(${value.join(", ")})`

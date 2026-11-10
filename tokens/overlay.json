@@ -23,12 +23,35 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.0, 0.0, 0.0],
+          "components": [0, 0, 0],
           "hex": "#000000",
           "alpha": 0.35
         },
-        "$description": "Shadow of surfaces that float above the page."
+        "$description": "Color of the shadow of surfaces that float above the page."
       }
+    },
+    "shadow": {
+      "$type": "shadow",
+      "$value": {
+        "color": "{overlay.color.shadow}",
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 20,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 40,
+          "unit": "px"
+        },
+        "spread": {
+          "value": -18,
+          "unit": "px"
+        }
+      },
+      "$description": "Shadow of the lists of selects and lookups and the panels of popovers, in overlay.color.shadow."
     }
   }
 }

@@ -25,9 +25,10 @@
   box-sizing: border-box;
   width: calc(var(--swell-control-font-size) * 2);
   height: calc(var(--swell-control-font-size) * 2);
-  border: 1.5px solid var(--swell-field-color-border);
+  border: var(--swell-border-strong-width) solid var(--swell-field-color-border);
   border-radius: 999px;
-  font: 700 max(11px, calc(var(--swell-control-font-size) - 2px)) / 1
+  font: var(--swell-font-bold-weight)
+    max(11px, calc(var(--swell-control-font-size) - 2px)) / 1
     var(--swell-font-family);
   background: var(--swell-color-background);
   color: var(--swell-color-secondary-foreground);
@@ -78,9 +79,11 @@
   position: absolute;
   inset-block: calc(var(--swell-control-font-size) * 2 + 8px)
     calc(-1 * var(--swell-control-font-size) * 2 + 8px);
-  inset-inline-start: calc(var(--swell-control-font-size) - 1px);
-  width: 2px;
-  border-radius: 2px;
+  inset-inline-start: calc(
+    var(--swell-control-font-size) - var(--swell-tabs-indicator-width) / 2
+  );
+  width: var(--swell-tabs-indicator-width);
+  border-radius: calc(var(--swell-tabs-indicator-width) / 2);
   background: var(--swell-color-border);
   transition: background-color var(--swell-motion-duration-slow)
     var(--swell-motion-easing);
@@ -111,7 +114,7 @@
   font: var(--swell-font-heading-weight)
     calc(var(--swell-control-font-size) + 6px) /
     calc(var(--swell-control-font-size) * 2) var(--swell-font-heading-family);
-  letter-spacing: -0.015em;
+  letter-spacing: var(--swell-font-heading-tracking);
   text-align: start;
   background: none;
   color: var(--swell-color-foreground);
@@ -162,13 +165,20 @@
     opacity var(--swell-motion-duration-slow) var(--swell-motion-easing);
 }
 
-/* The clip leaves room around the content for a focus outline or a field's 3px ring. */
+/* The clip leaves room around the content for a focus outline or a field's ring. */
 :host(:state(vertical)) .clip {
   min-height: 0;
   margin: calc(
-    -1 * max(3px, var(--swell-focus-width) + var(--swell-focus-offset))
+    -1 *
+      max(
+        var(--swell-field-ring-width),
+        var(--swell-focus-width) + var(--swell-focus-offset)
+      )
   );
-  padding: max(3px, var(--swell-focus-width) + var(--swell-focus-offset));
+  padding: max(
+    var(--swell-field-ring-width),
+    var(--swell-focus-width) + var(--swell-focus-offset)
+  );
   overflow: clip;
   transform: translateY(-8px);
   transition: transform var(--swell-motion-duration-base)

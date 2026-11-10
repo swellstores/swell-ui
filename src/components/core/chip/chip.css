@@ -6,7 +6,7 @@
   box-sizing: border-box;
   height: var(--swell-chip-height);
   padding-inline: calc(var(--swell-chip-height) / 2 - 4px) 0;
-  border: 1px solid var(--swell-chip-color-border);
+  border: var(--swell-border-width) solid var(--swell-chip-color-border);
   border-radius: 999px;
   font: var(--swell-chip-font-weight) var(--swell-chip-font-size) / 1
     var(--swell-font-family);
@@ -48,8 +48,8 @@
   place-items: center;
   width: max(24px, var(--swell-chip-height));
   height: max(24px, var(--swell-chip-height));
-  margin-block: -1px;
-  margin-inline-end: -1px;
+  margin-block: calc(-1 * var(--swell-border-width));
+  margin-inline-end: calc(-1 * var(--swell-border-width));
   padding: 0;
   border: 0;
   border-radius: 50%;

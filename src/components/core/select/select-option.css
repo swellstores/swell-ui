@@ -12,7 +12,7 @@
 
 /* The group marks the first option on show, so a hidden one leaves no divider at the top. */
 :host(:not(:state(first))) {
-  border-top: 1px solid var(--swell-overlay-color-border);
+  border-top: var(--swell-border-width) solid var(--swell-overlay-color-border);
 }
 
 :host(:hover),

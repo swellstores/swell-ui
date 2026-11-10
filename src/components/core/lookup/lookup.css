@@ -8,14 +8,14 @@ swell-lookup::part(list) {
   margin: 0;
   padding: 0;
   overflow: auto;
-  border: 1px solid var(--swell-overlay-color-border);
+  border: var(--swell-border-width) solid var(--swell-overlay-color-border);
   border-radius: var(--swell-overlay-border-radius);
   font: var(--swell-font-weight) var(--swell-control-font-size) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-overlay-color-background);
   color: var(--swell-field-color-foreground);
-  box-shadow: 0 20px 40px -18px var(--swell-overlay-color-shadow);
+  box-shadow: var(--swell-overlay-shadow) var(--swell-overlay-color-shadow);
   overscroll-behavior: contain;
 }
 
@@ -37,7 +37,7 @@ swell-lookup > [slot="action"]:not([hidden]) {
   border: 0;
   border-radius: 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--swell-font-strong-weight);
   letter-spacing: inherit;
   text-align: start;
   background: transparent;
@@ -64,7 +64,7 @@ swell-lookup > [slot="action"]:hover:not(:disabled) {
 /* A divider sets the action apart from the suggestions above it. */
 swell-lookup:has(> swell-lookup-list > swell-lookup-option:not([hidden]))
   > [slot="action"]:not([hidden]) {
-  border-top: 1px solid var(--swell-overlay-color-border);
+  border-top: var(--swell-border-width) solid var(--swell-overlay-color-border);
 }
 
 @media (forced-colors: active) {
