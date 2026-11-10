@@ -187,7 +187,7 @@ function readVariant(
 ) {
   if (!/^[a-z][a-z0-9-]*$/.test(variant) || NOT_VARIANTS.has(variant)) {
     result.warnings.push(
-      `Swell UI: ${configPath} isn't a variant's name: a variant is a lowercase word other than primary and the palette roles`,
+      `Swell UI: ${configPath} isn't a variant's name: a variant is a lowercase word other than ${[...NOT_VARIANTS].join(", ")}; the configuration is keyed by token names`,
     );
     return;
   }

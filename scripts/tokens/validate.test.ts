@@ -358,7 +358,7 @@ describe("validateContract", () => {
       "takes no variants",
     );
     const takingVariants = (f: Files & Record<string, any>) => {
-      const button = f[BUTTON].button;
+      const button = f[BUTTON].button as Record<string, any>;
       button.$extensions["is.swell.ui"].variants = true;
       button.$extensions["is.swell.ui"].attributes = {};
       button.$extensions["is.swell.ui"].states = [];
