@@ -83,7 +83,7 @@ A filled button casts `button.shadow` in `button.color.shadow`, and `button.hove
 | `filled` | `field.color.background` | `field.color.border`, bottom |
 | `underline` | transparent | `field.color.border`, bottom |
 
-Under the pointer the border takes `field.hover.color.border`. A focused field draws it in `focus.color`, an invalid one in `color.danger`, and an outline field adds a ring outside it: `field.focus.color.ring` or `field.invalid.color.ring`. A checkbox and the circle of a radio option take the same border and hover.
+Under the pointer the border takes `field.hover.color.border`. A focused field draws it in `focus.color`, an invalid one in `color.danger`, and an outline field adds a ring outside it: `field.focus.color.ring` or `field.invalid.color.ring`. A focused invalid field keeps `color.danger` and `field.invalid.color.ring`, and its line doubles in `color.danger`: around an outline field, under a filled or underline one. A checkbox and the circle of a radio option take the same border and hover; an invalid one draws its focus outline in `color.danger`.
 
 | `radio` option | Frame | Circle |
 |---|---|---|

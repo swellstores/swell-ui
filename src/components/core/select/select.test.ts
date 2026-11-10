@@ -791,6 +791,34 @@ describe("swell-select", () => {
       expect(getComputedStyle(field(select)).borderTopColor).toBe(focus);
     });
 
+    for (const appearance of ["outline", "filled", "underline"])
+      it(`keeps the danger look on a focused or open invalid ${appearance} field and thickens its line`, async () => {
+        const select = mount<SwellSelect>(
+          COUNTRY.replace(
+            "<swell-select ",
+            `<swell-select appearance="${appearance}" invalid `,
+          ),
+        );
+        settle(select);
+        const blurred = getComputedStyle(field(select)).boxShadow;
+        const danger = probe("var(--swell-color-danger)", "border-top-color");
+        const expectDanger = () => {
+          settle(select);
+          const box = getComputedStyle(field(select));
+          expect(box.borderBottomColor).toBe(danger);
+          expect(box.boxShadow).toContain(danger);
+          expect(box.boxShadow).not.toBe(blurred);
+          if (appearance === "outline")
+            expect(box.boxShadow).toContain(
+              probe("var(--swell-field-invalid-color-ring)"),
+            );
+        };
+        select.focus();
+        expectDanger();
+        await userEvent.click(combobox());
+        expectDanger();
+      });
+
     it("rings an invalid field and puts an icon in its error", () => {
       const select = mount(
         COUNTRY.replace(

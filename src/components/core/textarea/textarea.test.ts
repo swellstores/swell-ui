@@ -220,6 +220,26 @@ describe("swell-textarea", () => {
     expect(getComputedStyle(textarea, "::placeholder").opacity).toBe("1");
   });
 
+  for (const appearance of ["outline", "filled", "underline"])
+    it(`keeps the danger look on a focused invalid ${appearance} field and thickens its line`, () => {
+      const el = mount(
+        `<swell-textarea label="Note" appearance="${appearance}" error="Too long" invalid></swell-textarea>`,
+      );
+      for (const animation of frame(el).getAnimations()) animation.finish();
+      const blurred = getComputedStyle(frame(el)).boxShadow;
+      control(el).focus();
+      for (const animation of frame(el).getAnimations()) animation.finish();
+      const style = getComputedStyle(frame(el));
+      const danger = probe("var(--swell-color-danger)", "border-top-color");
+      expect(style.borderBottomColor).toBe(danger);
+      expect(style.boxShadow).toContain(danger);
+      expect(style.boxShadow).not.toBe(blurred);
+      if (appearance === "outline")
+        expect(style.boxShadow).toContain(
+          probe("var(--swell-field-invalid-color-ring)"),
+        );
+    });
+
   it("draws its border in the focus color with a ring while focused", () => {
     const el = mount('<swell-textarea label="Note"></swell-textarea>');
     control(el).focus();

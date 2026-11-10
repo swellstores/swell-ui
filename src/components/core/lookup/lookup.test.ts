@@ -68,6 +68,21 @@ describe("swell-lookup", () => {
         expect(look(lookup)).toEqual(look(input));
       });
 
+  it("keeps the danger look on a focused invalid field as swell-input does", () => {
+    const el = mount(
+      LOOKUP.replace("<swell-lookup ", "<swell-lookup invalid "),
+    );
+    control(el).focus();
+    for (const animation of frame(el).getAnimations()) animation.finish();
+    const style = getComputedStyle(frame(el));
+    const danger = probe("var(--swell-color-danger)", "border-top-color");
+    expect(style.borderTopColor).toBe(danger);
+    expect(style.boxShadow).toContain(
+      probe("var(--swell-field-invalid-color-ring)"),
+    );
+    expect(style.boxShadow).toContain(danger);
+  });
+
   it("puts its label above at size xsmall, where a floating label has no room", () => {
     configure({ field: { label: { position: "floating" } } });
     const el = mount(

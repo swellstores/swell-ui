@@ -108,6 +108,13 @@ swell-checkbox .swell-checkbox-control:focus-visible + .swell-checkbox-box {
   outline-offset: var(--swell-focus-offset);
 }
 
+/* An invalid checkbox keeps its focus outline, in the danger color. */
+swell-checkbox[invalid]
+  .swell-checkbox-control:focus-visible
+  + .swell-checkbox-box {
+  outline-color: var(--swell-color-danger);
+}
+
 /* The padding, or the target's margin under a tall line, puts the middle of the first line on the middle of the box. */
 swell-checkbox .swell-checkbox-label {
   padding-top: calc(

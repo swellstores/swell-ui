@@ -111,6 +111,20 @@ describe("swell-checkbox", () => {
     expect(document.activeElement).toBe(after);
   });
 
+  it("keeps its focus outline while invalid, in the danger color", () => {
+    const el = mount('<swell-checkbox label="Terms" invalid></swell-checkbox>');
+    // Focus from script, not Tab, which skips checkboxes in WebKit; with no pointer use it matches :focus-visible.
+    control(el).focus();
+    const style = getComputedStyle(box(el));
+    expect(style.outlineStyle).toBe("solid");
+    expect(style.outlineColor).toBe(
+      probe("var(--swell-color-danger)", "outline-color"),
+    );
+    expect(style.borderTopColor).toBe(
+      probe("var(--swell-color-danger)", "border-top-color"),
+    );
+  });
+
   it("draws its box from the control and the accent", () => {
     const el = mount<SwellCheckbox>(
       '<swell-checkbox label="News"></swell-checkbox>',

@@ -209,6 +209,11 @@
   outline-offset: calc(var(--swell-focus-width) * -1);
 }
 
+/* An option of an invalid group keeps its focus outline, in the danger color. */
+:host(:state(invalid):state(focused)) :is(.indicator, .frame) {
+  outline-color: var(--swell-color-danger);
+}
+
 :host(:state(invalid):not(:state(checked))) .indicator,
 :host(:is(:state(outline), :state(button)):state(invalid):not(:state(checked)))
   .frame {

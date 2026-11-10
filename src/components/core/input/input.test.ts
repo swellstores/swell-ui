@@ -395,15 +395,23 @@ describe("swell-input", () => {
       expect(settled(el).boxShadow).not.toBe("none");
     });
 
-    it("keeps the focus visible on an invalid field", () => {
-      const el = mount(
-        '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
-      );
-      control(el).focus();
-      expect(settled(el).borderTopColor).toBe(
-        probe("var(--swell-focus-color)", "border-top-color"),
-      );
-    });
+    for (const appearance of ["outline", "filled", "underline"])
+      it(`keeps the danger look on a focused invalid ${appearance} field and thickens its line`, () => {
+        const el = mount(
+          `<swell-input label="Email" appearance="${appearance}" error="Enter an email" invalid></swell-input>`,
+        );
+        const blurred = settled(el).boxShadow;
+        control(el).focus();
+        const style = settled(el);
+        const danger = probe("var(--swell-color-danger)", "border-top-color");
+        expect(style.borderBottomColor).toBe(danger);
+        expect(style.boxShadow).toContain(danger);
+        expect(style.boxShadow).not.toBe(blurred);
+        if (appearance === "outline")
+          expect(style.boxShadow).toContain(
+            probe("var(--swell-field-invalid-color-ring)"),
+          );
+      });
 
     it("darkens the border on hover", async () => {
       const el = mount('<swell-input label="Email"></swell-input>');

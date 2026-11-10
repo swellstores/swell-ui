@@ -368,6 +368,28 @@ describe("swell-radio-option", () => {
     );
   });
 
+  it("keeps the focus outline of an invalid group's options, in the danger color", async () => {
+    for (const [appearance, name] of [
+      ["plain", "indicator"],
+      ["outline", "frame"],
+      ["segmented", "frame"],
+      ["button", "frame"],
+    ] as const) {
+      document.body.replaceChildren();
+      tabFromField();
+      const [option] = options(
+        mount(group(`invalid appearance="${appearance}"`)),
+      );
+      await userEvent.tab();
+      expect(style(option as Element, name).outlineStyle, appearance).toBe(
+        "solid",
+      );
+      expect(style(option as Element, name).outlineColor, appearance).toBe(
+        color("--swell-color-danger", "outline-color"),
+      );
+    }
+  });
+
   it("shows the focus outline on the circle in plain and on the frame in outline", async () => {
     tabFromField();
     const [plain] = options(mount(group()));

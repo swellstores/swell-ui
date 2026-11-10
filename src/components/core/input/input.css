@@ -195,6 +195,26 @@ swell-input:is(:state(filled), :state(underline)):has(
     var(--swell-focus-color);
 }
 
+/* Focused, an invalid field keeps its danger border and ring, and the focus thickens its line in the danger color: the outline ring shows without the focus too. */
+swell-input[invalid]:has(.swell-input-control:focus)::part(frame) {
+  border-color: var(--swell-color-danger);
+}
+
+swell-input:state(outline)[invalid]:has(.swell-input-control:focus)::part(
+    frame
+  ) {
+  box-shadow:
+    0 0 0 var(--swell-field-ring-width) var(--swell-field-invalid-color-ring),
+    inset 0 0 0 var(--swell-border-width) var(--swell-color-danger);
+}
+
+swell-input:is(:state(filled), :state(underline))[invalid]:has(
+    .swell-input-control:focus
+  )::part(frame) {
+  box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
+    var(--swell-color-danger);
+}
+
 @keyframes swell-input-shake {
   10%,
   90% {
