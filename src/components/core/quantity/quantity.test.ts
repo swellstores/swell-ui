@@ -211,7 +211,7 @@ describe("swell-quantity", () => {
       const el = quantity('value="1" max="9"');
       const events = record(el);
       const [minus, plus] = steps(el);
-      expect(getComputedStyle(minus).opacity).toBe("0.4");
+      expect(getComputedStyle(minus).opacity).toBe("0.5");
       expect(getComputedStyle(minus).cursor).toBe("default");
       expect(getComputedStyle(plus).opacity).toBe("1");
       expect(getComputedStyle(plus).cursor).toBe("pointer");

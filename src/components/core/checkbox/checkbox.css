@@ -125,7 +125,7 @@ swell-checkbox .swell-checkbox-label {
 }
 
 swell-checkbox[disabled] .swell-checkbox-row {
-  opacity: 0.5;
+  opacity: var(--swell-control-disabled-opacity);
 }
 
 swell-checkbox[disabled] .swell-checkbox-control,

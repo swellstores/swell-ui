@@ -407,6 +407,13 @@ describe("swell-button", () => {
   });
 
   describe("disabled", () => {
+    it("fades by control.disabled.opacity", () => {
+      const el = mount("<swell-button disabled>Continue</swell-button>");
+      expect(getComputedStyle(el).opacity).toBe("0.5");
+      configure({ control: { disabled: { opacity: 0.3 } } });
+      expect(getComputedStyle(el).opacity).toBe("0.3");
+    });
+
     it("leaves the tab order and blocks clicks", async () => {
       // WebKit's Tab skips native buttons, as Safari does, so inputs surround the button.
       const first = mount('<input aria-label="Before">');

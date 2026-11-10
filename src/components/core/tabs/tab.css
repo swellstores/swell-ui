@@ -124,7 +124,7 @@
 }
 
 :host(:state(vertical)[disabled]) :is(.node, .toggle) {
-  opacity: 0.5;
+  opacity: var(--swell-control-disabled-opacity);
 }
 
 :host(:state(vertical)[disabled]) .toggle {

@@ -1,11 +1,12 @@
 {
   "control": {
-    "$description": "The control scale: the height and text size of each of the five steps, shared by buttons, fields, selects, lookups, quantities, checkboxes, radio groups, status messages, plain links and skeletons. Every other measure of a sized component follows from these two.",
+    "$description": "The control scale: the height and text size of each of the five steps, shared by buttons, fields, selects, lookups, quantities, checkboxes, radio groups, status messages, plain links and skeletons. Every other measure of a sized component follows from these two. The group also holds the opacity of a disabled control.",
     "$extensions": {
       "is.swell.ui": {
         "attributes": {
           "size": ["xsmall", "small", "large", "xlarge"]
-        }
+        },
+        "states": ["disabled"]
       }
     },
     "height": {
@@ -101,6 +102,13 @@
           },
           "$description": "Font size of extra large controls."
         }
+      }
+    },
+    "disabled": {
+      "opacity": {
+        "$type": "number",
+        "$value": 0.5,
+        "$description": "Opacity of a disabled control, the disabled options of a choice and the step of a quantity at its limit."
       }
     }
   }

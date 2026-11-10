@@ -89,6 +89,9 @@ export interface Config {
         size?: string;
       };
     };
+    disabled?: {
+      opacity?: number;
+    };
   };
   field?: {
     color?: {
@@ -424,7 +427,7 @@ export interface Config {
   };
 }
 
-export const DEFAULTS_CSS: string = ":root {\n  --swell-color-background: light-dark(#ffffff, #14171d);\n  --swell-color-foreground: light-dark(#0e1117, #e8eaef);\n  --swell-color-border: light-dark(#e4e5e5, #2b2e34);\n  --swell-color-accent: light-dark(#3a66f5, #5b8cff);\n  --swell-color-danger: light-dark(#d7373d, #f2555a);\n  --swell-color-success: light-dark(#12945e, #3ecf8e);\n  --swell-color-warning: light-dark(#b9700a, #f0aa3c);\n  --swell-color-secondary-background: light-dark(#f5f5f6, #1c1f25);\n  --swell-color-secondary-foreground: light-dark(#6a6b6f, #979a9f);\n  --swell-color-secondary-border: var(--swell-color-border);\n  --swell-color-secondary-accent: var(--swell-color-secondary-foreground);\n  --swell-color-secondary-shadow: light-dark(#f5f5f699, #1c1f2599);\n  --swell-font-family: -apple-system, BlinkMacSystemFont, Inter, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  --swell-font-size: 14px;\n  --swell-font-weight: 400;\n  --swell-font-tracking: 0em;\n  --swell-font-leading: 1.5;\n  --swell-font-caption-size: 13px;\n  --swell-font-footnote-size: 12px;\n  --swell-font-heading-family: var(--swell-font-family);\n  --swell-font-heading-weight: 650;\n  --swell-border-radius: 8px;\n  --swell-focus-color: var(--swell-color-accent);\n  --swell-focus-width: 2px;\n  --swell-focus-offset: 2px;\n  --swell-motion-duration-fast: 200ms;\n  --swell-motion-duration-base: 250ms;\n  --swell-motion-duration-slow: 450ms;\n  --swell-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);\n  --swell-motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);\n  --swell-control-height: 48px;\n  --swell-control-font-size: var(--swell-font-size);\n  --swell-control-xsmall-height: 32px;\n  --swell-control-xsmall-font-size: 12px;\n  --swell-control-small-height: 40px;\n  --swell-control-small-font-size: 13px;\n  --swell-control-large-height: 56px;\n  --swell-control-large-font-size: 16px;\n  --swell-control-xlarge-height: 64px;\n  --swell-control-xlarge-font-size: 18px;\n  --swell-field-color-background: var(--swell-color-secondary-background);\n  --swell-field-color-foreground: var(--swell-color-foreground);\n  --swell-field-color-border: light-dark(#8b8d90, #7a7c82);\n  --swell-field-hover-color-border: light-dark(#595b5f, #a6a8ad);\n  --swell-field-focus-color-ring: light-dark(#3a66f529, #5b8cff29);\n  --swell-field-invalid-color-ring: light-dark(#d7373d17, #f2555a17);\n  --swell-field-label-font-family: var(--swell-font-family);\n  --swell-field-label-font-weight: 600;\n  --swell-field-label-font-tracking: var(--swell-font-tracking);\n  --swell-field-label-color-foreground: light-dark(#484a4f, #b5b7bd);\n  --swell-field-outline-color-background: #00000000;\n  --swell-overlay-border-radius: var(--swell-border-radius);\n  --swell-overlay-color-background: var(--swell-color-background);\n  --swell-overlay-color-border: var(--swell-color-border);\n  --swell-overlay-color-shadow: #00000059;\n}\n";
+export const DEFAULTS_CSS: string = ":root {\n  --swell-color-background: light-dark(#ffffff, #14171d);\n  --swell-color-foreground: light-dark(#0e1117, #e8eaef);\n  --swell-color-border: light-dark(#e4e5e5, #2b2e34);\n  --swell-color-accent: light-dark(#3a66f5, #5b8cff);\n  --swell-color-danger: light-dark(#d7373d, #f2555a);\n  --swell-color-success: light-dark(#12945e, #3ecf8e);\n  --swell-color-warning: light-dark(#b9700a, #f0aa3c);\n  --swell-color-secondary-background: light-dark(#f5f5f6, #1c1f25);\n  --swell-color-secondary-foreground: light-dark(#6a6b6f, #979a9f);\n  --swell-color-secondary-border: var(--swell-color-border);\n  --swell-color-secondary-accent: var(--swell-color-secondary-foreground);\n  --swell-color-secondary-shadow: light-dark(#f5f5f699, #1c1f2599);\n  --swell-font-family: -apple-system, BlinkMacSystemFont, Inter, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n  --swell-font-size: 14px;\n  --swell-font-weight: 400;\n  --swell-font-tracking: 0em;\n  --swell-font-leading: 1.5;\n  --swell-font-caption-size: 13px;\n  --swell-font-footnote-size: 12px;\n  --swell-font-heading-family: var(--swell-font-family);\n  --swell-font-heading-weight: 650;\n  --swell-border-radius: 8px;\n  --swell-focus-color: var(--swell-color-accent);\n  --swell-focus-width: 2px;\n  --swell-focus-offset: 2px;\n  --swell-motion-duration-fast: 200ms;\n  --swell-motion-duration-base: 250ms;\n  --swell-motion-duration-slow: 450ms;\n  --swell-motion-easing: cubic-bezier(0.2, 0.8, 0.2, 1);\n  --swell-motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);\n  --swell-control-height: 48px;\n  --swell-control-font-size: var(--swell-font-size);\n  --swell-control-xsmall-height: 32px;\n  --swell-control-xsmall-font-size: 12px;\n  --swell-control-small-height: 40px;\n  --swell-control-small-font-size: 13px;\n  --swell-control-large-height: 56px;\n  --swell-control-large-font-size: 16px;\n  --swell-control-xlarge-height: 64px;\n  --swell-control-xlarge-font-size: 18px;\n  --swell-control-disabled-opacity: 0.5;\n  --swell-field-color-background: var(--swell-color-secondary-background);\n  --swell-field-color-foreground: var(--swell-color-foreground);\n  --swell-field-color-border: light-dark(#8b8d90, #7a7c82);\n  --swell-field-hover-color-border: light-dark(#595b5f, #a6a8ad);\n  --swell-field-focus-color-ring: light-dark(#3a66f529, #5b8cff29);\n  --swell-field-invalid-color-ring: light-dark(#d7373d17, #f2555a17);\n  --swell-field-label-font-family: var(--swell-font-family);\n  --swell-field-label-font-weight: 600;\n  --swell-field-label-font-tracking: var(--swell-font-tracking);\n  --swell-field-label-color-foreground: light-dark(#484a4f, #b5b7bd);\n  --swell-field-outline-color-background: #00000000;\n  --swell-overlay-border-radius: var(--swell-border-radius);\n  --swell-overlay-color-background: var(--swell-color-background);\n  --swell-overlay-color-border: var(--swell-color-border);\n  --swell-overlay-color-shadow: #00000059;\n}\n";
 
 export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "color": "global",
@@ -569,6 +572,9 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "control.xlarge.font.size": {
     "type": "dimension"
+  },
+  "control.disabled.opacity": {
+    "type": "number"
   },
   "field.color.background": {
     "type": "color"
@@ -1114,6 +1120,9 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
 };
 
 export const STATES: Readonly<Record<string, readonly string[]>> = {
+  "control": [
+    "disabled"
+  ],
   "field": [
     "hover",
     "focus",

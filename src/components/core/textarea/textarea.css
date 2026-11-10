@@ -84,7 +84,7 @@ swell-textarea .swell-textarea-control {
 }
 
 swell-textarea[disabled]::part(frame) {
-  opacity: 0.5;
+  opacity: var(--swell-control-disabled-opacity);
 }
 
 swell-textarea[disabled] .swell-textarea-control {

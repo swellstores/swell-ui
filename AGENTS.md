@@ -69,7 +69,7 @@ Example:
 }
 
 :host([disabled]) {
-  opacity: 0.5;
+  opacity: var(--swell-control-disabled-opacity);
 }
 ```
 

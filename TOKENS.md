@@ -13,7 +13,7 @@ Tokens are the design values of the components. The kit has a default for each t
 - `font` holds the body font that every text starts from, such as `font.family` and `font.size`, the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge, and the heading font: `font.heading.family` and `font.heading.weight`, for titles, headings, subheadings and the labels of vertical steps.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
-- `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links, skeletons, thumbnails and cards share; see [Size](#size).
+- `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links, skeletons, thumbnails and cards share, see [Size](#size); and the look of every disabled control, `control.disabled.opacity`, which also fades the disabled options of a choice and the step of a quantity at its limit.
 - `field` holds the look of text fields — input, textarea, select and lookup: their appearance, fill, text and border, the colors of their states, and their label. Checkboxes and radios take its border, and a radio group takes its label.
 - `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border, shadow and corner radius.
 
@@ -183,9 +183,9 @@ A token's name is its path from the general to the specific, and the last part i
 - **group**: a global group or a component: `color`, `control`, `button`;
 - **attribute value**: a value of `size` or `type` other than the default, or a variant in `color`: `small`, `heading`, `secondary`;
 - **appearance**: a value of the group's `appearance` setting whose look has a value of its own: `outline` in `field.outline.color.background`;
-- **state**: a state with colors of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`;
+- **state**: a state with values of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`, `disabled` in `control`;
 - **part**: `color`, `border`, `font`, `duration` (in `motion`), `label` (in `field`), `indicator` (in `radio`);
-- **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`.
+- **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, `opacity`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`.
 
 Examples: `border.radius`, `control.small.height`, `color.secondary.background`, `field.outline.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
 
@@ -200,7 +200,7 @@ In CSS, each token is available as `--swell-` followed by its name, with dots re
 | `fontFamily` | a font family list |
 | `fontWeight` | a number |
 | `number` with the unit `em` (see [Extensions](#extensions)) | an `em` length; used by `tracking` |
-| `number` without a unit | a plain number; used by `leading`, the line height as a multiple of the font size |
+| `number` without a unit | a plain number; used by `leading`, the line height as a multiple of the font size, and `opacity` |
 | `duration` | a time in `ms` |
 | `cubicBezier` | a `cubic-bezier()` function |
 
@@ -215,7 +215,7 @@ A default written as `{name}` is a reference: the token takes the value of the t
 Concrete defaults belong to:
 
 - the base values, the ones most sites change: `color.background`, `color.foreground`, `color.accent`, `color.danger`, `font.family`, `font.size`, `border.radius`, `control.height`;
-- other global values that no token expresses: `color.border`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `focus.width`, `motion.easing`, `font.caption.size`, `font.footnote.size`;
+- other global values that no token expresses: `color.border`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `focus.width`, `control.disabled.opacity`, `motion.easing`, `font.caption.size`, `font.footnote.size`;
 - values that only one component has: `text.heading.font.size`, `chip.height`, `status.danger.color.background`.
 
 ## Contract files
@@ -320,7 +320,7 @@ SwellUI.setTheme("dark");
 
 **A dark value** goes into the dark file next to the token.
 
-**A state's colors** go into a subgroup named after the state, listed in the group's `states`: `field.hover.color.border`.
+**A state's values** go into a subgroup named after the state, listed in the group's `states`: `field.hover.color.border`, `control.disabled.opacity`.
 
 **An attribute value**, such as a new size, is a subgroup of the group listed in its `attributes`. **A variant** is a subgroup of `color` listed in its `attributes`, with the palette roles; a component takes the variants with `variants: true`, and its appearance setting for one sits in a subgroup named after it.
 

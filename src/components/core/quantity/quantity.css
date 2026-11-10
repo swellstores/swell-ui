@@ -20,7 +20,7 @@
 }
 
 :host([aria-disabled="true"]) {
-  opacity: 0.5;
+  opacity: var(--swell-control-disabled-opacity);
 }
 
 :host .step {
@@ -41,7 +41,7 @@
 }
 
 :host .step.limit {
-  opacity: 0.4;
+  opacity: var(--swell-control-disabled-opacity);
 }
 
 :host .step.limit,

@@ -77,7 +77,7 @@ swell-input .swell-input-control {
 }
 
 swell-input[disabled]::part(frame) {
-  opacity: 0.5;
+  opacity: var(--swell-control-disabled-opacity);
 }
 
 swell-input[disabled] .swell-input-control {

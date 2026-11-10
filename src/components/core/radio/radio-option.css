@@ -43,7 +43,7 @@
 }
 
 :host(:state(disabled)) .frame {
-  opacity: 0.5;
+  opacity: var(--swell-control-disabled-opacity);
 }
 
 :host .row {
