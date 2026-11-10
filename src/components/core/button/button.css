@@ -15,7 +15,7 @@
   white-space: nowrap;
   background: var(--swell-button-color-background);
   color: var(--swell-button-color-foreground);
-  box-shadow: 0 12px 24px -16px var(--swell-button-color-shadow);
+  box-shadow: var(--swell-button-shadow) var(--swell-button-color-shadow);
   cursor: pointer;
   user-select: none;
   transition:
@@ -109,7 +109,7 @@
 }
 
 :host(:state(filled):hover) {
-  box-shadow: 0 16px 30px -16px var(--swell-button-color-shadow);
+  box-shadow: var(--swell-button-hover-shadow) var(--swell-button-color-shadow);
 }
 
 /* A plain button under the pointer takes the quiet fill that options take there too. */
@@ -173,7 +173,7 @@
   border-color: var(--swell-color-success);
   background: var(--swell-color-success);
   color: var(--swell-color-background);
-  box-shadow: 0 12px 24px -16px var(--swell-color-success);
+  box-shadow: var(--swell-button-shadow) var(--swell-color-success);
   cursor: default;
   transform: none;
 }

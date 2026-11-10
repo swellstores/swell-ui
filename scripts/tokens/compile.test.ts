@@ -35,6 +35,17 @@ describe("chain", () => {
   });
 });
 
+describe("shadows", () => {
+  it("compile to their geometry; a component draws one in the color it references", () => {
+    expect(chain(contract, "button.shadow")).toBe(
+      "var(--swell-button-shadow, 0px 12px 24px -16px)",
+    );
+    expect(defaultsCss(contract)).toContain(
+      "--swell-overlay-shadow: 0px 20px 40px -18px;",
+    );
+  });
+});
+
 describe("defaultsCss", () => {
   const css = defaultsCss(contract);
 

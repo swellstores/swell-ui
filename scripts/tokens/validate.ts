@@ -3,6 +3,7 @@ import {
   REQUIRED_VARIANT_ROLES,
   VARIANT_ROLES,
 } from "../../src/runtime/css.ts";
+import { SHADOW_GEOMETRY } from "./compile.ts";
 import {
   referenceOf,
   resolve,
@@ -60,6 +61,7 @@ export function validateContract(
       ...checkReferences(contract, token),
       ...checkCycles(contract, token),
       ...checkUnit(token),
+      ...checkShadow(contract, token),
     ]),
     ...checkSettings(contract),
     ...checkFiles(contract, tokenFilesOnDisk),
@@ -252,6 +254,23 @@ function checkUnit(token: Token): string[] {
   return token.unit === "em"
     ? []
     : [`${token.name}: unit "${token.unit}"; the unit is em`];
+}
+
+/** A shadow holds its geometry and takes its color from a color token, so a variant or an area that changes the color changes the shadow. */
+function checkShadow(contract: Contract, token: Token): string[] {
+  if (token.type !== "shadow") return [];
+  const value = token.value as Record<string, unknown> | null;
+  if (typeof value !== "object" || value === null)
+    return [`${token.name}: a shadow is an object with its geometry and color`];
+  const missing = SHADOW_GEOMETRY.filter((key) => value[key] === undefined);
+  const target = referenceOf(value.color);
+  const color = target ? contract.tokens.get(target) : undefined;
+  return [
+    ...missing.map((key) => `${token.name}: the shadow lacks ${key}`),
+    ...(color?.type === "color"
+      ? []
+      : [`${token.name}: the shadow's color references a color token`]),
+  ];
 }
 
 function checkSettings(contract: Contract): string[] {

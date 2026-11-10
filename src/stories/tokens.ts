@@ -34,6 +34,16 @@ function show(value: unknown): string {
         ? `${value.hex} / ${Math.round(value.alpha * 100)}%`
         : value.hex;
     if ("value" in value) return `${text(value.value)}${text(value.unit)}`;
+    if ("offsetX" in value)
+      return [
+        value.offsetX,
+        value.offsetY,
+        value.blur,
+        value.spread,
+        value.color,
+      ]
+        .map(show)
+        .join(" ");
   }
   return JSON.stringify(value);
 }

@@ -96,7 +96,7 @@
   border-radius: var(--swell-tabs-border-radius);
   background: var(--swell-tabs-color-background);
   box-shadow:
-    0 1px 3px var(--swell-tabs-color-shadow),
+    var(--swell-tabs-shadow) var(--swell-tabs-color-shadow),
     0 0 0 var(--swell-border-width) var(--swell-field-color-border);
   transition:
     left var(--swell-motion-duration-slow) var(--swell-motion-easing),

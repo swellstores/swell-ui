@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import manifest from "../../../custom-elements.json";
 import { configure } from "../../runtime/config.ts";
+import { probe } from "../../testing/probe.ts";
 import "./index.ts";
 
 interface Manifest {
@@ -452,5 +454,98 @@ describe("weights", () => {
     expect(
       parseFloat(style.letterSpacing) / parseFloat(style.fontSize),
     ).toBeCloseTo(-0.05, 3);
+  });
+});
+
+describe("shadows", () => {
+  beforeEach(() =>
+    configure({
+      overlay: { shadow: "0px 2px 4px 0px" },
+      components: {
+        button: {
+          shadow: "0px 3px 6px 0px",
+          hover: { shadow: "0px 5px 10px 0px" },
+        },
+        radio: { shadow: "0px 7px 14px 0px" },
+        tabs: { shadow: "0px 9px 18px 0px" },
+      },
+    }),
+  );
+  afterEach(() => configure({}));
+
+  const mount = (html: string) => {
+    document.body.insertAdjacentHTML("beforeend", html);
+    return document.body.lastElementChild as Element;
+  };
+  const inner = (el: Element, selector: string) =>
+    el.shadowRoot?.querySelector(selector) as Element;
+  const shadow = (el: Element) => getComputedStyle(el).boxShadow;
+  const color = (token: string) => probe(`var(--swell-${token})`);
+  // A component's own colors are declared inside it, so the tests name their defaults.
+  const BUTTON_SHADOW = "rgba(58, 102, 245, 0.6)";
+  const MARKER_SHADOW = "rgba(0, 0, 0, 0.1)";
+
+  it.each([
+    ["a filled button", "<swell-button>Pay</swell-button>", BUTTON_SHADOW],
+    [
+      "a filled secondary button",
+      '<swell-button variant="secondary" appearance="filled">Pay</swell-button>',
+      color("color-secondary-shadow"),
+    ],
+    [
+      "a successful button",
+      "<swell-button success>Paid</swell-button>",
+      color("color-success"),
+    ],
+  ])("casts button.shadow under %s, in its own color", (_, html, token) => {
+    expect(shadow(mount(html))).toBe(`${token} 0px 3px 6px 0px`);
+  });
+
+  it("casts button.hover.shadow under a filled button under the pointer", async () => {
+    const el = mount("<swell-button>Pay</swell-button>");
+    await userEvent.hover(el);
+    for (const animation of el.getAnimations()) animation.finish();
+    expect(shadow(el)).toBe(`${BUTTON_SHADOW} 0px 5px 10px 0px`);
+  });
+
+  it.each([
+    [
+      "a select's list",
+      '<swell-select label="Country"><swell-select-option>Peru</swell-select-option></swell-select>',
+      ".list",
+    ],
+    [
+      "a lookup's list",
+      '<swell-lookup label="Address"></swell-lookup>',
+      '[part="list"]',
+    ],
+    [
+      "a popover's panel",
+      '<swell-popover aria-label="Menu"><button slot="trigger">Open</button>Text</swell-popover>',
+      '[part="panel"]',
+    ],
+  ])("casts overlay.shadow under %s", (_, html, selector) => {
+    expect(shadow(inner(mount(html), selector))).toBe(
+      `${color("overlay-color-shadow")} 0px 2px 4px 0px`,
+    );
+  });
+
+  it.each([
+    [
+      "a segmented radio group",
+      '<swell-radio label="Ship" appearance="segmented" value="a"><swell-radio-option value="a">A</swell-radio-option><swell-radio-option value="b">B</swell-radio-option></swell-radio>',
+      MARKER_SHADOW,
+      "0px 7px 14px 0px",
+    ],
+    [
+      "segmented tabs",
+      '<swell-tabs appearance="segmented" aria-label="Steps"><swell-tab>A</swell-tab><swell-tab>B</swell-tab></swell-tabs>',
+      MARKER_SHADOW,
+      "0px 9px 18px 0px",
+    ],
+  ])("casts the marker's shadow of %s", (_, html, token, geometry) => {
+    expect(shadow(inner(mount(html), ".marker"))).toContain(
+      `${token} ${geometry}`,
+    );
   });
 });

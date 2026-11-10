@@ -10,6 +10,7 @@ export const TOKEN_TYPES = [
   "number",
   "duration",
   "cubicBezier",
+  "shadow",
 ] as const;
 export const ATTRIBUTES = ["variant", "size", "type"] as const;
 

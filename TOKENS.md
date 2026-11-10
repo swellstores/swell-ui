@@ -75,7 +75,7 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `outline` | transparent | `border` | `accent` |
 | `plain` | transparent | — | `accent` |
 
-A filled button casts a shadow in `button.color.shadow`. A plain button under the pointer takes `color.secondary.background`, as an option does.
+A filled button casts `button.shadow` in `button.color.shadow`, and `button.hover.shadow` under the pointer; a successful one casts `button.shadow` in `color.success`. A plain button under the pointer takes `color.secondary.background`, as an option does.
 
 | Text field and select | Background | Border |
 |---|---|---|
@@ -89,14 +89,14 @@ Under the pointer the border takes `field.hover.color.border`. A focused field d
 |---|---|---|
 | `plain` | none | `field.color.border`; chosen: filled with `color.accent` |
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
-| `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `field.color.border`, which marks the choice at 3:1, and a shadow in `radio.color.shadow`; the marker takes `border.radius`, the track 4px more | none |
+| `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `field.color.border`, which marks the choice at 3:1, and `radio.shadow` in `radio.color.shadow`; the marker takes `border.radius`, the track 4px more | none |
 | `button` | `radio.color.background`, a `radio.color.border` border, `border.radius`, the options in equal columns; chosen: the border and an inner ring in `color.accent`, the fill `radio.checked.color.background` and a label in `font.bold.weight` | none |
 
 A badge: `filled` takes `background` and `foreground` and has no border; `outline`, the default, takes `border` and `accent` on a transparent background.
 
 A skeleton is a bar that shimmers between `color.border` and `color.secondary.background`; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a `border.strong.width` border in `color.border`, `radio.border.radius` and the side padding of an outline option, text + 2, with its bars at its ends.
 
-Tabs: `underline`, the default, marks the chosen tab with a line of `tabs.indicator.width` in `color.accent` over a line in `color.border` under the list; `segmented` puts the tabs on a track in `color.secondary.background` and the chosen one on a marker in `tabs.color.background`, with a ring in `field.color.border` and a shadow in `tabs.color.shadow`, rounded by `tabs.border.radius` and the track 4px more; `steps`, from the attribute only, numbers each tab in a circle with a `field.color.border` ring, draws the chosen one's circle in `color.accent` with the ring `field.focus.color.ring`, fills a done one's circle with `color.accent` and a check, and joins the steps with lines of `tabs.indicator.width` in `color.border` that turn `color.accent` after a done step. With `orientation="vertical"` the steps stand one under another: each takes its circle at its start, its label as a heading in `color.foreground`, and its line down to the next circle.
+Tabs: `underline`, the default, marks the chosen tab with a line of `tabs.indicator.width` in `color.accent` over a line in `color.border` under the list; `segmented` puts the tabs on a track in `color.secondary.background` and the chosen one on a marker in `tabs.color.background`, with a ring in `field.color.border` and `tabs.shadow` in `tabs.color.shadow`, rounded by `tabs.border.radius` and the track 4px more; `steps`, from the attribute only, numbers each tab in a circle with a `field.color.border` ring, draws the chosen one's circle in `color.accent` with the ring `field.focus.color.ring`, fills a done one's circle with `color.accent` and a check, and joins the steps with lines of `tabs.indicator.width` in `color.border` that turn `color.accent` after a done step. With `orientation="vertical"` the steps stand one under another: each takes its circle at its start, its label as a heading in `color.foreground`, and its line down to the next circle.
 
 A card: `outline`, the default, takes `card.color.background` and a `card.color.border` border; `filled` takes `color.secondary.background` without a border. Both take `card.border.radius`.
 
@@ -116,7 +116,7 @@ An element's appearance comes from its `appearance` attribute, else the componen
 
 The frame of an outline radio option is decorative: its circle, in `field.color.border`, marks the control and its state. So is the frame of a button option: its label marks the option, and the accent border and ring mark the choice.
 
-The lists of a select and a lookup and the panel of a popover take `overlay.color.background`, `overlay.color.border`, `overlay.color.shadow` and `overlay.border.radius`; the option under the pointer or the focus takes `color.secondary.background`, the chosen option of a select shows a check in `color.accent`, and the action at the end of a lookup's list takes `color.accent`.
+The lists of a select and a lookup and the panel of a popover take `overlay.color.background`, `overlay.color.border`, `overlay.border.radius` and `overlay.shadow` in `overlay.color.shadow`; the option under the pointer or the focus takes `color.secondary.background`, the chosen option of a select shows a check in `color.accent`, and the action at the end of a lookup's list takes `color.accent`.
 
 ### Size
 
@@ -186,7 +186,7 @@ A token's name is its path from the general to the specific, and the last part i
 - **appearance**: a value of the group's `appearance` setting whose look has a value of its own: `outline` in `field.outline.color.background`;
 - **state**: a state with values of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`, `disabled` in `control`;
 - **part**: `color`, `border`, `font`, `duration` (in `motion`), `label` and `ring` (in `field`), `indicator` (in `radio` and `tabs`);
-- **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, `opacity`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`.
+- **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, `opacity`, `shadow`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`.
 
 Examples: `border.radius`, `control.small.height`, `color.secondary.background`, `field.outline.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
 
@@ -204,6 +204,7 @@ In CSS, each token is available as `--swell-` followed by its name, with dots re
 | `number` without a unit | a plain number; used by `leading`, the line height as a multiple of the font size, and `opacity` |
 | `duration` | a time in `ms` |
 | `cubicBezier` | a `cubic-bezier()` function |
+| `shadow` | its geometry: `offsetX`, `offsetY`, `blur` and `spread`; its `color` references a color token, and a component draws the shadow in that token, so a variant or an area that changes the color changes the shadow |
 
 ## References
 
@@ -296,7 +297,7 @@ SwellUI.setTheme("dark");
 
 - **The keys are the token names.** A global token sits at its name, `control.small.height` at `control: { small: { height } }`, and a component's under `components`, `button.large.height` at `components: { button: { large: { height } } }`. Settings sit at their names: `field: { appearance }`, `components: { button: { secondary: { appearance } } }`; `theme` sits at the top level.
 - **A host's variant is a palette in `color`** at its name, as [Variants](#variants) describes.
-- **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
+- **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, such as `"40px"`, or `"0 4px 8px -4px"` for the geometry of a shadow; a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
 - **Font families are names.** The host loads the font files.
 - **`configure` replaces the page's configuration,** the theme included, on each call; a token the host leaves out takes its default, and `configure()` with no configuration restores the defaults. The configurations of areas stay until `configure(undefined, id)` removes them.
 - **Unknown keys and invalid values are reported in the console and skipped,** and so is a configuration that is not an object. The TypeScript type of the configuration is generated from the token files.

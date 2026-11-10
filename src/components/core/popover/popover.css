@@ -19,7 +19,7 @@
   background: var(--swell-overlay-color-background);
   color: var(--swell-color-foreground);
   outline: none;
-  box-shadow: 0 28px 56px -20px var(--swell-overlay-color-shadow);
+  box-shadow: var(--swell-overlay-shadow) var(--swell-overlay-color-shadow);
   overscroll-behavior: contain;
 }
 

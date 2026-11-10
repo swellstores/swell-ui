@@ -51,9 +51,9 @@ export const Shapes: StoryObj = {
             box("height: 56px; border-radius: var(--swell-border-radius)"),
           ),
           example(
-            "overlay.border.radius",
+            "overlay.border.radius, overlay.shadow",
             box(
-              "height: 56px; border-radius: var(--swell-overlay-border-radius)",
+              "height: 56px; border-radius: var(--swell-overlay-border-radius); box-shadow: var(--swell-overlay-shadow) var(--swell-overlay-color-shadow)",
             ),
           ),
         ),
