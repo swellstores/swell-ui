@@ -25,6 +25,14 @@
           "unit": "ms"
         },
         "$description": "Large moves: a sliding marker, expanding content, a message appearing, a shake, a chip popping in."
+      },
+      "loop": {
+        "$type": "duration",
+        "$value": {
+          "value": 1350,
+          "unit": "ms"
+        },
+        "$description": "Period of a continuous motion: the shimmer of a skeleton; the spinner of a loading button turns in two thirds of it."
       }
     },
     "easing": {

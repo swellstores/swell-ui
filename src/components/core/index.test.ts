@@ -572,3 +572,136 @@ describe("shadows", () => {
     );
   });
 });
+
+describe("spacing and motion", () => {
+  beforeEach(() =>
+    configure({
+      field: { gap: "11px" },
+      overlay: { padding: "21px", offset: "17px", height: "150px" },
+      motion: { duration: { loop: "999ms" } },
+      components: {
+        radio: { gap: "13px", button: { gap: "9px" } },
+        button: { hover: { offset: "-3px" } },
+      },
+    }),
+  );
+  afterEach(() => configure({}));
+
+  const mount = (html: string) => {
+    document.body.insertAdjacentHTML("beforeend", html);
+    return document.body.lastElementChild as Element;
+  };
+  const inner = (el: Element, selector: string) =>
+    el.shadowRoot?.querySelector(selector) as Element;
+  const style = (el: Element) => getComputedStyle(el);
+  const OPTIONS = Array.from(
+    { length: 12 },
+    (_, i) =>
+      `<swell-select-option value="${i}">Option ${i}</swell-select-option>`,
+  ).join("");
+  const RADIO = (appearance: string) =>
+    `<swell-radio label="Ship" appearance="${appearance}"><swell-radio-option value="a">A</swell-radio-option><swell-radio-option value="b">B</swell-radio-option></swell-radio>`;
+
+  it.each([
+    [
+      "an input",
+      '<swell-input label="Name" hint="Hint"></swell-input>',
+      (el: Element) => el,
+    ],
+    [
+      "a textarea",
+      '<swell-textarea label="Note" hint="Hint"></swell-textarea>',
+      (el: Element) => el,
+    ],
+    [
+      "a select",
+      `<swell-select label="Country" hint="Hint">${OPTIONS}</swell-select>`,
+      (el: Element) => el,
+    ],
+    [
+      "a select's box",
+      `<swell-select label="Country" hint="Hint">${OPTIONS}</swell-select>`,
+      (el: Element) => inner(el, ".box"),
+    ],
+    [
+      "a checkbox",
+      '<swell-checkbox label="Agree" hint="Hint"></swell-checkbox>',
+      (el: Element) => el,
+    ],
+    ["a radio group", RADIO("plain"), (el: Element) => inner(el, ".group")],
+  ])("spaces %s by field.gap", (_, html, part) => {
+    expect(style(part(mount(html))).rowGap).toBe("11px");
+  });
+
+  it("spaces radio options by radio.gap, and button options by radio.button.gap", () => {
+    expect(style(inner(mount(RADIO("plain")), ".options")).rowGap).toBe("13px");
+    expect(style(inner(mount(RADIO("outline")), ".options")).rowGap).toBe(
+      "13px",
+    );
+    expect(style(inner(mount(RADIO("button")), ".options")).columnGap).toBe(
+      "9px",
+    );
+  });
+
+  it("pads a popover's panel by overlay.padding", () => {
+    const popover = mount(
+      '<swell-popover aria-label="Menu"><button slot="trigger">Open</button>Text</swell-popover>',
+    );
+    expect(style(inner(popover, '[part="panel"]')).paddingTop).toBe("21px");
+  });
+
+  it("places a list overlay.offset from its field and no taller than overlay.height", async () => {
+    const select = mount(
+      `<swell-select label="Country">${OPTIONS}</swell-select>`,
+    );
+    await userEvent.click(inner(select, ".field"), { force: true });
+    const list = inner(select, ".list");
+    for (const animation of list.getAnimations()) animation.finish();
+    const field = inner(select, ".field").getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    expect(box.top - field.bottom).toBeCloseTo(17, 0);
+    expect(box.height).toBeLessThanOrEqual(150);
+  });
+
+  it("turns a spinner and sweeps a skeleton by motion.duration.loop", () => {
+    const skeleton = mount("<swell-skeleton></swell-skeleton>");
+    expect(style(skeleton).animationDuration).toBe("0.999s");
+    const button = mount("<swell-button loading>Pay</swell-button>");
+    expect(style(inner(button, ".spinner")).animationDuration).toBe("0.666s");
+  });
+
+  it("lifts a button under the pointer by button.hover.offset", async () => {
+    const button = mount("<swell-button>Pay</swell-button>");
+    await userEvent.hover(button);
+    for (const animation of button.getAnimations()) animation.finish();
+    expect(style(button).transform).toBe("matrix(1, 0, 0, 1, 0, -3)");
+  });
+
+  it("spaces a divider's label by the control text and hangs a thumbnail's badge by an eighth of its height", () => {
+    configure({ control: { font: { size: "20px" } } });
+    const divider = mount("<swell-divider>or</swell-divider>");
+    expect(style(divider).columnGap).toBe("20px");
+    const thumbnail = mount(
+      '<swell-thumbnail size="xsmall">O<swell-badge slot="badge" size="small">2</swell-badge></swell-thumbnail>',
+    );
+    const badge = style(thumbnail.querySelector("swell-badge") as Element);
+    expect([badge.top, badge.insetInlineEnd]).toEqual(["-4px", "-4px"]);
+  });
+
+  it("measures steps by their text, so a large step is larger", () => {
+    const STEPS = "<swell-tab>Cart</swell-tab><swell-tab>Pay</swell-tab>";
+    const row = mount(
+      `<swell-tabs appearance="steps" size="large" aria-label="Steps">${STEPS}</swell-tabs>`,
+    );
+    expect(style(inner(row, ".list")).columnGap).toBe("12px");
+    expect(style(inner(row, ".tab")).columnGap).toBe("10px");
+    const column = mount(
+      `<swell-tabs appearance="steps" orientation="vertical" size="large" aria-label="Steps">${STEPS}</swell-tabs>`,
+    );
+    const step = column.querySelector("swell-tab") as Element;
+    expect(style(inner(step, ".head")).columnGap).toBe("14px");
+    expect(style(inner(step, ".summary")).paddingTop).toBe("6px");
+    expect(style(step).paddingInlineStart).toBe("50px");
+    expect(style(inner(step, ".line")).top).toBe("42px");
+  });
+});

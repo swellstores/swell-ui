@@ -132,6 +132,14 @@
         "$description": "Width of the ring around a focused or invalid outline field, and of the ring around the current step."
       }
     },
+    "gap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Space between the label, the field and the hint or error of a field, a checkbox and a radio group."
+    },
     "outline": {
       "color": {
         "background": {

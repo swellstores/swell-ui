@@ -11,8 +11,8 @@
     var(--swell-color-border) 70%
   );
   background-size: 300% 100%;
-  animation: swell-skeleton-shimmer calc(var(--swell-motion-duration-slow) * 3)
-    linear infinite;
+  animation: swell-skeleton-shimmer var(--swell-motion-duration-loop) linear
+    infinite;
 }
 
 :host(:dir(rtl)) {

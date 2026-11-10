@@ -23,7 +23,7 @@
   );
 
   display: grid;
-  gap: 6px;
+  gap: var(--swell-field-gap);
 }
 
 :host [hidden] {
@@ -32,7 +32,7 @@
 
 :host .box {
   display: grid;
-  gap: 6px;
+  gap: var(--swell-field-gap);
   position: relative;
 }
 

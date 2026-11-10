@@ -52,6 +52,30 @@
         }
       },
       "$description": "Shadow of the lists of selects and lookups and the panels of popovers, in overlay.color.shadow."
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Padding of the panel of a popover."
+    },
+    "offset": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "Space between a field or a trigger and the list or panel it opens."
+    },
+    "height": {
+      "$type": "dimension",
+      "$value": {
+        "value": 320,
+        "unit": "px"
+      },
+      "$description": "The tallest a list or a panel grows before it scrolls."
     }
   }
 }

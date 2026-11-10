@@ -138,7 +138,7 @@ Every component meets WCAG 2.2 at level AA:
 
 ### Motion
 
-Every transition takes its duration and easing from the `motion` tokens. A continuous turn or sweep, such as the spinner of a loading button or the shimmer of a skeleton, runs at linear speed for a duration from the `motion` tokens. With reduced motion in the system settings, the kit sets every duration to zero, whatever the configuration says.
+Every transition takes its duration and easing from the `motion` tokens. A continuous turn or sweep, such as the spinner of a loading button or the shimmer of a skeleton, runs at linear speed for `motion.duration.loop`, or a part of it, such as the two thirds the spinner turns in. With reduced motion in the system settings, the kit sets every duration to zero, whatever the configuration says.
 
 ### Versioning
 

@@ -105,7 +105,7 @@
 }
 
 :host(:hover) {
-  transform: translateY(-1px);
+  transform: translateY(var(--swell-button-hover-offset));
 }
 
 :host(:state(filled):hover) {
@@ -140,7 +140,7 @@
 
 :host([loading]) .spinner {
   display: block;
-  animation: swell-button-spin calc(var(--swell-motion-duration-slow) * 2)
+  animation: swell-button-spin calc(var(--swell-motion-duration-loop) * 2 / 3)
     linear infinite;
 }
 

@@ -42,6 +42,7 @@ const PART_AND_PROPERTY_WORDS = new Set([
   "fast",
   "base",
   "slow",
+  "loop",
 ]);
 
 const THEMES: Theme[] = ["light", "dark"];

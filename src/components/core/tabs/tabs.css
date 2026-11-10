@@ -106,11 +106,11 @@
 /* Steps: a numbered circle per step, a check once done, and a line to the next step that fills when the step is done. */
 :host(:state(steps)) .list {
   align-items: center;
-  gap: 10px;
+  gap: calc(var(--swell-control-font-size) - 4px);
 }
 
 :host(:state(steps)) .tab {
-  gap: 8px;
+  gap: calc(var(--swell-control-font-size) - 6px);
   min-height: 24px;
   font-size: max(12px, calc(var(--swell-control-font-size) - 1px));
 }

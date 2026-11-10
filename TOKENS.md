@@ -13,10 +13,10 @@ Tokens are the design values of the components. The kit has a default for each t
 - `font` holds the body font that every text starts from, such as `font.family` and `font.size`, the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge, the three weights that components share: `font.medium.weight`, such as a raised field label, `font.strong.weight`, such as field labels and errors, and `font.bold.weight`, such as the count of a quantity, and the heading font: `font.heading.family` and `font.heading.weight` for titles, headings, subheadings and the labels of vertical steps, and `font.heading.tracking` for headings and the labels of vertical steps.
 - `border` holds the corner radius, `border.radius`, and the widths of borders: `border.width` for frames and lines, and `border.strong.width` for the borders that mark a control, such as an outline button or a radio circle. A measure that makes room for a border, such as the inner radius of a field, follows its width.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
-- `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
+- `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip; and `motion.duration.loop`, the period of a continuous motion, such as the shimmer of a skeleton, whose spinner turns in two thirds of it.
 - `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links, skeletons, thumbnails and cards share; see [Size](#size). It also holds `control.disabled.opacity`, the fade of a disabled control, a disabled option and the step of a quantity at its limit.
-- `field` holds the look of text fields — input, textarea, select and lookup: their appearance, fill, text and border, the colors of their states, their label, and the width of the ring around a focused or invalid outline field, `field.ring.width`, which the current step takes too. Checkboxes and radios take its border, and a radio group takes its label.
-- `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border, shadow and corner radius.
+- `field` holds the look of text fields — input, textarea, select and lookup: their appearance, fill, text and border, the colors of their states, their label, the space between the label, the field and the hint, `field.gap`, which checkboxes and radio groups take too, and the width of the ring around a focused or invalid outline field, `field.ring.width`, which the current step takes too. Checkboxes and radios take its border, and a radio group takes its label.
+- `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border, shadow, corner radius and padding, how far they keep from the field or the trigger that opens them, `overlay.offset`, and how tall they grow before they scroll, `overlay.height`.
 
 A global group and a component always have different names. Global tokens are always defined on the page, so apps style their own markup with them; component tokens are read by their components.
 
@@ -142,26 +142,42 @@ The rules, with `text` and `height` from the component's step:
 | line of a resting floating label | `text` × 4⁄3, rounded up to an even number | 20 |
 | side padding of a button, badge and chip | `height` ÷ 2 − 4 | 20 for a button |
 | side padding of a field | `text` | 14 |
-| icon in a button, field and status message | `text` + 4 | 18 |
+| padding at the outer side of a field's start or end content, and before the chevron of a select | `text` − 2 | 12 |
+| padding of a field's text next to its start or end content | `text` − 4 | 10 |
+| icon in a button, field, status message and quantity; the narrowest count of a quantity | `text` + 4 | 18 |
 | gap between an icon and the text of a button or field | `text` − 6 | 8 |
 | label above a field, hint, error, plain status message, plain link | max(12, `text` − 1) | 13 |
 | raised floating label | clamp(11, `text` − 2, 13) | 12 |
 | rise of the raised label above the middle of the field | 0.6 × `text` + 1.6, at most what keeps the label 2 inside the field | 10 |
-| padding above a status message and an outline radio option | `text` − 2 | 12 |
-| side padding of a status message, an outline radio option and a skeleton card; padding of a card | `text` + 2 | 16 |
+| padding above a status message, an outline radio option, an option of a select and the action of a lookup; the gap between the start, the label and the check of a select option, and inside an outline radio option | `text` − 2 | 12 |
+| padding above a quiet status message | `text` | 14 |
+| side padding of a status message, an outline radio option, an option of a select, the action of a lookup and a skeleton card; padding of a card | `text` + 2 | 16 |
 | checkbox box | `text` + 2 | 16 |
+| small icon: in a chip, the check of a select option, the spinner of a button; a plain link and a plain status message from their own, smaller text | `text` + 2 | 16 |
+| icon in a badge and at the start of a select option | `text` + 1 | 15 |
+| gap between an icon and the text of a chip, a badge, a plain link and a plain status message, each from its own text | `text` − 7 | 6 for a chip |
+| gap between a radio circle and its label, and between an icon and the label of a button option | `text` − 8 | 6 |
 | radio circle | `text` + 6 | 20 |
+| dot in a chosen radio circle | the circle × 0.4, rounded to a whole pixel | 8 |
 | radio option drawn as a button | max(24, `height` − 12) | 36 |
 | skeleton bar | `text` − 4 | 10 |
 | initials in a thumbnail | `height` × 0.36 | 17 |
 | circle of a step in a row | `text` + 10 | 24 |
+| number in the circle of a step | max(11, `text` − 2) | 12 |
+| gap around the line between steps in a row | `text` − 4 | 10 |
+| gap between the circle of a step and its label; the room the line between vertical steps leaves at each circle | `text` − 6 | 8 |
 | circle of a vertical step, and the space between vertical steps | `text` × 2 | 28 |
 | label of a vertical step | `text` + 6 | 20 |
+| gap between the heading of a vertical step and its end content | `text` − 2 | 12 |
+| space above the summary of a vertical step | `text` − 10 | 4 |
+| indent of the content of a vertical step | `text` × 3 + 2 | 44 |
+| gap between the line of a divider and its label | `text` | 14 |
 | icon in a thumbnail | `height` ÷ 2 − 4 | 20 |
+| overhang of the badge of a thumbnail | `height` ÷ 8 | 6 |
 
 A field of size `xsmall` puts its label above, whatever `field.label.position` says: a floating label needs about 40px. Every target stays at least 24px: a checkbox, a radio option, the steps of a quantity and the remove button of a chip, which is as high as the chip. A badge's side padding leaves room for a digit inside its height, so a filled one-digit count is a circle at every size.
 
-The smaller measures inside a component, such as the gaps of a radio option or the icon of a chip, follow its text the same way: `text` plus or minus a constant that keeps the medium value, written in the component's CSS.
+Any other small measure inside a component follows its text the same way: `text` plus or minus a constant that keeps the medium value, written in the component's CSS.
 
 ### Type
 
@@ -186,7 +202,7 @@ A token's name is its path from the general to the specific, and the last part i
 - **appearance**: a value of the group's `appearance` setting whose look has a value of its own: `outline` in `field.outline.color.background`;
 - **state**: a state with values of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`, `hover` in `button`, `disabled` in `control`;
 - **part**: `color`, `border`, `font`, `duration` (in `motion`), `label` and `ring` (in `field`), `indicator` (in `radio` and `tabs`);
-- **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, `opacity`, `shadow`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`.
+- **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, `opacity`, `shadow`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`, `loop`.
 
 Examples: `border.radius`, `control.small.height`, `color.secondary.background`, `field.outline.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
 
@@ -218,7 +234,7 @@ A default written as `{name}` is a reference: the token takes the value of the t
 Concrete defaults belong to:
 
 - the base values, the ones most sites change: `color.background`, `color.foreground`, `color.accent`, `color.danger`, `font.family`, `font.size`, `border.radius`, `control.height`;
-- other global values that no token expresses: `color.border`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `focus.width`, `control.disabled.opacity`, `motion.easing`, `font.caption.size`, `font.footnote.size`, `font.medium.weight`, `font.strong.weight`, `font.bold.weight`, `font.heading.tracking`, `border.width`, `border.strong.width`, `field.ring.width`, `overlay.shadow`;
+- other global values that no token expresses: `color.border`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `focus.width`, `control.disabled.opacity`, `motion.easing`, `font.caption.size`, `font.footnote.size`, `font.medium.weight`, `font.strong.weight`, `font.bold.weight`, `font.heading.tracking`, `border.width`, `border.strong.width`, `field.ring.width`, `field.gap`, `overlay.shadow`, `overlay.padding`, `overlay.offset`, `overlay.height`, `motion.duration.loop`;
 - values that only one component has: `text.heading.font.size`, `chip.height`, `status.danger.color.background`.
 
 ## Contract files

@@ -9,7 +9,7 @@
   box-sizing: border-box;
   max-width: calc(100% - 16px);
   margin: 0;
-  padding: 16px;
+  padding: var(--swell-overlay-padding);
   overflow: auto;
   border: var(--swell-border-width) solid var(--swell-overlay-color-border);
   border-radius: var(--swell-overlay-border-radius);

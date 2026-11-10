@@ -1,19 +1,23 @@
-/** The gap between a field and its popup, and the room the popup keeps from the window's edge, in px. */
-const GAP = 12;
+/** The room a popup keeps from the window's edge, in px. */
 const EDGE = 8;
-/** The tallest a popup grows before it scrolls, in px. */
-const TALLEST = 320;
+
+/** A length token as the popup inherits it, in px. */
+// shortcut: reads px only, as TOKENS.md defines a dimension; resolve other units if hosts pass them.
+const length = (popup: Element, name: string) =>
+  parseFloat(getComputedStyle(popup).getPropertyValue(name)) || 0;
 
 /**
  * Places a fixed popup under `anchor`, or above it when there is more room there, at least as wide as the anchor.
  * It lines up with the anchor's start edge in the direction of `host`, or with its end edge when it would leave the window there;
- * when both would, it moves into the window, `EDGE` from its sides as far as its width allows. Returns whether the popup went above.
+ * when both would, it moves into the window, `EDGE` from its sides as far as its width allows. It keeps `overlay.offset` from the anchor and grows to `overlay.height` at most. Returns whether the popup went above.
  */
 export function place(
   anchor: Element,
   popup: HTMLElement,
   host: Element,
 ): boolean {
+  const GAP = length(popup, "--swell-overlay-offset");
+  const TALLEST = length(popup, "--swell-overlay-height");
   const field = anchor.getBoundingClientRect();
   const style = popup.style;
   const below = innerHeight - field.bottom - GAP - EDGE;
