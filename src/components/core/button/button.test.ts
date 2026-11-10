@@ -320,13 +320,15 @@ describe("swell-button", () => {
       expect(el.getAttribute("aria-busy")).toBe("true");
     });
 
-    it("shows no hover tint on a plain successful button", async () => {
+    it("keeps the success fill of a plain button on hover", async () => {
       const el = mount(
         '<swell-button appearance="plain" success>Paid</swell-button>',
       );
       await userEvent.hover(el);
       for (const animation of el.getAnimations()) animation.finish();
-      expect(getComputedStyle(el).backgroundImage).toBe("none");
+      expect(getComputedStyle(el).backgroundColor).toBe(
+        probe("var(--swell-color-success)"),
+      );
     });
 
     it("doesn't lift on hover", async () => {
@@ -768,18 +770,31 @@ describe("swell-button", () => {
       expect(getComputedStyle(el).borderTopWidth).toBe("1.5px");
     });
 
-    it("doesn't tint an outline button on hover", async () => {
+    it("doesn't fill an outline button on hover", async () => {
       const el = mount(
         '<swell-button appearance="outline">Edit</swell-button>',
       );
       await userEvent.hover(el);
-      expect(getComputedStyle(el).backgroundImage).toBe("none");
+      for (const animation of el.getAnimations()) animation.finish();
+      expect(getComputedStyle(el).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     });
 
-    it("keeps the tint of a plain button on hover", async () => {
+    it("fills a plain button with the quiet fill on hover", async () => {
       const el = mount('<swell-button appearance="plain">Edit</swell-button>');
       await userEvent.hover(el);
-      expect(getComputedStyle(el).backgroundImage).not.toBe("none");
+      for (const animation of el.getAnimations()) animation.finish();
+      expect(getComputedStyle(el).backgroundColor).toBe(
+        probe("var(--swell-color-secondary-background)"),
+      );
+    });
+
+    it("doesn't fill a disabled plain button on hover", async () => {
+      const el = mount(
+        '<swell-button appearance="plain" disabled>Edit</swell-button>',
+      );
+      await userEvent.hover(el, { force: true });
+      for (const animation of el.getAnimations()) animation.finish();
+      expect(getComputedStyle(el).backgroundColor).toBe("rgba(0, 0, 0, 0)");
     });
 
     it("rests and lifts with the prototype's shadows", async () => {

@@ -131,11 +131,9 @@
   box-shadow: 0 16px 30px -16px var(--swell-button-color-shadow);
 }
 
-:host(:state(plain):hover) {
-  background-image: linear-gradient(
-    color-mix(in srgb, currentcolor 6%, transparent),
-    color-mix(in srgb, currentcolor 6%, transparent)
-  );
+/* A plain button under the pointer takes the quiet fill that options take there too. */
+:host(:state(plain):hover:not([aria-disabled="true"])) {
+  background-color: var(--swell-color-secondary-background);
 }
 
 :host(:active) {
@@ -238,7 +236,6 @@
 :host([aria-disabled="true"]:not([success])) {
   cursor: not-allowed;
   opacity: 0.5;
-  background-image: none;
   box-shadow: none;
   transform: none;
 }

@@ -74,7 +74,7 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `outline` | transparent | `border` | `accent` |
 | `plain` | transparent | — | `accent` |
 
-A filled button casts a shadow in `button.color.shadow`.
+A filled button casts a shadow in `button.color.shadow`. A plain button under the pointer takes `color.secondary.background`, as an option does.
 
 | Text field and select | Background | Border |
 |---|---|---|
