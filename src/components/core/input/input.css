@@ -49,7 +49,7 @@ swell-input::part(frame) {
   align-items: center;
   box-sizing: border-box;
   height: var(--swell-control-height);
-  border: 1px solid var(--swell-field-color-border);
+  border: var(--swell-border-width) solid var(--swell-field-color-border);
   border-radius: var(--swell-border-radius);
   background: transparent;
   transition:
@@ -67,7 +67,7 @@ swell-input .swell-input-control {
   border: 0;
 
   /* The input rounds the corners it shares with the frame, so an autofill tint keeps them. */
-  border-radius: calc(var(--swell-border-radius) - 1px);
+  border-radius: calc(var(--swell-border-radius) - var(--swell-border-width));
   outline: none;
   font: var(--swell-font-weight) var(--swell-control-font-size) / normal
     var(--swell-font-family);
@@ -98,13 +98,13 @@ swell-input:state(outline)::part(frame) {
 }
 
 swell-input:state(filled)::part(frame) {
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--swell-border-width);
   border-radius: var(--swell-border-radius) var(--swell-border-radius) 0 0;
   background: var(--swell-field-color-background);
 }
 
 swell-input:state(underline)::part(frame) {
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--swell-border-width);
   border-radius: 0;
 }
 
@@ -179,17 +179,20 @@ swell-input:has(.swell-input-control:focus)::part(frame) {
 }
 
 swell-input:state(outline)[invalid]::part(frame) {
-  box-shadow: 0 0 0 3px var(--swell-field-invalid-color-ring);
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-invalid-color-ring);
 }
 
 swell-input:state(outline):has(.swell-input-control:focus)::part(frame) {
-  box-shadow: 0 0 0 3px var(--swell-field-focus-color-ring);
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-focus-color-ring);
 }
 
 swell-input:is(:state(filled), :state(underline)):has(
     .swell-input-control:focus
   )::part(frame) {
-  box-shadow: inset 0 -1px 0 var(--swell-focus-color);
+  box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
+    var(--swell-focus-color);
 }
 
 @keyframes swell-input-shake {
@@ -276,10 +279,10 @@ swell-input:state(underline):state(floating) .swell-input-label {
   padding-inline: 0;
 }
 
-/* Without a top border the frame's cell sits 0.5px higher, so the label moves back to the middle of the field. */
+/* Without a top border the frame's cell sits half a border higher, so the label moves back to the middle of the field. */
 swell-input:is(:state(filled), :state(underline)):state(floating)
   .swell-input-label {
-  margin-block-start: 1px;
+  margin-block-start: var(--swell-border-width);
 }
 
 /* The text sits under the raised label: its padding above is the raised label's line. */
@@ -295,7 +298,9 @@ swell-input:is(:state(filled), :state(underline)):state(floating):has(
     .swell-input-label:not([hidden])
   )
   .swell-input-control {
-  padding-top: calc(var(--_swell-input-raised-line) + 1px);
+  padding-top: calc(
+    var(--_swell-input-raised-line) + var(--swell-border-width)
+  );
 }
 
 swell-input:state(floating):has(.swell-input-label:not([hidden]))

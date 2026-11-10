@@ -45,13 +45,20 @@
     opacity var(--swell-motion-duration-slow) var(--swell-motion-easing);
 }
 
-/* The clip leaves room around the content for a focus outline or a field's 3px ring. It doesn't scroll, so focusing a field while it grows doesn't shift the content. */
+/* The clip leaves room around the content for a focus outline or a field's ring. It doesn't scroll, so focusing a field while it grows doesn't shift the content. */
 :host .clip {
   min-height: 0;
   margin: calc(
-    -1 * max(3px, var(--swell-focus-width) + var(--swell-focus-offset))
+    -1 *
+      max(
+        var(--swell-field-ring-width),
+        var(--swell-focus-width) + var(--swell-focus-offset)
+      )
   );
-  padding: max(3px, var(--swell-focus-width) + var(--swell-focus-offset));
+  padding: max(
+    var(--swell-field-ring-width),
+    var(--swell-focus-width) + var(--swell-focus-offset)
+  );
   overflow: clip;
   transform: translateY(-8px);
   transition: transform var(--swell-motion-duration-base)

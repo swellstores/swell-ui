@@ -11,10 +11,11 @@ Tokens are the design values of the components. The kit has a default for each t
 
 - `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, `warning`, and the palettes of the variants, such as `secondary`, a quieter one.
 - `font` holds the body font that every text starts from, such as `font.family` and `font.size`, the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge, and the heading font: `font.heading.family` and `font.heading.weight`, for titles, headings, subheadings and the labels of vertical steps.
+- `border` holds the corner radius, `border.radius`, and the widths of borders: `border.width` for frames and lines, and `border.strong.width` for the borders that mark a control, such as an outline button or a radio circle. A measure that makes room for a border, such as the inner radius of a field, follows its width.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
 - `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links, skeletons, thumbnails and cards share; see [Size](#size). It also holds `control.disabled.opacity`, the fade of a disabled control, a disabled option and the step of a quantity at its limit.
-- `field` holds the look of text fields — input, textarea, select and lookup: their appearance, fill, text and border, the colors of their states, and their label. Checkboxes and radios take its border, and a radio group takes its label.
+- `field` holds the look of text fields — input, textarea, select and lookup: their appearance, fill, text and border, the colors of their states, their label, and the width of the ring around a focused or invalid outline field, `field.ring.width`, which the current step takes too. Checkboxes and radios take its border, and a radio group takes its label.
 - `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border, shadow and corner radius.
 
 A global group and a component always have different names. Global tokens are always defined on the page, so apps style their own markup with them; component tokens are read by their components.
@@ -89,15 +90,15 @@ Under the pointer the border takes `field.hover.color.border`. A focused field d
 | `plain` | none | `field.color.border`; chosen: filled with `color.accent` |
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
 | `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `field.color.border`, which marks the choice at 3:1, and a shadow in `radio.color.shadow`; the marker takes `border.radius`, the track 4px more | none |
-| `button` | `radio.color.background`, a 1px `radio.color.border`, `border.radius`, the options in equal columns; chosen: the border and an inner ring in `color.accent`, the fill `radio.checked.color.background` and a bold label | none |
+| `button` | `radio.color.background`, a `radio.color.border` border, `border.radius`, the options in equal columns; chosen: the border and an inner ring in `color.accent`, the fill `radio.checked.color.background` and a bold label | none |
 
 A badge: `filled` takes `background` and `foreground` and has no border; `outline`, the default, takes `border` and `accent` on a transparent background.
 
-A skeleton is a bar that shimmers between `color.border` and `color.secondary.background`; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a 1.5px border in `color.border`, `radio.border.radius` and the side padding of an outline option, text + 2, with its bars at its ends.
+A skeleton is a bar that shimmers between `color.border` and `color.secondary.background`; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a `border.strong.width` border in `color.border`, `radio.border.radius` and the side padding of an outline option, text + 2, with its bars at its ends.
 
-Tabs: `underline`, the default, marks the chosen tab with a 2px line in `color.accent` over a line in `color.border` under the list; `segmented` puts the tabs on a track in `color.secondary.background` and the chosen one on a marker in `tabs.color.background`, with a ring in `field.color.border` and a shadow in `tabs.color.shadow`, rounded by `tabs.border.radius` and the track 4px more; `steps`, from the attribute only, numbers each tab in a circle with a `field.color.border` ring, draws the chosen one's circle in `color.accent` with the ring `field.focus.color.ring`, fills a done one's circle with `color.accent` and a check, and joins the steps with lines in `color.border` that turn `color.accent` after a done step. With `orientation="vertical"` the steps stand one under another: each takes its circle at its start, its label as a heading in `color.foreground`, and its line down to the next circle.
+Tabs: `underline`, the default, marks the chosen tab with a line of `tabs.indicator.width` in `color.accent` over a line in `color.border` under the list; `segmented` puts the tabs on a track in `color.secondary.background` and the chosen one on a marker in `tabs.color.background`, with a ring in `field.color.border` and a shadow in `tabs.color.shadow`, rounded by `tabs.border.radius` and the track 4px more; `steps`, from the attribute only, numbers each tab in a circle with a `field.color.border` ring, draws the chosen one's circle in `color.accent` with the ring `field.focus.color.ring`, fills a done one's circle with `color.accent` and a check, and joins the steps with lines of `tabs.indicator.width` in `color.border` that turn `color.accent` after a done step. With `orientation="vertical"` the steps stand one under another: each takes its circle at its start, its label as a heading in `color.foreground`, and its line down to the next circle.
 
-A card: `outline`, the default, takes `card.color.background` and a 1px `card.color.border`; `filled` takes `color.secondary.background` without a border. Both take `card.border.radius`.
+A card: `outline`, the default, takes `card.color.background` and a `card.color.border` border; `filled` takes `color.secondary.background` without a border. Both take `card.border.radius`.
 
 A thumbnail: primary fills its box with `thumbnail.color.background`, the accent, and draws initials and icons in `thumbnail.color.foreground`; `secondary` takes `color.secondary.background` and `color.secondary.foreground` with a border in `color.secondary.border`, drawn over a photo too. A circle is fully round; any other thumbnail takes `thumbnail.border.radius`.
 
@@ -165,7 +166,7 @@ The smaller measures inside a component, such as the gaps of a radio option or t
 ### Type
 
 - On `text`, `type` picks the fonts, and `eyebrow` is uppercase. `text.font.family` sets the family of body text; `title`, `heading` and `subheading` take theirs from `font.heading.family`, which the labels of vertical steps share. `title`, `heading` and `subheading` also give the element the heading role, with level 1, 2 and 3. The `level` attribute sets the level and gives text of any type the heading role.
-- `font` holds named fonts: `caption` and `footnote`, the two small sizes, and `heading`, the font of headings. The group lists them as values of `type`, which no element has: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size` and `text.heading.font.family` → `font.heading.family`.
+- `font` holds named fonts: `caption` and `footnote`, the two small sizes, and `heading`, the font of headings. `border` holds one named width the same way, `strong`. The group lists them as values of `type`, which no element has: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size` and `text.heading.font.family` → `font.heading.family`.
 - On `status`, `type` picks the type's colors — its accent for the icon, its background and border — the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success`, `warning` and a status without a type.
 
 ## Themes
@@ -184,7 +185,7 @@ A token's name is its path from the general to the specific, and the last part i
 - **attribute value**: a value of `size` or `type` other than the default, or a variant in `color`: `small`, `heading`, `secondary`;
 - **appearance**: a value of the group's `appearance` setting whose look has a value of its own: `outline` in `field.outline.color.background`;
 - **state**: a state with values of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`, `disabled` in `control`;
-- **part**: `color`, `border`, `font`, `duration` (in `motion`), `label` (in `field`), `indicator` (in `radio`);
+- **part**: `color`, `border`, `font`, `duration` (in `motion`), `label` and `ring` (in `field`), `indicator` (in `radio` and `tabs`);
 - **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, `opacity`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`.
 
 Examples: `border.radius`, `control.small.height`, `color.secondary.background`, `field.outline.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.

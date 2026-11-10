@@ -3,7 +3,7 @@
   display: block;
   box-sizing: border-box;
   padding: calc(var(--swell-control-font-size) + 2px);
-  border: 1px solid var(--swell-card-color-border);
+  border: var(--swell-border-width) solid var(--swell-card-color-border);
   border-radius: var(--swell-card-border-radius);
   background: var(--swell-card-color-background);
 }

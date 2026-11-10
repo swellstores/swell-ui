@@ -51,7 +51,7 @@
   height: var(--swell-control-height);
   padding-inline: var(--swell-control-font-size)
     calc(var(--swell-control-font-size) - 2px);
-  border: 1px solid var(--swell-field-color-border);
+  border: var(--swell-border-width) solid var(--swell-field-color-border);
   border-radius: var(--swell-border-radius);
   font: var(--swell-font-weight) var(--swell-control-font-size) / normal
     var(--swell-font-family);
@@ -79,14 +79,14 @@
 }
 
 :host(:state(filled)) .field {
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--swell-border-width);
   border-radius: var(--swell-border-radius) var(--swell-border-radius) 0 0;
   background: var(--swell-field-color-background);
 }
 
 :host(:state(underline)) .field {
   padding-inline: 0;
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--swell-border-width);
   border-radius: 0;
 }
 
@@ -103,17 +103,20 @@
 }
 
 :host(:state(outline)[invalid]) .field {
-  box-shadow: 0 0 0 3px var(--swell-field-invalid-color-ring);
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-invalid-color-ring);
 }
 
 :host(:state(outline)) .field:focus,
 :host(:state(outline):state(open)) .field {
-  box-shadow: 0 0 0 3px var(--swell-field-focus-color-ring);
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-focus-color-ring);
 }
 
 :host(:is(:state(filled), :state(underline))) .field:focus,
 :host(:is(:state(filled), :state(underline)):state(open)) .field {
-  box-shadow: inset 0 -1px 0 var(--swell-focus-color);
+  box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
+    var(--swell-focus-color);
 }
 
 @keyframes swell-select-shake {
@@ -236,7 +239,9 @@
 /* The label rests in the middle of the field; raised, it and the value under it are one block in the middle of the field, as in a text field. */
 :host(:state(floating)) .label {
   position: absolute;
-  inset-inline-start: calc(var(--swell-control-font-size) + 1px);
+  inset-inline-start: calc(
+    var(--swell-control-font-size) + var(--swell-border-width)
+  );
   top: calc(var(--swell-control-height) / 2);
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
@@ -284,7 +289,7 @@
   margin: 0;
   padding: 0;
   overflow: auto;
-  border: 1px solid var(--swell-overlay-color-border);
+  border: var(--swell-border-width) solid var(--swell-overlay-color-border);
   border-radius: var(--swell-overlay-border-radius);
   font: var(--swell-font-weight) var(--swell-control-font-size) /
     var(--swell-font-leading) var(--swell-font-family);

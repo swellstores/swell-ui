@@ -122,6 +122,16 @@
         }
       }
     },
+    "ring": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        },
+        "$description": "Width of the ring around a focused or invalid outline field, and of the ring around the current step."
+      }
+    },
     "outline": {
       "color": {
         "background": {

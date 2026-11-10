@@ -1,6 +1,13 @@
 {
   "border": {
     "$description": "Borders of every component.",
+    "$extensions": {
+      "is.swell.ui": {
+        "attributes": {
+          "type": ["strong"]
+        }
+      }
+    },
     "radius": {
       "$type": "dimension",
       "$value": {
@@ -8,6 +15,24 @@
         "unit": "px"
       },
       "$description": "Base corner radius."
+    },
+    "width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$description": "Width of a border or a line: the frames of fields, overlays, cards, chips, badges, thumbnails, status messages, quantities and button options, buttons, dividers and the line under tabs."
+    },
+    "strong": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.5,
+          "unit": "px"
+        },
+        "$description": "Width of a border that marks a control: outline buttons, the frames of outline radio options, radio circles, the circles of steps and skeleton cards."
+      }
     }
   }
 }

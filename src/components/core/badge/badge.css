@@ -12,7 +12,7 @@
       calc(var(--swell-badge-height) / 2 - 4px),
       calc((var(--swell-badge-height) - 2em / 3) / 2)
     );
-  border: 1px solid var(--swell-badge-color-border);
+  border: var(--swell-border-width) solid var(--swell-badge-color-border);
   border-radius: 999px;
   font: var(--swell-badge-font-weight) var(--swell-badge-font-size) / 1
     var(--swell-font-family);

@@ -56,7 +56,7 @@ swell-textarea::part(frame) {
   grid-template-columns: minmax(0, 1fr);
   box-sizing: border-box;
   overflow: clip;
-  border: 1px solid var(--swell-field-color-border);
+  border: var(--swell-border-width) solid var(--swell-field-color-border);
   border-radius: var(--swell-border-radius);
   background: transparent;
   transition:
@@ -105,13 +105,13 @@ swell-textarea:state(outline)::part(frame) {
 }
 
 swell-textarea:state(filled)::part(frame) {
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--swell-border-width);
   border-radius: var(--swell-border-radius) var(--swell-border-radius) 0 0;
   background: var(--swell-field-color-background);
 }
 
 swell-textarea:state(underline)::part(frame) {
-  border-width: 0 0 1px;
+  border-width: 0 0 var(--swell-border-width);
   border-radius: 0;
 }
 
@@ -130,17 +130,20 @@ swell-textarea:has(.swell-textarea-control:focus)::part(frame) {
 }
 
 swell-textarea:state(outline)[invalid]::part(frame) {
-  box-shadow: 0 0 0 3px var(--swell-field-invalid-color-ring);
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-invalid-color-ring);
 }
 
 swell-textarea:state(outline):has(.swell-textarea-control:focus)::part(frame) {
-  box-shadow: 0 0 0 3px var(--swell-field-focus-color-ring);
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-focus-color-ring);
 }
 
 swell-textarea:is(:state(filled), :state(underline)):has(
     .swell-textarea-control:focus
   )::part(frame) {
-  box-shadow: inset 0 -1px 0 var(--swell-focus-color);
+  box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
+    var(--swell-focus-color);
 }
 
 @keyframes swell-textarea-shake {
@@ -210,7 +213,8 @@ swell-textarea:state(floating) .swell-textarea-label {
   box-sizing: border-box;
   max-width: 100%;
   margin-block-start: calc(
-    var(--swell-control-height) / 2 - var(--_swell-textarea-top) - 1px
+    var(--swell-control-height) / 2 - var(--_swell-textarea-top) -
+      var(--swell-border-width)
   );
   padding-inline: var(--swell-control-font-size);
   overflow: hidden;
@@ -243,7 +247,7 @@ swell-textarea:state(floating):has(.swell-textarea-label:not([hidden]))::part(
 swell-textarea:is(:state(filled), :state(underline)):state(floating):has(
     .swell-textarea-label:not([hidden])
   )::part(frame) {
-  padding-top: calc(var(--_swell-textarea-top) + 1px);
+  padding-top: calc(var(--_swell-textarea-top) + var(--swell-border-width));
 }
 
 swell-textarea:state(floating):has(.swell-textarea-label:not([hidden]))

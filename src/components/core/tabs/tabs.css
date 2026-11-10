@@ -43,10 +43,10 @@
   text-overflow: ellipsis;
 }
 
-/* Underline: the chosen tab stands on a 2px line in the accent, over the list's own line. */
+/* Underline: the chosen tab stands on a line in the accent, over the list's own line. */
 :host(:state(underline)) .list {
   gap: calc(var(--swell-control-font-size) + 10px);
-  border-bottom: 1px solid var(--swell-color-border);
+  border-bottom: var(--swell-border-width) solid var(--swell-color-border);
 }
 
 :host(:state(underline)) .tab {
@@ -58,9 +58,9 @@
   content: "";
   position: absolute;
   inset-inline: 0;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 1px;
+  bottom: calc(-1 * var(--swell-border-width));
+  height: var(--swell-tabs-indicator-width);
+  border-radius: calc(var(--swell-tabs-indicator-width) / 2);
   background: var(--swell-color-accent);
 }
 
@@ -96,7 +96,7 @@
   background: var(--swell-tabs-color-background);
   box-shadow:
     0 1px 3px var(--swell-tabs-color-shadow),
-    0 0 0 1px var(--swell-field-color-border);
+    0 0 0 var(--swell-border-width) var(--swell-field-color-border);
   transition:
     left var(--swell-motion-duration-slow) var(--swell-motion-easing),
     right var(--swell-motion-duration-slow) var(--swell-motion-easing);
@@ -121,7 +121,7 @@
   box-sizing: border-box;
   width: calc(var(--swell-control-font-size) + 10px);
   height: calc(var(--swell-control-font-size) + 10px);
-  border: 1.5px solid var(--swell-field-color-border);
+  border: var(--swell-border-strong-width) solid var(--swell-field-color-border);
   border-radius: 999px;
   font: 700 max(11px, calc(var(--swell-control-font-size) - 2px)) / 1
     var(--swell-font-family);
@@ -137,7 +137,8 @@
 :host(:state(steps)) .tab[aria-selected="true"] .node {
   border-color: var(--swell-color-accent);
   color: var(--swell-color-accent);
-  box-shadow: 0 0 0 3px var(--swell-field-focus-color-ring);
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-focus-color-ring);
 }
 
 :host(:state(steps)) .tab[data-done] .node {
@@ -174,7 +175,7 @@
   display: block;
   flex: 1;
   min-width: 12px;
-  height: 2px;
+  height: var(--swell-tabs-indicator-width);
   border-radius: 2px;
   background: var(--swell-color-border);
   transition: background-color var(--swell-motion-duration-slow)

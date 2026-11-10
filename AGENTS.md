@@ -50,7 +50,7 @@ Example:
   align-items: center;
   height: var(--swell-button-height);
   padding: 0 16px;
-  border: 1px solid var(--swell-button-color-border);
+  border: var(--swell-border-width) solid var(--swell-button-color-border);
   border-radius: var(--swell-button-border-radius);
   font: 600 var(--swell-button-font-size) / 1 var(--swell-font-family);
   background: var(--swell-button-color-background);

@@ -38,7 +38,7 @@
   box-sizing: border-box;
   height: var(--swell-control-height);
   padding: 0 calc(var(--swell-control-font-size) + 2px);
-  border: 1.5px solid var(--swell-color-border);
+  border: var(--swell-border-strong-width) solid var(--swell-color-border);
   border-radius: var(--swell-radio-border-radius);
   background: none;
   animation: none;

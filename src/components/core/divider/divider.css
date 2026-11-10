@@ -12,7 +12,7 @@
 :host .line {
   flex: 1;
   min-width: 0;
-  border-top: 1px solid var(--swell-color-border);
+  border-top: var(--swell-border-width) solid var(--swell-color-border);
 }
 
 :host .label {

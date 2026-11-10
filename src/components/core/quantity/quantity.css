@@ -1,10 +1,10 @@
-/* − and + fill the ends of the pill as square targets inside its 1px border; the size's text sets the count and the icons. */
+/* − and + fill the ends of the pill as square targets inside its border; the size's text sets the count and the icons. */
 :host {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
   height: var(--swell-control-height);
-  border: 1px solid var(--swell-color-border);
+  border: var(--swell-border-width) solid var(--swell-color-border);
   border-radius: 999px;
   font: 700 var(--swell-control-font-size) / 1 var(--swell-font-family);
   font-variant-numeric: tabular-nums;
@@ -27,8 +27,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: calc(var(--swell-control-height) - 2px);
-  height: calc(var(--swell-control-height) - 2px);
+  width: calc(var(--swell-control-height) - 2 * var(--swell-border-width));
+  height: calc(var(--swell-control-height) - 2 * var(--swell-border-width));
   border-radius: 999px;
   cursor: pointer;
   touch-action: manipulation;
