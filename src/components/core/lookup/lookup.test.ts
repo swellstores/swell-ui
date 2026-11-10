@@ -566,6 +566,12 @@ describe("swell-lookup popup", () => {
     expect(Math.abs(box.right - field.right)).toBeLessThan(1);
   });
 
+  it("sets its list in the base line height", () => {
+    configure({ font: { leading: 2 } });
+    const el = mount(LOOKUP);
+    expect(getComputedStyle(popup(el)).lineHeight).toBe("28px");
+  });
+
   it("follows the field when the page scrolls", async () => {
     document.body.style.height = "3000px";
     try {

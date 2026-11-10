@@ -11,19 +11,19 @@
   transition: color var(--swell-motion-duration-fast) var(--swell-motion-easing);
 }
 
-/* With an icon the link is one row: its text keeps the baseline of the line, and the icon sits in the middle. */
+/* With an icon the link is one row: its text keeps the baseline of the line, and the icon sits in the middle; the gap and the icon follow the link's text, the text around it or a plain link's own. */
 :host(:is(:state(start-content), :state(end-content))) [part="link"] {
   display: inline-flex;
-  gap: 6px;
+  gap: calc(1em - 7px);
   align-items: baseline;
 }
 
-/* A plain link stands on its own: no underline, the text of a field hint at its size, and at least 24px to press. */
+/* A plain link stands on its own: no underline, the text of a field hint at its size, and at least 24px to press. As a flex row it drops the spaces between its items, so the gap keeps its words apart, icons or not. */
 :host(:state(plain)) [part="link"] {
   --_swell-link-text: max(12px, calc(var(--swell-control-font-size) - 1px));
 
   display: inline-flex;
-  gap: calc(var(--_swell-link-text) - 7px);
+  gap: calc(1em - 7px);
   align-items: center;
   min-height: 24px;
   font: var(--swell-link-font-weight) var(--_swell-link-text) /
@@ -35,13 +35,8 @@
 :host slot:is([name="start"], [name="end"])::slotted(svg) {
   flex: none;
   align-self: center;
-  width: 15px;
-  height: 15px;
-}
-
-:host(:state(plain)) slot:is([name="start"], [name="end"])::slotted(svg) {
-  width: calc(var(--_swell-link-text) + 2px);
-  height: calc(var(--_swell-link-text) + 2px);
+  width: calc(1em + 2px);
+  height: calc(1em + 2px);
 }
 
 /* The browser hides only HTML elements with `hidden`, so a hidden svg icon is hidden here. */

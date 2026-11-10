@@ -104,7 +104,7 @@ A chip has one look: `chip.color.background`, `border` and `foreground`, and its
 
 A quantity takes its colors from the palette: `color.border`, `color.background`, `color.foreground`, and `color.secondary.background` under the pointer. Its border is decorative: − and + and the count mark the control.
 
-Badges, chips, quantities and buttons with `shape="pill"` are pills on every host: their corners are fully round, whatever the corner radius of the host's controls.
+Badges, chips, quantities, skeleton bars and buttons with `shape="pill"` are pills on every host: their corners are fully round, whatever the corner radius of the host's controls.
 
 A link: `underline`, the default, takes the font of the text around it and draws an underline; `plain`, for a link on its own, draws none, takes the text of a field hint at its size and `link.font.weight`, and is at least 24px high.
 

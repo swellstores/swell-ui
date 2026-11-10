@@ -206,7 +206,7 @@
 
 :host(:state(segmented):state(focused)) .frame {
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
-  outline-offset: -2px;
+  outline-offset: calc(var(--swell-focus-width) * -1);
 }
 
 :host(:state(invalid):not(:state(checked))) .indicator,

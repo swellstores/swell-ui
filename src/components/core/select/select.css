@@ -286,8 +286,8 @@
   overflow: auto;
   border: 1px solid var(--swell-overlay-color-border);
   border-radius: var(--swell-overlay-border-radius);
-  font: var(--swell-font-weight) var(--swell-control-font-size) / 1.5
-    var(--swell-font-family);
+  font: var(--swell-font-weight) var(--swell-control-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   background: var(--swell-overlay-color-background);
   color: var(--swell-field-color-foreground);

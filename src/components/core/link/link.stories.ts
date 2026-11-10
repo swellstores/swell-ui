@@ -186,7 +186,7 @@ export const Overview: Story = {
             >`,
           ),
         ),
-        "An svg in the start or end slot takes 15px, 6px from the text; a link with an icon keeps its text on one line. A link of an icon alone takes its name from its aria-label.",
+        "An svg in the start or end slot is 2px larger than the text and sits the text − 7px from it; a link with an icon keeps its text on one line. A link of an icon alone takes its name from its aria-label.",
       ),
     ),
 };

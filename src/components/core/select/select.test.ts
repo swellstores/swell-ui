@@ -1339,6 +1339,17 @@ describe("swell-select", () => {
     });
   });
 
+  it("sets its list and options in the base line height", () => {
+    configure({ font: { leading: 2 } });
+    const select = mount<SwellSelect>(COUNTRY);
+    const [us] = options(select);
+    expect(getComputedStyle(part(select, "list")).lineHeight).toBe("28px");
+    const start = us?.shadowRoot?.querySelector(".start") as Element;
+    const check = us?.shadowRoot?.querySelector(".check") as Element;
+    expect(getComputedStyle(start).height).toBe("28px");
+    expect(getComputedStyle(check).height).toBe("28px");
+  });
+
   it("shows its placeholder when it has no label to rest on it", () => {
     const select = mount<SwellSelect>(
       '<swell-select aria-label="Country" placeholder="Select a country"><swell-select-option value="US">United States</swell-select-option></swell-select>',
