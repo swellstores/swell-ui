@@ -29,6 +29,8 @@ The package is `@swell/swell-ui`. Build it in a checkout of this repository with
 npm install ../swell-ui
 ```
 
+A React host that adds the kit by path keeps one copy of React, since the kit's checkout has its own for its tests: in Vite, `resolve: { dedupe: ["react", "react-dom"] }`; on a React major other than the kit's, TypeScript also takes the host's React types, `paths: { "react": ["./node_modules/@types/react"] }`. The package that `npm run release` packs holds no React of its own and installs the same way: `npm install ../swell-ui/swell-swell-ui-0.1.0.tgz`.
+
 Import the kit once; the import defines every element of `core`:
 
 ```js
@@ -79,15 +81,15 @@ configure({
 
 The elements work in any framework, and the package carries the types and editor data for them.
 
-- **React**, from 16.8: use the typed wrappers, which set properties and listen to the elements' events; `@swell/swell-ui/<module>/react` holds a module's.
+- **React**, from 16.8: use the typed wrappers, which set properties and listen to the elements' events; `@swell/swell-ui/<module>/react` holds a module's. A handler takes the element as `event.currentTarget`. As on a native field, `onInput` fires on every change of a field's value and `onChange` once the user commits it.
 
   ```jsx
   import { SwellQuantity } from "@swell/swell-ui/react";
 
-  <SwellQuantity aria-label="Quantity" value={count} onChange={(event) => setCount(event.target.value)} />;
+  <SwellQuantity aria-label="Quantity" value={count} onChange={(event) => setCount(event.currentTarget.value)} />;
   ```
 
-- **Preact, Solid, Vue and Svelte**: use the elements by their tags and add the framework's type entry to `tsconfig.json`, which types every element's attributes, properties and events:
+- **Preact, Solid, Vue and Svelte**: use the elements by their tags and add the framework's type entry to `compilerOptions.types` in `tsconfig.json`, next to the type packages listed there; it types every element's attributes, properties and events:
 
   ```json
   { "compilerOptions": { "types": ["@swell/swell-ui/vue"] } }
@@ -109,7 +111,7 @@ An app uses the elements directly, or styles its own markup with the global `--s
 
 ## Browser support
 
-Swell UI runs in Chrome 125, Firefox 126, Safari 17.5 and later. The components rely on custom states (`:state()`), `light-dark()` colors, the Popover API, constructable stylesheets and `ElementInternals`.
+Swell UI runs in the browser, in Chrome 125, Firefox 126, Safari 17.5 and later. Importing it on a server throws, so a framework that renders on the server imports the kit in the browser only, such as with `dynamic(() => import(…), { ssr: false })` in Next.js. The components rely on custom states (`:state()`), `light-dark()` colors, the Popover API, constructable stylesheets and `ElementInternals`.
 
 ## API
 

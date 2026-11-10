@@ -71,8 +71,10 @@ export const inGlobalScope = (declaration: string) =>
   );
 
 /** The JSX types without the module augmentations the generator adds for every framework, which fail where a framework isn't installed; each framework's own file adds its own. */
-export const withoutAugmentations = (declaration: string) =>
-  declaration.slice(0, declaration.search(/^declare (module|global)\b/m));
+export function withoutAugmentations(declaration: string): string {
+  const start = declaration.search(/^declare (module|global)\b/m);
+  return start < 0 ? declaration : declaration.slice(0, start);
+}
 
 /** The `--swell-*` variables with their descriptions, for completion in CSS. */
 export function tokenProperties(root: string) {
@@ -138,7 +140,7 @@ export function writeEditorFiles(root: string) {
   generateJetBrainsWebTypes(manifest, {
     outdir: out(EDITORS),
     webTypesFileName: "web-types.json",
-    packageJson: true,
+    packageJson: false,
   });
 }
 

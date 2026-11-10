@@ -9,7 +9,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 
 - Install: `npm ci`, then `npx playwright install chromium firefox webkit` for the browser tests.
 - Storybook: `npm run storybook`.
-- Build the package into `dist`: `npm run build`; pack it after the full check: `npm run release`; rebuild the JavaScript on every change while a host uses the kit from its path: `npx vite build --watch`; generate `custom-elements.json`: `npm run analyze`. Storybook and the stories import it: `npm test`, `npm run typecheck` and `npm run storybook` generate it first; run `npm run analyze` once before calling `npx vitest` directly on a fresh clone.
+- Build the package into `dist`: `npm run build`; pack it after the full check: `npm run release`; rebuild the JavaScript on every change while a host uses the kit from its path, after one `npm run build`: `npx vite build --watch --emptyOutDir false`; generate `custom-elements.json`: `npm run analyze`. Storybook and the stories import it: `npm test`, `npm run typecheck` and `npm run storybook` generate it first; run `npm run analyze` once before calling `npx vitest` directly on a fresh clone.
 - Check the token files and regenerate `src/runtime/tokens.generated.ts`: `npm run tokens`.
 - Format: `npm run format`.
 - The full check: `npm run check`.

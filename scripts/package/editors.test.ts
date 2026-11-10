@@ -25,6 +25,9 @@ describe("the generated framework types", () => {
         'export type CustomElements = {};\n\ndeclare module "react" {\n  namespace JSX {}\n}\n\ndeclare global {}\n',
       ),
     ).toBe("export type CustomElements = {};\n\n");
+    expect(withoutAugmentations("export type A = {};\n")).toBe(
+      "export type A = {};\n",
+    );
   });
 });
 

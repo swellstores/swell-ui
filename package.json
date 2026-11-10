@@ -40,11 +40,13 @@
     "./*": {
       "types": "./dist/types/components/*/index.d.ts",
       "default": "./dist/*.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "types": "./dist/types/components/core/index.d.ts",
-  "web-types": "/Users/vladislav/Projects/swell-ui/dist/editors/web-types.json",
+  "web-types": "./dist/editors/web-types.json",
   "files": [
+    "CHANGELOG.md",
     "dist",
     "custom-elements.json",
     "resolver.json",

@@ -7,12 +7,21 @@ import type { SwellPopover } from "../components/core/popover/popover.ts";
 import type { SwellQuantity } from "../components/core/quantity/quantity.ts";
 import { createComponent } from "./create.ts";
 
-const Quantity = createComponent("swell-quantity", {
-  onInput: "input",
-  onChange: "change",
-});
-const Popover = createComponent("swell-popover", { onToggle: "toggle" });
-const Input = createComponent("swell-input", {});
+const Quantity = createComponent(
+  "swell-quantity",
+  { onInput: "input", onChange: "change" },
+  ["value", "name", "disabled", "busy"],
+);
+const Popover = createComponent("swell-popover", { onToggle: "toggle" }, [
+  "open",
+]);
+const Input = createComponent("swell-input", {}, [
+  "value",
+  "name",
+  "disabled",
+  "invalid",
+]);
+const Disclosure = createComponent("swell-disclosure", {}, ["open"]);
 
 let root: Root | undefined;
 
@@ -60,12 +69,71 @@ describe("createComponent", () => {
   });
 
   it("writes a true attribute empty and leaves a false one out", () => {
-    const element = (invalid: boolean) =>
-      createElement(Input, { label: "Name", invalid, error: "Required" });
-    const input = render(element(true)).querySelector("swell-input") as Element;
-    expect(input.getAttribute("invalid")).toBe("");
+    const element = (toggle: boolean) =>
+      createElement(
+        Disclosure,
+        { toggle },
+        createElement("button", { slot: "trigger" }, "More"),
+      );
+    const disclosure = render(element(true)).querySelector(
+      "swell-disclosure",
+    ) as Element;
+    expect(disclosure.getAttribute("toggle")).toBe("");
     render(element(false));
-    expect(input.hasAttribute("invalid")).toBe(false);
+    expect(disclosure.hasAttribute("toggle")).toBe(false);
+  });
+
+  it("hides the element with hidden, as on a native element", () => {
+    const element = (hidden: boolean) =>
+      createElement(Quantity, { "aria-label": "Quantity", hidden });
+    const quantity = render(element(true)).querySelector(
+      "swell-quantity",
+    ) as HTMLElement;
+    expect(quantity.hidden).toBe(true);
+    render(element(false));
+    expect(quantity.hidden).toBe(false);
+  });
+
+  it("writes className as the class and ARIA and data booleans as text", () => {
+    const quantity = render(
+      createElement(Quantity, {
+        "aria-label": "Quantity",
+        className: "line",
+        "aria-expanded": false,
+        "data-open": true,
+      }),
+    ).querySelector("swell-quantity") as Element;
+    expect(quantity.getAttribute("class")).toBe("line");
+    expect(quantity.getAttribute("aria-expanded")).toBe("false");
+    expect(quantity.getAttribute("data-open")).toBe("true");
+  });
+
+  it("leaves the element as it is when a prop goes, and turns a boolean off", () => {
+    const input = render(
+      createElement(Input, {
+        label: "Email",
+        value: "ada@example.com",
+        name: "email",
+        disabled: true,
+      }),
+    ).querySelector("swell-input") as HTMLElement & {
+      value: string;
+      name: string;
+      disabled: boolean;
+    };
+    render(createElement(Input, { label: "Email" }));
+    expect([input.value, input.name, input.disabled]).toEqual([
+      "ada@example.com",
+      "email",
+      false,
+    ]);
+  });
+
+  it("writes a member it can't set, such as form, as an attribute", () => {
+    const quantity = render(
+      createElement(Quantity, { "aria-label": "Quantity", form: "checkout" }),
+    ).querySelector("swell-quantity") as Element;
+    expect(quantity.getAttribute("form")).toBe("checkout");
   });
 
   it("calls the latest handler of each event the element fires", () => {
@@ -85,6 +153,16 @@ describe("createComponent", () => {
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
     expect(second.mock.calls[0]?.[0]).toBeInstanceOf(Event);
+  });
+
+  it("keeps the cleanup a callback ref returns", () => {
+    const cleanup = vi.fn();
+    render(
+      createElement(Quantity, { "aria-label": "Quantity", ref: () => cleanup }),
+    );
+    root?.unmount();
+    root = undefined;
+    expect(cleanup).toHaveBeenCalledTimes(1);
   });
 
   it("forwards its ref to the element and renders its children inside", () => {

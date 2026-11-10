@@ -28,6 +28,7 @@ const PART_AND_PROPERTY_WORDS = new Set([
   "tracking",
   "leading",
   "padding",
+  "gap",
   "position",
   "width",
   "offset",
