@@ -15,9 +15,8 @@ export interface SwellTokensOptions {
 /** A component stylesheet: any stylesheet in a component's folder, the component's own `<name>.css` or a child element's, such as `radio-option.css`. */
 const COMPONENT_CSS = /src\/components\/[^/]+\/([^/]+)\/[^/]+\.css$/;
 const TOKEN_USE = /var\(\s*(--swell-[A-Za-z0-9-]+)\s*([,)])/g;
-/** A token inside `color-mix()` or a relative color; a mix of `currentcolor` with `transparent` is transparency and stays. */
-const MIXED_TOKEN =
-  /color-mix\((?:[^()]|\([^()]*\))*?var\(\s*--swell-|\bfrom\s+var\(\s*--swell-/;
+/** A mixed or relative color: the kit computes no color, every color is a token as it is. */
+const MIXED_COLOR = /color-mix\(|\(\s*from\s/;
 const COMMENT = /\/\*[\s\S]*?\*\//g;
 
 /** Loads and validates the contract; throws with every problem. */
@@ -67,9 +66,9 @@ export function transformComponentCss(
     [...contract.tokens.keys()].map((name) => [cssVar(name), name]),
   );
   const used = new Set<string>();
-  if (MIXED_TOKEN.test(code.replace(COMMENT, "")))
+  if (MIXED_COLOR.test(code.replace(COMMENT, "")))
     throw new Error(
-      `${file}: a color-mix() of a token; colors come from tokens as they are, so mix no token`,
+      `${file}: a color-mix() or a relative color; colors come from tokens as they are, so mix none`,
     );
 
   for (const [use, css = "", end] of code.matchAll(TOKEN_USE)) {

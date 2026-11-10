@@ -35,7 +35,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 - Style `<swell-text>` from the `text` tokens, and text inside every other component from `font`, `control` and `color`: a field's hint takes `max(12px, calc(var(--swell-control-font-size) - 1px))` and `--swell-color-secondary-foreground`.
 - Derive each measure of a sized component from the height and text of its step by the rules in [TOKENS.md → Size](TOKENS.md#size): a button's icon is `calc(var(--swell-button-font-size) + 4px)`.
 - Read each property from the component's own token (`--swell-button-color-background`, `--swell-chip-height`), and from a global token when the component has none (`--swell-focus-color`). A skeleton card also reads the outline radio option's `radio.border.radius`, so it matches the option it stands in for; every other component reads only its own and the global tokens.
-- Take each color from a token as it is, with `var()`: a state with a color of its own reads its token (`--swell-field-hover-color-border`). A translucent layer of the text color is `color-mix()` of `currentcolor` and `transparent`, as the button's hover tint.
+- Take each color from a token as it is, with `var()`: a state with a color of its own reads its token (`--swell-field-hover-color-border`), and a translucent color is a token value with alpha.
 - Give a property its own token when hosts change it for all instances, and an attribute when it varies per element.
 - Write the values of the element without attributes; the build points each size and type to its tokens, and the runtime each variant to its palette in `color`.
 - Style each appearance through the custom state the base element sets: `:state(outline)`.
