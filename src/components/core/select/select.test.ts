@@ -459,6 +459,25 @@ describe("swell-select", () => {
       expect(select.value).toBe("");
     });
 
+    it("takes a space into the search while the user types, as a native select does", async () => {
+      const select = mount<SwellSelect>(`
+        <swell-select label="Country">
+          <swell-select-option>United Arab Emirates</swell-select-option>
+          <swell-select-option>United Kingdom</swell-select-option>
+          <swell-select-option>United States</swell-select-option>
+        </swell-select>`);
+      const [, kingdom, states] = options(select);
+      select.focus();
+      await userEvent.keyboard("United States");
+      expect(document.activeElement).toBe(states);
+      expect(isOpen(select)).toBe(true);
+      expect(select.value).toBe("");
+      await wait(600);
+      // After a pause a space chooses again.
+      await userEvent.keyboard("{ArrowUp} ");
+      expect(select.value).toBe(kingdom?.value);
+    });
+
     it("cycles through the options that start with a letter typed again", async () => {
       const select = mount<SwellSelect>(`
         <swell-select label="Country">

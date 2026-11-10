@@ -45,6 +45,7 @@ function requiredMessage(): string {
 /**
  * A select: a field that opens a list of its `<swell-select-option>` children and shows the chosen one, with its start content; an svg there is drawn 4px larger than the text, in the quiet color.
  * It holds the choice and takes part in its form.
+ * Typing goes to the option whose label starts with the typed text, as on a native select: keys typed within half a second, spaces included, form one search.
  *
  * @tag swell-select
  * @slot - The options, `<swell-select-option>` elements; a hidden one stays out of the list and the choice.
@@ -408,11 +409,12 @@ export class SwellSelect extends SwellShadowElement {
     const chosen = this.#chosenOption() ?? enabled[0];
     const { key } = event;
     let option: SwellSelectOption | undefined;
-    if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(key)) option = chosen;
+    if (this.#letter(event))
+      option = this.#match(key, this.#chosenOption()) ?? chosen;
+    else if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(key))
+      option = chosen;
     else if (key === "Home") option = enabled[0];
     else if (key === "End") option = enabled.at(-1);
-    else if (this.#letter(event))
-      option = this.#match(key, this.#chosenOption()) ?? chosen;
     else return;
     event.preventDefault();
     this.#show(option);
@@ -423,7 +425,8 @@ export class SwellSelect extends SwellShadowElement {
     const index = enabled.indexOf(option);
     const { key } = event;
     let next: SwellSelectOption | undefined;
-    if (key === "ArrowUp" && event.altKey) {
+    if (this.#letter(event)) next = this.#match(key, option);
+    else if (key === "ArrowUp" && event.altKey) {
       event.preventDefault();
       this.#choose(option);
       return;
@@ -448,17 +451,16 @@ export class SwellSelect extends SwellShadowElement {
       // The field comes just before the options: step onto it, so Shift+Tab goes on past the select.
       if (event.shiftKey) this.#field.focus();
       return;
-    } else if (this.#letter(event)) next = this.#match(key, option);
-    else return;
+    } else return;
     event.preventDefault();
     next?.focus();
   }
 
-  /** Whether a key types a letter for the search. */
+  /** Whether a key types a letter for the search: a space too while a search goes on, as in "United States". */
   #letter(event: KeyboardEvent): boolean {
     return (
       event.key.length === 1 &&
-      event.key !== " " &&
+      (event.key !== " " || this.#search !== "") &&
       !event.altKey &&
       !event.ctrlKey &&
       !event.metaKey
