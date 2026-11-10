@@ -81,7 +81,7 @@ describe("swell-badge", () => {
   });
 
   it("takes the text of a medium badge from font.footnote.size", () => {
-    configure({ font: { type: { footnote: { size: "13px" } } } });
+    configure({ font: { footnote: { size: "13px" } } });
     const size = (attributes: string) =>
       getComputedStyle(mount(`<swell-badge ${attributes}>2</swell-badge>`))
         .fontSize;
@@ -161,9 +161,7 @@ describe("swell-badge", () => {
             border: "#303030",
             accent: "#404040",
           },
-          variant: {
-            secondary: { color: { border: "#505050", accent: "#606060" } },
-          },
+          secondary: { color: { border: "#505050", accent: "#606060" } },
         },
       },
     });
@@ -199,10 +197,8 @@ describe("swell-badge", () => {
     configure({
       components: {
         badge: {
-          variant: {
-            secondary: {
-              color: { background: "#e4e7ec", foreground: "#0e1117" },
-            },
+          secondary: {
+            color: { background: "#e4e7ec", foreground: "#0e1117" },
           },
         },
       },

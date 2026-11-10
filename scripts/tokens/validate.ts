@@ -40,9 +40,6 @@ const PART_AND_PROPERTY_WORDS = new Set([
 
 const THEMES: Theme[] = ["light", "dark"];
 
-/** The keys that group the configuration; a state can't be named after one. */
-const SERVICE_KEYS = new Set(["variant", "size", "type", "state"]);
-
 /** Every problem of the contract; an empty list means it is valid. */
 export function validateContract(
   contract: Contract,
@@ -109,9 +106,7 @@ function checkStates(contract: Contract): string[] {
   for (const group of contract.groups.values()) {
     const attributeValues = Object.values(group.attributes).flat();
     for (const state of group.states) {
-      if (SERVICE_KEYS.has(state)) {
-        problems.push(`${group.name}: state "${state}" is a service key`);
-      } else if (PART_AND_PROPERTY_WORDS.has(state)) {
+      if (PART_AND_PROPERTY_WORDS.has(state)) {
         problems.push(
           `${group.name}: state "${state}" is a part or property name`,
         );

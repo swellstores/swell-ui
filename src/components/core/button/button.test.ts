@@ -566,7 +566,7 @@ describe("swell-button", () => {
         components: {
           button: {
             color: { shadow: "#112233" },
-            variant: { secondary: { color: { shadow: "#445566" } } },
+            secondary: { color: { shadow: "#445566" } },
           },
         },
       });
@@ -619,7 +619,7 @@ describe("swell-button", () => {
     it("takes the height of the control of its size", () => {
       const el = mount('<swell-button size="small">Apply</swell-button>');
       expect(getComputedStyle(el).height).toBe("40px");
-      configure({ control: { size: { small: { height: "36px" } } } });
+      configure({ control: { small: { height: "36px" } } });
       expect(getComputedStyle(el).height).toBe("36px");
       expect(
         getComputedStyle(mount("<swell-button>Pay</swell-button>")).height,
@@ -646,7 +646,8 @@ describe("swell-button", () => {
     it("takes its smallest and largest steps from the control scale", () => {
       configure({
         control: {
-          size: { xsmall: { height: "30px" }, xlarge: { height: "70px" } },
+          xsmall: { height: "30px" },
+          xlarge: { height: "70px" },
         },
       });
       expect(

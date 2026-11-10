@@ -15,11 +15,9 @@ export interface Config {
     danger?: Color;
     success?: Color;
     warning?: Color;
-    variant?: {
-      secondary?: {
-        background?: Color;
-        foreground?: Color;
-      };
+    secondary?: {
+      background?: Color;
+      foreground?: Color;
     };
   };
   font?: {
@@ -28,17 +26,15 @@ export interface Config {
     weight?: number | string;
     tracking?: number;
     leading?: number;
-    type?: {
-      caption?: {
-        size?: string;
-      };
-      footnote?: {
-        size?: string;
-      };
-      heading?: {
-        family?: string | readonly string[];
-        weight?: number | string;
-      };
+    caption?: {
+      size?: string;
+    };
+    footnote?: {
+      size?: string;
+    };
+    heading?: {
+      family?: string | readonly string[];
+      weight?: number | string;
     };
   };
   border?: {
@@ -63,30 +59,28 @@ export interface Config {
     font?: {
       size?: string;
     };
-    size?: {
-      xsmall?: {
-        height?: string;
-        font?: {
-          size?: string;
-        };
+    xsmall?: {
+      height?: string;
+      font?: {
+        size?: string;
       };
-      small?: {
-        height?: string;
-        font?: {
-          size?: string;
-        };
+    };
+    small?: {
+      height?: string;
+      font?: {
+        size?: string;
       };
-      large?: {
-        height?: string;
-        font?: {
-          size?: string;
-        };
+    };
+    large?: {
+      height?: string;
+      font?: {
+        size?: string;
       };
-      xlarge?: {
-        height?: string;
-        font?: {
-          size?: string;
-        };
+    };
+    xlarge?: {
+      height?: string;
+      font?: {
+        size?: string;
       };
     };
   };
@@ -96,21 +90,19 @@ export interface Config {
       foreground?: Color;
       border?: Color;
     };
-    state?: {
-      hover?: {
-        color?: {
-          border?: Color;
-        };
+    hover?: {
+      color?: {
+        border?: Color;
       };
-      focus?: {
-        color?: {
-          ring?: Color;
-        };
+    };
+    focus?: {
+      color?: {
+        ring?: Color;
       };
-      invalid?: {
-        color?: {
-          ring?: Color;
-        };
+    };
+    invalid?: {
+      color?: {
+        ring?: Color;
       };
     };
     label?: {
@@ -153,62 +145,58 @@ export interface Config {
       color?: {
         foreground?: Color;
       };
-      variant?: {
-        secondary?: {
-          color?: {
-            foreground?: Color;
-          };
+      secondary?: {
+        color?: {
+          foreground?: Color;
         };
       };
-      type?: {
-        title?: {
-          font?: {
-            family?: string | readonly string[];
-            size?: string;
-            weight?: number | string;
-            tracking?: number;
-            leading?: number;
-          };
+      title?: {
+        font?: {
+          family?: string | readonly string[];
+          size?: string;
+          weight?: number | string;
+          tracking?: number;
+          leading?: number;
         };
-        heading?: {
-          font?: {
-            family?: string | readonly string[];
-            size?: string;
-            weight?: number | string;
-            tracking?: number;
-            leading?: number;
-          };
+      };
+      heading?: {
+        font?: {
+          family?: string | readonly string[];
+          size?: string;
+          weight?: number | string;
+          tracking?: number;
+          leading?: number;
         };
-        subheading?: {
-          font?: {
-            family?: string | readonly string[];
-            size?: string;
-            weight?: number | string;
-            tracking?: number;
-            leading?: number;
-          };
+      };
+      subheading?: {
+        font?: {
+          family?: string | readonly string[];
+          size?: string;
+          weight?: number | string;
+          tracking?: number;
+          leading?: number;
         };
-        strong?: {
-          font?: {
-            weight?: number | string;
-          };
+      };
+      strong?: {
+        font?: {
+          weight?: number | string;
         };
-        caption?: {
-          font?: {
-            size?: string;
-          };
+      };
+      caption?: {
+        font?: {
+          size?: string;
         };
-        footnote?: {
-          font?: {
-            size?: string;
-          };
+      };
+      footnote?: {
+        font?: {
+          size?: string;
         };
-        eyebrow?: {
-          font?: {
-            size?: string;
-            weight?: number | string;
-            tracking?: number;
-          };
+      };
+      eyebrow?: {
+        font?: {
+          size?: string;
+          weight?: number | string;
+          tracking?: number;
         };
       };
     };
@@ -219,11 +207,9 @@ export interface Config {
       color?: {
         accent?: Color;
       };
-      variant?: {
-        secondary?: {
-          color?: {
-            accent?: Color;
-          };
+      secondary?: {
+        color?: {
+          accent?: Color;
         };
       };
     };
@@ -233,32 +219,30 @@ export interface Config {
         size?: string;
         tracking?: number;
       };
-      size?: {
-        xsmall?: {
-          height?: string;
-          font?: {
-            size?: string;
-          };
+      xsmall?: {
+        height?: string;
+        font?: {
+          size?: string;
         };
-        small?: {
-          height?: string;
-          font?: {
-            size?: string;
-          };
+      };
+      small?: {
+        height?: string;
+        font?: {
+          size?: string;
         };
-        large?: {
-          height?: string;
-          font?: {
-            size?: string;
-            tracking?: number;
-          };
+      };
+      large?: {
+        height?: string;
+        font?: {
+          size?: string;
+          tracking?: number;
         };
-        xlarge?: {
-          height?: string;
-          font?: {
-            size?: string;
-            tracking?: number;
-          };
+      };
+      xlarge?: {
+        height?: string;
+        font?: {
+          size?: string;
+          tracking?: number;
         };
       };
       border?: {
@@ -271,17 +255,15 @@ export interface Config {
         border?: Color;
         shadow?: Color;
       };
-      variant?: {
-        secondary?: {
-          color?: {
-            accent?: Color;
-            background?: Color;
-            foreground?: Color;
-            border?: Color;
-            shadow?: Color;
-          };
-          appearance?: "filled" | "outline" | "plain";
+      secondary?: {
+        color?: {
+          accent?: Color;
+          background?: Color;
+          foreground?: Color;
+          border?: Color;
+          shadow?: Color;
         };
+        appearance?: "filled" | "outline" | "plain";
       };
       appearance?: "filled" | "outline" | "plain";
     };
@@ -299,11 +281,9 @@ export interface Config {
         border?: Color;
         shadow?: Color;
       };
-      state?: {
-        checked?: {
-          color?: {
-            background?: Color;
-          };
+      checked?: {
+        color?: {
+          background?: Color;
         };
       };
       appearance?: "plain" | "outline";
@@ -321,27 +301,25 @@ export interface Config {
         accent?: Color;
         border?: Color;
       };
-      type?: {
-        danger?: {
-          color?: {
-            accent?: Color;
-            background?: Color;
-            border?: Color;
-          };
+      danger?: {
+        color?: {
+          accent?: Color;
+          background?: Color;
+          border?: Color;
         };
-        success?: {
-          color?: {
-            accent?: Color;
-            background?: Color;
-            border?: Color;
-          };
+      };
+      success?: {
+        color?: {
+          accent?: Color;
+          background?: Color;
+          border?: Color;
         };
-        warning?: {
-          color?: {
-            accent?: Color;
-            background?: Color;
-            border?: Color;
-          };
+      };
+      warning?: {
+        color?: {
+          accent?: Color;
+          background?: Color;
+          border?: Color;
         };
       };
       appearance?: "filled" | "outline" | "plain";
@@ -352,32 +330,30 @@ export interface Config {
         size?: string;
         weight?: number | string;
       };
-      size?: {
-        xsmall?: {
-          height?: string;
-          font?: {
-            size?: string;
-            weight?: number | string;
-          };
+      xsmall?: {
+        height?: string;
+        font?: {
+          size?: string;
+          weight?: number | string;
         };
-        small?: {
-          height?: string;
-          font?: {
-            size?: string;
-            weight?: number | string;
-          };
+      };
+      small?: {
+        height?: string;
+        font?: {
+          size?: string;
+          weight?: number | string;
         };
-        large?: {
-          height?: string;
-          font?: {
-            size?: string;
-          };
+      };
+      large?: {
+        height?: string;
+        font?: {
+          size?: string;
         };
-        xlarge?: {
-          height?: string;
-          font?: {
-            size?: string;
-          };
+      };
+      xlarge?: {
+        height?: string;
+        font?: {
+          size?: string;
         };
       };
       color?: {
@@ -386,14 +362,12 @@ export interface Config {
         border?: Color;
         accent?: Color;
       };
-      variant?: {
-        secondary?: {
-          color?: {
-            background?: Color;
-            foreground?: Color;
-            border?: Color;
-            accent?: Color;
-          };
+      secondary?: {
+        color?: {
+          background?: Color;
+          foreground?: Color;
+          border?: Color;
+          accent?: Color;
         };
       };
       appearance?: "filled" | "outline";
@@ -405,30 +379,28 @@ export interface Config {
         weight?: number | string;
         tracking?: number;
       };
-      size?: {
-        xsmall?: {
-          height?: string;
-          font?: {
-            size?: string;
-          };
+      xsmall?: {
+        height?: string;
+        font?: {
+          size?: string;
         };
-        small?: {
-          height?: string;
-          font?: {
-            size?: string;
-          };
+      };
+      small?: {
+        height?: string;
+        font?: {
+          size?: string;
         };
-        large?: {
-          height?: string;
-          font?: {
-            size?: string;
-          };
+      };
+      large?: {
+        height?: string;
+        font?: {
+          size?: string;
         };
-        xlarge?: {
-          height?: string;
-          font?: {
-            size?: string;
-          };
+      };
+      xlarge?: {
+        height?: string;
+        font?: {
+          size?: string;
         };
       };
       color?: {
@@ -447,13 +419,11 @@ export interface Config {
         foreground?: Color;
         border?: Color;
       };
-      variant?: {
-        secondary?: {
-          color?: {
-            background?: Color;
-            foreground?: Color;
-            border?: Color;
-          };
+      secondary?: {
+        color?: {
+          background?: Color;
+          foreground?: Color;
+          border?: Color;
         };
       };
     };

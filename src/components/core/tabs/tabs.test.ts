@@ -548,7 +548,7 @@ describe("swell-tabs", () => {
 
   it("sets the label of a vertical step in the heading font", () => {
     configure({
-      font: { type: { heading: { family: "Georgia", weight: 400 } } },
+      font: { heading: { family: "Georgia", weight: 400 } },
     });
     const el = mount(
       '<swell-tabs appearance="steps" orientation="vertical"><swell-tab label="Contact"></swell-tab></swell-tabs>',

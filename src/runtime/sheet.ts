@@ -1,12 +1,9 @@
 import { cssVar } from "./css.ts";
 import {
-  ATTRIBUTES,
   DEFAULTS_CSS,
   GROUPS,
   SETTINGS,
-  STATES,
   TOKENS,
-  type Attribute,
   type Config,
   type Theme,
 } from "./tokens.generated.ts";
@@ -28,8 +25,6 @@ export interface Flattened {
 }
 
 export const THEMES: readonly Theme[] = ["light", "dark", "system"];
-
-const SERVICE_KEYS = new Set<string>(["variant", "size", "type", "state"]);
 
 /** Every name that groups tokens or settings, such as `button.color` and `field.label`. */
 const GROUP_NAMES = new Set(
@@ -56,7 +51,7 @@ function place(result: Flattened, configPath: string, value: unknown) {
 }
 
 /**
- * Reads a configuration into token and setting names, without the service keys.
+ * Reads a configuration into token and setting names: each key sits at its name, a component's under `components`.
  * No configuration, `undefined` or `null`, reads as an empty one.
  * The configuration of an area, named by `area`, holds tokens and a theme: its settings are reported and skipped.
  */
@@ -104,19 +99,6 @@ export function flatten(config: unknown, area?: string): Flattened {
   return result;
 }
 
-/** The service key `key` goes under in `group`: its attribute, such as `variant` for `secondary`, or `state` for a state. */
-function serviceKeyOf(group: string, key: string): string | undefined {
-  if (STATES[group]?.includes(key)) return "state";
-  const attributes = ATTRIBUTES[group] ?? {};
-  return Object.keys(attributes).find((attribute) =>
-    attributes[attribute as Attribute]?.includes(key),
-  );
-}
-
-/** The values of service key `key` in `group`: an attribute's values or the states. */
-const serviceValues = (group: string, key: string) =>
-  key === "state" ? STATES[group] : ATTRIBUTES[group]?.[key as Attribute];
-
 function readGroup(
   result: Flattened,
   group: string,
@@ -127,36 +109,8 @@ function readGroup(
     result.warnings.push(`Swell UI: ${configPath} is not an object`);
     return;
   }
-  for (const [key, child] of Object.entries(value)) {
-    const misplaced = serviceKeyOf(group, key);
-    if (misplaced) {
-      result.warnings.push(
-        `Swell UI: ${configPath}.${key} goes under ${misplaced}: ${configPath}.${misplaced}.${key}`,
-      );
-      continue;
-    }
-    const values = SERVICE_KEYS.has(key)
-      ? serviceValues(group, key)
-      : undefined;
-    if (values && isObject(child)) {
-      for (const [attributeValue, nested] of Object.entries(child)) {
-        if (values.includes(attributeValue)) {
-          read(
-            result,
-            `${group}.${attributeValue}`,
-            nested,
-            `${configPath}.${key}.${attributeValue}`,
-          );
-        } else {
-          result.warnings.push(
-            `Swell UI: unknown ${key} ${configPath}.${key}.${attributeValue} in the configuration`,
-          );
-        }
-      }
-    } else {
-      read(result, `${group}.${key}`, child, `${configPath}.${key}`);
-    }
-  }
+  for (const [key, child] of Object.entries(value))
+    read(result, `${group}.${key}`, child, `${configPath}.${key}`);
 }
 
 function read(

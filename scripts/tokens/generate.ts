@@ -10,24 +10,12 @@ import {
 
 export const GENERATED_MODULE = "src/runtime/tokens.generated.ts";
 
-/** The configuration path of a token or setting name, with the service keys. */
+/** The configuration path of a token or setting name: the name, under `components` for a component's. */
 export function configPath(contract: Contract, name: string): string[] {
-  const [groupName = "", second, ...rest] = name.split(".");
-  const group = contract.groups.get(groupName);
-  const attribute = group
-    ? Object.entries(group.attributes).find(
-        ([, values]) => second !== undefined && values.includes(second),
-      )?.[0]
-    : undefined;
-  const service =
-    attribute ??
-    (second !== undefined && group?.states.includes(second)
-      ? "state"
-      : undefined);
-  const inGroup = service
-    ? [groupName, service, second as string, ...rest]
-    : [groupName, ...(second === undefined ? [] : [second]), ...rest];
-  return group?.layer === "components" ? ["components", ...inGroup] : inGroup;
+  const path = name.split(".");
+  return contract.groups.get(path[0] ?? "")?.layer === "components"
+    ? ["components", ...path]
+    : path;
 }
 
 type TypeTree = { [key: string]: TypeTree | string };

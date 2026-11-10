@@ -7,38 +7,34 @@ const REDUCED_MOTION =
   "@media (prefers-reduced-motion: reduce) { :root, swell-ui[config] { --swell-motion-duration-fast: 0ms; --swell-motion-duration-base: 0ms; --swell-motion-duration-slow: 0ms; } }";
 
 describe("flatten", () => {
-  it("drops the components and variant service keys", () => {
-    const { tokens } = flatten({
+  it("reads each value at its token's name, a component's under components", () => {
+    const { tokens, warnings } = flatten({
+      color: { secondary: { background: "#eeeeee" } },
+      control: { small: { height: "36px" } },
+      field: { hover: { color: { border: "#112233" } } },
+      font: { caption: { size: "13px" } },
       components: {
-        button: {
-          variant: { secondary: { color: { background: "#eeeeee" } } },
-        },
+        button: { secondary: { color: { background: "#dddddd" } } },
+        text: { heading: { font: { size: "22px" } } },
       },
     });
-    expect(tokens.get("button.secondary.color.background")).toBe("#eeeeee");
-  });
-
-  it("drops the size service key", () => {
-    const { tokens } = flatten({
-      control: { size: { small: { height: "36px" } } },
+    expect(Object.fromEntries(tokens)).toEqual({
+      "color.secondary.background": "#eeeeee",
+      "control.small.height": "36px",
+      "field.hover.color.border": "#112233",
+      "font.caption.size": "13px",
+      "button.secondary.color.background": "#dddddd",
+      "text.heading.font.size": "22px",
     });
-    expect(tokens.get("control.small.height")).toBe("36px");
-  });
-
-  it("drops the state service key", () => {
-    const { tokens, warnings } = flatten({
-      field: { state: { hover: { color: { border: "#112233" } } } },
-    });
-    expect(tokens.get("field.hover.color.border")).toBe("#112233");
     expect(warnings).toEqual([]);
   });
 
-  it("puts a state under its service key", () => {
+  it("reports a key that names no token, such as one under variant", () => {
     const { tokens, warnings } = flatten({
-      field: { hover: { color: { border: "#112233" } } },
+      control: { size: { small: { height: "36px" } } },
     });
     expect(tokens.size).toBe(0);
-    expect(warnings).toEqual([expect.stringContaining("field.state.hover")]);
+    expect(warnings).toEqual([expect.stringContaining("control.size")]);
   });
 
   it("keeps a color pair as one value", () => {
@@ -56,7 +52,7 @@ describe("flatten", () => {
       components: {
         button: {
           appearance: "plain",
-          variant: { secondary: { appearance: "filled" } },
+          secondary: { appearance: "filled" },
         },
       },
       field: { appearance: "filled", label: { position: "floating" } },
@@ -95,29 +91,6 @@ describe("flatten", () => {
     expect(warnings).toEqual([expect.stringContaining("ghost")]);
   });
 
-  it.each([
-    [
-      {
-        components: {
-          button: { secondary: { color: { background: "#eee" } } },
-        },
-      },
-      "components.button.variant.secondary",
-    ],
-    [{ control: { small: { height: "30px" } } }, "control.size.small"],
-    [
-      { color: { secondary: { background: "#eee" } } },
-      "color.variant.secondary",
-    ],
-  ])(
-    "skips an attribute value outside its service key and names the right path",
-    (config, path) => {
-      const { tokens, warnings } = flatten(config);
-      expect(tokens.size).toBe(0);
-      expect(warnings).toEqual([expect.stringContaining(path)]);
-    },
-  );
-
   it("warns about a component outside components", () => {
     const { warnings } = flatten({ button: {} });
     expect(warnings).toEqual([expect.stringContaining("button")]);
@@ -133,9 +106,7 @@ describe("the applied configuration", () => {
       components: {
         button: {
           colour: {},
-          variant: {
-            secondary: { appearance: "filled", color: { background: "#eee" } },
-          },
+          secondary: { appearance: "filled", color: { background: "#eee" } },
         },
       },
     });
@@ -144,9 +115,7 @@ describe("the applied configuration", () => {
       font: { family: ["Inter", "sans-serif"] },
       components: {
         button: {
-          variant: {
-            secondary: { appearance: "filled", color: { background: "#eee" } },
-          },
+          secondary: { appearance: "filled", color: { background: "#eee" } },
         },
       },
     });
@@ -232,7 +201,7 @@ describe("buildConfigCss", () => {
       css({
         components: {
           button: {
-            variant: { secondary: { color: { border: "#d0d5dd" } } },
+            secondary: { color: { border: "#d0d5dd" } },
           },
         },
       }),

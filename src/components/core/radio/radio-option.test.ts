@@ -400,7 +400,7 @@ describe("swell-radio-option", () => {
   it("takes the hint font from the base font and the quiet color", () => {
     configure({
       font: { family: "Georgia", weight: 300, tracking: 0.05, leading: 2 },
-      color: { variant: { secondary: { foreground: "#008000" } } },
+      color: { secondary: { foreground: "#008000" } },
     });
     const element = mount(
       group().replace(
@@ -767,7 +767,7 @@ describe("swell-radio-option", () => {
       expect(frame.backgroundColor).toBe(probe("#f1f4fe"));
       configure({
         components: {
-          radio: { state: { checked: { color: { background: "#112233" } } } },
+          radio: { checked: { color: { background: "#112233" } } },
         },
       });
       settle(en as Element);

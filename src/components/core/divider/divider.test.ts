@@ -58,9 +58,9 @@ describe("swell-divider", () => {
         weight: 300,
         tracking: 0.05,
         leading: 2,
-        type: { caption: { size: "15px" } },
+        caption: { size: "15px" },
       },
-      color: { variant: { secondary: { foreground: "#008000" } } },
+      color: { secondary: { foreground: "#008000" } },
     });
     const el = divider("or pay another way");
     const style = getComputedStyle(

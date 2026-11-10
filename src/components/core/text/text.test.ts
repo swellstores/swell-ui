@@ -131,7 +131,7 @@ describe("swell-text", () => {
 
   it("takes the small sizes from the font group", () => {
     configure({
-      font: { type: { caption: { size: "15px" }, footnote: { size: "11px" } } },
+      font: { caption: { size: "15px" }, footnote: { size: "11px" } },
     });
     const size = (type: string) =>
       getComputedStyle(mount(`<swell-text type="${type}">Note</swell-text>`))
@@ -226,7 +226,7 @@ describe("swell-text", () => {
   it("follows the configured heading size", () => {
     const el = mount('<swell-text type="heading">Delivery</swell-text>');
     configure({
-      components: { text: { type: { heading: { font: { size: "22px" } } } } },
+      components: { text: { heading: { font: { size: "22px" } } } },
     });
     expect(getComputedStyle(el).fontSize).toBe("22px");
   });
@@ -237,7 +237,7 @@ describe("swell-text", () => {
 
   it("sets titles, headings and subheadings in the heading font", () => {
     configure({
-      font: { type: { heading: { family: "Georgia", weight: 400 } } },
+      font: { heading: { family: "Georgia", weight: 400 } },
     });
     for (const type of ["title", "heading", "subheading"]) {
       const style = getComputedStyle(

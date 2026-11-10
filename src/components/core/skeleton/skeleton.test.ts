@@ -60,7 +60,7 @@ describe("swell-skeleton", () => {
     configure({
       color: {
         border: "#112233",
-        variant: { secondary: { background: "#445566" } },
+        secondary: { background: "#445566" },
       },
     });
     const image = getComputedStyle(skeleton()).backgroundImage;

@@ -43,13 +43,10 @@ const contract = loadContract("/repo", read);
 describe("configPath", () => {
   it.each([
     ["field.color.border", ["field", "color", "border"]],
-    [
-      "field.hover.color.border",
-      ["field", "state", "hover", "color", "border"],
-    ],
+    ["field.hover.color.border", ["field", "hover", "color", "border"]],
     [
       "button.secondary.color.background",
-      ["components", "button", "variant", "secondary", "color", "background"],
+      ["components", "button", "secondary", "color", "background"],
     ],
   ])("%s → %j", (name, path) => {
     expect(configPath(contract, name)).toEqual(path);
@@ -59,8 +56,9 @@ describe("configPath", () => {
 describe("generateRuntimeModule", () => {
   const module = generateRuntimeModule(contract);
 
-  it("types a state under the state key", () => {
-    expect(module).toMatch(/field\?: \{[^]*state\?: \{\s*hover\?: \{/);
+  it("types a state at its name", () => {
+    expect(module).toMatch(/field\?: \{[^]*\n\s*hover\?: \{/);
+    expect(module).not.toMatch(/state\?: \{/);
   });
 
   it("lists the states of each group", () => {

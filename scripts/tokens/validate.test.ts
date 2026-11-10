@@ -312,16 +312,7 @@ describe("validateContract", () => {
     );
   });
 
-  it("9c: a state is not a service key and follows the group", () => {
-    expectMessage(
-      edit((f) => {
-        f[BUTTON].button.$extensions["is.swell.ui"].states = ["hover", "type"];
-        f[BUTTON].button.type = { color: {} };
-      }),
-      "button",
-      "type",
-      "service key",
-    );
+  it("9c: a state follows the group", () => {
     expectMessage(
       edit((f) => {
         f[BUTTON].button.secondary.hover = {

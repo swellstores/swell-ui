@@ -164,7 +164,7 @@ The smaller measures inside a component, such as the gaps of a radio option or t
 ### Type
 
 - On `text`, `type` picks the fonts, and `eyebrow` is uppercase. `text.font.family` sets the family of body text; `title`, `heading` and `subheading` take theirs from `font.heading.family`, which the labels of vertical steps share. `title`, `heading` and `subheading` also give the element the heading role, with level 1, 2 and 3. The `level` attribute sets the level and gives text of any type the heading role.
-- In `font`, `caption` and `footnote` hold the two small sizes and `heading` the font of headings. The group lists them as values of `type`, which no element has: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size` and `text.heading.font.family` → `font.heading.family`, and the configuration sets them under `type`, as `font: { type: { caption: { size } } }`.
+- `font` holds named fonts: `caption` and `footnote`, the two small sizes, and `heading`, the font of headings. The group lists them as values of `type`, which no element has: the tokens that use them reference them, such as `text.caption.font.size` → `font.caption.size` and `text.heading.font.family` → `font.heading.family`.
 - On `status`, `type` picks the type's colors — its accent for the icon, its background and border — the icon itself, and the role that screen readers announce: `alert` for `danger`, `status` for `success`, `warning` and a status without a type.
 
 ## Themes
@@ -281,9 +281,9 @@ SwellUI.configure({
   components: {
     button: {
       border: { radius: "12px" },
-      variant: { secondary: { appearance: "filled" } },
+      secondary: { appearance: "filled" },
     },
-    text: { type: { heading: { font: { size: "22px", weight: 700 } } } },
+    text: { heading: { font: { size: "22px", weight: 700 } } },
   },
   theme: "system",
 });
@@ -291,8 +291,7 @@ SwellUI.configure({
 SwellUI.setTheme("dark");
 ```
 
-- **The keys follow the token names.** `button.border.radius` is `components: { button: { border: { radius } } }`. Settings sit at their names: `field: { appearance }`.
-- **Service keys group the configuration and are not part of any name.** Global groups and `theme` sit at the top level and components under `components`; inside a group, attribute values sit under `variant`, `size` and `type`, states under `state`, and an appearance's values at its name, `field: { outline: { color: { background } } }`: `color: { variant: { secondary: { … } } }` sets `color.secondary.*`, `control: { size: { small: { height } } }` sets `control.small.height`, `field: { state: { hover: { color: { border } } } }` sets `field.hover.color.border`.
+- **The keys are the token names.** A global token sits at its name, `control.small.height` at `control: { small: { height } }`, and a component's under `components`, `button.secondary.color.background` at `components: { button: { secondary: { color: { background } } } }`. Settings sit at their names: `field: { appearance }`, `components: { button: { secondary: { appearance } } }`; `theme` sits at the top level.
 - **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
 - **Font families are names.** The host loads the font files.
 - **`configure` replaces the page's configuration,** the theme included, on each call; a token the host leaves out takes its default, and `configure()` with no configuration restores the defaults. The configurations of areas stay until `configure(undefined, id)` removes them.
