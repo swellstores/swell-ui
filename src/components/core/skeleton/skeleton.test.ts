@@ -82,12 +82,12 @@ describe("swell-skeleton", () => {
     expect(el.getBoundingClientRect().width).toBe(56);
   });
 
-  it("shimmers at linear speed, without end, for three slow durations", () => {
-    configure({ motion: { duration: { slow: "20s" } } });
+  it("shimmers at linear speed, without end, for motion.duration.loop", () => {
+    configure({ motion: { duration: { loop: "20s" } } });
     const el = skeleton();
     const [shimmer] = el.getAnimations();
     const effect = shimmer?.effect as KeyframeEffect | undefined;
-    expect(effect?.getTiming().duration).toBe(60000);
+    expect(effect?.getTiming().duration).toBe(20000);
     expect(effect?.getTiming().iterations).toBe(Infinity);
     const [from, to] = effect?.getKeyframes() ?? [];
     expect(from?.easing).toBe("linear");
@@ -102,7 +102,7 @@ describe("swell-skeleton", () => {
   });
 
   it("stands still under reduced motion", () => {
-    configure({ motion: { duration: { slow: "0ms" } } });
+    configure({ motion: { duration: { loop: "0ms" } } });
     expect(skeleton().getAnimations()).toHaveLength(0);
   });
 

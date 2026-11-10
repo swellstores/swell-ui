@@ -1,4 +1,4 @@
-/* A vertical step follows the text of its size (TOKENS.md → Size): its circle is the text × 2, its label the text + 6, its content starts the circle + 16px from the edge. */
+/* A vertical step follows the text of its size (TOKENS.md → Size): its circle is the text × 2, its label the text + 6, its content starts the text × 3 + 2 from the edge, the circle and the text + 2 after it. */
 :host {
   display: block;
 }
@@ -13,7 +13,7 @@
 
 :host(:state(vertical)) {
   position: relative;
-  padding-inline-start: calc(var(--swell-control-font-size) * 2 + 16px);
+  padding-inline-start: calc(var(--swell-control-font-size) * 3 + 2px);
 }
 
 :host(:state(vertical)) .node {
@@ -77,8 +77,8 @@
 /* The line runs from under the circle to the next step's circle, and fills once the step is done. */
 :host(:state(vertical)) .line {
   position: absolute;
-  inset-block: calc(var(--swell-control-font-size) * 2 + 8px)
-    calc(-1 * var(--swell-control-font-size) * 2 + 8px);
+  inset-block: calc(var(--swell-control-font-size) * 3 - 6px)
+    calc(-1 * var(--swell-control-font-size) - 6px);
   inset-inline-start: calc(
     var(--swell-control-font-size) - var(--swell-tabs-indicator-width) / 2
   );
@@ -102,7 +102,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: calc(var(--swell-control-font-size) - 2px);
   min-height: calc(var(--swell-control-font-size) * 2);
 }
 
@@ -135,7 +135,7 @@
 }
 
 :host(:state(vertical)) .summary {
-  padding-top: 4px;
+  padding-top: calc(var(--swell-control-font-size) - 10px);
 }
 
 :host(:state(vertical):state(selected)) .summary {

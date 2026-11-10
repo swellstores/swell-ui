@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import "../../components/core/button/button.ts";
+import "../../components/core/skeleton/skeleton.ts";
 import { example, grid, section, sections } from "../sections.ts";
 
 const meta: Meta = {
@@ -67,6 +68,20 @@ export const Durations: StoryObj = {
         html`${playButton}
         ${grid(...DURATIONS.map((duration) => example(`motion.duration.${duration}`, dot(duration))))}`,
         "Every transition takes one of these durations and an easing; with reduced motion the durations are zero.",
+      ),
+      section(
+        "Continuous motion",
+        grid(
+          example(
+            "motion.duration.loop",
+            html`<swell-skeleton style="width: 160px"></swell-skeleton>`,
+          ),
+          example(
+            "motion.duration.loop × ⅔",
+            html`<swell-button loading>Pay</swell-button>`,
+          ),
+        ),
+        "A continuous motion runs at linear speed for motion.duration.loop: a skeleton shimmers once per period, and the spinner of a loading button turns in two thirds of it.",
       ),
       section(
         "Easings",

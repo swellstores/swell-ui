@@ -92,13 +92,13 @@ describe("swell-thumbnail", () => {
     expect(box(el.querySelector("svg") as SVGElement).width).toBe(24);
   });
 
-  it("puts a badge over its end corner, outside its clip", () => {
+  it("hangs a badge over its end corner by an eighth of its height, outside its clip", () => {
     const el = mount(
       '<swell-thumbnail size="large" variant="secondary">O<swell-badge slot="badge" size="small" appearance="filled">2</swell-badge></swell-thumbnail>',
     );
     const badge = el.querySelector("swell-badge") as HTMLElement;
-    expect(box(badge).right - box(el).right).toBe(6);
-    expect(box(el).top - box(badge).top).toBe(6);
+    expect(box(badge).right - box(el).right).toBe(7);
+    expect(box(el).top - box(badge).top).toBe(7);
     const rtl = mount(
       '<div dir="rtl"><swell-thumbnail>O<swell-badge slot="badge" size="small">2</swell-badge></swell-thumbnail></div>',
     ).firstElementChild as HTMLElement;

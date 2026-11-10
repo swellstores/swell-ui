@@ -4,7 +4,7 @@ import { buildConfigCss, flatten } from "./sheet.ts";
 const css = (config: unknown) => buildConfigCss(flatten(config));
 
 const REDUCED_MOTION =
-  "@media (prefers-reduced-motion: reduce) { :root, swell-ui[config] { --swell-motion-duration-fast: 0ms; --swell-motion-duration-base: 0ms; --swell-motion-duration-slow: 0ms; } }";
+  "@media (prefers-reduced-motion: reduce) { :root, swell-ui[config] { --swell-motion-duration-fast: 0ms; --swell-motion-duration-base: 0ms; --swell-motion-duration-slow: 0ms; --swell-motion-duration-loop: 0ms; } }";
 
 describe("flatten", () => {
   it("reads each value at its token's name, a component's under components", () => {

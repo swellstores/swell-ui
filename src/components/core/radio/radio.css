@@ -8,7 +8,7 @@
 
 :host .group {
   display: grid;
-  gap: 8px;
+  gap: var(--swell-field-gap);
 }
 
 :host .label {
@@ -21,7 +21,7 @@
 
 :host .options {
   display: grid;
-  gap: 8px;
+  gap: var(--swell-radio-gap);
 }
 
 :host .swell-radio-hint,
@@ -45,7 +45,7 @@
 /* Three options split the row; more wrap into rows of equal columns. */
 :host(:state(button)) .options {
   grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
-  gap: 6px;
+  gap: var(--swell-radio-button-gap);
 }
 
 :host(:state(segmented)) .options {

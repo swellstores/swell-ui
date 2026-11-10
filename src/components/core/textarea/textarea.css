@@ -31,7 +31,7 @@ swell-textarea {
   );
 
   display: grid;
-  gap: 6px;
+  gap: var(--swell-field-gap);
 }
 
 /* The browser's `[hidden]` rule loses to the field's own `display`, so the field brings it back. */
