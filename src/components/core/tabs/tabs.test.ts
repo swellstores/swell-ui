@@ -242,6 +242,17 @@ describe("swell-tabs", () => {
       expect(chosen.getBoundingClientRect().height).toBe(48);
     });
 
+    it("outlines a focused segmented tab inside, by the focus width", async () => {
+      configure({ focus: { width: "3px" } });
+      tabFromField();
+      const el = mount<SwellTabs>(TABS('appearance="segmented"'));
+      await userEvent.tab();
+      const [tab] = buttons(el);
+      expect(document.activeElement).toBe(el);
+      expect(getComputedStyle(tab as Element).outlineWidth).toBe("3px");
+      expect(getComputedStyle(tab as Element).outlineOffset).toBe("-3px");
+    });
+
     it("draws segmented tabs on a track with a marker under the chosen one", () => {
       const el = mount<SwellTabs>(TABS('appearance="segmented" value="up"'));
       const list = el.shadowRoot?.querySelector('[role="tablist"]') as Element;
@@ -487,6 +498,29 @@ describe("swell-tabs", () => {
       const label = toggle(panels(el)[1] as Element);
       expect(getComputedStyle(label).fontSize).toBe("20px");
       expect((nodes[1] as Element).getBoundingClientRect().width).toBe(28);
+    });
+
+    it("fades a disabled step to half, as every disabled control", () => {
+      const el = mount<SwellTabs>(STEPS());
+      const payment = panels(el)[2] as Element;
+      expect(getComputedStyle(toggle(payment)).opacity).toBe("0.5");
+      expect(
+        getComputedStyle(payment.shadowRoot?.querySelector(".node") as Element)
+          .opacity,
+      ).toBe("0.5");
+    });
+
+    it("slides a step's content 8px down into place as it opens, as a disclosure's", () => {
+      const el = mount<SwellTabs>(STEPS());
+      const [contact, delivery] = panels(el) as Element[];
+      const clip = (tab: Element) =>
+        content(tab).querySelector(".clip") as Element;
+      expect(getComputedStyle(clip(contact as Element)).transform).toBe(
+        "matrix(1, 0, 0, 1, 0, -8)",
+      );
+      expect(getComputedStyle(clip(delivery as Element)).transform).toBe(
+        "none",
+      );
     });
 
     it("turns into a row of steps and back as its orientation changes", async () => {

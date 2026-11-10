@@ -540,6 +540,8 @@ describe("swell-radio-option", () => {
       expect(style(ship as Element, "frame").outlineColor).toBe(
         color("--swell-focus-color", "outline-color"),
       );
+      configure({ focus: { width: "3px" } });
+      expect(style(ship as Element, "frame").outlineOffset).toBe("-3px");
     });
 
     it("rings the track of an invalid group in danger", () => {

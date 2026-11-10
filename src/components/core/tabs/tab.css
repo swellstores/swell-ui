@@ -124,7 +124,7 @@
 }
 
 :host(:state(vertical)[disabled]) :is(.node, .toggle) {
-  opacity: 0.45;
+  opacity: 0.5;
 }
 
 :host(:state(vertical)[disabled]) .toggle {
@@ -139,7 +139,7 @@
   display: none;
 }
 
-/* A step's content opens downward as the disclosure's does, and is out of the page's Tab order and the accessibility tree while closed. */
+/* A step's content opens downward and slides 8px down into place as the disclosure's does, and is out of the page's Tab order and the accessibility tree while closed. */
 :host(:state(vertical)) .content {
   display: grid;
   grid-template-rows: 0fr;
@@ -170,10 +170,16 @@
   );
   padding: max(3px, var(--swell-focus-width) + var(--swell-focus-offset));
   overflow: clip;
+  transform: translateY(-8px);
+  transition: transform var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
 }
 
 :host(:state(vertical):state(selected)) .clip {
   padding-top: calc(var(--swell-control-font-size) + 2px);
+  transform: none;
+  transition: transform var(--swell-motion-duration-slow)
+    var(--swell-motion-easing);
 }
 
 @media (forced-colors: active) {

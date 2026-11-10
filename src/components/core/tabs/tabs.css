@@ -209,7 +209,7 @@
 }
 
 :host(:state(segmented)) .tab:focus-visible {
-  outline-offset: -2px;
+  outline-offset: calc(var(--swell-focus-width) * -1);
 }
 
 @media (forced-colors: active) {
