@@ -508,6 +508,41 @@ describe("validateContract", () => {
       "button.shadow",
       "blur",
     );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.shadow = shadow("{button.color.background}", {
+          blur: 24,
+        });
+      }),
+      "button.shadow",
+      "blur",
+    );
+    expectMessage(
+      edit((f) => {
+        f[BUTTON].button.shadow = shadow("{button.color.background}", {
+          inset: true,
+        });
+      }),
+      "button.shadow",
+      "inset",
+    );
+    expectMessage(
+      edit((f) => {
+        f["tokens/size.json"].size.shadow = shadow("{button.color.background}");
+      }),
+      "size.shadow",
+      "component token",
+    );
+    expectMessage(
+      edit((f) => {
+        f["tokens/color.json"].color.glow = shadow("{color.foreground}");
+        f["tokens/color.dark.json"].color.glow = dark("shadow", {
+          color: "{color.background}",
+        });
+      }),
+      "color.glow",
+      "dark",
+    );
   });
 
   it("12: resolver.json lists every token file and only existing ones", () => {

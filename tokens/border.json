@@ -22,7 +22,7 @@
         "value": 1,
         "unit": "px"
       },
-      "$description": "Width of a border or a line: the frames of fields, overlays, cards, chips, badges, thumbnails, status messages, quantities and button options, buttons, dividers and the line under tabs."
+      "$description": "Width of a border or a line: the frames of fields, checkboxes, overlays, cards, chips, badges, thumbnails, status messages, quantities and button options, buttons, dividers, the lines between the options of a select, above a lookup's action and under tabs."
     },
     "strong": {
       "width": {

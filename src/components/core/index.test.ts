@@ -260,6 +260,26 @@ describe("strokes", () => {
       style(input.querySelector(".swell-input-control") as Element)
         .borderTopLeftRadius,
     ).toBe("5px");
+    const select = mount(
+      `<swell-select label="Country">${OPTION}</swell-select>`,
+    );
+    expect(style(inner(select, ".label")).insetInlineStart).toBe("17px");
+    const disclosure = mount(
+      '<swell-disclosure open><button slot="trigger">More</button>Text</swell-disclosure>',
+    );
+    expect(style(inner(disclosure, ".clip")).paddingTop).toBe("6px");
+  });
+
+  it("rounds the ends of the lines between steps by half their width", () => {
+    const row = mount(
+      `<swell-tabs appearance="steps" aria-label="Steps">${STEPS}</swell-tabs>`,
+    );
+    expect(style(inner(row, ".line")).borderTopLeftRadius).toBe("2.5px");
+    const column = mount(
+      `<swell-tabs appearance="steps" orientation="vertical" aria-label="Steps">${STEPS}</swell-tabs>`,
+    );
+    const step = column.querySelector("swell-tab") as Element;
+    expect(style(inner(step, ".line")).borderTopLeftRadius).toBe("2.5px");
   });
 });
 
@@ -432,9 +452,12 @@ describe("weights", () => {
     expect(weight(part(mount(html)))).toBe("810");
   });
 
-  it("sets a button and a thumbnail in their own weights", () => {
+  it("sets a button, a thumbnail and tabs in their own weights", () => {
     expect(weight(mount("<swell-button>Pay</swell-button>"))).toBe("900");
     expect(weight(mount("<swell-thumbnail>AB</swell-thumbnail>"))).toBe("300");
+    configure({ components: { tabs: { font: { weight: 730 } } } });
+    const tabs = mount(`<swell-tabs aria-label="Steps">${STEPS}</swell-tabs>`);
+    expect(weight(inner(tabs, ".tab"))).toBe("730");
   });
 
   it.each([

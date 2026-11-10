@@ -256,21 +256,42 @@ function checkUnit(token: Token): string[] {
     : [`${token.name}: unit "${token.unit}"; the unit is em`];
 }
 
+const isMeasure = (value: unknown) =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof (value as { value?: unknown }).value === "number" &&
+  typeof (value as { unit?: unknown }).unit === "string";
+
 /** A shadow holds its geometry and takes its color from a color token, so a variant or an area that changes the color changes the shadow. */
 function checkShadow(contract: Contract, token: Token): string[] {
   if (token.type !== "shadow") return [];
   const value = token.value as Record<string, unknown> | null;
   if (typeof value !== "object" || value === null)
     return [`${token.name}: a shadow is an object with its geometry and color`];
-  const missing = SHADOW_GEOMETRY.filter((key) => value[key] === undefined);
-  const target = referenceOf(value.color);
-  const color = target ? contract.tokens.get(target) : undefined;
-  return [
-    ...missing.map((key) => `${token.name}: the shadow lacks ${key}`),
-    ...(color?.type === "color"
-      ? []
-      : [`${token.name}: the shadow's color references a color token`]),
-  ];
+  const problems = SHADOW_GEOMETRY.filter((key) => !isMeasure(value[key])).map(
+    (key) =>
+      `${token.name}: the shadow's ${key} is a dimension, { value, unit }`,
+  );
+  if (value.inset !== undefined)
+    problems.push(
+      `${token.name}: the shadow is inset; components cast outer shadows`,
+    );
+  if (token.dark !== undefined)
+    problems.push(
+      `${token.name}: a shadow has no dark value; its color token has one`,
+    );
+  if (!referenceOf(value.color))
+    problems.push(`${token.name}: the shadow's color references a color token`);
+  else
+    problems.push(
+      ...checkReferences(contract, {
+        ...token,
+        type: "color",
+        value: value.color,
+        dark: undefined,
+      }),
+    );
+  return problems;
 }
 
 function checkSettings(contract: Contract): string[] {

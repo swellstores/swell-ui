@@ -10,7 +10,7 @@ Tokens are the design values of the components. The kit has a default for each t
 | Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
 - `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, `warning`, and the palettes of the variants, such as `secondary`, a quieter one.
-- `font` holds the body font that every text starts from, such as `font.family` and `font.size`, the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge, the three weights that components share: `font.medium.weight`, such as a raised field label, `font.strong.weight`, such as field labels and errors, and `font.bold.weight`, such as the count of a quantity, and the heading font: `font.heading.family`, `font.heading.weight` and `font.heading.tracking`, for titles, headings, subheadings and the labels of vertical steps.
+- `font` holds the body font that every text starts from, such as `font.family` and `font.size`, the two small sizes that components share: `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge, the three weights that components share: `font.medium.weight`, such as a raised field label, `font.strong.weight`, such as field labels and errors, and `font.bold.weight`, such as the count of a quantity, and the heading font: `font.heading.family` and `font.heading.weight` for titles, headings, subheadings and the labels of vertical steps, and `font.heading.tracking` for headings and the labels of vertical steps.
 - `border` holds the corner radius, `border.radius`, and the widths of borders: `border.width` for frames and lines, and `border.strong.width` for the borders that mark a control, such as an outline button or a radio circle. A measure that makes room for a border, such as the inner radius of a field, follows its width.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip.
@@ -184,7 +184,7 @@ A token's name is its path from the general to the specific, and the last part i
 - **group**: a global group or a component: `color`, `control`, `button`;
 - **attribute value**: a value of `size` or `type` other than the default, or a variant in `color`: `small`, `heading`, `secondary`;
 - **appearance**: a value of the group's `appearance` setting whose look has a value of its own: `outline` in `field.outline.color.background`;
-- **state**: a state with values of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`, `disabled` in `control`;
+- **state**: a state with values of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`, `hover` in `button`, `disabled` in `control`;
 - **part**: `color`, `border`, `font`, `duration` (in `motion`), `label` and `ring` (in `field`), `indicator` (in `radio` and `tabs`);
 - **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `position`, `opacity`, `shadow`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`.
 
@@ -213,11 +213,12 @@ A default written as `{name}` is a reference: the token takes the value of the t
 - A component token references a global token or a token of its own group: `button.height` → `control.height`, `button.color.background` → `button.color.accent`.
 - A global token references another global token: `focus.color` → `color.accent`, `field.color.foreground` → `color.foreground`.
 - A component token under an attribute value references a global token, so it keeps its value when the host changes the group's own token: `button.large.height` → `control.large.height`.
+- A shadow holds its geometry and references a color token for its color by the same rules: `button.shadow` → `button.color.shadow`. Each shadow has a geometry of its own, `button.hover.shadow` included.
 
 Concrete defaults belong to:
 
 - the base values, the ones most sites change: `color.background`, `color.foreground`, `color.accent`, `color.danger`, `font.family`, `font.size`, `border.radius`, `control.height`;
-- other global values that no token expresses: `color.border`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `focus.width`, `control.disabled.opacity`, `motion.easing`, `font.caption.size`, `font.footnote.size`, `font.medium.weight`, `font.strong.weight`, `font.bold.weight`;
+- other global values that no token expresses: `color.border`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `focus.width`, `control.disabled.opacity`, `motion.easing`, `font.caption.size`, `font.footnote.size`, `font.medium.weight`, `font.strong.weight`, `font.bold.weight`, `font.heading.tracking`, `border.width`, `border.strong.width`, `field.ring.width`, `overlay.shadow`;
 - values that only one component has: `text.heading.font.size`, `chip.height`, `status.danger.color.background`.
 
 ## Contract files
@@ -297,7 +298,7 @@ SwellUI.setTheme("dark");
 
 - **The keys are the token names.** A global token sits at its name, `control.small.height` at `control: { small: { height } }`, and a component's under `components`, `button.large.height` at `components: { button: { large: { height } } }`. Settings sit at their names: `field: { appearance }`, `components: { button: { secondary: { appearance } } }`; `theme` sits at the top level.
 - **A host's variant is a palette in `color`** at its name, as [Variants](#variants) describes.
-- **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, such as `"40px"`, or `"0 4px 8px -4px"` for the geometry of a shadow; a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
+- **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, such as `"40px"`, or `"0 4px 8px -4px"` for a shadow: one layer of geometry, without a color, since a component draws it in its color token; a shadow of `"0 0"` or a transparent color token casts none; a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
 - **Font families are names.** The host loads the font files.
 - **`configure` replaces the page's configuration,** the theme included, on each call; a token the host leaves out takes its default, and `configure()` with no configuration restores the defaults. The configurations of areas stay until `configure(undefined, id)` removes them.
 - **Unknown keys and invalid values are reported in the console and skipped,** and so is a configuration that is not an object. The TypeScript type of the configuration is generated from the token files.

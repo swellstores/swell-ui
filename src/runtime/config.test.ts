@@ -96,6 +96,44 @@ describe("configure", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it.each([
+    "none",
+    "0 1px 3px rgba(0, 0, 0, 0.1)",
+    "0 1px 2px, 0 4px 8px",
+    "red",
+  ])(
+    "takes a shadow as one layer of geometry, so it reports %j and keeps the default",
+    (shadow) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      configure({ overlay: { shadow: "0 4px 8px -4px" } });
+      expect(root().getPropertyValue("--swell-overlay-shadow").trim()).toBe(
+        "0 4px 8px -4px",
+      );
+      expect(warn).not.toHaveBeenCalled();
+      configure({ overlay: { shadow } });
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain("overlay.shadow");
+      expect(root().getPropertyValue("--swell-overlay-shadow").trim()).toBe(
+        "0px 20px 40px -18px",
+      );
+    },
+  );
+
+  it("writes a zero length or duration with its unit, so calc() keeps working", () => {
+    configure({
+      border: { width: "0" },
+      field: { ring: { width: "0.0" } },
+      motion: { duration: { slow: "0" } },
+    });
+    expect(root().getPropertyValue("--swell-border-width").trim()).toBe("0px");
+    expect(root().getPropertyValue("--swell-field-ring-width").trim()).toBe(
+      "0px",
+    );
+    expect(root().getPropertyValue("--swell-motion-duration-slow").trim()).toBe(
+      "0ms",
+    );
+  });
+
   it("reports an unknown key once and keeps the rest", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     configure({

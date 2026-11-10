@@ -52,7 +52,7 @@ Example:
   padding: 0 16px;
   border: var(--swell-border-width) solid var(--swell-button-color-border);
   border-radius: var(--swell-button-border-radius);
-  font: 600 var(--swell-button-font-size) / 1 var(--swell-font-family);
+  font: var(--swell-button-font-weight) var(--swell-button-font-size) / 1 var(--swell-font-family);
   background: var(--swell-button-color-background);
   color: var(--swell-button-color-foreground);
   transition: background-color var(--swell-motion-duration-fast) var(--swell-motion-easing);

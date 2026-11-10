@@ -97,7 +97,7 @@
         "weight": {
           "$type": "fontWeight",
           "$value": "{font.strong.weight}",
-          "$description": "Font weight of labels above fields; a floating label takes the base font weight at rest and is 500 raised."
+          "$description": "Font weight of labels above fields; a floating label takes the base font weight at rest and font.medium.weight raised."
         },
         "tracking": {
           "$type": "number",

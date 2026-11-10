@@ -44,6 +44,14 @@ export function isTokenValue(name: string, value: unknown): boolean {
       return (
         typeof value === "number" || (typeof value === "string" && safe(value))
       );
+    // One layer of geometry: a component adds the color from its color token, so a color, `none` or a second layer would void the whole declaration.
+    case "shadow":
+      return (
+        typeof value === "string" &&
+        safe(value) &&
+        !value.includes(",") &&
+        CSS.supports("box-shadow", `${value} red`)
+      );
     default:
       return typeof value === "string" && safe(value);
   }
@@ -65,5 +73,11 @@ export function toCss(name: string, value: unknown): string {
   }
   if (token?.type === "number" && token.unit)
     return `${String(value)}${token.unit}`;
+  // A bare zero is no length or time inside calc(), so it takes its unit.
+  if (
+    (token?.type === "dimension" || token?.type === "duration") &&
+    /^\s*[+-]?0*\.?0+\s*$/.test(String(value))
+  )
+    return token.type === "dimension" ? "0px" : "0ms";
   return String(value);
 }

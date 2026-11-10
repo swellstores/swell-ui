@@ -178,7 +178,7 @@
   flex: 1;
   min-width: 12px;
   height: var(--swell-tabs-indicator-width);
-  border-radius: 2px;
+  border-radius: calc(var(--swell-tabs-indicator-width) / 2);
   background: var(--swell-color-border);
   transition: background-color var(--swell-motion-duration-slow)
     var(--swell-motion-easing);
