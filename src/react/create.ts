@@ -36,7 +36,9 @@ export function createComponent(
     const written: Props = {};
     const member = customElements.get(tag)?.prototype as object | undefined;
     for (const [name, value] of Object.entries(props)) {
-      if (name in events) latest[name] = value;
+      // Children are React's to render: as a property, a boolean child would throw on the element's read-only `children`.
+      if (name === "children") attributes[name] = value;
+      else if (name in events) latest[name] = value;
       // React 19 assigns any member of the element as a property, which throws for a getter such as `form`, so the component writes it as an attribute itself.
       else if (
         !own.has(name) &&

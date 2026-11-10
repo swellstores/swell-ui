@@ -68,6 +68,19 @@ describe("createComponent", () => {
     expect(quantity.value).toBe(3);
   });
 
+  it("renders children, and nothing for a boolean child, without writing them to the element", () => {
+    const element = (child: ReactElement | boolean) =>
+      createElement(Disclosure, { "aria-label": "More" }, child);
+    const container = render(element(false));
+    const disclosure = container.querySelector("swell-disclosure") as Element;
+    expect(disclosure.childElementCount).toBe(0);
+    expect(disclosure.hasAttribute("children")).toBe(false);
+    render(element(true));
+    expect(disclosure.childElementCount).toBe(0);
+    render(element(createElement("p", null, "Text")));
+    expect(disclosure.querySelector("p")?.textContent).toBe("Text");
+  });
+
   it("writes a true attribute empty and leaves a false one out", () => {
     const element = (toggle: boolean) =>
       createElement(
