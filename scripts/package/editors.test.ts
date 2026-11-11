@@ -1,6 +1,8 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import pkg from "../../package.json" with { type: "json" };
 import {
+  PREACT_TYPES,
   tokenProperties,
   inGlobalScope,
   withoutAugmentations,
@@ -28,6 +30,25 @@ describe("the generated framework types", () => {
     expect(withoutAugmentations("export type A = {};\n")).toBe(
       "export type A = {};\n",
     );
+  });
+
+  // A host that links the kit by path makes TypeScript resolve the modules of these files from the kit's own folder.
+  it("ask hosts for each framework as an optional peer, and leave its copy to the host", () => {
+    const peers: Record<string, string | undefined> = pkg.peerDependencies;
+    const meta: Record<string, { optional?: boolean } | undefined> =
+      pkg.peerDependenciesMeta;
+    const dev: Record<string, string | undefined> = pkg.devDependencies;
+    for (const framework of ["preact", "solid-js", "vue"]) {
+      expect(peers[framework], framework).toBeDefined();
+      expect(meta[framework], framework).toEqual({ optional: true });
+      // A second copy in the kit takes the augmentation, and the host's own copy never gets it.
+      expect(dev[framework], framework).toBeUndefined();
+    }
+  });
+
+  it("add Preact's elements to its global namespace, which needs no module resolved from the kit", () => {
+    expect(PREACT_TYPES).toContain("declare global {\n  namespace preact {");
+    expect(PREACT_TYPES).not.toContain("declare module");
   });
 });
 

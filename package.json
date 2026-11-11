@@ -72,10 +72,22 @@
     "pretest": "npm run analyze"
   },
   "peerDependencies": {
-    "react": ">=16.8"
+    "preact": ">=10",
+    "react": ">=16.8",
+    "solid-js": ">=1",
+    "vue": ">=3.5"
   },
   "peerDependenciesMeta": {
+    "preact": {
+      "optional": true
+    },
     "react": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    },
+    "vue": {
       "optional": true
     }
   },

@@ -18,10 +18,21 @@ const componentTypePath = (_name: string, _tag?: string, modulePath = "") =>
 
 /** JSX frameworks that read `IntrinsicElements` from a namespace of their own module, with the type of their elements. */
 const JSX_MODULES = {
-  preact: ["preact", "CustomElements"],
   // Solid's JSX namespace merges through its JSX runtime, not through "solid-js".
   solid: ["solid-js/jsx-runtime", "CustomElementsSolidJs"],
 };
+
+/** Preact's types are also the global `preact` (`export as namespace preact`), so its elements merge there: a module augmentation resolves `preact` from the kit's own folder when a host links the kit by path, and misses the host's copy. */
+export const PREACT_TYPES = `import type { CustomElements } from "./jsx.js";
+
+declare global {
+  namespace preact {
+    namespace JSX {
+      interface IntrinsicElements extends CustomElements {}
+    }
+  }
+}
+`;
 
 /** DOM types the generators import from a component's module, where they don't live. */
 const DOM_TYPES = new Set(["ToggleEvent"]);
@@ -124,6 +135,7 @@ export function writeEditorFiles(root: string) {
       path.join(out(FRAMEWORKS), `${name}.d.ts`),
       `import type { ${elements} } from "./jsx.js";\n\ndeclare module "${module}" {\n  namespace JSX {\n    interface IntrinsicElements extends ${elements} {}\n  }\n}\n`,
     );
+  writeFileSync(path.join(out(FRAMEWORKS), "preact.d.ts"), PREACT_TYPES);
 
   generateVsCodeCustomElementData(manifest, {
     outdir: out(EDITORS),

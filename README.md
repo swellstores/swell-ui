@@ -95,7 +95,7 @@ The elements work in any framework, and the package carries the types and editor
   { "compilerOptions": { "types": ["@swell/swell-ui/vue"] } }
   ```
 
-  The entries are `@swell/swell-ui/preact`, `/solid`, `/vue` and `/svelte`. Vue renders the elements as custom elements when its compiler option `isCustomElement` returns `true` for tags that start with `swell-`.
+  The entries are `@swell/swell-ui/preact`, `/solid`, `/vue` and `/svelte`. The Solid and Vue entries add to the framework's own module, which TypeScript looks up from the kit's real folder, so a host that installs the kit from a local path (`file:`) sets `"preserveSymlinks": true` next to them. Vue renders the elements as custom elements when its compiler option `isCustomElement` returns `true` for tags that start with `swell-`.
 - **Editors**: JetBrains IDEs read the package's `web-types.json` by themselves. VS Code reads its custom data from the workspace settings:
 
   ```json
