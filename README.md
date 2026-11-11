@@ -14,7 +14,6 @@ The components are custom elements (`<swell-button>`, `<swell-input>`, `<swell-c
 - [Apps and storefronts](#apps-and-storefronts)
 - [Browser support](#browser-support)
 - [API](#api)
-- [Maintainers](#maintainers)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -24,13 +23,9 @@ Swell apps add their own UI to the checkout and the dashboard, and that UI has t
 
 ## Install
 
-The package is `@swell/swell-ui`. Build it in a checkout of this repository with `npm run build`, then add it to the host by path:
-
 ```sh
-npm install ../swell-ui
+npm install @swell/swell-ui
 ```
-
-A React host that adds the kit by path keeps one copy of React, since the kit's checkout has its own for its tests: in Vite, `resolve: { dedupe: ["react", "react-dom"] }`; on a React major other than the kit's, TypeScript also takes the host's React types, `paths: { "react": ["./node_modules/@types/react"] }`. The package that `npm run release` packs holds no React of its own and installs the same way: `npm install ../swell-ui/swell-swell-ui-0.1.0.tgz`.
 
 Import the kit once. Its entry holds the configuration and the loader, which loads each element the first time its tag appears on the page ([Loading](#loading)):
 
@@ -38,7 +33,7 @@ Import the kit once. Its entry holds the configuration and the loader, which loa
 import { configure } from "@swell/swell-ui";
 ```
 
-Each module is also an entry of its own, `@swell/swell-ui/<module>`, which defines all of that module's elements at once: `import "@swell/swell-ui/<module>";`.
+Every module other than `core` is also an entry of its own, `@swell/swell-ui/<module>`, which defines all of that module's elements at once: `import "@swell/swell-ui/<module>";`.
 
 Without a bundler, a page loads the entry the Swell platform serves as a module script ([Apps and storefronts](#apps-and-storefronts)); the entry also sets the `SwellUI` global.
 
@@ -121,7 +116,7 @@ The elements work in any framework, and the package carries the types and editor
   { "compilerOptions": { "types": ["@swell/swell-ui/vue"] } }
   ```
 
-  The entries are `@swell/swell-ui/preact`, `/solid`, `/vue` and `/svelte`. The Solid and Vue entries add to the framework's own module, which TypeScript looks up from the kit's real folder, so a host that installs the kit from a local path (`file:`) sets `"preserveSymlinks": true` next to them. Vue renders the elements as custom elements when its compiler option `isCustomElement` returns `true` for tags that start with `swell-`.
+  The entries are `@swell/swell-ui/preact`, `/solid`, `/vue` and `/svelte`. Vue renders the elements as custom elements when its compiler option `isCustomElement` returns `true` for tags that start with `swell-`.
 - **Editors**: JetBrains IDEs read the package's `web-types.json` by themselves. VS Code reads its custom data from the workspace settings:
 
   ```json
@@ -152,13 +147,19 @@ Swell UI runs in the browser, in Chrome 125, Firefox 126, Safari 17.5 and later.
 - The entry's functions, also on the `SwellUI` global: `configure`, `setTheme`, `getConfig`, `onChange` and `version` in [TOKENS.md → Configuration](TOKENS.md#configuration), `load` and `ready` in [Loading](#loading).
 - Tokens and settings: [TOKENS.md](TOKENS.md), the files in [`tokens/`](tokens) and each component's `tokens.json`.
 
-## Maintainers
-
-- Vladislav Studenichnik — vladislav.studenichnik@gmail.com
-
 ## Contributing
 
-Ask questions to the maintainers. Changes from the Swell team go through merge requests on GitLab. Each merge request keeps the invariants in [ARCHITECTURE.md](ARCHITECTURE.md) and follows [AGENTS.md](AGENTS.md).
+Ask questions in an issue on GitHub. Changes from the Swell team go through pull requests on GitHub. Each pull request keeps the invariants in [ARCHITECTURE.md](ARCHITECTURE.md) and follows [AGENTS.md](AGENTS.md).
+
+A release is published from `main`:
+
+1. In [CHANGELOG.md](CHANGELOG.md), move the entries under `[Unreleased]` to a heading for the new version with its date, and commit.
+2. Bump the version by the rules in [ARCHITECTURE.md → Versioning](ARCHITECTURE.md#versioning): `npm version patch`, `minor` or `major`, which commits and tags it.
+3. Run the full check and pack the package: `npm run release`.
+4. Publish the packed file: `npm publish swell-swell-ui-<version>.tgz`.
+5. Push the commit and the tag: `git push --follow-tags`.
+
+The Swell platform serves the kit at `/.swell/ui/v<major>/` from the version of `@swell/swell-ui` that swell-admin depends on, so a release reaches apps and storefronts once swell-admin takes the new version and deploys.
 
 ## License
 

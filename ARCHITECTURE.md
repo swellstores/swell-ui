@@ -6,7 +6,7 @@ This document describes the architecture of Swell UI: where a change belongs, an
 
 Swell UI is one set of UI components for every Swell surface:
 
-- checkout v2;
+- the checkout;
 - the admin dashboard;
 - app components inside the checkout and the dashboard;
 - merchants' custom storefronts.
@@ -19,7 +19,7 @@ A host installs the kit as a package, configures it from JavaScript, and uses th
 
 The global groups of the token contract, in the W3C Design Tokens format (2025.10), with their dark values in `<group>.dark.json`. TOKENS.md describes the token contract and every token file, including the components' token files and `resolver.json` at the repository root.
 
-**Architecture Invariant:** the token files (`tokens/*.json` and each component's `tokens*.json`) are the only place that defines token names, meanings and defaults. The global defaults stylesheet, the components' CSS fallback chains, the TypeScript type of the configuration and the editor's controls are generated from them.
+**Architecture Invariant:** the token files (`tokens/*.json` and each component's `tokens*.json`) are the only place that defines token names, meanings and defaults. The global defaults stylesheet, the components' CSS fallback chains, the TypeScript type of the configuration, the token tables of the Storybook Docs pages and the controls of a settings editor ([Kit → editor](#kit--editor)) are generated from them.
 
 ### `src/runtime/`
 
@@ -124,13 +124,13 @@ The host passes:
 
 ### Kit → editor
 
-The checkout editor builds its controls from the token files:
+An editor of a host's look, such as the merchant's checkout settings, builds its controls from the token files:
 
-- each global group becomes a section of the general settings, such as Colors and Controls;
-- each component becomes its own section, such as Buttons, with its variants, types, sizes and settings inside;
+- each global group is a section of the general settings, such as Colors and Controls;
+- each component is a section of its own, such as Buttons, with its variants, types, sizes and settings inside;
 - every color has a light and a dark value.
 
-The editor stores concrete values.
+The editor stores concrete values and passes them to `configure`.
 
 ## Cross-Cutting Concerns
 
@@ -147,7 +147,7 @@ Every component meets WCAG 2.2 at level AA:
 - The focus follows revealed content: a disclosure or a popover opened by its trigger focuses the first control of its content, and gives the focus back to the trigger when it closes with the focus inside; closed content is inert. A disclosure whose trigger stays, with `toggle`, keeps the focus on its trigger. A popover also closes when the focus leaves it, and the focus stays where it went.
 - Screen readers get roles and states: `aria-invalid`, `aria-describedby` for hints and errors, `alert` and `status` for status messages, `heading` for headings, `separator` for a divider without a label, `spinbutton` for a quantity, which the host names with `aria-label` or `aria-labelledby`, with `aria-busy` while it waits, `tablist` for tabs, named by their `aria-label`, with a `tab` and a `tabpanel` for each one, named by its label, and a `heading` for each vertical step, holding a button with `aria-expanded` that controls the step's content; a done step's name ends with the group's `done-label`, `dialog` for the panel of a popover, named by the popover's `aria-label`, with `aria-expanded` on its trigger, as on the trigger of a disclosure with `toggle`. Skeletons are hidden from them, and the host marks the region they fill with `aria-busy`.
 - Screen readers announce a status message when it is added after the page loads and when its text or type changes. A message that is on the page while it loads is read with the rest of the page.
-- Text has a contrast of at least 4.5:1, interface parts at least 3:1. An inactive control is exempt, as WCAG 2.2 allows: a disabled button, and a successful one, which ignores clicks while the page moves on; a disabled or busy quantity, and the step of a quantity at its limit. For the kit's defaults, axe checks every story in both themes and the token tests check the interface parts; the checkout editor checks the merchant's values.
+- Text has a contrast of at least 4.5:1, interface parts at least 3:1. An inactive control is exempt, as WCAG 2.2 allows: a disabled button, and a successful one, which ignores clicks while the page moves on; a disabled or busy quantity, and the step of a quantity at its limit. For the kit's defaults, axe checks every story in both themes and the token tests check the interface parts; an editor that takes a merchant's values checks their contrast.
 - Every target is at least 24×24px.
 - In forced colors mode, components use the system colors. A highlighted item, such as the option under the focus or the chosen segmented tab, draws its text, icons and focus ring in `HighlightText` on `Highlight`, with `forced-color-adjust: none`, so the browser's backplate doesn't cover them; content that a component hides while a label rests on it hides by opacity, which forced colors leave alone.
 
@@ -179,7 +179,7 @@ The markup a component renders belongs to the component, including the classes a
 
 ### Delivery
 
-The kit ships as the package `@swell/swell-ui`: ES modules with their TypeScript declarations, the React wrappers, the type entries of the other frameworks, the editor data, `custom-elements.json` and the token files with `resolver.json`. `npm run release` runs the full check and packs it. The JavaScript in `dist/`:
+The kit ships as the package `@swell/swell-ui`: ES modules with their TypeScript declarations, the React wrappers, the type entries of the other frameworks, the editor data, `custom-elements.json` and the token files with `resolver.json`. `npm run release` runs the full check and packs it for `npm publish`. The JavaScript in `dist/`:
 
 - `index.js`, the entry: the loader and the `SwellUI` global, which import the runtime from its chunk;
 - `<module>.js`, each other module's entry;
