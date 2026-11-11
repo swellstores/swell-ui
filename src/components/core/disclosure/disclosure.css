@@ -65,9 +65,11 @@
     var(--swell-motion-easing);
 }
 
-/* Opening, the content slides 8px down into place, as the steps of a checkout do. */
+/* Opening, the content slides 8px down into place, as the steps of a checkout do. Once open, the clip lets the content overflow, such as a thumbnail's badge; it clips again as soon as the content collapses. */
 :host([open]) .clip {
+  overflow: visible;
   transform: none;
-  transition: transform var(--swell-motion-duration-slow)
-    var(--swell-motion-easing);
+  transition:
+    transform var(--swell-motion-duration-slow) var(--swell-motion-easing),
+    overflow 0s var(--swell-motion-duration-slow) allow-discrete;
 }
