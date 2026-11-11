@@ -63,6 +63,12 @@
   height: calc(var(--swell-chip-font-size) + 2px);
 }
 
+/* A disabled chip keeps its value legible and fades its remove button, the control it holds. */
+:host [part="remove"]:disabled {
+  cursor: not-allowed;
+  opacity: var(--swell-control-disabled-opacity);
+}
+
 :host [part="remove"]:focus-visible {
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
   outline-offset: var(--swell-focus-offset);

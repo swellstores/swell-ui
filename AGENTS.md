@@ -39,6 +39,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 - Give a property its own token when hosts change it for all instances, and an attribute when it varies per element.
 - Write the values of the element without attributes; the build points each size and type to its tokens, and the runtime each variant to its palette in `color`.
 - Style each appearance through the custom state the base element sets: `:state(outline)`.
+- Style the disabled look from `:disabled`, which a disabled fieldset sets as the attribute does: the native control's in a field component (`swell-input:has(.swell-input-control:disabled)::part(frame)`), the host's in a form-associated one (`:host(:disabled)`).
 - In a field component, start every selector with its tag (`swell-input input`), and reach the parts of a text field's shadow root through `::part()` (`swell-input::part(frame)`). Style every other component in its shadow root, starting from `:host`.
 - Animate only with the `--swell-motion-*` tokens, so reduced motion turns every animation off.
 
@@ -68,7 +69,7 @@ Example:
   outline-offset: var(--swell-focus-offset);
 }
 
-:host([disabled]) {
+:host(:disabled) {
   opacity: var(--swell-control-disabled-opacity);
 }
 ```

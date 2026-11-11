@@ -758,3 +758,54 @@ describe("spacing and motion", () => {
     expect(style(inner(step, ".line")).top).toBe("42px");
   });
 });
+
+/** Every interactive element that a disabled fieldset disables, as it does a native control; a link and a tab navigate and stay. */
+const DISABLABLE = [
+  '<swell-input label="Email"></swell-input>',
+  '<swell-textarea label="Note"></swell-textarea>',
+  '<swell-lookup label="Address"></swell-lookup>',
+  '<swell-checkbox label="News"></swell-checkbox>',
+  '<swell-select label="Country"><swell-select-option value="US">United States</swell-select-option></swell-select>',
+  '<swell-radio label="Delivery" value="a"><swell-radio-option value="a">A</swell-radio-option></swell-radio>',
+  '<swell-radio label="Delivery" appearance="segmented" value="a"><swell-radio-option value="a">A</swell-radio-option></swell-radio>',
+  '<swell-quantity aria-label="Quantity" value="1"></swell-quantity>',
+  "<swell-button>Pay</swell-button>",
+  '<swell-chip remove-label="Remove WELCOME10">WELCOME10</swell-chip>',
+];
+
+describe("disabled", () => {
+  /** The opacity and cursor of the element and of everything inside it, once its animations end. */
+  const look = (el: Element) => {
+    for (const animation of document.getAnimations()) animation.finish();
+    const tree = [
+      el,
+      ...deep(el),
+      ...(el.shadowRoot ? deep(el.shadowRoot) : []),
+    ];
+    return tree.map((each) => {
+      const style = getComputedStyle(each);
+      return `${each.localName}.${each.className} ${style.opacity} ${style.cursor}`;
+    });
+  };
+  const mount = (html: string) => {
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    document.body.append(host);
+    return host.querySelector("[data-under-test], fieldset > *") as Element;
+  };
+
+  it.each(DISABLABLE)(
+    "draws %s in a disabled fieldset as with its own disabled attribute",
+    async (html) => {
+      const tag = html.slice(1, html.search(/[\s>]/));
+      await core.ready([tag]);
+      const own = mount(
+        html.replace(`<${tag}`, `<${tag} data-under-test disabled`),
+      );
+      const enabled = mount(html.replace(`<${tag}`, `<${tag} data-under-test`));
+      const inFieldset = mount(`<fieldset disabled>${html}</fieldset>`);
+      expect(look(own)).not.toEqual(look(enabled));
+      expect(look(inFieldset)).toEqual(look(own));
+    },
+  );
+});

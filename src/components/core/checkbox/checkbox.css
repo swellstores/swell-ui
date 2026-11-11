@@ -131,12 +131,13 @@ swell-checkbox .swell-checkbox-label {
   cursor: pointer;
 }
 
-swell-checkbox[disabled] .swell-checkbox-row {
+/* The native checkbox is disabled by the field's attribute or by a disabled fieldset around it. */
+swell-checkbox:has(.swell-checkbox-control:disabled) .swell-checkbox-row {
   opacity: var(--swell-control-disabled-opacity);
 }
 
-swell-checkbox[disabled] .swell-checkbox-control,
-swell-checkbox[disabled] .swell-checkbox-label {
+swell-checkbox .swell-checkbox-control:disabled,
+swell-checkbox:has(.swell-checkbox-control:disabled) .swell-checkbox-label {
   cursor: not-allowed;
 }
 

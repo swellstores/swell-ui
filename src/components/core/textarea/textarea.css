@@ -83,11 +83,7 @@ swell-textarea .swell-textarea-control {
   resize: vertical;
 }
 
-swell-textarea[disabled]::part(frame) {
-  opacity: var(--swell-control-disabled-opacity);
-}
-
-swell-textarea[disabled] .swell-textarea-control {
+swell-textarea .swell-textarea-control:disabled {
   cursor: not-allowed;
 }
 
@@ -113,6 +109,11 @@ swell-textarea:state(filled)::part(frame) {
 swell-textarea:state(underline)::part(frame) {
   border-width: 0 0 var(--swell-border-width);
   border-radius: 0;
+}
+
+/* The native control is disabled by the field's attribute or by a disabled fieldset around it. */
+swell-textarea:has(.swell-textarea-control:disabled)::part(frame) {
+  opacity: var(--swell-control-disabled-opacity);
 }
 
 swell-textarea:state(underline) .swell-textarea-control {

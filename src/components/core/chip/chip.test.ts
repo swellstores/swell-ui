@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, probe, tabFromField } from "../../../testing/probe.ts";
+import type { SwellChip } from "./chip.ts";
 import "./chip.ts";
 
 const TAG =
@@ -236,5 +237,56 @@ describe("swell-chip", () => {
     const style = getComputedStyle(mount(CHIP));
     expect(style.opacity).toBe("1");
     expect(style.transform).toBe("none");
+  });
+  describe("disabled", () => {
+    it.each([
+      [
+        "its own attribute",
+        CHIP.replace("<swell-chip ", "<swell-chip disabled "),
+      ],
+      ["a disabled fieldset", `<fieldset disabled>${CHIP}</fieldset>`],
+    ])("disables its remove button by %s", async (_, html) => {
+      tabFromField();
+      const host = mount(html);
+      const el = (
+        host.localName === "swell-chip"
+          ? host
+          : host.querySelector("swell-chip")
+      ) as HTMLElement;
+      const removed = vi.fn();
+      el.addEventListener("remove", removed);
+      expect(remove(el).disabled).toBe(true);
+      expect(el.matches(":disabled")).toBe(true);
+      remove(el).click();
+      remove(el).dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await userEvent.tab();
+      expect(el.shadowRoot?.activeElement).toBeNull();
+      expect(removed).not.toHaveBeenCalled();
+      for (const animation of el.getAnimations()) animation.finish();
+      expect(getComputedStyle(remove(el)).opacity).toBe("0.5");
+      expect(getComputedStyle(el).opacity).toBe("1");
+    });
+
+    it("fires remove again once enabled", async () => {
+      const fieldset = mount(`<fieldset disabled>${CHIP}</fieldset>`);
+      const el = fieldset.querySelector("swell-chip") as HTMLElement;
+      const removed = vi.fn();
+      el.addEventListener("remove", removed);
+      (fieldset as HTMLFieldSetElement).disabled = false;
+      expect(remove(el).disabled).toBe(false);
+      await userEvent.click(
+        page.getByRole("button", { name: "Remove WELCOME10" }),
+      );
+      expect(removed).toHaveBeenCalledTimes(1);
+    });
+
+    it("reflects disabled as a property", () => {
+      const el = mount<SwellChip>(CHIP);
+      el.disabled = true;
+      expect(el.hasAttribute("disabled")).toBe(true);
+      expect(remove(el).disabled).toBe(true);
+      el.disabled = false;
+      expect(remove(el).disabled).toBe(false);
+    });
   });
 });

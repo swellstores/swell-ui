@@ -17,6 +17,7 @@ interface Args {
   value: string;
   "remove-label": string;
   icon: boolean;
+  disabled: boolean;
   size: "xsmall" | "small" | "medium" | "large" | "xlarge";
 }
 
@@ -55,6 +56,7 @@ export const Playground: Story = {
     value: "WELCOME10",
     "remove-label": "Remove WELCOME10",
     icon: true,
+    disabled: false,
     size: "medium",
   },
   argTypes: {
@@ -66,9 +68,10 @@ export const Playground: Story = {
     value,
     "remove-label": removeLabel,
     icon: withIcon,
+    disabled,
     size,
   }) => html`
-    <swell-chip remove-label=${removeLabel} size=${size}
+    <swell-chip remove-label=${removeLabel} size=${size} ?disabled=${disabled}
       >${withIcon ? TAG : nothing}${value}</swell-chip
     >
   `,
@@ -109,8 +112,22 @@ export const Overview: Story = {
             "Without an icon",
             html`<swell-chip remove-label="Remove SPRING">SPRING</swell-chip>`,
           ),
+          example(
+            "Disabled",
+            html`<swell-chip remove-label="Remove WELCOME10" disabled
+              >${TAG}WELCOME10</swell-chip
+            >`,
+          ),
+          example(
+            "In a disabled fieldset",
+            html`<fieldset disabled style="display: contents">
+              <swell-chip remove-label="Remove gift card"
+                >${GIFT}Gift card ••7XQ2</swell-chip
+              >
+            </fieldset>`,
+          ),
         ),
-        "The remove button is named by remove-label, in the host's language.",
+        "The remove button is named by remove-label, in the host's language. A disabled chip, by its attribute or a disabled fieldset, keeps its value legible and fades its remove button, which takes no focus or press.",
       ),
       section(
         "Sizes",
