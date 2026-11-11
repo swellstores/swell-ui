@@ -40,11 +40,7 @@ import { configure } from "@swell/swell-ui";
 
 Each module is also an entry of its own, `@swell/swell-ui/<module>`, which defines all of that module's elements at once: `import "@swell/swell-ui/<module>";`.
 
-Without a bundler, load the same entry as a module script; it also sets the `SwellUI` global:
-
-```html
-<script type="module" src="/node_modules/@swell/swell-ui/dist/index.js"></script>
-```
+Without a bundler, a page loads the entry the Swell platform serves as a module script ([Apps and storefronts](#apps-and-storefronts)); the entry also sets the `SwellUI` global.
 
 ## Usage
 
