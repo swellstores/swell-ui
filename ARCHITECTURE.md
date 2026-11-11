@@ -27,7 +27,7 @@ Shared by every module. It ships with `core`, and every other module shares that
 
 - Adopts the global defaults into the document: the default of every global token on the page root.
 - `configure` writes the host's values as `--swell-*` CSS variables on the page root, after the defaults, and the values of each area it is given an id for on every `<swell-ui config="id">`.
-- Holds one configuration per page: a second copy of the kit loaded into the same page takes the configuration of the first one, with its elements, and warns in the console. Its `configure` checks keys against the first copy's tokens and settings; its own defaults go before the first copy's, so they fill in only the tokens that copy lacks, and a setting the first copy doesn't know takes the second copy's default.
+- Holds one configuration per page: a second copy of the kit loaded into the same page takes the configuration of the first one, with its elements, and warns in the console; the first copy's loader loads the elements. Its `configure` checks keys against the first copy's tokens and settings; its own defaults go before the first copy's, so they fill in only the tokens that copy lacks, and a setting the first copy doesn't know takes the second copy's default.
 - `configure` and `setTheme` set the theme: light, dark or the system setting. Until the host sets one, the kit follows the page's `color-scheme` and writes none.
 - `onChange` calls its listeners after every `configure`, the page's or an area's, and every `setTheme`; the kit's own elements and variant rules follow the configuration through it, and a host mirrors the configuration elsewhere, such as into frames, the same way.
 - Provides the base element class for both kinds of components, and attaches each component's stylesheet: to the shadow root of a shadow DOM component, and to the root that holds a field component, the document or a shadow root.
@@ -35,6 +35,7 @@ Shared by every module. It ships with `core`, and every other module shares that
 - Points the colors of an element with `variant` to that palette of `color`, with one rule per variant, the kit's and the host's, in the shadow root of every component that takes variants; a configuration that adds or removes a host's variant rewrites them.
 - Links a group with its child elements, such as a radio group with its options or a tab group with its tabs: a child reaches its group through its parent, and the group tells each child its state.
 - Moves the focus into revealed content, such as a disclosure's or a popover's: to its first control that takes the focus, else to the content itself.
+- Loads the elements (`loader.ts`): it watches the document, and each root a host passes to `load`, and imports the chunk of every undefined kit element there once, from the manifest of every module's elements; until then the element is hidden. When a chunk fails, it imports a fresh copy of the entry once and loads the element through that copy's manifest; an element that still fails stays undefined and is reported in the console.
 - Places a popup at its anchor, such as the list of a select under its field or the panel of a popover under its trigger: below the anchor, or above it when there is more room there; at the anchor's start edge, or at its end edge when the popup would leave the window there; and with the page as it scrolls.
 
 **Architecture Invariant:** references between tokens are compiled into the components' CSS as chains of fallback values that end at a global variable, such as `var(--swell-button-color-background, var(--swell-button-color-accent, var(--swell-color-accent)))`. The runtime writes the defaults and the page's values on the page root and an area's values on its `<swell-ui>`, and resolves no references: inside an area, a global token whose default references another one is declared again with that reference, so it follows the area's values.
@@ -43,18 +44,23 @@ Shared by every module. It ships with `core`, and every other module shares that
 
 ### `src/components/<module>/`
 
-Each folder in `src/components/` is a module, and each module is an entry of the package, which defines its elements when it is imported:
+Each folder in `src/components/` is a module: a unit of code organisation and of the build. Every element of every module loads by its tag, wherever it comes from:
 
-- `core`, the package's main entry `@swell/swell-ui`, holds the components every interface is built from, and its entry also sets the `SwellUI` global.
-- Every other module is `@swell/swell-ui/<module>`. A page downloads only the modules it imports: the code that modules share goes into shared chunks, so a module carries no second copy of the runtime or of `core`.
+- `core` holds the components every interface is built from. Its entry, the package's main entry `@swell/swell-ui` (`index.js`), holds the loader and the `SwellUI` global and imports the runtime, which sits in a chunk of its own.
+- Every other module is `@swell/swell-ui/<module>`, which defines all of its elements at once. The code that modules share goes into shared chunks, so a module carries no second copy of the runtime or of `core`.
+- `src/components/elements.ts` is the manifest: every module's elements by tag, each one a chunk the loader imports. The build makes it from the files, so a new element or module joins it with no change there.
 
-**Architecture Invariant:** `core` imports nothing from other modules. Other modules may import `core`.
+**Architecture Invariant:** the entry `index.js` holds no element's code. Each element is a chunk of its own, loaded by its tag or imported eagerly through `@swell/swell-ui/elements/<name>`, and both ways share one copy of it.
+
+**Architecture Invariant:** `core` imports no code from other modules: it reaches their elements only through the manifest, which names their chunks. Other modules may import `core`.
+
+**Architecture Invariant:** a component that renders kit elements in its shadow root imports them, so they are defined with it.
 
 ### `src/components/<module>/<name>/`
 
 One folder per component, named after its tag without `swell-`: the element, its styles, its story, its tests and its token files.
 
-**Architecture Invariant:** every component is a custom element named `swell-<name>`. A component whose children are elements of their own keeps them in its folder, with its token group.
+**Architecture Invariant:** every component is a custom element named `swell-<name>`, defined in a file named `<name>.ts`: the manifest takes each element's tag from its file name. A component whose children are elements of their own keeps them in its folder, with its token group.
 
 The names of child elements follow the component's: the options of a choice are `swell-<name>-option`, as `swell-radio-option`, and the listbox that holds a field's options is `swell-<name>-list`, as `swell-lookup-list`. A child takes another name when it reads better for what it is, as `swell-tab` in `swell-tabs`.
 
@@ -93,7 +99,7 @@ The build tooling, run by Node:
 
 - `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, states, variants, shadows, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings, attribute values and states, the components that take variants with the colors they draw, and the TypeScript type of the configuration.
 - Its Vite plugin rewrites each component stylesheet: every component token is read through an alias declared on the element, with one rule per attribute value, so an attribute changes only its element. A child element's stylesheet, such as an option's, reads the `control` tokens through the aliases its group declares, so the options take the group's size. It stops a stylesheet that computes a color, with `color-mix()` or a relative color. Only `npm run tokens` writes the generated module: a build stops when the module is stale, and the dev server warns.
-- `scripts/package/` completes the package after the Vite build: it points the declarations' imports at `.js`, generates the React wrappers, the type entries for Preact, Solid, Vue and Svelte and the editor data for VS Code and JetBrains from `custom-elements.json`, and checks that the package holds every file its `exports` name.
+- `scripts/package/` completes the package after the Vite build: it points the declarations' imports at `.js`, generates the React wrappers, which import their elements eagerly, the type entries for Preact, Solid, Vue and Svelte and the editor data for VS Code and JetBrains from `custom-elements.json`, and checks that the package holds every file its `exports` name and an eager entry for every element.
 - `scripts/stylelint/` holds the rule that starts every selector of a component stylesheet with its tag or with `:host`.
 
 ## Boundaries
@@ -159,12 +165,19 @@ Within a major version, the public surface keeps its names and meaning, and a mi
 - each element's slots, CSS parts and custom states;
 - the tokens, and the settings with their values;
 - the shape of the configuration: the keys `configure` takes and `getConfig` returns;
-- the package's entries, `@swell/swell-ui`, each module, `react` and the framework type entries, and the names and props of the React wrappers;
-- the `SwellUI` global: `configure`, `setTheme`, `getConfig`, `onChange` and `version`;
+- the package's entries, `@swell/swell-ui`, each module, each element's `elements/<name>`, `react` and the framework type entries, and the names and props of the React wrappers;
+- the entry's functions and the `SwellUI` global: `configure`, `setTheme`, `getConfig`, `onChange`, `version`, `load` and `ready`;
 - the members of the runtime a page shares between copies of the kit.
 
 The markup a component renders belongs to the component, including the classes and ids in the light DOM of a field component, and changes with any release.
 
 ### Delivery
 
-The kit ships as the package `@swell/swell-ui`: ES modules, one entry per module, with their TypeScript declarations, the React wrappers, the type entries of the other frameworks, the editor data, `custom-elements.json` and the token files with `resolver.json`. `npm run release` runs the full check and packs it.
+The kit ships as the package `@swell/swell-ui`: ES modules with their TypeScript declarations, the React wrappers, the type entries of the other frameworks, the editor data, `custom-elements.json` and the token files with `resolver.json`. `npm run release` runs the full check and packs it. The JavaScript in `dist/`:
+
+- `index.js`, the entry: the loader and the `SwellUI` global, which import the runtime from its chunk;
+- `<module>.js`, each other module's entry;
+- `elements/<name>.js`, each element's eager entry, which re-exports its chunk;
+- `chunks/<name>-<hash>.js`, the runtime, every element's chunk and the code they share, such as `chunks/text-8qtn_62m.js`.
+
+The platform serves `dist/` of the current major at `/.swell/ui/v<major>/`. A page takes the entry and the chunks of one build: `index.js` is revalidated on every load, and a chunk, whose name changes with its content, is cached for good. A page left open across a deploy loads a chunk the deploy removed through a fresh `index.js`.

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import manifest from "../../../custom-elements.json";
 import {
@@ -20,7 +20,15 @@ const TAGS = (manifest as unknown as Manifest).modules
   .flatMap((module) => module.declarations ?? [])
   .flatMap(({ tagName }) => (tagName?.startsWith("swell-") ? [tagName] : []));
 
+beforeAll(() => core.load(TAGS));
 afterEach(() => document.body.replaceChildren());
+
+/** Every element in `root` and in the shadow roots inside it. */
+const deep = (root: ParentNode): Element[] =>
+  [...root.querySelectorAll("*")].flatMap((element) => [
+    element,
+    ...(element.shadowRoot ? deep(element.shadowRoot) : []),
+  ]);
 
 describe("the core bundle", () => {
   it("sets the SwellUI global for inline scripts", () => {
@@ -30,7 +38,32 @@ describe("the core bundle", () => {
       getConfig,
       onChange,
       version,
+      load: core.load,
+      ready: core.ready,
     });
+  });
+
+  it("loads a kit element added to the page", async () => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      "<div><swell-text>Total</swell-text></div>",
+    );
+    await core.ready(["swell-text"]);
+    expect(document.querySelector("swell-text")?.matches(":defined")).toBe(
+      true,
+    );
+  });
+
+  it.each(TAGS)("defines the kit tags %s renders in its shadow root", (tag) => {
+    const el = document.createElement(tag);
+    el.setAttribute("label", "Label");
+    el.textContent = "Text";
+    document.body.append(el);
+    const inside = deep(el.shadowRoot ?? el).filter(
+      (each) =>
+        each.localName.startsWith("swell-") && !each.matches(":defined"),
+    );
+    expect(inside).toEqual([]);
   });
 
   it("exports onChange for bundled hosts", () => {

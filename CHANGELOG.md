@@ -9,3 +9,5 @@ All notable changes to this project are documented in this file. The format foll
 - The core components: badge, button, card, checkbox, chip, disclosure, divider, input, link, lookup, popover, quantity, radio, select, skeleton, status message, tabs, text, textarea and thumbnail, and `<swell-ui>`, an area of the page with values of its own.
 - Design tokens with defaults, configured from JavaScript with `configure`, `setTheme`, `getConfig` and `onChange`: light and dark themes, areas of the page, and variants of the host's own.
 - The package `@swell/swell-ui`: ES modules with TypeScript declarations, typed React wrappers for React 16.8 and later, type entries for Preact, Solid, Vue and Svelte, editor data for VS Code and JetBrains, the Custom Elements Manifest and the token files.
+- Lazy loading: the entry `@swell/swell-ui` holds the configuration and a loader, and each element loads the first time its tag appears on the page, also inside a shadow root passed to `load`. `load` and `ready`, also on the `SwellUI` global, preload elements and wait for them.
+- `@swell/swell-ui/elements/<name>`: an entry per element, which defines it eagerly and exports its class.

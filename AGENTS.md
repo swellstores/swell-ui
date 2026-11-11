@@ -27,7 +27,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 
 - A basic building block of any interface goes into the `core` module, `src/components/core/`. A specialized component goes into a module named after its subject, such as `src/components/payment/`.
 - Story helpers, the Storybook brands and the Introduction and Foundations pages go into `src/stories/`.
-- Inside a module, each component gets a folder named after its tag without `swell-`: `src/components/core/button/`. Its child elements sit in the same folder, each in files named after its tag without `swell-`: `src/components/core/radio/radio-option.ts` with `radio-option.css`, `src/components/core/lookup/lookup-list.ts`, `src/components/core/tabs/tab.ts`.
+- Inside a module, each component gets a folder named after its tag without `swell-`: `src/components/core/button/`. Its child elements sit in the same folder, each in files named after its tag without `swell-`: `src/components/core/radio/radio-option.ts` with `radio-option.css`, `src/components/core/lookup/lookup-list.ts`, `src/components/core/tabs/tab.ts`. Every other `.ts` file there is a test or a story: the loader takes each element's tag from its file name.
 
 ## Code style
 

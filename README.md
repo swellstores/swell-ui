@@ -9,8 +9,9 @@ The components are custom elements (`<swell-button>`, `<swell-input>`, `<swell-c
 - [Background](#background)
 - [Install](#install)
 - [Usage](#usage)
+- [Loading](#loading)
 - [Frameworks](#frameworks)
-- [App components](#app-components)
+- [Apps and storefronts](#apps-and-storefronts)
 - [Browser support](#browser-support)
 - [API](#api)
 - [Maintainers](#maintainers)
@@ -31,13 +32,13 @@ npm install ../swell-ui
 
 A React host that adds the kit by path keeps one copy of React, since the kit's checkout has its own for its tests: in Vite, `resolve: { dedupe: ["react", "react-dom"] }`; on a React major other than the kit's, TypeScript also takes the host's React types, `paths: { "react": ["./node_modules/@types/react"] }`. The package that `npm run release` packs holds no React of its own and installs the same way: `npm install ../swell-ui/swell-swell-ui-0.1.0.tgz`.
 
-Import the kit once; the import defines every element of `core`:
+Import the kit once. Its entry holds the configuration and the loader, which loads each element the first time its tag appears on the page ([Loading](#loading)):
 
 ```js
 import { configure } from "@swell/swell-ui";
 ```
 
-Each other module is an entry of its own, which defines that module's elements, so a page downloads only the modules it imports: `import "@swell/swell-ui/<module>";`.
+Each module is also an entry of its own, `@swell/swell-ui/<module>`, which defines all of that module's elements at once: `import "@swell/swell-ui/<module>";`.
 
 Without a bundler, load the same entry as a module script; it also sets the `SwellUI` global:
 
@@ -77,6 +78,35 @@ configure({
 
 [TOKENS.md → Configuration](TOKENS.md#configuration) describes the configuration, the theme and the areas of a page that take values of their own, such as an order summary in the brand's colors (`configure(config, id)` and `<swell-ui config="id">`).
 
+## Loading
+
+The entry, `dist/index.js`, holds the loader and the `SwellUI` global, and imports the configuration from a chunk. Each element is a chunk of its own in `dist/chunks/`, with a content hash in its file name, and the code several elements share sits in chunks there too. A page downloads the entry, the configuration and the chunks of the elements it renders.
+
+- The loader watches the document: every kit element on the page when the entry runs, and every one added later, loads its chunk once.
+- Until its chunk loads, a kit element is hidden and keeps its place in the layout. `<swell-ui>` shows its content all along: it renders nothing of its own.
+- A component that renders kit elements in a shadow root of its own passes that root to `load`, which watches it as it watches the document:
+
+  ```js
+  SwellUI.load(this.shadowRoot);
+  ```
+
+- `load(tags)` loads elements before they appear, and `ready(tags)` waits until they are defined; `ready()` waits for every kit element on the page now. Both reject when a chunk can't load.
+
+  ```js
+  import { load, ready } from "@swell/swell-ui";
+
+  load(["swell-button", "swell-input"]);
+  await ready();
+  ```
+
+- `@swell/swell-ui/elements/<name>` defines the element `swell-<name>` as soon as it is imported, and exports its class: a host imports the elements of its first screen this way and leaves the rest to the loader. The React wrappers import their elements the same way.
+
+  ```js
+  import "@swell/swell-ui/elements/button";
+  ```
+
+- A chunk that fails to load, such as one a deploy replaced while the page was open, makes the loader import a fresh `index.js` once and load the element from it. An element that still fails stays undefined and the loader reports it with `console.error`; the rest of the page keeps working.
+
 ## Frameworks
 
 The elements work in any framework, and the package carries the types and editor data for them.
@@ -105,7 +135,14 @@ The elements work in any framework, and the package carries the types and editor
   }
   ```
 
-## App components
+## Apps and storefronts
+
+The Swell platform serves the kit at `/.swell/ui/v1/index.js`, with its chunks next to it; `v1` is the major version. An app's page in a frame of the checkout or the dashboard, and a merchant's storefront, load it as a module script and use the elements by their tags:
+
+```html
+<script type="module" src="/.swell/ui/v1/index.js"></script>
+<swell-text>Total</swell-text>
+```
 
 An app uses the elements directly, or styles its own markup with the global `--swell-*` CSS variables, such as `--swell-color-accent` and `--swell-border-radius`.
 
@@ -116,6 +153,7 @@ Swell UI runs in the browser, in Chrome 125, Firefox 126, Safari 17.5 and later.
 ## API
 
 - Components: their attributes, properties, events, slots, parts and states, in the package's `custom-elements.json` (Custom Elements Manifest), generated from the source.
+- The entry's functions, also on the `SwellUI` global: `configure`, `setTheme`, `getConfig`, `onChange` and `version` in [TOKENS.md → Configuration](TOKENS.md#configuration), `load` and `ready` in [Loading](#loading).
 - Tokens and settings: [TOKENS.md](TOKENS.md), the files in [`tokens/`](tokens) and each component's `tokens.json`.
 
 ## Maintainers

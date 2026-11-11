@@ -1,30 +1,3 @@
-import "./badge/badge.ts";
-import "./button/button.ts";
-import "./card/card.ts";
-import "./checkbox/checkbox.ts";
-import "./chip/chip.ts";
-import "./disclosure/disclosure.ts";
-import "./divider/divider.ts";
-import "./input/input.ts";
-import "./link/link.ts";
-import "./lookup/lookup-list.ts";
-import "./lookup/lookup-option.ts";
-import "./lookup/lookup.ts";
-import "./popover/popover.ts";
-import "./quantity/quantity.ts";
-import "./radio/radio-option.ts";
-import "./radio/radio.ts";
-import "./select/select-option.ts";
-import "./select/select.ts";
-import "./skeleton/skeleton.ts";
-import "./status/status.ts";
-import "./tabs/tab.ts";
-import "./tabs/tabs.ts";
-import "./text/text.ts";
-import "./textarea/textarea.ts";
-import "./thumbnail/thumbnail.ts";
-import "./ui/ui.ts";
-
 import {
   configure,
   getConfig,
@@ -32,9 +5,31 @@ import {
   setTheme,
 } from "../../runtime/index.ts";
 import { version } from "../../runtime/config.ts";
+import { createLoader } from "../../runtime/loader.ts";
+import { ELEMENTS } from "../elements.ts";
+
+/** The first copy of the kit on a page loads the elements; a later copy, such as the fresh module map below, shares them. */
+const first = !globalThis.SwellUI;
+
+const loader = createLoader(
+  ELEMENTS,
+  first
+    ? // A page left open across a deploy asks for chunks the deploy removed: a fresh copy of this file names the new ones.
+      () =>
+        import(
+          /* @vite-ignore */ `${import.meta.url}?${Date.now()}`
+        ) as Promise<typeof import("./index.ts")>
+    : undefined,
+);
+
+/** Loads the elements of a root (a document, a shadow root or an element), and those added to it later, or the elements of a list of tags; resolves when they are defined. */
+export const load = loader.load;
+/** Resolves when the tags, or the kit's tags undefined in the document now, are defined. */
+export const ready = loader.ready;
 
 export { configure, getConfig, onChange, setTheme, version };
 export type { Color, Config, Theme } from "../../runtime/index.ts";
+export type { Root } from "../../runtime/loader.ts";
 
 declare global {
   /** The kit's functions for inline scripts and pages without a bundler. */
@@ -44,8 +39,19 @@ declare global {
     getConfig: typeof getConfig;
     onChange: typeof onChange;
     version: string;
+    load: typeof load;
+    ready: typeof ready;
   };
 }
 
 // The first copy of the kit on a page keeps the global; a later copy shares its runtime anyway.
-globalThis.SwellUI ??= { configure, setTheme, getConfig, onChange, version };
+globalThis.SwellUI ??= {
+  configure,
+  setTheme,
+  getConfig,
+  onChange,
+  version,
+  load,
+  ready,
+};
+if (first) void load(document).catch(() => {});

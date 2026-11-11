@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 type Exports = string | null | { [condition: string]: Exports };
@@ -23,6 +24,20 @@ export function missingTargets(exports: Exports, files: string[]): string[] {
   });
 }
 
+/** The eager entry and declaration in `dist/elements/` of each element in `custom-elements.json` that no packed file matches. */
+export function missingElements(
+  modules: { path: string; declarations?: { tagName?: string }[] }[],
+  files: string[],
+): string[] {
+  return modules
+    .filter((module) => module.declarations?.some((each) => each.tagName))
+    .flatMap((module) => {
+      const name = path.basename(module.path, ".ts");
+      return [`dist/elements/${name}.js`, `dist/elements/${name}.d.ts`];
+    })
+    .filter((file) => !files.includes(file));
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
     exports: Exports;
@@ -39,6 +54,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     { ...fields, exports: pkg.exports },
     packed.files.map((file) => file.path),
   ).map((target) => `package.json names ${target}, which the package lacks`);
+  const manifest = JSON.parse(readFileSync("custom-elements.json", "utf8")) as {
+    modules: { path: string; declarations?: { tagName?: string }[] }[];
+  };
+  problems.push(
+    ...missingElements(
+      manifest.modules,
+      packed.files.map((file) => file.path),
+    ).map((file) => `the package lacks ${file}, an element's eager entry`),
+  );
   for (const [field, target] of Object.entries(fields))
     if (!target.startsWith("./"))
       problems.push(

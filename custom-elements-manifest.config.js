@@ -5,6 +5,7 @@ export default {
     "**/*.test-d.ts",
     "**/*.stories.ts",
     "src/components/*/index.ts",
+    "src/components/elements.ts",
   ],
   outdir: ".",
   plugins: [

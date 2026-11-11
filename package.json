@@ -33,6 +33,10 @@
     "./web-types.json": "./dist/editors/web-types.json",
     "./vscode.html-custom-data.json": "./dist/editors/vscode.html-custom-data.json",
     "./vscode.css-custom-data.json": "./dist/editors/vscode.css-custom-data.json",
+    "./elements/*": {
+      "types": "./dist/elements/*.d.ts",
+      "default": "./dist/elements/*.js"
+    },
     "./*/react": {
       "types": "./dist/react/*.d.ts",
       "default": "./dist/react/*.js"

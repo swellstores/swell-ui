@@ -1,6 +1,8 @@
 import { existsSync, readdirSync } from "node:fs";
+import path from "node:path";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import pkg from "./package.json" with { type: "json" };
 import { swellTokens } from "./scripts/tokens/vite-plugin.ts";
@@ -19,18 +21,64 @@ const MODULES = Object.fromEntries(
     ]),
 );
 
+/** Every element's file, `<module>/<name>/<file>.ts` in `src/components/`, which defines `swell-<file>` (src/components/elements.ts). */
+const ELEMENT_FILES = readdirSync("src/components", {
+  recursive: true,
+  encoding: "utf8",
+})
+  .map((file) => file.replaceAll("\\", "/"))
+  .filter((file) => /^[^/]+\/[^/]+\/[^/.]+\.ts$/.test(file));
+
+/** The query that turns an element's file into its eager entry. */
+const ELEMENT = "?swell-ui-element";
+
+/**
+ * The eager entry of each element, `dist/elements/<file>.js` with its declaration: `@swell/swell-ui/elements/<file>`.
+ * It re-exports the element's chunk, which keeps its content hash, so the loader and the eager entry share one copy of the element.
+ */
+function elementEntries(): Plugin {
+  return {
+    name: "swell-ui-element-entries",
+    apply: "build",
+    enforce: "pre",
+    resolveId: (id) => (id.endsWith(ELEMENT) ? `\0${id}` : undefined),
+    load: (id) =>
+      id.startsWith("\0") && id.endsWith(ELEMENT)
+        ? `export * from ${JSON.stringify(id.slice(1, -ELEMENT.length))};`
+        : undefined,
+    generateBundle() {
+      for (const file of ELEMENT_FILES)
+        this.emitFile({
+          type: "asset",
+          fileName: `elements/${path.basename(file, ".ts")}.d.ts`,
+          source: `export * from "../types/components/${file.replace(/\.ts$/, ".js")}";\n`,
+        });
+    },
+  };
+}
+
 /** The oldest browsers with `:state()` and `light-dark()`; README.md → Browser support. */
 const BROWSERS = ["chrome125", "firefox126", "safari17.5"];
 
 export default defineConfig({
-  plugins: [swellTokens()],
+  plugins: [swellTokens(), elementEntries()],
   define: { __SWELL_UI_VERSION__: JSON.stringify(pkg.version) },
   build: {
     target: BROWSERS,
     cssTarget: BROWSERS,
     // ES modules only: the code modules share goes into chunks, so a module never carries a second copy of the runtime or core.
+    // Each element is a chunk of its own, which the loader in `index.js` imports by its tag (src/components/elements.ts).
     lib: {
-      entry: { ...MODULES, "react/create": "src/react/create.ts" },
+      entry: {
+        ...MODULES,
+        ...Object.fromEntries(
+          ELEMENT_FILES.map((file) => [
+            `elements/${path.basename(file, ".ts")}`,
+            `src/components/${file}${ELEMENT}`,
+          ]),
+        ),
+        "react/create": "src/react/create.ts",
+      },
       formats: ["es"],
       fileName: (_, name) => `${name}.js`,
     },

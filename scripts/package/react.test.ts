@@ -8,7 +8,7 @@ describe("React wrappers", () => {
     ).toEqual(["onToggle", "onChange", "onRemove", "onValueChange"]);
   });
 
-  it("import their module, map events to handlers and type props from the element", () => {
+  it("import their module and each own element eagerly, map events to handlers and type props from the element", () => {
     const { entry, js, dts } = wrappers("payment", [
       {
         path: "src/components/payment/card/card.ts",
@@ -31,6 +31,7 @@ describe("React wrappers", () => {
     ]);
     expect(entry).toBe("payment");
     expect(js).toContain('import "../payment.js";');
+    expect(js).toContain('import "../elements/card.js";');
     expect(js).toContain(
       'export const SwellCard = createComponent("swell-card", {"onToggle":"toggle"}, ["value"]);',
     );

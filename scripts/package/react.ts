@@ -37,7 +37,7 @@ const properties = (declaration: Declaration) =>
     )
     .map((member) => member.name);
 
-/** The JavaScript and the declaration of one module's wrappers, from its elements in the manifest. */
+/** The JavaScript and the declaration of one module's wrappers, from its elements in the manifest: each wrapper's element loads eagerly, from `dist/elements/`. */
 export function wrappers(
   module: string,
   elements: { declaration: Declaration; path: string }[],
@@ -45,6 +45,10 @@ export function wrappers(
   const entry = module === "core" ? "index" : module;
   const js = [
     `import "../${entry}.js";`,
+    ...elements.map(
+      ({ path: file }) =>
+        `import "../elements/${path.basename(file, ".ts")}.js";`,
+    ),
     `import { createComponent } from "./create.js";`,
     "",
     ...elements.map(
