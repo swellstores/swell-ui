@@ -37,16 +37,17 @@
       "types": "./dist/elements/*.d.ts",
       "default": "./dist/elements/*.js"
     },
-    "./*/react": {
-      "types": "./dist/react/*.d.ts",
-      "default": "./dist/react/*.js"
-    },
     "./*": {
       "types": "./dist/types/components/*/index.d.ts",
       "default": "./dist/*.js"
     },
     "./package.json": "./package.json"
   },
+  "sideEffects": [
+    "./dist/*.js",
+    "./dist/elements/*.js",
+    "./dist/chunks/*.js"
+  ],
   "types": "./dist/types/components/core/index.d.ts",
   "web-types": "./dist/editors/web-types.json",
   "files": [

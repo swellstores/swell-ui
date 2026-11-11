@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createLoader } from "./loader.ts";
+import { createLoader, servedByPlatform } from "./loader.ts";
 
 let count = 0;
 /** A fresh tag for each test, so the custom element registry never holds it before. */
@@ -148,7 +148,7 @@ describe("the element loader", () => {
     const refresh = vi.fn(() => Promise.resolve(fresh));
     const loader = createLoader(
       { [first]: failing, [second]: failing },
-      refresh,
+      { refresh },
     );
     await loader.load([first, second]);
     expect(refresh).toHaveBeenCalledOnce();
@@ -164,7 +164,7 @@ describe("the element loader", () => {
     );
     const loader = createLoader(
       { [broken]: failing, [working]: chunk(working) },
-      refresh,
+      { refresh },
     );
     document.body.append(
       document.createElement(broken),
@@ -177,5 +177,50 @@ describe("the element loader", () => {
     expect(error).toHaveBeenCalledOnce();
     expect(String(error.mock.calls[0]?.[0])).toContain(`<${broken}>`);
     expect(customElements.get(broken)).toBeUndefined();
+  });
+
+  it("reports a failing chunk of the page's loader without a fresh module map", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const name = tag();
+    const loader = createLoader({ [name]: failing }, {});
+    await expect(loader.load([name])).rejects.toThrow("404");
+    expect(error).toHaveBeenCalledOnce();
+    expect(String(error.mock.calls[0]?.[0])).toContain(`<${name}>`);
+  });
+
+  it("leaves a failing chunk of another copy's loader to the page's loader", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const name = tag();
+    await expect(
+      createLoader({ [name]: failing }).load([name]),
+    ).rejects.toThrow("404");
+    expect(error).not.toHaveBeenCalled();
+  });
+});
+
+describe("servedByPlatform", () => {
+  it("is true for the entry the platform serves", () => {
+    expect(servedByPlatform("https://shop.example/.swell/ui/v1/index.js")).toBe(
+      true,
+    );
+    expect(
+      servedByPlatform("https://shop.example/.swell/ui/v2/index.js?1731337200"),
+    ).toBe(true);
+  });
+
+  it("is false for a host's bundle that holds the kit", () => {
+    expect(
+      servedByPlatform(
+        "https://shop.example/checkout/v2/assets/index-WhDQavRJ.js",
+      ),
+    ).toBe(false);
+    expect(
+      servedByPlatform(
+        "http://localhost:5173/node_modules/.vite/deps/index.js",
+      ),
+    ).toBe(false);
+    expect(
+      servedByPlatform("https://shop.example/.swell/ui/v1/chunks/index.js"),
+    ).toBe(false);
   });
 });

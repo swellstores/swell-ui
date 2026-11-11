@@ -105,13 +105,13 @@ The entry, `dist/index.js`, holds the loader and the `SwellUI` global, and impor
   import "@swell/swell-ui/elements/button";
   ```
 
-- A chunk that fails to load, such as one a deploy replaced while the page was open, makes the loader import a fresh `index.js` once and load the element from it. An element that still fails stays undefined and the loader reports it with `console.error`; the rest of the page keeps working.
+- In the kit the platform serves ([Apps and storefronts](#apps-and-storefronts)), a chunk that fails to load, such as one a deploy replaced while the page was open, makes the loader import a fresh `index.js` once and load the element from it. An element that doesn't load stays undefined and the loader reports it with `console.error`; the rest of the page keeps working.
 
 ## Frameworks
 
 The elements work in any framework, and the package carries the types and editor data for them.
 
-- **React**, from 16.8: use the typed wrappers, which set properties and listen to the elements' events; `@swell/swell-ui/<module>/react` holds a module's. A handler takes the element as `event.currentTarget`. As on a native field, `onInput` fires on every change of a field's value and `onChange` once the user commits it.
+- **React**, from 16.8: use the typed wrappers, which set properties and listen to the elements' events. `@swell/swell-ui/react` holds the wrappers of every module; each wrapper defines its element when it is imported, and a bundler keeps only the wrappers the host imports. A handler takes the element as `event.currentTarget`. As on a native field, `onInput` fires on every change of a field's value and `onChange` once the user commits it.
 
   ```jsx
   import { SwellQuantity } from "@swell/swell-ui/react";

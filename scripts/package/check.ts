@@ -1,7 +1,16 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { build, type Rolldown } from "vite";
 
 type Exports = string | null | { [condition: string]: Exports };
 
@@ -38,6 +47,38 @@ export function missingElements(
     .filter((file) => !files.includes(file));
 }
 
+/** The code Vite bundles for a host whose `source` imports the package at `root`, installed by a link as `file:` installs it. */
+export async function bundle(root: string, source: string): Promise<string> {
+  const host = mkdtempSync(path.join(tmpdir(), "swell-ui-host-"));
+  try {
+    mkdirSync(path.join(host, "node_modules/@swell"), { recursive: true });
+    symlinkSync(
+      path.resolve(root),
+      path.join(host, "node_modules/@swell/swell-ui"),
+      "dir",
+    );
+    writeFileSync(path.join(host, "main.js"), source);
+    const output = (await build({
+      root: host,
+      configFile: false,
+      logLevel: "silent",
+      build: {
+        write: false,
+        minify: false,
+        rolldownOptions: {
+          input: path.join(host, "main.js"),
+          external: ["react"],
+        },
+      },
+    })) as Rolldown.RolldownOutput;
+    return output.output
+      .map((file) => (file.type === "chunk" ? file.code : ""))
+      .join("\n");
+  } finally {
+    rmSync(host, { recursive: true, force: true });
+  }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
     exports: Exports;
@@ -70,6 +111,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       );
   if (!/^export\s*\{/m.test(readFileSync("dist/index.js", "utf8")))
     problems.push("dist/index.js is not an ES module");
+  const button = await bundle(
+    ".",
+    'import { SwellButton } from "@swell/swell-ui/react";\nconsole.log(SwellButton);\n',
+  );
+  if (!button.includes('"swell-button"') || button.includes('"swell-select"'))
+    problems.push(
+      "a host that imports SwellButton from @swell/swell-ui/react doesn't get the button alone",
+    );
   if (problems.length > 0) {
     console.error(problems.join("\n"));
     process.exit(1);

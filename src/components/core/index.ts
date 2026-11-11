@@ -5,7 +5,7 @@ import {
   setTheme,
 } from "../../runtime/index.ts";
 import { version } from "../../runtime/config.ts";
-import { createLoader } from "../../runtime/loader.ts";
+import { createLoader, servedByPlatform } from "../../runtime/loader.ts";
 import { ELEMENTS } from "../elements.ts";
 
 /** The first copy of the kit on a page loads the elements; a later copy, such as the fresh module map below, shares them. */
@@ -14,11 +14,16 @@ const first = !globalThis.SwellUI;
 const loader = createLoader(
   ELEMENTS,
   first
-    ? // A page left open across a deploy asks for chunks the deploy removed: a fresh copy of this file names the new ones.
-      () =>
-        import(
-          /* @vite-ignore */ `${import.meta.url}?${Date.now()}`
-        ) as Promise<typeof import("./index.ts")>
+    ? {
+        // A page left open across a deploy asks for chunks the deploy removed: a fresh copy of the entry the platform serves names the new ones.
+        // A host's bundle that holds the kit has a URL of its own, and a fresh copy of it would run the host again.
+        refresh: servedByPlatform(import.meta.url)
+          ? () =>
+              import(
+                /* @vite-ignore */ `${import.meta.url}?${Date.now()}`
+              ) as Promise<typeof import("./index.ts")>
+          : undefined,
+      }
     : undefined,
 );
 

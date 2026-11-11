@@ -35,7 +35,7 @@ Shared by every module. It ships with `core`, and every other module shares that
 - Points the colors of an element with `variant` to that palette of `color`, with one rule per variant, the kit's and the host's, in the shadow root of every component that takes variants; a configuration that adds or removes a host's variant rewrites them.
 - Links a group with its child elements, such as a radio group with its options or a tab group with its tabs: a child reaches its group through its parent, and the group tells each child its state.
 - Moves the focus into revealed content, such as a disclosure's or a popover's: to its first control that takes the focus, else to the content itself.
-- Loads the elements (`loader.ts`): it watches the document, and each root a host passes to `load`, and imports the chunk of every undefined kit element there once, from the manifest of every module's elements; until then the element is hidden. When a chunk fails, it imports a fresh copy of the entry once and loads the element through that copy's manifest; an element that still fails stays undefined and is reported in the console.
+- Loads the elements (`loader.ts`): it watches the document, and each root a host passes to `load`, and imports the chunk of every undefined kit element there once, from the manifest of every module's elements; until then the element is hidden. When a chunk fails and the entry is the one the platform serves, which the loader tells by its module URL, `/.swell/ui/v<major>/index.js`, it imports a fresh copy of the entry once and loads the element through that copy's manifest; an element that doesn't load stays undefined and is reported in the console.
 - Places a popup at its anchor, such as the list of a select under its field or the panel of a popover under its trigger: below the anchor, or above it when there is more room there; at the anchor's start edge, or at its end edge when the popup would leave the window there; and with the page as it scrolls.
 
 **Architecture Invariant:** references between tokens are compiled into the components' CSS as chains of fallback values that end at a global variable, such as `var(--swell-button-color-background, var(--swell-button-color-accent, var(--swell-color-accent)))`. The runtime writes the defaults and the page's values on the page root and an area's values on its `<swell-ui>`, and resolves no references: inside an area, a global token whose default references another one is declared again with that reference, so it follows the area's values.
@@ -89,6 +89,10 @@ The Custom Elements Manifest is generated from `src/components/` and the text fi
 
 The factory of the React wrappers, which works in every React version from 16.8: a wrapper sets its element's writable properties, which the build lists from the manifest, and `hidden` and `inert`; writes `className` as `class`, ARIA and data booleans as text, and other booleans as an attribute present or absent; writes every other prop as an attribute; listens to the element's events through handler props, such as `onToggle`; and leaves `children` to React, which renders them.
 
+The build generates a wrapper module for each element, which imports only that element's eager entry, and the `react` entry, which re-exports every wrapper.
+
+**Architecture Invariant:** the wrappers and the `react` entry have no side effects of their own, and `sideEffects` in `package.json` names every other JavaScript file in `dist/`: the entries, the elements' eager entries and the chunks, which define elements and adopt styles when they are imported. A host's bundler keeps the wrappers the host imports, with their elements, and leaves out the rest.
+
 ### Storybook
 
 The stories of every component; the visual check runs on them. The sidebar starts with Introduction and Foundations (the global tokens), then one root per module, named after its folder in `src/components/`. Every component has a Docs page generated from `custom-elements.json` and its `tokens.json`, a Playground, an Overview and its special cases. The toolbar chooses the theme, the brand configuration and the text direction.
@@ -99,7 +103,7 @@ The build tooling, run by Node:
 
 - `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, states, variants, shadows, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings, attribute values and states, the components that take variants with the colors they draw, and the TypeScript type of the configuration.
 - Its Vite plugin rewrites each component stylesheet: every component token is read through an alias declared on the element, with one rule per attribute value, so an attribute changes only its element. A child element's stylesheet, such as an option's, reads the `control` tokens through the aliases its group declares, so the options take the group's size. It stops a stylesheet that computes a color, with `color-mix()` or a relative color. Only `npm run tokens` writes the generated module: a build stops when the module is stale, and the dev server warns.
-- `scripts/package/` completes the package after the Vite build: it points the declarations' imports at `.js`, generates the React wrappers, which import their elements eagerly, the type entries for Preact, Solid, Vue and Svelte and the editor data for VS Code and JetBrains from `custom-elements.json`, and checks that the package holds every file its `exports` name and an eager entry for every element.
+- `scripts/package/` completes the package after the Vite build: it points the declarations' imports at `.js`, generates the React wrappers, the type entries for Preact, Solid, Vue and Svelte and the editor data for VS Code and JetBrains from `custom-elements.json`, and checks that the package holds every file its `exports` name and an eager entry for every element, and that a host which bundles one React wrapper gets that wrapper's element alone.
 - `scripts/stylelint/` holds the rule that starts every selector of a component stylesheet with its tag or with `:host`.
 
 ## Boundaries
@@ -178,6 +182,7 @@ The kit ships as the package `@swell/swell-ui`: ES modules with their TypeScript
 - `index.js`, the entry: the loader and the `SwellUI` global, which import the runtime from its chunk;
 - `<module>.js`, each other module's entry;
 - `elements/<name>.js`, each element's eager entry, which re-exports its chunk;
+- `react/index.js`, the `react` entry, which re-exports each element's wrapper, `react/<name>.js`, made by the factory `react/create.js`;
 - `chunks/<name>-<hash>.js`, the runtime, every element's chunk and the code they share, such as `chunks/text-8qtn_62m.js`.
 
-The platform serves `dist/` of the current major at `/.swell/ui/v<major>/`. A page takes the entry and the chunks of one build: `index.js` is revalidated on every load, and a chunk, whose name changes with its content, is cached for good. A page left open across a deploy loads a chunk the deploy removed through a fresh `index.js`.
+The platform serves the entry `index.js` and the chunks `chunks/*.js` of the current major at `/.swell/ui/v<major>/`. A page takes the entry and the chunks of one build: `index.js` is served with `no-cache` and revalidated on every load, and a chunk, whose name changes with its content, is served as immutable and cached for good. A page left open across a deploy loads a chunk the deploy removed through a fresh `index.js`.
