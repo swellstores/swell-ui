@@ -29,6 +29,7 @@ Shared by every module. It ships with `core`, and every other module shares that
 - `configure` writes the host's values as `--swell-*` CSS variables on the page root, after the defaults, and the values of each area it is given an id for on every `<swell-ui config="id">`.
 - Holds one configuration per page: a second copy of the kit loaded into the same page takes the configuration of the first one, with its elements, and warns in the console. Its `configure` checks keys against the first copy's tokens and settings; its own defaults go before the first copy's, so they fill in only the tokens that copy lacks, and a setting the first copy doesn't know takes the second copy's default.
 - `configure` and `setTheme` set the theme: light, dark or the system setting. Until the host sets one, the kit follows the page's `color-scheme` and writes none.
+- `onChange` calls its listeners after every `configure`, the page's or an area's, and every `setTheme`; the kit's own elements and variant rules follow the configuration through it, and a host mirrors the configuration elsewhere, such as into frames, the same way.
 - Provides the base element class for both kinds of components, and attaches each component's stylesheet: to the shadow root of a shadow DOM component, and to the root that holds a field component, the document or a shadow root.
 - Provides the class that text fields share: an input and a textarea build the same label, hint and error, lay them out in the same shadow root, and differ in their native control and the attributes they pass to it.
 - Points the colors of an element with `variant` to that palette of `color`, with one rule per variant, the kit's and the host's, in the shadow root of every component that takes variants; a configuration that adds or removes a host's variant rewrites them.
@@ -159,7 +160,7 @@ Within a major version, the public surface keeps its names and meaning, and a mi
 - the tokens, and the settings with their values;
 - the shape of the configuration: the keys `configure` takes and `getConfig` returns;
 - the package's entries, `@swell/swell-ui`, each module, `react` and the framework type entries, and the names and props of the React wrappers;
-- the `SwellUI` global: `configure`, `setTheme`, `getConfig` and `version`;
+- the `SwellUI` global: `configure`, `setTheme`, `getConfig`, `onChange` and `version`;
 - the members of the runtime a page shares between copies of the kit.
 
 The markup a component renders belongs to the component, including the classes and ids in the light DOM of a field component, and changes with any release.

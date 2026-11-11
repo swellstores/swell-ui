@@ -286,6 +286,15 @@ describe("onChange", () => {
     configure({});
     expect(listener).toHaveBeenCalledTimes(2);
   });
+
+  it("runs on an area's configure too", () => {
+    const listener = vi.fn();
+    const off = onChange(listener);
+    configure({ color: { accent: "#112233" } }, "summary");
+    configure(null, "summary");
+    off();
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("a second copy of the kit on the page", () => {

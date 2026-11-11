@@ -156,7 +156,7 @@ export const getConfig = runtime.getConfig;
 /** The host's own variants, the palettes its configurations add to `color`. */
 export const hostVariants = (): readonly string[] => runtime.variants?.() ?? [];
 
-/** Calls `listener` after every `configure` and `setTheme`; returns the unsubscribe function. */
+/** Calls `listener` after every `configure`, the page's or an area's, and every `setTheme`; returns the function that unsubscribes it. */
 export const onChange = runtime.onChange;
 
 /**

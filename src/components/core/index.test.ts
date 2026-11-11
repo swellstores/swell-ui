@@ -4,11 +4,12 @@ import manifest from "../../../custom-elements.json";
 import {
   configure,
   getConfig,
+  onChange,
   setTheme,
   version,
 } from "../../runtime/config.ts";
 import { probe } from "../../testing/probe.ts";
-import "./index.ts";
+import * as core from "./index.ts";
 
 interface Manifest {
   modules: { declarations?: { tagName?: string }[] }[];
@@ -27,8 +28,13 @@ describe("the core bundle", () => {
       configure,
       setTheme,
       getConfig,
+      onChange,
       version,
     });
+  });
+
+  it("exports onChange for bundled hosts", () => {
+    expect(core.onChange).toBe(onChange);
   });
 
   it("lists its elements in the manifest", () => {

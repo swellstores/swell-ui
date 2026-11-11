@@ -330,6 +330,7 @@ SwellUI.setTheme("dark");
   ```
 
 - **`getConfig()` returns the applied configuration with the theme in effect:** the keys and values `configure` accepted, and the theme read from the page's `color-scheme` when the host set none. `getConfig(id)` returns the area's own configuration.
+- **`onChange(listener)` calls `listener` after every change of the configuration:** each `configure`, the page's or an area's, and each `setTheme`. It returns the function that unsubscribes the listener. A host that passes the configuration on, such as to a frame, sends `getConfig()` from the listener.
 
 ## Adding a token
 

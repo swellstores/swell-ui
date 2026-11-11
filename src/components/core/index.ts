@@ -25,10 +25,15 @@ import "./textarea/textarea.ts";
 import "./thumbnail/thumbnail.ts";
 import "./ui/ui.ts";
 
-import { configure, getConfig, setTheme } from "../../runtime/index.ts";
+import {
+  configure,
+  getConfig,
+  onChange,
+  setTheme,
+} from "../../runtime/index.ts";
 import { version } from "../../runtime/config.ts";
 
-export { configure, getConfig, setTheme, version };
+export { configure, getConfig, onChange, setTheme, version };
 export type { Color, Config, Theme } from "../../runtime/index.ts";
 
 declare global {
@@ -37,9 +42,10 @@ declare global {
     configure: typeof configure;
     setTheme: typeof setTheme;
     getConfig: typeof getConfig;
+    onChange: typeof onChange;
     version: string;
   };
 }
 
 // The first copy of the kit on a page keeps the global; a later copy shares its runtime anyway.
-globalThis.SwellUI ??= { configure, setTheme, getConfig, version };
+globalThis.SwellUI ??= { configure, setTheme, getConfig, onChange, version };
