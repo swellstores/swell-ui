@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-12
+
+### Fixed
+
+- The package carries its build: `dist`, with the elements, the React wrappers and the types, and `custom-elements.json`. 0.1.0 was published without them.
+
 ## [0.1.0] - 2026-11-12
 
 ### Added

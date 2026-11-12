@@ -75,6 +75,7 @@
     "build-storybook": "npm run analyze && storybook build",
     "check": "npm run tokens -- --check && npm run typecheck && npm run lint && npm test && npm run build && node scripts/package/check.ts",
     "release": "npm run check && npm pack",
+    "prepublishOnly": "npm run check",
     "pretypecheck": "npm run analyze",
     "pretest": "npm run analyze"
   },
