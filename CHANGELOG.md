@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-17
+
 ### Added
 
 - The package carries TOKENS.md, the reference of the tokens, the settings and the configuration that README.md links to.
