@@ -54,6 +54,7 @@
   "web-types": "./dist/editors/web-types.json",
   "files": [
     "CHANGELOG.md",
+    "TOKENS.md",
     "dist",
     "custom-elements.json",
     "resolver.json",

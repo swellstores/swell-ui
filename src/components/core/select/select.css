@@ -1,4 +1,4 @@
-/* Every measure of a size follows its text (TOKENS.md → Size), as in a text field. */
+/* Every measure of a size follows its text (ARCHITECTURE.md → Size), as in a text field. */
 :host {
   --_swell-select-small-text: max(
     12px,

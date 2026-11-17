@@ -1,4 +1,4 @@
-/* The padding follows the text of the size (TOKENS.md → Size), as the side padding of an outline radio option; the host can set its own. */
+/* The padding follows the text of the size (ARCHITECTURE.md → Size), as the side padding of an outline radio option; the host can set its own. */
 :host {
   display: block;
   box-sizing: border-box;

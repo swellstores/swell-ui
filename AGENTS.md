@@ -9,7 +9,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 
 - Install: `npm ci`, then `npx playwright install chromium firefox webkit` for the browser tests.
 - Storybook: `npm run storybook`.
-- Build the package into `dist`: `npm run build`; run the full check and pack it for publishing: `npm run release` (the release steps are in [README.md → Contributing](README.md#contributing)); rebuild the JavaScript on every change, after one `npm run build`: `npx vite build --watch --emptyOutDir false`; generate `custom-elements.json`: `npm run analyze`. Storybook and the stories import it: `npm test`, `npm run typecheck` and `npm run storybook` generate it first; run `npm run analyze` once before calling `npx vitest` directly on a fresh clone.
+- Build the package into `dist`: `npm run build`; run the full check and pack it for publishing: `npm run release` (the release steps are in [CONTRIBUTING.md → Releases](CONTRIBUTING.md#releases)); rebuild the JavaScript on every change, after one `npm run build`: `npx vite build --watch --emptyOutDir false`; generate `custom-elements.json`: `npm run analyze`. Storybook and the stories import it: `npm test`, `npm run typecheck` and `npm run storybook` generate it first; run `npm run analyze` once before calling `npx vitest` directly on a fresh clone.
 - Check the token files and regenerate `src/runtime/tokens.generated.ts`: `npm run tokens`.
 - Format: `npm run format`.
 - The full check: `npm run check`.
@@ -33,7 +33,7 @@ Swell UI is a set of web components for every Swell surface, styled by the host 
 
 - Make each state an attribute (`disabled`, `invalid`, `loading`, …) and style it inside the component.
 - Style `<swell-text>` from the `text` tokens, and text inside every other component from `font`, `control` and `color`: a field's hint takes `max(12px, calc(var(--swell-control-font-size) - 1px))` and `--swell-color-secondary-foreground`.
-- Derive each measure of a sized component from the height and text of its step by the rules in [TOKENS.md → Size](TOKENS.md#size): a button's icon is `calc(var(--swell-button-font-size) + 4px)`.
+- Derive each measure of a sized component from the height and text of its step by the rules in [ARCHITECTURE.md → Size](ARCHITECTURE.md#size): a button's icon is `calc(var(--swell-button-font-size) + 4px)`.
 - Read each property from the component's own token (`--swell-button-color-background`, `--swell-chip-height`), and from a global token when the component has none (`--swell-focus-color`). A skeleton card also reads the outline radio option's `radio.border.radius`, so it matches the option it stands in for; every other component reads only its own and the global tokens.
 - Take each color from a token as it is, with `var()`: a state with a color of its own reads its token (`--swell-field-hover-color-border`), and a translucent color is a token value with alpha.
 - Give a property its own token when hosts change it for all instances, and an attribute when it varies per element.
@@ -85,6 +85,7 @@ Example:
 
 - Keep the invariants and the versioning rules in ARCHITECTURE.md.
 - Update the documentation in the same change as the code it describes.
+- Write what the package ships for the people and agents who use the kit, with no word they can do without: README.md, TOKENS.md, CHANGELOG.md, the JSDoc of the elements and of the entry's functions, and the `$description` of each token. How the kit is built and extended goes into ARCHITECTURE.md.
 
 ### Ask first
 

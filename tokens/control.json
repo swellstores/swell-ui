@@ -31,7 +31,7 @@
           "value": 32,
           "unit": "px"
         },
-        "$description": "Height of extra small controls, the smallest that holds a 16px line on a touch screen."
+        "$description": "Height of extra small controls."
       },
       "font": {
         "size": {

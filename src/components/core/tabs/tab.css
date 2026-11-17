@@ -1,4 +1,4 @@
-/* A vertical step follows the text of its size (TOKENS.md → Size): its circle is the text × 2, its label the text + 6, its content starts the text × 3 + 2 from the edge, the circle and the text + 2 after it. */
+/* A vertical step follows the text of its size (ARCHITECTURE.md → Size): its circle is the text × 2, its label the text + 6, its content starts the text × 3 + 2 from the edge, the circle and the text + 2 after it. */
 :host {
   display: block;
 }

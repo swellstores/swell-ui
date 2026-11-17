@@ -4,7 +4,7 @@ interface ArgType {
   [key: string]: unknown;
 }
 
-/** Categories the reference of a Docs page lists from the manifest, where a slot and a part of the same name stay apart; events reach it only, see `publicManifest`. */
+/** Categories the reference of a Docs page lists from the manifest, where a slot and a part of the same name stay apart; events reach it only, see `withoutEvents`. */
 const IN_REFERENCE = new Set(["slots", "css shadow parts"]);
 
 /**

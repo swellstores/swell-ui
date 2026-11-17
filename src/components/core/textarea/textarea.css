@@ -1,5 +1,5 @@
 /*
- * Every measure of a size follows its text (TOKENS.md → Size): the label above and the hint one step smaller, at least 12px;
+ * Every measure of a size follows its text (ARCHITECTURE.md → Size): the label above and the hint one step smaller, at least 12px;
  * the raised label two smaller, between 11px and 13px. A floating label rests in the middle of a one-line field and rises
  * by 0.6 of the text and 1.6px more, staying 2px inside a low field; the text starts 2px under it.
  */

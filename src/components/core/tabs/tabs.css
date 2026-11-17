@@ -1,4 +1,4 @@
-/* Every measure follows the control of the size (TOKENS.md → Size): a tab takes its height and text, a step's circle the text + 10px. */
+/* Every measure follows the control of the size (ARCHITECTURE.md → Size): a tab takes its height and text, a step's circle the text + 10px. */
 :host {
   display: flex;
   flex-direction: column;
