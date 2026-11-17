@@ -153,4 +153,4 @@ Ask questions in an issue on GitHub. [CONTRIBUTING.md](CONTRIBUTING.md) describe
 
 ## License
 
-UNLICENSED. © Swell. Internal use only.
+[MIT](LICENSE) © Swell Commerce Corp.
