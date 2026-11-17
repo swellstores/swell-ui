@@ -19,6 +19,17 @@ A host installs the kit as a package, configures it from JavaScript, and uses th
 
 The global groups of the token contract, in the W3C Design Tokens format (2025.10), with their dark values in `<group>.dark.json`. TOKENS.md describes the token contract and every token file, including the components' token files and `resolver.json` at the repository root.
 
+A token goes where its value belongs:
+
+- **A global token** holds a value that several components share. It goes into the file of its group, and a new group gets its own file in `tokens/`. Its default references another global token, as `focus.color` → `color.accent`, or is a concrete value: a base value, or a global value that no token expresses, such as `field.ring.width`.
+- **A component token** goes into the component's `tokens.json`. Its default references a global token or a token of its group, or is a value that only this component has, such as `chip.height`.
+- **A dark value** goes into the dark file next to the token.
+- **A state's values** go into a subgroup named after the state, listed in the group's `states`: `field.hover.color.border`, `control.disabled.opacity`.
+- **An attribute value**, such as a new size, is a subgroup of the group listed in its `attributes`. **A variant** is a subgroup of `color` listed in its `attributes`, with the palette roles; a component takes the variants with `variants: true`, and its appearance setting for one sits in a subgroup named after it.
+- **A setting** is added when hosts need to choose how components are built. It lists its allowed values and its default.
+
+Within a group, each attribute value and state is a word of its own, different from the other attributes' values, the states, the parts and the properties. Each shadow has a geometry of its own. A new token, setting or attribute value has a default that leaves the look of every host unchanged, and a token or setting is marked with `$deprecated` before a major release renames or removes it ([Versioning](#versioning)).
+
 **Architecture Invariant:** the token files (`tokens/*.json` and each component's `tokens*.json`) are the only place that defines token names, meanings and defaults. The global defaults stylesheet, the components' CSS fallback chains, the TypeScript type of the configuration, the token tables of the Storybook Docs pages and the controls of a settings editor ([Kit → editor](#kit--editor)) are generated from them.
 
 ### `src/runtime/`
@@ -85,7 +96,7 @@ The names of child elements follow the component's: the options of a choice are 
 
 ### `custom-elements.json`
 
-The Custom Elements Manifest is generated from `src/components/` and the text field class in `src/runtime/`, which the text fields inherit their properties from. The build generates from it the React wrappers, the type entries of the other frameworks and the editor data, and ships it in the package; Storybook builds the component reference from it.
+The Custom Elements Manifest is generated from `src/components/` and the text field class in `src/runtime/`, which the text fields inherit their properties from. It holds the public API of the elements only: the base classes, the helpers a module exports, and static, private and protected members stay out. The build generates from it the React wrappers, the type entries of the other frameworks and the editor data, and ships it in the package; Storybook builds the component reference from it.
 
 ### `src/react/`
 
@@ -105,7 +116,7 @@ The build tooling, run by Node:
 
 - `scripts/tokens/` loads the token files through `resolver.json` and checks the contract: names, references, attribute values, states, variants, shadows, settings and the file list. It generates `src/runtime/tokens.generated.ts`: the global defaults stylesheet, the lists of tokens, settings, attribute values and states, the components that take variants with the colors they draw, and the TypeScript type of the configuration.
 - Its Vite plugin rewrites each component stylesheet: every component token is read through an alias declared on the element, with one rule per attribute value, so an attribute changes only its element. A child element's stylesheet, such as an option's, reads the `control` tokens through the aliases its group declares, so the options take the group's size. It stops a stylesheet that computes a color, with `color-mix()` or a relative color. Only `npm run tokens` writes the generated module: a build stops when the module is stale, and the dev server warns.
-- `scripts/package/` completes the package after the Vite build: it points the declarations' imports at `.js`, generates the React wrappers, the type entries for Preact, Solid, Vue and Svelte and the editor data for VS Code and JetBrains from `custom-elements.json`, and checks that the package holds every file its `exports` name and an eager entry for every element, and that a host which bundles one React wrapper gets that wrapper's element alone.
+- `scripts/package/` completes the package after the Vite build: it generates the React wrappers, the type entries for Preact, Solid, Vue and Svelte and the editor data for VS Code and JetBrains from `custom-elements.json`; points the declarations' imports at `.js` and keeps in them only the public API: the classes without their static, protected, private and lifecycle members, and only the declarations that the `types` of the package's entries use, so a declaration file nothing uses stays out. It checks that the package holds every file its `exports` name and an eager entry for every element, that the entries' declarations compile, and that a host which bundles one React wrapper gets that wrapper's element alone.
 - `scripts/stylelint/` holds the rule that starts every selector of a component stylesheet with its tag or with `:host`.
 
 ## Boundaries
@@ -147,9 +158,55 @@ Every component meets WCAG 2.2 at level AA:
 - The focus follows revealed content: a disclosure or a popover opened by its trigger focuses the first control of its content, and gives the focus back to the trigger when it closes with the focus inside; closed content is inert. A disclosure whose trigger stays, with `toggle`, keeps the focus on its trigger. A popover also closes when the focus leaves it, and the focus stays where it went.
 - Screen readers get roles and states: `aria-invalid`, `aria-describedby` for hints and errors, `alert` and `status` for status messages, `heading` for headings, `separator` for a divider without a label, `spinbutton` for a quantity, which the host names with `aria-label` or `aria-labelledby`, with `aria-busy` while it waits, `tablist` for tabs, named by their `aria-label`, with a `tab` and a `tabpanel` for each one, named by its label, and a `heading` for each vertical step, holding a button with `aria-expanded` that controls the step's content; a done step's name ends with the group's `done-label`, `dialog` for the panel of a popover, named by the popover's `aria-label`, with `aria-expanded` on its trigger, as on the trigger of a disclosure with `toggle`. Skeletons are hidden from them, and the host marks the region they fill with `aria-busy`.
 - Screen readers announce a status message when it is added after the page loads and when its text or type changes. A message that is on the page while it loads is read with the rest of the page.
-- Text has a contrast of at least 4.5:1, interface parts at least 3:1. An inactive control is exempt, as WCAG 2.2 allows: a disabled button, and a successful one, which ignores clicks while the page moves on; a disabled or busy quantity, and the step of a quantity at its limit. For the kit's defaults, axe checks every story in both themes and the token tests check the interface parts; an editor that takes a merchant's values checks their contrast.
+- Text has a contrast of at least 4.5:1, interface parts at least 3:1. An inactive control is exempt, as WCAG 2.2 allows: a disabled button, and a successful one, which ignores clicks while the page moves on; a disabled or busy quantity, and the step of a quantity at its limit. For the kit's defaults, axe checks every story in both themes and the token tests check the interface parts; an editor that takes a merchant's values checks their contrast. A decorative part has no contrast to keep: the frame of an outline radio option, whose circle marks the control and its state; the frame of a button option, whose label marks the option while its accent border and ring mark the choice; and the border of a quantity, whose − and + and count mark it. The ring of a segmented radio marker, in `field.color.border`, marks the choice at 3:1.
 - Every target is at least 24×24px.
 - In forced colors mode, components use the system colors. A highlighted item, such as the option under the focus or the chosen segmented tab, draws its text, icons and focus ring in `HighlightText` on `Highlight`, with `forced-color-adjust: none`, so the browser's backplate doesn't cover them; content that a component hides while a label rests on it hides by opacity, which forced colors leave alone.
+
+### Size
+
+A component reads the height and text of its size step ([TOKENS.md → Size](TOKENS.md#size)) and derives every other measure from them by these rules, so each size reads the same way. `text` and `height` are the component's step:
+
+| Measure | Rule | Medium |
+|---|---|---|
+| line of a resting floating label | `text` × 4⁄3, rounded up to an even number | 20 |
+| side padding of a button, badge and chip | `height` ÷ 2 − 4 | 20 for a button |
+| side padding of a field | `text` | 14 |
+| padding at the outer side of a field's start or end content, and before the chevron of a select | `text` − 2 | 12 |
+| padding of a field's text next to its start or end content | `text` − 4 | 10 |
+| icon in a button, field, status message and quantity; the narrowest count of a quantity | `text` + 4 | 18 |
+| gap between an icon and the text of a button or field | `text` − 6 | 8 |
+| label above a field, hint, error, plain status message, plain link | max(12, `text` − 1) | 13 |
+| raised floating label | clamp(11, `text` − 2, 13) | 12 |
+| rise of the raised label above the middle of the field | 0.6 × `text` + 1.6, at most what keeps the label 2 inside the field | 10 |
+| padding above a status message, an outline radio option, an option of a select and the action of a lookup; the gap between the start, the label and the check of a select option, and inside an outline radio option | `text` − 2 | 12 |
+| padding above a quiet status message | `text` | 14 |
+| side padding of a status message, an outline radio option, an option of a select, the action of a lookup and a skeleton card; padding of a card | `text` + 2 | 16 |
+| checkbox box | `text` + 2 | 16 |
+| small icon: in a chip, the check of a select option, the spinner of a button; a plain link and a plain status message from their own, smaller text | `text` + 2 | 16 |
+| icon in a badge and at the start of a select option | `text` + 1 | 15 |
+| gap between an icon and the text of a chip, a badge, a plain link and a plain status message, each from its own text | `text` − 7 | 6 for a chip |
+| gap between a radio circle and its label, and between an icon and the label of a button option | `text` − 8 | 6 |
+| radio circle | `text` + 6 | 20 |
+| dot in a chosen radio circle | the circle × 0.4, rounded to a whole pixel | 8 |
+| radio option drawn as a button | max(24, `height` − 12) | 36 |
+| skeleton bar | `text` − 4 | 10 |
+| initials in a thumbnail | `height` × 0.36 | 17 |
+| circle of a step in a row | `text` + 10 | 24 |
+| number in the circle of a step | max(11, `text` − 2) | 12 |
+| gap around the line between steps in a row | `text` − 4 | 10 |
+| gap between the circle of a step and its label; the room the line between vertical steps leaves at each circle | `text` − 6 | 8 |
+| circle of a vertical step, and the space between vertical steps | `text` × 2 | 28 |
+| label of a vertical step | `text` + 6 | 20 |
+| gap between the heading of a vertical step and its end content | `text` − 2 | 12 |
+| space above the summary of a vertical step | `text` − 10 | 4 |
+| indent of the content of a vertical step | `text` × 3 + 2 | 44 |
+| gap between the line of a divider and its label | `text` | 14 |
+| icon in a thumbnail | `height` ÷ 2 − 4 | 20 |
+| overhang of the badge of a thumbnail | `height` ÷ 8 | 6 |
+
+A floating label needs about 40px, so an `xsmall` field puts its label above. A badge's side padding leaves room for a digit inside its height, so a filled one-digit count is a circle at every size.
+
+Any other small measure inside a component follows its text the same way: `text` plus or minus a constant that keeps the medium value, written in the component's CSS.
 
 ### Motion
 
@@ -179,7 +236,7 @@ The markup a component renders belongs to the component, including the classes a
 
 ### Delivery
 
-The kit ships as the package `@swell/swell-ui`: ES modules with their TypeScript declarations, the React wrappers, the type entries of the other frameworks, the editor data, `custom-elements.json` and the token files with `resolver.json`. `npm run release` runs the full check and packs it for `npm publish`. The JavaScript in `dist/`:
+The kit ships as the package `@swell/swell-ui`: ES modules with their TypeScript declarations, the React wrappers, the type entries of the other frameworks, the editor data, `custom-elements.json`, the token files with `resolver.json`, and README.md, TOKENS.md and CHANGELOG.md. `npm run release` runs the full check and packs it for `npm publish`. The JavaScript in `dist/`:
 
 - `index.js`, the entry: the loader and the `SwellUI` global, which import the runtime from its chunk;
 - `<module>.js`, each other module's entry;

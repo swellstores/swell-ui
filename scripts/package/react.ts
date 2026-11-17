@@ -6,13 +6,7 @@ interface Declaration {
   name: string;
   tagName?: string;
   attributes?: { name: string; fieldName?: string; type?: { text: string } }[];
-  members?: {
-    kind: string;
-    name: string;
-    privacy?: string;
-    static?: boolean;
-    readonly?: boolean;
-  }[];
+  members?: { kind: string; name: string; readonly?: boolean }[];
   events?: { name: string; type?: { text: string } }[];
 }
 interface Manifest {
@@ -23,18 +17,10 @@ interface Manifest {
 export const handlerName = (event: string) =>
   `on${event.replace(/(^|-)(\w)/g, (_, _dash: string, letter: string) => letter.toUpperCase())}`;
 
-/** The properties a wrapper sets on its element: the public fields a script can write. */
+/** The properties a wrapper sets on its element: the fields a script can write, from a manifest that holds only the public API. */
 const properties = (declaration: Declaration) =>
   (declaration.members ?? [])
-    .filter(
-      (member) =>
-        member.kind === "field" &&
-        !member.static &&
-        !member.readonly &&
-        !member.name.startsWith("#") &&
-        member.privacy !== "private" &&
-        member.privacy !== "protected",
-    )
+    .filter((member) => member.kind === "field" && !member.readonly)
     .map((member) => member.name);
 
 interface Element {

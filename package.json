@@ -54,6 +54,7 @@
   "web-types": "./dist/editors/web-types.json",
   "files": [
     "CHANGELOG.md",
+    "TOKENS.md",
     "dist",
     "custom-elements.json",
     "resolver.json",
@@ -69,7 +70,7 @@
     "format": "prettier --write . && eslint --fix . && stylelint \"src/**/*.css\" --fix --allow-empty-input",
     "test": "vitest run",
     "tokens": "node scripts/tokens/cli.ts",
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/package/types.ts && npm run analyze && node scripts/package/editors.ts && node scripts/package/react.ts",
+    "build": "vite build && tsc -p tsconfig.build.json && npm run analyze && node scripts/package/editors.ts && node scripts/package/react.ts && node scripts/package/types.ts",
     "analyze": "cem analyze --config custom-elements-manifest.config.js",
     "storybook": "npm run analyze && storybook dev -p 6006",
     "build-storybook": "npm run analyze && storybook build",

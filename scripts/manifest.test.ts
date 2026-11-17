@@ -10,7 +10,12 @@ interface Declaration {
   attributes?: { name: string }[];
   events?: { name: string }[];
   slots?: { name: string }[];
-  members?: { name: string }[];
+  members?: {
+    name: string;
+    static?: boolean;
+    privacy?: string;
+    inheritedFrom?: unknown;
+  }[];
 }
 
 let declarations: Declaration[] = [];
@@ -41,6 +46,25 @@ describe("custom-elements.json", () => {
     expect(
       declarations.flatMap((declaration) => names(declaration.members)),
     ).not.toContain("innerHTML");
+  });
+
+  it("holds only the public API of the elements", () => {
+    expect(declarations.every((declaration) => declaration.tagName)).toBe(true);
+    expect(
+      declarations.flatMap((declaration) =>
+        (declaration.members ?? []).filter(
+          (member) =>
+            member.static ||
+            member.privacy ||
+            member.inheritedFrom ||
+            member.name.startsWith("#") ||
+            member.name.endsWith("Callback"),
+        ),
+      ),
+    ).toEqual([]);
+    expect(names(element("swell-input")?.members)).toEqual(
+      expect.arrayContaining(["value", "focus"]),
+    );
   });
 
   it("lists every attribute of swell-input and its events", () => {

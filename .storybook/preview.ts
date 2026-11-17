@@ -10,11 +10,11 @@ import { BRANDS } from "../src/stories/brands.ts";
 import { declaredControls } from "../src/stories/controls.ts";
 import { componentDescription } from "../src/stories/docs.ts";
 import { frameSettings, stayInStory } from "../src/stories/frame.ts";
-import { publicManifest } from "../src/stories/manifest.ts";
+import { withoutEvents } from "../src/stories/manifest.ts";
 import DocsPage from "./docs-page.mdx";
 import "./preview.css";
 
-setCustomElementsManifest(publicManifest(manifest));
+setCustomElementsManifest(withoutEvents(manifest));
 
 /** Applies the toolbar's theme, brand and direction and the story's own configuration on every render, so nothing leaks into the next story. */
 const withFrame: Decorator = (story, context) => {

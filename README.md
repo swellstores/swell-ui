@@ -143,23 +143,13 @@ Swell UI runs in the browser, in Chrome 125, Firefox 126, Safari 17.5 and later.
 
 ## API
 
-- Components: their attributes, properties, events, slots, parts and states, in the package's `custom-elements.json` (Custom Elements Manifest), generated from the source.
+- Components: their attributes, properties, events, slots, parts and states, in the package's `custom-elements.json` (Custom Elements Manifest).
 - The entry's functions, also on the `SwellUI` global: `configure`, `setTheme`, `getConfig`, `onChange` and `version` in [TOKENS.md → Configuration](TOKENS.md#configuration), `load` and `ready` in [Loading](#loading).
 - Tokens and settings: [TOKENS.md](TOKENS.md), the files in [`tokens/`](tokens) and each component's `tokens.json`.
 
 ## Contributing
 
-Ask questions in an issue on GitHub. Changes from the Swell team go through pull requests on GitHub. Each pull request keeps the invariants in [ARCHITECTURE.md](ARCHITECTURE.md) and follows [AGENTS.md](AGENTS.md).
-
-A release is published from `main`:
-
-1. In [CHANGELOG.md](CHANGELOG.md), move the entries under `[Unreleased]` to a heading for the new version with its date, and commit.
-2. Bump the version by the rules in [ARCHITECTURE.md → Versioning](ARCHITECTURE.md#versioning): `npm version patch`, `minor` or `major`, which commits and tags it.
-3. Run the full check and pack the package: `npm run release`.
-4. Publish the packed file: `npm publish swell-swell-ui-<version>.tgz`. A plain `npm publish` from the folder runs the full check first (`prepublishOnly`), which builds the package. The package is public on npm (`publishConfig.access`), so apps and storefronts install it without a token.
-5. Push the commit and the tag: `git push --follow-tags`.
-
-The Swell platform serves the kit at `/.swell/ui/v<major>/` from the version of `@swell/swell-ui` that swell-admin depends on, so a release reaches apps and storefronts once swell-admin takes the new version and deploys.
+Ask questions in an issue on GitHub. [CONTRIBUTING.md](CONTRIBUTING.md) describes how changes and releases are made.
 
 ## License
 

@@ -1,4 +1,4 @@
-/* Every measure of a size follows its text (TOKENS.md → Size): the label above and the hint one step smaller, at least 12px; the raised label two smaller, between 11px and 13px. The raised label rises from the middle by 0.6 of the text and 1.6px more, and stays 2px inside a low field. */
+/* Every measure of a size follows its text (ARCHITECTURE.md → Size): the label above and the hint one step smaller, at least 12px; the raised label two smaller, between 11px and 13px. The raised label rises from the middle by 0.6 of the text and 1.6px more, and stays 2px inside a low field. */
 swell-input {
   --_swell-input-small-text: max(
     12px,

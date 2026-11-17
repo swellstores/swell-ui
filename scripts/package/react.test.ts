@@ -13,7 +13,6 @@ const card = {
     members: [
       { kind: "field", name: "value" },
       { kind: "field", name: "form", readonly: true },
-      { kind: "field", name: "#state", privacy: "private" },
       { kind: "method", name: "focus" },
     ],
     events: [{ name: "toggle", type: { text: "ToggleEvent" } }],

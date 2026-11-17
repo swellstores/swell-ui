@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- The package carries TOKENS.md, the reference of the tokens, the settings and the configuration that README.md links to.
+
+### Changed
+
+- `custom-elements.json` holds only the public API of the elements: their attributes, properties, methods, events, slots, CSS parts and states, without the base classes, module helpers and private, protected or static members. It is less than half its former size.
+- The TypeScript declarations hold only the public API: the element classes without their static, protected and lifecycle members, and the runtime without the internal helpers. The declarations of internal modules, which no entry reaches, are out of the package.
+
 ## [0.1.1] - 2026-11-12
 
 ### Fixed

@@ -7,10 +7,12 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, type Rolldown } from "vite";
+import { entryDeclarations } from "./types.ts";
 
 type Exports = string | null | { [condition: string]: Exports };
 
@@ -119,6 +121,49 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     problems.push(
       "a host that imports SwellButton from @swell/swell-ui/react doesn't get the button alone",
     );
+  const require = createRequire(import.meta.url);
+  // An entry for a framework this repository doesn't install, such as vue, stays out of the compile.
+  const installed = (file: string) =>
+    [...readFileSync(file, "utf8").matchAll(/from\s*["']([^./"'][^"']*)["']/g)]
+      .map(([, specifier = ""]) =>
+        specifier
+          .split("/")
+          .slice(0, specifier.startsWith("@") ? 2 : 1)
+          .join("/"),
+      )
+      .every((name) => {
+        try {
+          require.resolve(`${name}/package.json`);
+          return true;
+        } catch {
+          return false;
+        }
+      });
+  try {
+    execFileSync(
+      "npx",
+      [
+        "tsc",
+        "--ignoreConfig",
+        "--noEmit",
+        "--strict",
+        "--skipLibCheck",
+        "false",
+        "--target",
+        "esnext",
+        "--module",
+        "nodenext",
+        "--lib",
+        "esnext,dom,dom.iterable",
+        ...entryDeclarations(".").filter(installed),
+      ],
+      { encoding: "utf8" },
+    );
+  } catch (error) {
+    problems.push(
+      `the package's declarations don't compile:\n${(error as { stdout: string }).stdout}`,
+    );
+  }
   if (problems.length > 0) {
     console.error(problems.join("\n"));
     process.exit(1);
