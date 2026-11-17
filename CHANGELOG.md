@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- The package is licensed under the MIT License, in LICENSE, in place of `UNLICENSED`.
+
 ## [0.1.2] - 2026-11-17
 
 ### Added
