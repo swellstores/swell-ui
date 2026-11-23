@@ -72,7 +72,10 @@ describe("defaultsCss", () => {
       "--swell-color-secondary-border: var(--swell-color-border);",
     );
     expect(css).toContain(
-      "--swell-color-secondary-accent: var(--swell-color-secondary-foreground);",
+      "--swell-color-secondary-accent: var(--swell-color-muted);",
+    );
+    expect(css).toContain(
+      "--swell-color-muted: var(--swell-color-secondary-foreground);",
     );
   });
 

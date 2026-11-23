@@ -58,7 +58,7 @@ describe("swellTokens transform", () => {
     )?.code;
     expect(out).toContain("border-radius: var(--_swell-radio-border-radius)");
     expect(out).toContain(
-      ":host { --_swell-radio-border-radius: var(--swell-radio-border-radius, var(--swell-border-radius)); }",
+      ":host { --_swell-radio-border-radius: var(--swell-radio-border-radius, var(--_swell-border-radius, var(--swell-border-radius))); }",
     );
   });
 
@@ -68,7 +68,7 @@ describe("swellTokens transform", () => {
       RADIO_OPTION,
     )?.code;
     expect(out).toContain(
-      "swell-radio-option { --_swell-radio-border-radius: var(--swell-radio-border-radius, var(--swell-border-radius)); }",
+      "swell-radio-option { --_swell-radio-border-radius: var(--swell-radio-border-radius, var(--_swell-border-radius, var(--swell-border-radius))); }",
     );
   });
 
@@ -103,6 +103,56 @@ describe("swellTokens transform", () => {
     expect(out).toContain(
       'swell-input[size="small"] { --_swell-control-height: var(--swell-control-small-height); }',
     );
+  });
+
+  it("points a field's padding to its size's token, as it does control sizes", () => {
+    const out = transform(
+      "swell-input input { padding: 0 var(--swell-field-padding); }",
+      INPUT,
+    )?.code;
+    expect(out).toContain("padding: 0 var(--_swell-field-padding)");
+    expect(out).toContain(
+      "swell-input { --_swell-field-padding: var(--swell-field-padding); }",
+    );
+    expect(out).toContain(
+      'swell-input[size="small"] { --_swell-field-padding: var(--swell-field-small-padding); }',
+    );
+  });
+
+  it("lets a component token that defaults to a global with a value per size follow the element's size", () => {
+    const out = transform(
+      ":host { border-radius: var(--swell-button-border-radius); }",
+      BUTTON,
+    )?.code;
+    expect(out).toContain(
+      "--_swell-button-border-radius: var(--swell-button-border-radius, var(--_swell-border-radius));",
+    );
+    expect(out).toContain(
+      "--_swell-border-radius: var(--swell-border-radius);",
+    );
+    expect(out).toContain(
+      ':host([size="small"]) { --_swell-border-radius: var(--swell-border-small-radius); }',
+    );
+  });
+
+  it("reads such a global of an option through its component's alias, so the option takes the component's size", () => {
+    const out = transform(
+      ":host(:state(segmented)) .frame { border-radius: var(--swell-radio-segmented-border-radius); }",
+      RADIO_OPTION,
+    )?.code;
+    expect(out).toContain(
+      "var(--swell-radio-segmented-border-radius, var(--_swell-border-radius, var(--swell-border-radius)))",
+    );
+    expect(out).not.toContain("--_swell-border-radius: ");
+  });
+
+  it("leaves a field token without a value per size as written", () => {
+    const out = transform(
+      "swell-input input { border-color: var(--swell-field-color-border); }",
+      INPUT,
+    )?.code;
+    expect(out).toContain("border-color: var(--swell-field-color-border)");
+    expect(out).not.toContain("--_swell-field-color-border");
   });
 
   it("reads the control size of an option from the aliases its component declares, so the option takes the component's size", () => {

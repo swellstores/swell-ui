@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
+import { inArea } from "../../../stories/area.ts";
 import {
   example,
   grid,
@@ -124,6 +125,36 @@ export const Overview: Story = {
             ></swell-checkbox>`,
           ),
         ),
+      ),
+      section(
+        "A host's label",
+        grid(
+          example(
+            "A medium label in the quiet color, 10px from the box",
+            inArea(
+              "checkbox-label",
+              {
+                components: {
+                  checkbox: {
+                    gap: "10px",
+                    label: {
+                      font: { weight: 500 },
+                      color: {
+                        foreground: { light: "#5b6170", dark: "#b0b5c0" },
+                      },
+                    },
+                    color: { foreground: "#ffffff" },
+                  },
+                },
+              },
+              html`<swell-checkbox
+                label="Email me with news and offers"
+                checked
+              ></swell-checkbox>`,
+            ),
+          ),
+        ),
+        "An area of the page configured on its own: checkbox.label.font.weight, checkbox.label.color.foreground, checkbox.gap and the check's checkbox.color.foreground.",
       ),
     ),
 };

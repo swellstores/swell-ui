@@ -197,6 +197,106 @@ describe("swell-badge", () => {
     ]);
   });
 
+  it.each([
+    ["danger", "rgba(215, 55, 61, 0.09)"],
+    ["success", "rgba(18, 148, 94, 0.09)"],
+    ["warning", "rgba(185, 112, 10, 0.09)"],
+  ])(
+    "draws a %s badge in its type's colors: a soft fill or a border, with the foreground text",
+    (type, fill) => {
+      const filled = getComputedStyle(
+        mount(
+          `<swell-badge type="${type}" appearance="filled">Paid</swell-badge>`,
+        ),
+      );
+      expect([filled.backgroundColor, filled.color]).toEqual([
+        fill,
+        probe("var(--swell-color-foreground)", "color"),
+      ]);
+      const outline = getComputedStyle(
+        mount(`<swell-badge type="${type}">Paid</swell-badge>`),
+      );
+      expect([outline.borderTopColor, outline.color]).toEqual([
+        probe(`var(--swell-color-${type})`, "border-top-color"),
+        probe("var(--swell-color-foreground)", "color"),
+      ]);
+    },
+  );
+
+  it("takes a type's colors from its configuration, and the text of an outline one from the badge's", () => {
+    configure({
+      components: {
+        badge: {
+          color: { accent: "#404040" },
+          success: {
+            color: {
+              background: "#101010",
+              foreground: "#202020",
+              border: "#303030",
+            },
+          },
+        },
+      },
+    });
+    const filled = getComputedStyle(
+      mount(
+        '<swell-badge type="success" appearance="filled">Paid</swell-badge>',
+      ),
+    );
+    expect([filled.backgroundColor, filled.color]).toEqual([
+      "rgb(16, 16, 16)",
+      "rgb(32, 32, 32)",
+    ]);
+    const outline = getComputedStyle(
+      mount('<swell-badge type="success">Paid</swell-badge>'),
+    );
+    expect([outline.borderTopColor, outline.color]).toEqual([
+      "rgb(48, 48, 48)",
+      "rgb(64, 64, 64)",
+    ]);
+  });
+
+  it("takes wider sides from badge.padding at its size, and never narrower ones", () => {
+    configure({ components: { badge: { padding: "10px" } } });
+    const sides = (markup: string) =>
+      getComputedStyle(mount(markup)).paddingInlineStart;
+    expect(sides("<swell-badge>New</swell-badge>")).toBe("10px");
+    expect(sides('<swell-badge size="small">2</swell-badge>')).toBe("6px");
+    configure({ components: { badge: { padding: "2px" } } });
+    expect(sides("<swell-badge>New</swell-badge>")).toBe("8px");
+  });
+
+  it("draws the border of a filled badge when badge.filled.border is solid: its own, its variant's or its type's", () => {
+    const filled = (attributes: string) =>
+      mount(`<swell-badge appearance="filled" ${attributes}>New</swell-badge>`);
+    const plain = filled("");
+    expect(getComputedStyle(plain).borderTopWidth).toBe("0px");
+    configure({
+      color: { secondary: { border: "#505050" } },
+      components: {
+        badge: {
+          filled: { border: "solid" },
+          color: { border: "#303030" },
+          success: { color: { border: "#707070" } },
+        },
+      },
+    });
+    expect(plain.matches(":state(filled-border)")).toBe(true);
+    const border = (el: HTMLElement) => {
+      const style = getComputedStyle(el);
+      return [style.borderTopWidth, style.borderTopColor];
+    };
+    expect(border(plain)).toEqual(["1px", "rgb(48, 48, 48)"]);
+    expect(border(filled('variant="secondary"'))).toEqual([
+      "1px",
+      "rgb(80, 80, 80)",
+    ]);
+    expect(border(filled('type="success"'))).toEqual([
+      "1px",
+      "rgb(112, 112, 112)",
+    ]);
+  });
+
   it("keeps the kit's tracking inside a tracked parent", () => {
     const el = mount(
       '<div style="letter-spacing: 3px"><swell-badge>New</swell-badge></div>',

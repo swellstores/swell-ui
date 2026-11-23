@@ -58,6 +58,33 @@ function controlTextLeft(el: Element): number {
 }
 
 describe("swell-input", () => {
+  it("draws a disabled field from field.disabled: its fade, a fill over its background and its text", () => {
+    const el = mount(
+      '<swell-input label="SKU" value="TS-01" disabled></swell-input>',
+    );
+    expect(getComputedStyle(frame(el)).opacity).toBe("0.5");
+    configure({
+      field: {
+        disabled: {
+          opacity: 1,
+          color: { background: "#101010", foreground: "#202020" },
+        },
+      },
+    });
+    const style = getComputedStyle(frame(el));
+    expect(style.opacity).toBe("1");
+    expect(style.backgroundImage).toContain("rgb(16, 16, 16)");
+    expect(getComputedStyle(el.querySelector("input") as Element).color).toBe(
+      "rgb(32, 32, 32)",
+    );
+  });
+
+  it("rounds its frame by the radius of its size", () => {
+    configure({ border: { small: { radius: "4px" } } });
+    const small = mount('<swell-input label="A" size="small"></swell-input>');
+    expect(getComputedStyle(frame(small)).borderTopLeftRadius).toBe("4px");
+  });
+
   it("labels its native input and describes it with the hint", async () => {
     const el = mount(
       '<swell-input label="Email" hint="We send the receipt here"></swell-input>',
@@ -455,6 +482,24 @@ describe("swell-input", () => {
       expect(part(el, "error").textContent).toBe("Enter an email");
     });
 
+    it("gives a focused invalid field the focus ring of a valid one with field.invalid.focus at focus, its border still in the danger color", () => {
+      configure({
+        field: {
+          invalid: { focus: "focus" },
+          focus: { color: { ring: "#101010" } },
+        },
+      });
+      const el = mount('<swell-input label="Email" invalid></swell-input>');
+      expect(el.matches(":state(invalid-focus)")).toBe(true);
+      (el.querySelector("input") as HTMLInputElement).focus();
+      const style = settled(el);
+      expect(style.boxShadow).toContain("rgb(16, 16, 16)");
+      expect(style.boxShadow).not.toContain("inset");
+      expect(style.borderTopColor).toBe(
+        probe("var(--swell-color-danger)", "border-top-color"),
+      );
+    });
+
     it("slides its error in", () => {
       const el = mount(
         '<swell-input label="Email" error="Enter an email" invalid></swell-input>',
@@ -590,6 +635,14 @@ describe("swell-input", () => {
       const error = getComputedStyle(part(el, "error"));
       expect(error.fontFamily).toContain("Georgia");
       expect(error.fontWeight).toBe("600");
+    });
+
+    it("weighs the error by field.error.font.weight", () => {
+      configure({ field: { error: { font: { weight: 400 } } } });
+      const el = mount(
+        '<swell-input label="A" error="Required" invalid></swell-input>',
+      );
+      expect(getComputedStyle(part(el, "error")).fontWeight).toBe("400");
     });
 
     it("takes the hint font from the base font, not from text", () => {

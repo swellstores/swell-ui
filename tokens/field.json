@@ -10,7 +10,10 @@
             "default": "outline"
           }
         },
-        "states": ["hover", "focus", "invalid"]
+        "attributes": {
+          "size": ["xsmall", "small", "large", "xlarge"]
+        },
+        "states": ["hover", "focus", "invalid", "disabled"]
       }
     },
     "color": {
@@ -62,6 +65,17 @@
       }
     },
     "invalid": {
+      "$extensions": {
+        "is.swell.ui": {
+          "settings": {
+            "focus": {
+              "description": "How a focused invalid field draws its focus: in the danger color, with the invalid ring and a line twice as thick (danger), or with the focus ring or line of a valid field, its border still in the danger color (focus).",
+              "values": ["danger", "focus"],
+              "default": "danger"
+            }
+          }
+        }
+      },
       "color": {
         "ring": {
           "$type": "color",
@@ -72,6 +86,25 @@
             "alpha": 0.09
           },
           "$description": "Soft ring around an invalid outline field, outside its border in color.danger."
+        }
+      }
+    },
+    "disabled": {
+      "opacity": {
+        "$type": "number",
+        "$value": "{control.disabled.opacity}",
+        "$description": "Opacity of the frame of a disabled field, its text and icons with it."
+      },
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": "transparent",
+          "$description": "Fill laid over the background of a disabled field, whatever its appearance."
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{field.color.foreground}",
+          "$description": "Text of a disabled field."
         }
       }
     },
@@ -118,7 +151,21 @@
             "components": [0.2824, 0.2902, 0.3098],
             "hex": "#484a4f"
           },
-          "$description": "Color of labels above fields; a floating label takes color.secondary.foreground."
+          "$description": "Color of labels above fields; a floating label takes color.muted."
+        }
+      },
+      "gap": {
+        "$type": "dimension",
+        "$value": "{field.gap}",
+        "$description": "Space between a label above a field or a radio group and the field or its options."
+      }
+    },
+    "error": {
+      "font": {
+        "weight": {
+          "$type": "fontWeight",
+          "$value": "{font.strong.weight}",
+          "$description": "Font weight of the error under a field, a checkbox or a radio group, and of a plain status message, which takes the font of a field error."
         }
       }
     },
@@ -138,7 +185,40 @@
         "value": 6,
         "unit": "px"
       },
-      "$description": "Space between the label, the field and the hint or error of a field, a checkbox and a radio group."
+      "$description": "Space between a field, a checkbox or a radio group and its hint or error; a label above takes field.label.gap."
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": "{control.font.size}",
+      "$description": "Side padding of the text of a medium text field, and of its floating label."
+    },
+    "xsmall": {
+      "padding": {
+        "$type": "dimension",
+        "$value": "{control.xsmall.font.size}",
+        "$description": "Side padding of the text of an extra small text field."
+      }
+    },
+    "small": {
+      "padding": {
+        "$type": "dimension",
+        "$value": "{control.small.font.size}",
+        "$description": "Side padding of the text of a small text field, and of its floating label."
+      }
+    },
+    "large": {
+      "padding": {
+        "$type": "dimension",
+        "$value": "{control.large.font.size}",
+        "$description": "Side padding of the text of a large text field, and of its floating label."
+      }
+    },
+    "xlarge": {
+      "padding": {
+        "$type": "dimension",
+        "$value": "{control.xlarge.font.size}",
+        "$description": "Side padding of the text of an extra large text field, and of its floating label."
+      }
     },
     "outline": {
       "color": {

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
+import { inArea } from "../../../stories/area.ts";
 import {
   example,
   grid,
@@ -72,6 +73,20 @@ export const Overview: Story = {
           ),
         ),
         "An outline card has the background and a border; a filled one the quiet background. The padding follows the text of the size, and the host can set its own.",
+      ),
+      section(
+        "A host's padding",
+        grid(
+          example(
+            "Wider sides",
+            inArea(
+              "card-padding",
+              { components: { card: { padding: { inline: "24px" } } } },
+              html`<swell-card style="width: 280px">${details}</swell-card>`,
+            ),
+          ),
+        ),
+        "An area of the page configured on its own: card.padding.inline and card.padding.block give the least padding at the sides and at the top and bottom.",
       ),
     ),
 };

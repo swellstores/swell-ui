@@ -38,7 +38,7 @@
 }
 
 :host .step:hover {
-  background: var(--swell-color-secondary-background);
+  background: var(--swell-color-secondary-hover-background);
 }
 
 :host .step.limit {

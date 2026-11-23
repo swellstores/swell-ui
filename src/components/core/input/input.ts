@@ -55,6 +55,7 @@ const PASSED = [
  * @cssstate underline - The field has a bottom border.
  * @cssstate above - The label sits above the field.
  * @cssstate floating - The label floats inside the field.
+ * @cssstate invalid-focus - A focused invalid field takes the focus ring of a valid one, as the `field.invalid.focus` setting says.
  */
 export class SwellInput extends SwellTextFieldElement {
   static override styles = styles;

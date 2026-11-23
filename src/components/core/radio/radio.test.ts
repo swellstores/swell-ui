@@ -52,6 +52,24 @@ afterEach(() => {
 });
 
 describe("swell-radio", () => {
+  it("keeps radio.label.gap between its label and its options, field.label.gap by default", () => {
+    const group = mount(DELIVERY);
+    const space = () =>
+      (
+        group.shadowRoot?.querySelector(".options") as Element
+      ).getBoundingClientRect().top -
+      (
+        group.shadowRoot?.querySelector(".label") as Element
+      ).getBoundingClientRect().bottom;
+    configure({ field: { label: { gap: "10px" } } });
+    expect(space()).toBeCloseTo(10, 1);
+    configure({
+      field: { label: { gap: "10px" } },
+      components: { radio: { label: { gap: "13px" } } },
+    });
+    expect(space()).toBeCloseTo(13, 1);
+  });
+
   it("is a radio group named by its label", async () => {
     mount(DELIVERY);
     await expect

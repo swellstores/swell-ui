@@ -1,3 +1,4 @@
+import { resolveSetting } from "../../../runtime/config.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
 import { groupLink } from "../../../runtime/link.ts";
@@ -26,6 +27,10 @@ export const optionList = groupLink<
   OptionState
 >();
 
+/** The states of a list's options, and of the field that holds the list, from the `select.list.appearance` setting. */
+export const listStates = (): string[] =>
+  resolveSetting("select.list", "appearance") === "menu" ? ["menu"] : [];
+
 const CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
 
 const TEMPLATE = `
@@ -46,6 +51,7 @@ const TEMPLATE = `
  * @attr {boolean} disabled - Disables the option.
  * @cssstate disabled - The option is disabled.
  * @cssstate first - The option is the first one on show; it draws no divider above it.
+ * @cssstate menu - The list lays out its options as a menu, as the `select.list.appearance` setting says.
  */
 export abstract class SwellOptionElement extends SwellShadowElement {
   static override styles = styles;
@@ -72,6 +78,14 @@ export abstract class SwellOptionElement extends SwellShadowElement {
   constructor() {
     super();
     this.#hint = this.shadowRoot?.querySelector(".hint") as HTMLElement;
+    // An empty start takes no room, so a label without one starts at the padding
+    const start = this.shadowRoot?.querySelector(".start") as HTMLElement;
+    const slot = start.querySelector("slot") as HTMLSlotElement;
+    const syncStart = () => {
+      start.hidden = slot.assignedNodes().length === 0;
+    };
+    slot.addEventListener("slotchange", syncStart);
+    syncStart();
     this.addEventListener("click", () => optionList.linkOf(this)?.choose(this));
   }
 
@@ -138,6 +152,10 @@ export abstract class SwellOptionElement extends SwellShadowElement {
       this.#hint.hidden = !this.#hint.textContent;
     } else if (name === "value" || name === "disabled" || name === "hidden")
       optionList.linkOf(this)?.refresh(this);
+  }
+
+  protected override extraStates(): string[] {
+    return listStates();
   }
 
   #apply(state: OptionState) {

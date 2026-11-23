@@ -116,29 +116,29 @@ export class SwellCheckbox extends SwellFieldElement {
     super.connectedCallback();
   }
 
+  // Classes and ids start with the tag, so an element that extends the checkbox, such as the switch, takes its stylesheet with its own tag.
   protected override render(): void {
-    const cloned = this.querySelector<HTMLInputElement>(
-      ".swell-checkbox-control",
-    );
+    const tag = this.localName;
+    const cloned = this.querySelector<HTMLInputElement>(`.${tag}-control`);
     if (cloned && cloned.checked !== cloned.defaultChecked)
       this.#pending ??= cloned.checked;
-    const id = `swell-checkbox-${++count}`;
+    const id = `${tag}-${++count}`;
     const row = document.createElement("div");
-    row.className = "swell-checkbox-row";
+    row.className = `${tag}-row`;
     const target = document.createElement("span");
-    target.className = "swell-checkbox-target";
+    target.className = `${tag}-target`;
     this.#input = document.createElement("input");
     this.#input.type = "checkbox";
-    this.#input.className = "swell-checkbox-control";
+    this.#input.className = `${tag}-control`;
     this.#input.id = id;
     const box = document.createElement("span");
-    box.className = "swell-checkbox-box";
+    box.className = `${tag}-box`;
     box.setAttribute("aria-hidden", "true");
     box.innerHTML = CHECK;
     this.#label = document.createElement("label");
-    this.#label.className = "swell-checkbox-label";
+    this.#label.className = `${tag}-label`;
     this.#label.htmlFor = id;
-    this.#description = createDescription("swell-checkbox", id);
+    this.#description = createDescription(tag, id);
     target.append(this.#input, box);
     row.append(target, this.#label);
     this.replaceChildren(row, this.#description.hint, this.#description.error);

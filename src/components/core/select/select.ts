@@ -4,9 +4,13 @@ import {
   describe,
   type Description,
 } from "../../../runtime/description.ts";
-import { labelPosition, SwellShadowElement } from "../../../runtime/element.ts";
+import {
+  fieldStates,
+  labelPosition,
+  SwellShadowElement,
+} from "../../../runtime/element.ts";
 import { follow, place } from "../../../runtime/popup.ts";
-import { optionList, SwellSelectOption } from "./select-option.ts";
+import { listStates, optionList, SwellSelectOption } from "./select-option.ts";
 import styles from "./select.css?inline";
 
 const CHEVRON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -71,6 +75,8 @@ function requiredMessage(): string {
  * @cssstate floating - The label floats inside the field.
  * @cssstate empty - Nothing is chosen.
  * @cssstate open - The list is open.
+ * @cssstate menu - The list lays out its options as a menu, as the `select.list.appearance` setting says.
+ * @cssstate invalid-focus - A focused invalid field takes the focus ring of a valid one, as the `field.invalid.focus` setting says.
  */
 export class SwellSelect extends SwellShadowElement {
   static override appearance = "field";
@@ -299,6 +305,8 @@ export class SwellSelect extends SwellShadowElement {
       ...(position ? [position] : []),
       ...(this.#empty ? ["empty"] : []),
       ...(this.#open ? ["open"] : []),
+      ...listStates(),
+      ...fieldStates(),
     ];
   }
 

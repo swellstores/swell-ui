@@ -50,6 +50,11 @@ swell-textarea .swell-textarea-label {
   color: var(--swell-field-label-color-foreground);
 }
 
+/* Above the field the label keeps field.label.gap from it: the grid's gap and the rest as a margin. */
+swell-textarea:state(above) .swell-textarea-label {
+  margin-block-end: calc(var(--swell-field-label-gap) - var(--swell-field-gap));
+}
+
 /* The frame in the shadow root draws the field around the native textarea, which scrolls inside it; a floating label shares the textarea's cell. The height follows the rows: two rows under a floating label make an 80px field. */
 swell-textarea::part(frame) {
   display: grid;
@@ -70,8 +75,7 @@ swell-textarea .swell-textarea-control {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: calc(var(--swell-control-font-size) - 2px)
-    var(--swell-control-font-size);
+  padding: calc(var(--swell-control-font-size) - 2px) var(--swell-field-padding);
   border: 0;
   border-radius: 0;
   outline: none;
@@ -85,6 +89,8 @@ swell-textarea .swell-textarea-control {
 
 swell-textarea .swell-textarea-control:disabled {
   cursor: not-allowed;
+  color: var(--swell-field-disabled-color-foreground);
+  -webkit-text-fill-color: var(--swell-field-disabled-color-foreground);
 }
 
 swell-textarea::part(frame):hover {
@@ -92,7 +98,7 @@ swell-textarea::part(frame):hover {
 }
 
 swell-textarea .swell-textarea-control::placeholder {
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
   opacity: 1;
 }
 
@@ -111,9 +117,13 @@ swell-textarea:state(underline)::part(frame) {
   border-radius: 0;
 }
 
-/* The native control is disabled by the field's attribute or by a disabled fieldset around it. */
+/* The native control is disabled by the field's attribute or by a disabled fieldset around it. The frame fades and takes the disabled fill over its own background. */
 swell-textarea:has(.swell-textarea-control:disabled)::part(frame) {
-  opacity: var(--swell-control-disabled-opacity);
+  opacity: var(--swell-field-disabled-opacity);
+  background-image: linear-gradient(
+    var(--swell-field-disabled-color-background),
+    var(--swell-field-disabled-color-background)
+  );
 }
 
 swell-textarea:state(underline) .swell-textarea-control {
@@ -167,6 +177,21 @@ swell-textarea:is(:state(filled), :state(underline))[invalid]:has(
     var(--swell-color-danger);
 }
 
+/* With field.invalid.focus at focus, a focused invalid field takes the focus ring or line of a valid one and keeps its danger border. */
+swell-textarea:state(outline):state(invalid-focus)[invalid]:has(
+    .swell-textarea-control:focus
+  )::part(frame) {
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-focus-color-ring);
+}
+
+swell-textarea:is(:state(filled), :state(underline)):state(
+    invalid-focus
+  )[invalid]:has(.swell-textarea-control:focus)::part(frame) {
+  box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
+    var(--swell-focus-color);
+}
+
 @keyframes swell-textarea-shake {
   10%,
   90% {
@@ -196,11 +221,11 @@ swell-textarea .swell-textarea-error {
   font: var(--swell-font-weight) var(--_swell-textarea-small-text) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 swell-textarea .swell-textarea-error:not([hidden]) {
-  font-weight: var(--swell-font-strong-weight);
+  font-weight: var(--swell-field-error-font-weight);
   color: var(--swell-color-danger);
   animation: swell-textarea-enter var(--swell-motion-duration-base)
     var(--swell-motion-easing);
@@ -216,7 +241,7 @@ swell-textarea .swell-textarea-error:not([hidden]) {
 /* The optional marker after the label is quiet, at the body weight above the field and at the label's weight inside it. */
 swell-textarea .swell-textarea-optional {
   font-weight: var(--swell-font-weight);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 swell-textarea:state(floating) .swell-textarea-optional {
@@ -237,14 +262,14 @@ swell-textarea:state(floating) .swell-textarea-label {
     var(--swell-control-height) / 2 - var(--_swell-textarea-top) -
       var(--swell-border-width)
   );
-  padding-inline: var(--swell-control-font-size);
+  padding-inline: var(--swell-field-padding);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
   line-height: round(up, calc(var(--swell-control-font-size) * 4 / 3), 2px);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
   pointer-events: none;
   transform: translateY(-50%);
   transition:

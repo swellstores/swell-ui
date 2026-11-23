@@ -193,13 +193,24 @@ function readVariant(
   }
   const colors = new Map<string, unknown>();
   let whole = true;
-  for (const [role, value] of Object.entries(palette)) {
+  // The palette's roles, and those under the pointer as `hover.<role>`
+  const entries = Object.entries(palette).flatMap(([role, value]) =>
+    role === "hover" && isObject(value)
+      ? Object.entries(value).map(([hover, color]) => [`hover.${hover}`, color])
+      : [[role, value]],
+  ) as [string, unknown][];
+  for (const [role, value] of entries) {
     if (value === undefined) continue;
     const name = `color.${variant}.${role}`;
     const copy = plain(value);
-    if (!ROLES.includes(role)) {
+    const hover = role.startsWith("hover.") ? role.slice(6) : null;
+    if (
+      hover === null
+        ? !ROLES.includes(role)
+        : !(REQUIRED_VARIANT_ROLES as readonly string[]).includes(hover)
+    ) {
       result.warnings.push(
-        `Swell UI: ${configPath}.${role} is not a palette role; a variant holds ${ROLES.join(", ")}`,
+        `Swell UI: ${configPath}.${role} is not a palette role; a variant holds ${ROLES.join(", ")} and, in hover, ${REQUIRED_VARIANT_ROLES.join(", ")}`,
       );
       whole = false;
     } else if (!isTokenValue(name, copy)) {
@@ -219,7 +230,7 @@ function readVariant(
   if (missing.length > 0 || !whole) return;
   for (const [name, value] of colors) {
     result.tokens.set(name, value);
-    place(result, `${configPath}.${name.split(".").at(-1)}`, value);
+    place(result, `${configPath}.${name.split(".").slice(2).join(".")}`, value);
   }
   result.variants.push(variant);
 }

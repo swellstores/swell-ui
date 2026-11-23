@@ -19,6 +19,11 @@ swell-lookup::part(list) {
   overscroll-behavior: contain;
 }
 
+/* A menu keeps its suggestions and its action the text − 8 inside its border, as a select's list does. */
+swell-lookup:state(menu)::part(list) {
+  padding: calc(var(--swell-control-font-size) - 8px);
+}
+
 @media (forced-colors: active) {
   swell-lookup::part(list) {
     border-color: CanvasText;
@@ -58,11 +63,21 @@ swell-lookup > [slot="action"]:focus-visible {
 }
 
 swell-lookup > [slot="action"]:hover:not(:disabled) {
-  background: var(--swell-color-secondary-background);
+  background: var(--swell-color-secondary-hover-background);
 }
 
-/* A divider sets the action apart from the suggestions above it. */
-swell-lookup:has(> swell-lookup-list > swell-lookup-option:not([hidden]))
+/* In a menu the action is a rounded row as its suggestions are. */
+swell-lookup:state(menu) > [slot="action"]:not([hidden]) {
+  min-height: calc(var(--swell-control-height) - 4px);
+  padding: calc((var(--swell-control-font-size) - 3px) / 2)
+    calc(var(--swell-control-font-size) - 4px);
+  border-radius: calc(var(--swell-border-radius) - 2px);
+}
+
+/* A divider sets the action apart from the suggestions above it; a menu has none. */
+swell-lookup:not(:state(menu)):has(
+    > swell-lookup-list > swell-lookup-option:not([hidden])
+  )
   > [slot="action"]:not([hidden]) {
   border-top: var(--swell-border-width) solid var(--swell-overlay-color-border);
 }

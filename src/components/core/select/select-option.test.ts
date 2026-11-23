@@ -89,6 +89,32 @@ describe("swell-select-option", () => {
     );
   });
 
+  it("starts the label at the padding when it has no start", async () => {
+    const [, canada] = await open();
+    const option = (canada as Element).getBoundingClientRect();
+    const label = part(canada as Element, "label").getBoundingClientRect();
+    expect(label.left - option.left).toBeCloseTo(16, 1);
+  });
+
+  it("lays options out as a menu with select.list.appearance at menu: rounded rows inside the list's padding, without dividers", async () => {
+    configure({ components: { select: { list: { appearance: "menu" } } } });
+    const [first, second] = await open();
+    const select = document.querySelector("swell-select") as SwellSelect;
+    expect(select.matches(":state(menu)")).toBe(true);
+    expect(getComputedStyle(part(select, "list")).paddingTop).toBe("6px");
+    const style = getComputedStyle(second as Element);
+    expect([
+      style.paddingTop,
+      style.paddingInlineStart,
+      style.borderTopWidth,
+      style.borderTopLeftRadius,
+    ]).toEqual(["5.5px", "10px", "0px", "6px"]);
+    expect(
+      (second as Element).getBoundingClientRect().height,
+    ).toBeGreaterThanOrEqual(44);
+    expect((first as Element).getBoundingClientRect().height).toBe(44);
+  });
+
   it("aligns its start and its check with the first line", async () => {
     const [, canada] = await open();
     const root = (canada as Element).shadowRoot as ShadowRoot;

@@ -1,6 +1,10 @@
 import { hostVariants, onChange } from "./config.ts";
 import { alias, cssVar } from "./css.ts";
-import { ATTRIBUTES, VARIANT_COLORS } from "./tokens.generated.ts";
+import {
+  ATTRIBUTES,
+  VARIANT_COLORS,
+  VARIANT_OWN_COLORS,
+} from "./tokens.generated.ts";
 
 /** The kit's variants: the palettes `color` lists, such as `secondary`. */
 const VARIANTS = ATTRIBUTES.color?.variant ?? [];
@@ -19,6 +23,26 @@ onChange(() => {
     sheet.replaceSync(variantRules(group, [...VARIANTS, ...hosts]));
 });
 
+/** The declaration that points one color of an element of `variant` to its palette: a role, such as `background`, or a state's role, such as `hover.background`. */
+function variantColor(
+  group: string,
+  variant: string,
+  key: string,
+  own: string,
+): string {
+  const [state, role] = key.includes(".") ? key.split(".") : [null, key];
+  const rest = `var(${cssVar(`color.${variant}.${role}`)}, ${role === "shadow" ? "transparent" : own})`;
+  // Under the pointer the component's own color for the variant there, which defaults to the palette's hover color;
+  // else the palette's hover color, else its color at rest
+  if (state) {
+    const ownUnder = VARIANT_OWN_COLORS[group]?.[variant]?.[key];
+    return `${alias(`${group}.${state}.color.${role}`)}: ${ownUnder ?? `var(${cssVar(`color.${variant}.${state}.${role}`)}, ${rest})`};`;
+  }
+  // At rest the component's own color for the variant, which defaults to the palette's
+  const ownForVariant = VARIANT_OWN_COLORS[group]?.[variant]?.[role];
+  return `${alias(`${group}.color.${role}`)}: ${ownForVariant ?? rest};`;
+}
+
 /**
  * The rules that point the colors of a component's element to the palette of its variant: `variant="secondary"` reads `color.secondary`.
  * Where the palette is missing, such as outside the area that adds a host's variant, the element keeps its own colors and casts no variant's shadow.
@@ -29,10 +53,7 @@ function variantRules(group: string, variants: readonly string[]): string {
     .map(
       (variant) =>
         `:host([variant="${variant}"]) { ${colors
-          .map(
-            ([role, own]) =>
-              `${alias(`${group}.color.${role}`)}: var(${cssVar(`color.${variant}.${role}`)}, ${role === "shadow" ? "transparent" : own});`,
-          )
+          .map(([key, own]) => variantColor(group, variant, key, own))
           .join(" ")} }`,
     )
     .join("\n");

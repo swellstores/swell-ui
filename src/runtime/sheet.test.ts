@@ -53,9 +53,25 @@ describe("flatten", () => {
     ).toBe("#00000033");
   });
 
+  it("reads a host's variant under the pointer, at its configuration path", () => {
+    const { tokens, config, warnings } = flatten({
+      color: { promo: { ...PROMO, hover: { background: "#e65100" } } },
+    });
+    expect(warnings).toEqual([]);
+    expect(tokens.get("color.promo.hover.background")).toBe("#e65100");
+    expect(config).toMatchObject({
+      color: { promo: { hover: { background: "#e65100" } } },
+    });
+  });
+
   it.each([
     [{ promo: { ...PROMO, accent: undefined } }, "color.promo", "accent"],
     [{ promo: { ...PROMO, ring: "#000000" } }, "color.promo.ring", "role"],
+    [
+      { promo: { ...PROMO, hover: { shadow: "#000000" } } },
+      "color.promo.hover.shadow",
+      "role",
+    ],
     [{ promo: { ...PROMO, accent: "red; }" } }, "color.promo.accent", ""],
     [{ primary: PROMO }, "color.primary", "name"],
     [{ Promo: PROMO }, "color.Promo", "name"],

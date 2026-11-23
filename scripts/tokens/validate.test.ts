@@ -374,7 +374,46 @@ describe("validateContract", () => {
         };
       }),
       "button.secondary.height",
-      "only settings",
+      "holds settings and the component's colors",
+    );
+    // The component's color for a variant defaults to the palette's, so nothing changes until a host sets it
+    expect(
+      edit((f) => {
+        takingVariants(f).secondary = {
+          color: { background: token("color", "{color.secondary.background}") },
+        };
+      }),
+    ).toEqual([]);
+    expectMessage(
+      edit((f) => {
+        takingVariants(f).secondary = {
+          color: { background: token("color", "{color.border}") },
+        };
+      }),
+      "button.secondary.color.background",
+      "defaulting to the same role in color.secondary",
+    );
+    // Under a state, the component's color for a variant defaults to the palette's there
+    const withHover = (f: Files & Record<string, any>, value: string) => {
+      const button = takingVariants(f);
+      button.$extensions["is.swell.ui"].states = ["hover"];
+      button.hover = {
+        color: { background: token("color", "{button.color.background}") },
+      };
+      f["tokens/color.json"].color.secondary.hover = {
+        background: token("color", "{color.secondary.background}"),
+      };
+      button.secondary = {
+        hover: { color: { background: token("color", value) } },
+      };
+    };
+    expect(
+      edit((f) => withHover(f, "{color.secondary.hover.background}")),
+    ).toEqual([]);
+    expectMessage(
+      edit((f) => withHover(f, "{color.secondary.background}")),
+      "button.secondary.hover.color.background",
+      "defaulting to the same role in color.secondary",
     );
     expectMessage(
       edit((f) => {
@@ -391,6 +430,46 @@ describe("validateContract", () => {
       }),
       "button.hover.color.background",
       "color part",
+    );
+    // A state the group lists has a color part of its own
+    expect(
+      edit((f) => {
+        const button = takingVariants(f);
+        button.$extensions["is.swell.ui"].states = ["hover"];
+        button.hover = {
+          color: { background: token("color", "{color.border}") },
+        };
+      }),
+    ).toEqual([]);
+  });
+
+  it("9e: a variant may hold its palette roles under the pointer, in hover", () => {
+    expect(
+      edit((f) => {
+        f["tokens/color.json"].color.secondary.hover = {
+          background: token("color", "{color.secondary.background}"),
+        };
+      }),
+    ).toEqual([]);
+    expectMessage(
+      edit((f) => {
+        f["tokens/color.json"].color.secondary.hover = {
+          ring: token("color", "{color.border}"),
+        };
+      }),
+      "color.secondary.hover.ring",
+      "under the pointer",
+    );
+    // A misspelled role right under a variant is no role
+    expectMessage(
+      edit((f) => {
+        f["tokens/color.json"].color.secondary.backgrond = token(
+          "color",
+          "{color.border}",
+        );
+      }),
+      "color.secondary.backgrond",
+      "palette roles",
     );
   });
 

@@ -1,3 +1,4 @@
+import { resolveSetting } from "../../../runtime/config.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import {
   createDescription,
@@ -53,6 +54,7 @@ function requiredMessage(): string {
  * @cssstate outline - Each option is drawn in a frame.
  * @cssstate segmented - The options share a track.
  * @cssstate button - Each option is drawn as a button.
+ * @cssstate fit - A segmented group is as wide as its widest option needs, as the `radio.segmented.width` setting says.
  */
 export class SwellRadio extends SwellShadowElement {
   static override group = "radio";
@@ -189,6 +191,10 @@ export class SwellRadio extends SwellShadowElement {
     if (typeof state !== "string") return;
     this.#chosen = state;
     this.#sync();
+  }
+
+  protected override extraStates(): string[] {
+    return resolveSetting("radio.segmented", "width") === "fit" ? ["fit"] : [];
   }
 
   protected override update(): void {

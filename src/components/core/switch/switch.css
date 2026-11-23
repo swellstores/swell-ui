@@ -1,0 +1,74 @@
+/* The size's text sets the track, text + 7 high and twice that less 6 wide, and the thumb, 4px less than the track; the target stays at least 24px around the track. The rest is the checkbox's. */
+swell-switch {
+  --_swell-switch-box: calc(var(--swell-control-font-size) + 7px);
+  --_swell-switch-width: calc(var(--_swell-switch-box) * 2 - 6px);
+}
+
+swell-switch .swell-switch-target {
+  width: calc(
+    var(--_swell-switch-width) + var(--_swell-switch-target) -
+      var(--_swell-switch-box)
+  );
+}
+
+/* The hint and the error line up with the label, past the wider target. */
+swell-switch .swell-switch-hint,
+swell-switch .swell-switch-error {
+  padding-inline-start: calc(
+    var(--_swell-switch-width) + var(--_swell-switch-target) -
+      var(--_swell-switch-box) + var(--_swell-switch-space)
+  );
+}
+
+swell-switch .swell-switch-box {
+  position: relative;
+  width: var(--_swell-switch-width);
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--swell-field-color-border);
+}
+
+swell-switch .swell-switch-box::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  width: calc(var(--_swell-switch-box) - 4px);
+  height: calc(var(--_swell-switch-box) - 4px);
+  border-radius: 50%;
+  background: var(--swell-switch-color-foreground);
+  box-shadow: var(--swell-switch-shadow) var(--swell-switch-color-shadow);
+  transition: inset-inline-start var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
+}
+
+swell-switch .swell-switch-control:hover:not(:checked) + .swell-switch-box {
+  background: var(--swell-field-hover-color-border);
+}
+
+swell-switch[invalid] .swell-switch-control:not(:checked) + .swell-switch-box {
+  background: var(--swell-color-danger);
+}
+
+swell-switch .swell-switch-control:checked + .swell-switch-box::after {
+  inset-inline-start: calc(
+    var(--_swell-switch-width) - var(--_swell-switch-box) + 2px
+  );
+}
+
+/* Forced colors drop fills and shadows, so the track keeps an outline and the thumb a system color. */
+@media (forced-colors: active) {
+  swell-switch .swell-switch-box {
+    outline: 1px solid FieldText;
+    outline-offset: -1px;
+  }
+
+  swell-switch .swell-switch-box::after {
+    background: FieldText;
+  }
+
+  swell-switch .swell-switch-control:checked + .swell-switch-box::after {
+    background: HighlightText;
+  }
+}

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { frameSettings } from "../../../stories/frame.ts";
 import { html, nothing } from "lit";
 import { configure } from "../../../runtime/config.ts";
+import { inArea } from "../../../stories/area.ts";
 import { check, search } from "../../../stories/icons.ts";
 import {
   example,
@@ -36,6 +37,7 @@ interface Args {
   appearance: "" | "outline" | "filled" | "underline";
   size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   labelPosition: "above" | "floating";
+  invalidFocus: "danger" | "focus";
   start: "none" | "search";
   end: keyof typeof ENDS;
 }
@@ -59,6 +61,7 @@ export const Playground: Story = {
     appearance: "",
     size: "medium",
     labelPosition: "floating",
+    invalidFocus: "danger",
     start: "none",
     end: "none",
   },
@@ -77,6 +80,13 @@ export const Playground: Story = {
         labels: { floating: "floating (default)" },
       },
       options: ["above", "floating"],
+    },
+    invalidFocus: {
+      name: "invalid focus",
+      description:
+        "The `field.invalid.focus` setting; it applies to every field on the page. Mark the field invalid and focus it.",
+      control: { type: "inline-radio", labels: { danger: "danger (default)" } },
+      options: ["danger", "focus"],
     },
     start: {
       table: { category: "slots" },
@@ -97,7 +107,10 @@ export const Playground: Story = {
       configure(
         frameSettings(globals, {
           swellConfig: {
-            field: { label: { position: args.labelPosition } },
+            field: {
+              label: { position: args.labelPosition },
+              invalid: { focus: args.invalidFocus },
+            },
           },
         }).config,
       );
@@ -218,6 +231,37 @@ export const Overview: Story = {
           ),
         )}`,
         "Every state in each appearance.",
+      ),
+      section(
+        "A host's disabled field",
+        inArea(
+          "input-disabled",
+          {
+            field: {
+              disabled: {
+                opacity: 1,
+                color: {
+                  background: { light: "#f2f4f7", dark: "#1c1e21" },
+                  foreground: { light: "#5b6170", dark: "#b0b5c0" },
+                },
+              },
+            },
+          },
+          grid(
+            ...APPEARANCES.map((appearance) =>
+              example(
+                `${name(appearance)} · disabled`,
+                html`<swell-input
+                  label="SKU"
+                  value="TS-01"
+                  appearance=${appearance}
+                  disabled
+                ></swell-input>`,
+              ),
+            ),
+          ),
+        ),
+        "An area of the page configured on its own: field.disabled.opacity keeps the field whole, field.disabled.color.background fills it over its own background and field.disabled.color.foreground draws its text.",
       ),
       section(
         "Optional marker",

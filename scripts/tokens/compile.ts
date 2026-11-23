@@ -88,11 +88,15 @@ function tokenOf(contract: Contract, name: string): Token {
   return token;
 }
 
-/** The fallback chain of a component token, ending at the first global variable. */
-export function chain(contract: Contract, name: string): string {
+/** The fallback chain of a component token, ending at the first global variable, which `global` reads. */
+export function chain(
+  contract: Contract,
+  name: string,
+  global: (name: string) => string = (target) => `var(${cssVar(target)})`,
+): string {
   const token = tokenOf(contract, name);
-  if (token.layer === "global") return `var(${cssVar(name)})`;
-  return `var(${cssVar(name)}, ${defaultExpression(contract, token, (target) => chain(contract, target))})`;
+  if (token.layer === "global") return global(name);
+  return `var(${cssVar(name)}, ${defaultExpression(contract, token, (target) => chain(contract, target, global))})`;
 }
 
 /** The stylesheet that defines every global token on the page root. */

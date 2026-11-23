@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg } from "lit";
+import { configure } from "../../../runtime/config.ts";
+import { frameSettings } from "../../../stories/frame.ts";
 import {
   example,
   grid,
@@ -14,10 +16,12 @@ import "./badge.ts";
 
 interface Args {
   label: string;
-  variant: "primary" | "secondary";
+  variant: "primary" | "secondary" | "destructive";
+  type: "" | "success" | "warning" | "danger";
   appearance: "" | "filled" | "outline";
   size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   icon: boolean;
+  filledBorder: "none" | "solid";
 }
 
 const meta: Meta<Args> = {
@@ -47,9 +51,11 @@ export const Playground: Story = {
   args: {
     label: "Every 2 weeks",
     variant: "primary",
+    type: "",
     appearance: "",
     size: "medium",
     icon: true,
+    filledBorder: "none",
   },
   argTypes: {
     variant: {
@@ -57,7 +63,11 @@ export const Playground: Story = {
         type: "inline-radio",
         labels: { primary: "primary (default)" },
       },
-      options: ["primary", "secondary"],
+      options: ["primary", "secondary", "destructive"],
+    },
+    type: {
+      control: { type: "inline-radio", labels: { "": "none" } },
+      options: ["", "success", "warning", "danger"],
     },
     appearance: {
       control: { type: "inline-radio", labels: { "": "outline (default)" } },
@@ -65,10 +75,32 @@ export const Playground: Story = {
     },
     size: SIZE_CONTROL,
     icon: { name: "start icon", description: "An icon in the `start` slot." },
+    filledBorder: {
+      name: "filled border",
+      description:
+        "The `badge.filled.border` setting; it applies to every filled badge on the page.",
+      control: { type: "inline-radio", labels: { none: "none (default)" } },
+      options: ["none", "solid"],
+    },
   },
-  render: ({ label, variant, appearance, size, icon }) => html`
+  // The decorator sets a page-wide setting, so the story renders in a frame of its own on the Docs page
+  parameters: { docs: { story: { inline: false, iframeHeight: 120 } } },
+  decorators: [
+    (story, { args, globals }) => {
+      configure(
+        frameSettings(globals, {
+          swellConfig: {
+            components: { badge: { filled: { border: args.filledBorder } } },
+          },
+        }).config,
+      );
+      return story();
+    },
+  ],
+  render: ({ label, variant, type, appearance, size, icon }) => html`
     <swell-badge
       variant=${variant}
+      type=${type || nothing}
       appearance=${appearance || nothing}
       size=${size}
       >${icon ? repeat : nothing}${label}</swell-badge
@@ -79,6 +111,8 @@ export const Playground: Story = {
 const VARIANTS = ["primary", "secondary"] as const;
 const APPEARANCES = ["outline", "filled"] as const;
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+const STATUS = { success: "Paid", warning: "Pending", danger: "Failed" };
 
 export const Overview: Story = {
   parameters: { controls: { disable: true } },
@@ -99,6 +133,22 @@ export const Overview: Story = {
           ),
         )}`,
         "Without an appearance, a badge is an outline.",
+      ),
+      section(
+        "Types",
+        html`${APPEARANCES.map((appearance) =>
+          grid(
+            ...(["success", "warning", "danger"] as const).map((type) =>
+              example(
+                `${type} · ${appearance}`,
+                html`<swell-badge type=${type} appearance=${appearance}
+                  >${STATUS[type]}</swell-badge
+                >`,
+              ),
+            ),
+          ),
+        )}`,
+        "A type reports a status: a filled badge takes a soft fill of its color, an outline one a border in it.",
       ),
       section(
         "A host's variant",
@@ -166,4 +216,31 @@ export const Overview: Story = {
         "A badge is text only; the host places a count and gives it its context, here hidden text after it.",
       ),
     ),
+};
+
+export const FilledBorder: Story = {
+  name: "Filled, with a border",
+  parameters: {
+    controls: { disable: true },
+    docs: { story: { inline: false, iframeHeight: 120 } },
+    swellConfig: {
+      components: {
+        badge: {
+          appearance: "filled",
+          filled: { border: "solid" },
+          padding: "10px",
+        },
+      },
+    },
+  },
+  render: () => html`
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+      <swell-badge>New</swell-badge>
+      <swell-badge variant="secondary">Draft</swell-badge>
+      <swell-badge type="success">Paid</swell-badge>
+      <swell-badge type="warning">Pending</swell-badge>
+      <swell-badge type="danger">Failed</swell-badge>
+      <swell-badge size="small">2</swell-badge>
+    </div>
+  `,
 };

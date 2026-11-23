@@ -36,6 +36,15 @@ class TestExtra extends SwellShadowElement {
   static override appearances = ["segmented"];
 }
 
+/** An element whose text takes the button's accent under the pointer, to read the colors a variant gives it there. */
+class TestHover extends SwellShadowElement {
+  static override group = "button";
+  static override appearance = "button";
+  static override styles = `
+    :host { --_swell-button-hover-color-accent: var(--swell-button-hover-color-accent, var(--swell-button-color-accent, var(--swell-color-accent))); color: var(--_swell-button-hover-color-accent); }
+  `;
+}
+
 /** An element of a component that takes no variants. */
 class TestPlain extends SwellShadowElement {
   static override group = "radio";
@@ -44,6 +53,7 @@ class TestPlain extends SwellShadowElement {
 
 defineElement("swell-test-shadow", TestShadow);
 defineElement("swell-test-plain", TestPlain);
+defineElement("swell-test-hover", TestHover);
 defineElement("swell-test-extra", TestExtra);
 defineElement("swell-test-option", TestOption);
 defineElement("swell-test-field", TestField);
@@ -154,6 +164,29 @@ describe("variants", () => {
     );
     expect(getComputedStyle(el).color).toBe(QUIET);
     configure({ color: { secondary: { accent: "#112233" } } });
+    expect(getComputedStyle(el).color).toBe("rgb(17, 34, 51)");
+  });
+
+  it("draws a variant under the pointer from its palette's hover, else from its color at rest", () => {
+    const el = mount(
+      '<swell-test-hover variant="secondary"></swell-test-hover>',
+    );
+    expect(getComputedStyle(el).color).toBe(QUIET);
+    configure({ color: { secondary: { hover: { accent: "#112233" } } } });
+    expect(getComputedStyle(el).color).toBe("rgb(17, 34, 51)");
+  });
+
+  it("draws a host's variant under the pointer from its hover, else from its colors at rest", () => {
+    const promo = {
+      background: "#ff5a00",
+      foreground: "#ffffff",
+      border: "#ff5a00",
+      accent: "#aa3300",
+    };
+    const el = mount('<swell-test-hover variant="promo"></swell-test-hover>');
+    configure({ color: { promo } });
+    expect(getComputedStyle(el).color).toBe("rgb(170, 51, 0)");
+    configure({ color: { promo: { ...promo, hover: { accent: "#112233" } } } });
     expect(getComputedStyle(el).color).toBe("rgb(17, 34, 51)");
   });
 

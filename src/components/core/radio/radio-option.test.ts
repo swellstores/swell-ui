@@ -251,6 +251,30 @@ describe("swell-radio-option", () => {
     expect(indicator.left).toBeGreaterThanOrEqual(end.right);
   });
 
+  it("sizes its circle from the text and radio.circle.growth", () => {
+    const [standard] = options(mount(group()));
+    const width = () =>
+      part(standard as Element, "indicator").getBoundingClientRect().width;
+    expect(width()).toBe(20);
+    configure({ components: { radio: { circle: { growth: "2px" } } } });
+    expect(width()).toBe(16);
+  });
+
+  it("fills a circle as an outline field, and draws the dot of a chosen one from radio.color.foreground", () => {
+    configure({
+      field: { outline: { color: { background: "#101010" } } },
+      components: { radio: { color: { foreground: "#202020" } } },
+    });
+    const [standard, express] = options(mount(group()));
+    expect(style(express as Element, "indicator").backgroundColor).toBe(
+      "rgb(16, 16, 16)",
+    );
+    settle(standard as Element);
+    expect(
+      style(standard as Element, "indicator", "::after").backgroundColor,
+    ).toBe("rgb(32, 32, 32)");
+  });
+
   describe("indicator-position", () => {
     it("puts the circle where the group's attribute says, over the setting", () => {
       const [, express] = options(mount(group('indicator-position="end"')));
@@ -482,7 +506,8 @@ describe("swell-radio-option", () => {
       const [ship, pickup] = options(element);
       const style = getComputedStyle(track(element));
       expect(box(track(element)).height).toBe(48);
-      expect(style.paddingTop).toBe("4px");
+      expect(box(ship as Element).top - box(track(element)).top).toBe(4);
+      expect(box(ship as Element).left - box(track(element)).left).toBe(4);
       expect(style.backgroundColor).toBe(
         probe("var(--swell-color-secondary-background)"),
       );
@@ -490,6 +515,56 @@ describe("swell-radio-option", () => {
         Math.abs(box(ship as Element).width - box(pickup as Element).width),
       ).toBeLessThan(1);
       expect(box(ship as Element).height).toBe(40);
+    });
+
+    it("draws its track, marker and text from the radio.segmented tokens", () => {
+      configure({
+        components: {
+          radio: {
+            segmented: {
+              border: { radius: "4px" },
+              track: { growth: "2px" },
+              font: { weight: 500 },
+              color: {
+                border: "#101010",
+                ring: "#202020",
+                foreground: "#303030",
+              },
+            },
+          },
+        },
+      });
+      const element = mount(segmented());
+      const [ship, pickup] = options(element);
+      settleGroup(element);
+      const trackStyle = getComputedStyle(track(element));
+      expect([
+        trackStyle.borderTopWidth,
+        trackStyle.borderTopColor,
+        trackStyle.borderTopLeftRadius,
+      ]).toEqual(["1px", "rgb(16, 16, 16)", "6px"]);
+      const markerStyle = getComputedStyle(marker(element));
+      expect(markerStyle.borderTopLeftRadius).toBe("4px");
+      expect(markerStyle.boxShadow).toContain(
+        "rgb(32, 32, 32) 0px 0px 0px 1px",
+      );
+      expect(near(box(marker(element)), box(ship as Element))).toBe(true);
+      settle(pickup as Element);
+      expect(style(pickup as Element, "radio").color).toBe("rgb(48, 48, 48)");
+      expect(style(pickup as Element, "label").fontWeight).toBe("500");
+    });
+
+    it("is as wide as its widest option needs with radio.segmented.width at fit, its columns still equal", () => {
+      configure({ components: { radio: { segmented: { width: "fit" } } } });
+      const element = mount<HTMLElement>(segmented());
+      element.style.width = "800px";
+      const [ship, pickup] = options(element);
+      expect(element.matches(":state(fit)")).toBe(true);
+      expect(box(track(element)).width).toBeLessThan(400);
+      expect(
+        Math.abs(box(ship as Element).width - box(pickup as Element).width),
+      ).toBeLessThan(1);
+      expect(near(box(marker(element)), box(ship as Element))).toBe(true);
     });
 
     it("puts the marker under the checked option and moves it on a choice", async () => {
@@ -566,11 +641,14 @@ describe("swell-radio-option", () => {
       expect(style(ship as Element, "frame").outlineOffset).toBe("-3px");
     });
 
-    it("rings the track of an invalid group in danger", () => {
+    it("draws the edge of an invalid group's track in danger, at its outer edge", () => {
       const element = mount(segmented("invalid"));
-      expect(getComputedStyle(track(element)).boxShadow).toContain(
+      const style = getComputedStyle(track(element));
+      expect([style.borderTopWidth, style.borderTopColor]).toEqual([
+        "1px",
         color("--swell-color-danger"),
-      );
+      ]);
+      expect(style.boxShadow).toBe("none");
     });
 
     it("fades a disabled segment", () => {

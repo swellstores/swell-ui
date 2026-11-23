@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
+import { inArea } from "../../../stories/area.ts";
 import {
   example,
   section,
@@ -161,6 +162,31 @@ export const Overview: Story = {
           ),
         ),
         "Each step is a heading with a button that opens it; a closed step shows its summary, and the end slot holds the host's action beside the heading, such as Change.",
+      ),
+      section(
+        "A host's measures",
+        stack(
+          example(
+            "Padded underlined tabs",
+            inArea(
+              "tabs-padded",
+              {
+                components: {
+                  tabs: {
+                    height: "36px",
+                    padding: "12px",
+                    gap: "2px",
+                    indicator: { inset: "6px" },
+                  },
+                },
+              },
+              html`<swell-tabs aria-label="Account" style=${column}
+                >${account}</swell-tabs
+              >`,
+            ),
+          ),
+        ),
+        "An area of the page configured on its own: tabs.height, tabs.padding and tabs.gap, and tabs.indicator.inset, which the first tab's line leaves out to start with the line under the list.",
       ),
     ),
 };

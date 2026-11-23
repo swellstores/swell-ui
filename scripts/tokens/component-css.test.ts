@@ -35,6 +35,18 @@ describe("component stylesheets", () => {
       expect(foreign).toEqual([]);
     },
   );
+
+  // color.secondary.foreground is the text on the secondary fill, such as a quiet status message; muted text reads color.muted
+  it.each(stylesheets)(
+    "%s draws muted text in color.muted, not in the secondary palette's text",
+    (file) => {
+      const css = readFileSync(path.join(root, "src/components", file), "utf8");
+      const onFill = path.basename(file) === "status.css";
+      expect(
+        !onFill && css.includes("--swell-color-secondary-foreground"),
+      ).toBe(false);
+    },
+  );
 });
 
 /** The stylesheet without its forced-colors blocks, which draw in system colors and widths of their own. */

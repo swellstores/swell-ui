@@ -4,7 +4,7 @@
     "$extensions": {
       "is.swell.ui": {
         "attributes": {
-          "variant": ["secondary"]
+          "variant": ["secondary", "destructive"]
         }
       }
     },
@@ -71,6 +71,11 @@
       },
       "$description": "Warnings: warning messages."
     },
+    "muted": {
+      "$type": "color",
+      "$value": "{color.secondary.foreground}",
+      "$description": "Muted text on the page: hints, placeholders, floating labels at rest, optional markers, unchosen tabs, divider labels, and the chevron and icons of a select. Secondary text and links take it through color.secondary.accent."
+    },
     "secondary": {
       "background": {
         "$type": "color",
@@ -88,7 +93,7 @@
           "components": [0.4157, 0.4196, 0.4353],
           "hex": "#6a6b6f"
         },
-        "$description": "Quiet text: hints, captions, placeholders, secondary text."
+        "$description": "Text on quiet areas: filled secondary buttons and badges, and quiet status messages."
       },
       "border": {
         "$type": "color",
@@ -97,7 +102,7 @@
       },
       "accent": {
         "$type": "color",
-        "$value": "{color.secondary.foreground}",
+        "$value": "{color.muted}",
         "$description": "The quiet color where there is no fill: secondary text and links, and the text of outline and plain secondary buttons and badges."
       },
       "shadow": {
@@ -109,6 +114,85 @@
           "alpha": 0.6
         },
         "$description": "Color of the shadow of filled secondary buttons."
+      },
+      "hover": {
+        "$description": "The secondary palette under the pointer. Each color defaults to its color at rest, so nothing changes under the pointer until a host sets it.",
+        "background": {
+          "$type": "color",
+          "$value": "{color.secondary.background}",
+          "$description": "Quiet fill under the pointer: a filled secondary button, a plain button, an option of a select or a lookup, the action of a lookup and the steps of a quantity."
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.secondary.foreground}",
+          "$description": "Text of a filled secondary button under the pointer."
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{color.secondary.border}",
+          "$description": "Border of a filled or outline secondary button under the pointer."
+        },
+        "accent": {
+          "$type": "color",
+          "$value": "{color.secondary.accent}",
+          "$description": "Text of an outline or plain secondary button under the pointer."
+        }
+      }
+    },
+    "destructive": {
+      "$description": "The palette of destructive elements, such as a button that deletes: the danger color, filled with the page background as its text.",
+      "background": {
+        "$type": "color",
+        "$value": "{color.danger}",
+        "$description": "Fill of filled destructive buttons and badges."
+      },
+      "foreground": {
+        "$type": "color",
+        "$value": "{color.background}",
+        "$description": "Text on the destructive fill: filled destructive buttons and badges."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.danger}",
+        "$description": "Borders of destructive buttons and badges."
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{color.danger}",
+        "$description": "The destructive color where there is no fill: destructive text and links, and the text of outline and plain destructive buttons and badges."
+      },
+      "shadow": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8431, 0.2157, 0.2392],
+          "hex": "#d7373d",
+          "alpha": 0.6
+        },
+        "$description": "Color of the shadow of filled destructive buttons."
+      },
+      "hover": {
+        "$description": "The destructive palette under the pointer. Each color defaults to its color at rest.",
+        "background": {
+          "$type": "color",
+          "$value": "{color.destructive.background}",
+          "$description": "Fill of a filled destructive button under the pointer."
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "{color.destructive.foreground}",
+          "$description": "Text of a filled destructive button under the pointer."
+        },
+        "border": {
+          "$type": "color",
+          "$value": "{color.destructive.border}",
+          "$description": "Border of a filled or outline destructive button under the pointer."
+        },
+        "accent": {
+          "$type": "color",
+          "$value": "{color.destructive.accent}",
+          "$description": "Text of an outline or plain destructive button under the pointer."
+        }
       }
     }
   }

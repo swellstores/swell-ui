@@ -15,6 +15,15 @@ import {
 /** Words a group uses for its parts and properties; an attribute value can't be one of them. */
 const PART_AND_PROPERTY_WORDS = new Set([
   "color",
+  "chevron",
+  "circle",
+  "error",
+  "list",
+  "track",
+  "growth",
+  "inset",
+  "inline",
+  "block",
   "border",
   "font",
   "label",
@@ -147,8 +156,8 @@ function checkStates(contract: Contract): string[] {
 }
 
 /**
- * Variants are palettes of `color`: only `color` lists them, each holds the palette roles,
- * and a component takes them with `variants: true`, drawing only those roles from its `color` part and holding no colors of its own under a variant.
+ * Variants are palettes of `color`: only `color` lists them, each holds the palette roles and may hold them under the pointer, in `hover`,
+ * and a component takes them with `variants: true`, drawing only those roles from its `color` part, or a state's, and holding no colors of its own under a variant.
  */
 function checkVariants(contract: Contract): string[] {
   const problems: string[] = [];
@@ -160,6 +169,26 @@ function checkVariants(contract: Contract): string[] {
         problems.push(
           `color.${variant}: lacks ${role}; a variant holds ${REQUIRED_VARIANT_ROLES.join(", ")}`,
         );
+  for (const token of contract.tokens.values()) {
+    const [group, variant, part, role, ...deeper] = token.name.split(".");
+    if (group !== "color" || !variant || !variants.includes(variant)) continue;
+    // The roles themselves sit right under the variant, and the colors under the pointer in hover
+    if (role === undefined) {
+      if (!roles.includes(part ?? ""))
+        problems.push(
+          `${token.name}: a variant holds its palette roles, ${roles.join(", ")}, and in hover ${REQUIRED_VARIANT_ROLES.join(", ")} under the pointer`,
+        );
+      continue;
+    }
+    if (
+      part !== "hover" ||
+      deeper.length > 0 ||
+      !REQUIRED_VARIANT_ROLES.includes(role as never)
+    )
+      problems.push(
+        `${token.name}: a variant holds its palette roles and, in hover, ${REQUIRED_VARIANT_ROLES.join(", ")} under the pointer`,
+      );
+  }
   for (const group of contract.groups.values()) {
     if (group.name !== "color" && group.attributes.variant)
       problems.push(
@@ -172,20 +201,38 @@ function checkVariants(contract: Contract): string[] {
       );
     for (const token of contract.tokens.values()) {
       if (token.group !== group.name) continue;
-      const [, second, third, ...rest] = token.name.split(".");
-      if (second && variants.includes(second))
-        problems.push(
-          `${token.name}: a subgroup named after variant ${second} holds only settings; its colors live in color.${second}`,
-        );
-      else if (
+      const path = token.name.split(".").slice(1);
+      const second = path[0] ?? "";
+      // A state's colors, and an attribute value's, sit in a color part of their own: button.hover.color.background,
+      // badge.success.color.background
+      const [part, role, ...rest] =
+        group.states.includes(second) || token.attribute?.value === second
+          ? path.slice(1)
+          : path;
+      // A variant's subgroup holds settings and, where the component differs from the palette, its colors in the
+      // palette roles it draws, each defaulting to the palette's: button.secondary.color.accent → color.secondary.accent,
+      // and under a state to the palette's there: button.secondary.hover.color.accent → color.secondary.hover.accent
+      if (variants.includes(second)) {
+        const underState = group.states.includes(path[1] ?? "");
+        const [own, ownRole, ...deeper] = path.slice(underState ? 2 : 1);
+        const state = underState ? `${path[1]}.` : "";
+        const fromPalette =
+          own === "color" &&
+          ownRole !== undefined &&
+          deeper.length === 0 &&
+          contract.tokens.has(`${group.name}.${state}color.${ownRole}`) &&
+          referenceOf(token.value) === `color.${second}.${state}${ownRole}` &&
+          token.dark === undefined;
+        if (!fromPalette)
+          problems.push(
+            `${token.name}: a subgroup named after variant ${second} holds settings and the component's colors for the variant, at rest or under a state, each defaulting to the same role in color.${second}`,
+          );
+      } else if (
         token.type === "color" &&
-        (second !== "color" ||
-          !third ||
-          rest.length > 0 ||
-          !roles.includes(third))
+        (part !== "color" || !role || rest.length > 0 || !roles.includes(role))
       )
         problems.push(
-          `${token.name}: a component that takes variants draws its colors from its color part, in the palette roles ${roles.join(", ")}`,
+          `${token.name}: a component that takes variants draws its colors from its color part or a state's, in the palette roles ${roles.join(", ")}`,
         );
     }
   }

@@ -1,8 +1,11 @@
-/* The padding follows the text of the size (ARCHITECTURE.md → Size), as the side padding of an outline radio option; the host can set its own. */
+/* The padding follows the text of the size (ARCHITECTURE.md → Size), as the side padding of an outline radio option, unless card.padding asks for more; the host can set its own. */
 :host {
+  --_swell-card-padding: calc(var(--swell-control-font-size) + 2px);
+
   display: block;
   box-sizing: border-box;
-  padding: calc(var(--swell-control-font-size) + 2px);
+  padding: max(var(--_swell-card-padding), var(--swell-card-padding-block))
+    max(var(--_swell-card-padding), var(--swell-card-padding-inline));
   border: var(--swell-border-width) solid var(--swell-card-color-border);
   border-radius: var(--swell-card-border-radius);
   background: var(--swell-card-color-background);

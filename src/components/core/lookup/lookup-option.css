@@ -4,7 +4,7 @@
 }
 
 :host(:state(focused)) {
-  background: var(--swell-color-secondary-background);
+  background: var(--swell-color-secondary-hover-background);
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
   outline-offset: calc(var(--swell-focus-width) * -1);
 }

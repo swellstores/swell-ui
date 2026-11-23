@@ -4,9 +4,47 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- A secondary button's own colors under the pointer: `button.secondary.hover.color.background`, `foreground`, `border` and `accent`. Each defaults to the palette's color there, as before.
+- `select.chevron.color.accent`, the chevron of a select. It defaults to `color.muted`, its color until now.
+- The `field.invalid.focus` setting: at `focus`, a focused invalid field takes the focus ring or line of a valid one and keeps its danger border. It defaults to `danger`, the look until now.
+- The `button.press` setting: at `sink`, a pressed button moves down half a pixel instead of shrinking. It defaults to `shrink`, the look until now.
+- The disabled state of a field, for inputs, textareas, selects and lookups: `field.disabled.opacity`, its fade, which defaults to `control.disabled.opacity`; `field.disabled.color.background`, a fill over its own background, transparent by default; and `field.disabled.color.foreground`, its text, which defaults to `field.color.foreground`.
+- A corner radius per size, `border.xsmall.radius` to `border.xlarge.radius`, each `border.radius` by default. Fields take the radius of their size, and so does every component radius that defaults to `border.radius`, such as `button.border.radius`, until a host sets that component's own.
+- `button.padding`, the least side padding of a button, with a value per size: `button.xsmall.padding` to `button.xlarge.padding`. Each defaults to 0, so the sides stay half the height less 4px.
+- The `select.list.appearance` setting: at `menu`, the lists of selects and lookups hold their options as rounded rows inside the list's padding, without dividers, each 4px lower than a control. It defaults to `rows`, the look until now.
+- Tokens of a checkbox and a switch: `checkbox.label.font.weight` and `checkbox.label.color.foreground`, their label, which default to the base weight and `color.foreground`; `checkbox.gap`, the least space before the label, 0 by default, so it stays the text − 6px; and `checkbox.color.foreground`, the check, which defaults to `color.background`. A switch takes `switch.label.font.weight`, `switch.label.color.foreground` and `switch.gap` the same way.
+- `card.padding.inline` and `card.padding.block`, the least padding of a card at its sides and at its top and bottom. Both default to 0, so the padding keeps following the text of the size.
+- Measures of underlined tabs: `tabs.height`, with a value per size, `tabs.xsmall.height` to `tabs.xlarge.height`, each following the control's height of its size as the tabs did; `tabs.padding`, the side padding of a tab, and `tabs.gap`, the least space between tabs, both 0 by default, while the labels stay at least the text + 10px apart as until now; and `tabs.indicator.inset`, how far inside the chosen tab's sides its line ends, 0 by default, the first tab's line starting where the list's line does.
+- `radio.label.gap`, the space between the label of a radio group and its options. It defaults to `field.label.gap`, which it took until now.
+- `radio.circle.growth`, how much larger than the text the circle of a radio option is. It defaults to 6px, the circle's size until now.
+- `radio.color.foreground`, the dot in a chosen circle and the check of a chosen outline option. It defaults to `color.background`, their color until now. An unchosen circle takes the fill of an outline field, `field.outline.color.background`, which is transparent by default.
+- Tokens of a segmented radio group: `radio.segmented.border.radius`, the marker's radius, which defaults to `border.radius`; `radio.segmented.track.growth`, how much rounder the track is, 4px by default; `radio.segmented.color.border`, a border of the track inside its 4px around the marker, transparent by default; `radio.segmented.color.ring`, the marker's ring, which defaults to `field.color.border`; `radio.segmented.color.foreground` and `radio.segmented.font.weight`, the labels' color while not chosen and their weight, which default to `color.muted` and `font.strong.weight`.
+- The `radio.segmented.width` setting: at `fit`, a segmented group is as wide as its widest option needs, its options still in equal columns. It defaults to `fill`, the whole row.
+- `<swell-switch>`, a checkbox drawn as a track with a thumb, for a setting that takes effect at once. It takes the checkbox's attributes, form value and sizes, and screen readers announce it as a switch. Its track takes the field's border colors and `color.accent`; its thumb takes `switch.color.foreground`, `switch.shadow` and `switch.color.shadow`.
+- `badge.padding`, the least side padding of a badge, with a value per size: `badge.xsmall.padding` to `badge.xlarge.padding`. Each defaults to 0, so the sides keep following the height.
+- The `badge.filled.border` setting: at `solid`, a filled badge draws a border in `border`, its own, its variant's or its type's, as an outline badge does. It defaults to `none`, the look until now.
+- The `type` attribute of a badge, `danger`, `success` or `warning`, for a status such as an order's: `badge.<type>.color.background`, `foreground` and `border`. A filled one takes a soft fill of the type's color in each theme, as a status message has, an outline one a border in it, and both keep the page's text.
+- The `destructive` variant, for elements that destroy, such as a button that deletes: `color.destructive`, filled with `color.danger` and `color.background` as its text, with its colors under the pointer in `hover`. Every component that takes variants takes it, and destructive buttons are filled by default, as the `button.destructive.appearance` setting says.
+- `field.error.font.weight`, the weight of the error under a field, a checkbox or a radio group and of a plain status message. It defaults to `font.strong.weight`, their weight until now.
+- A button's own colors for the secondary variant: `button.secondary.color.background`, `foreground`, `border`, `accent` and `shadow`. Each defaults to the same role of `color.secondary`.
+- The `button.outline.hover` setting: at `fill`, an outline button under the pointer also takes the quiet fill `color.secondary.hover.background`, as a plain button does. It defaults to `border`, the look until now.
+- `color.muted`, the muted text of the page: hints, placeholders, floating labels at rest, optional markers, unchosen tabs, divider labels, and the chevron and icons of a select. It defaults to `color.secondary.foreground`, which they took until now, and `color.secondary.accent` now defaults to it. `color.secondary.foreground` keeps the text on the secondary fill: filled secondary buttons and badges, and quiet status messages.
+- Colors of a button under the pointer: `button.hover.color.background`, `foreground`, `border` and `accent`. Each defaults to its color at rest.
+- A variant's palette may hold its colors under the pointer, in `hover`: the kit's `color.secondary.hover.background`, `foreground`, `border` and `accent`, and `hover` in a host's own variant. A button of a variant takes them under the pointer, else its colors at rest.
+- `field.padding`, the side padding of the text of a text field and of its floating label, with a value per size: `field.xsmall.padding` to `field.xlarge.padding`. Each defaults to the text size of its step, as the padding was.
+- `field.label.gap`, the space between a label above a field or a radio group and the field or its options. It defaults to `field.gap`, the space before a hint or an error, so a host that sets only `field.gap` moves both.
+
 ### Changed
 
+- A host's own variant can no longer be named `muted` or `destructive`: `color.muted` is now a color of its own, and `destructive` a variant of the kit, whose palette a host's `color.destructive` now sets for the whole page.
+- Plain buttons, the options of selects and lookups, the action of a lookup and the steps of a quantity take `color.secondary.hover.background` under the pointer, which defaults to `color.secondary.background`, their fill there until now.
 - The package is licensed under the MIT License, in LICENSE, in place of `UNLICENSED`.
+
+### Fixed
+
+- An option of a select or a lookup without a `start` no longer keeps the room of one: its label starts at the option's padding.
 
 ## [0.1.2] - 2026-11-17
 

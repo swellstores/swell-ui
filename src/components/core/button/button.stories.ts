@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg } from "lit";
+import { configure } from "../../../runtime/config.ts";
+import { frameSettings } from "../../../stories/frame.ts";
+import { inArea } from "../../../stories/area.ts";
 import { plus } from "../../../stories/icons.ts";
 import {
   example,
@@ -15,7 +18,7 @@ import "./button.ts";
 
 interface Args {
   label: string;
-  variant: "primary" | "secondary";
+  variant: "primary" | "secondary" | "destructive";
   appearance: "" | "filled" | "outline" | "plain";
   size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   shape: "" | "pill";
@@ -24,6 +27,8 @@ interface Args {
   loading: boolean;
   success: boolean;
   arrow: boolean;
+  outlineHover: "border" | "fill";
+  press: "shrink" | "sink";
 }
 
 const meta: Meta<Args> = {
@@ -47,6 +52,8 @@ export const Playground: Story = {
     loading: false,
     success: false,
     arrow: true,
+    outlineHover: "border",
+    press: "shrink",
   },
   argTypes: {
     variant: {
@@ -54,13 +61,13 @@ export const Playground: Story = {
         type: "inline-radio",
         labels: { primary: "primary (default)" },
       },
-      options: ["primary", "secondary"],
+      options: ["primary", "secondary", "destructive"],
     },
     appearance: {
       control: {
         type: "inline-radio",
         labels: {
-          filled: "filled (default for primary)",
+          filled: "filled (default for primary and destructive)",
           outline: "outline (default for secondary)",
         },
       },
@@ -72,7 +79,39 @@ export const Playground: Story = {
       options: ["", "pill"],
     },
     arrow: { name: "end arrow", description: "An arrow in the `end` slot." },
+    outlineHover: {
+      name: "outline hover",
+      description:
+        "The `button.outline.hover` setting; it applies to every outline button on the page.",
+      control: { type: "inline-radio", labels: { border: "border (default)" } },
+      options: ["border", "fill"],
+    },
+    press: {
+      description:
+        "The `button.press` setting; it applies to every button on the page.",
+      control: { type: "inline-radio", labels: { shrink: "shrink (default)" } },
+      options: ["shrink", "sink"],
+    },
   },
+  // The decorator sets a page-wide setting, so the story renders in a frame of its own on the Docs page
+  parameters: { docs: { story: { inline: false, iframeHeight: 160 } } },
+  decorators: [
+    (story, { args, globals }) => {
+      configure(
+        frameSettings(globals, {
+          swellConfig: {
+            components: {
+              button: {
+                outline: { hover: args.outlineHover },
+                press: args.press,
+              },
+            },
+          },
+        }).config,
+      );
+      return story();
+    },
+  ],
   render: ({
     label,
     variant,
@@ -100,9 +139,13 @@ export const Playground: Story = {
   `,
 };
 
-const VARIANTS = ["primary", "secondary"] as const;
+const VARIANTS = ["primary", "secondary", "destructive"] as const;
 /** The appearance each variant takes from its setting when the element has none. */
-const DEFAULT_APPEARANCE = { primary: "filled", secondary: "outline" } as const;
+const DEFAULT_APPEARANCE = {
+  primary: "filled",
+  secondary: "outline",
+  destructive: "filled",
+} as const;
 const APPEARANCES = ["filled", "outline", "plain"] as const;
 
 const name = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
@@ -185,6 +228,25 @@ export const Overview: Story = {
             ),
           ),
         )}`,
+      ),
+      section(
+        "A host's radius and padding per size",
+        inArea(
+          "button-sizes",
+          {
+            border: { xsmall: { radius: "3px" }, small: { radius: "3px" } },
+            components: { button: { large: { padding: "24px" } } },
+          },
+          grid(
+            ...SIZES.map((size) =>
+              example(
+                `${name(size)}`,
+                html`<swell-button size=${size}>Continue</swell-button>`,
+              ),
+            ),
+          ),
+        ),
+        "An area of the page configured on its own: border.xsmall.radius and border.small.radius round the small steps less, and button.large.padding widens the sides of large buttons.",
       ),
       section(
         "Shape",
@@ -294,4 +356,21 @@ export const Overview: Story = {
         "The host calls shake() after a failed attempt to pay, such as a declined card; each call starts the shake again.",
       ),
     ),
+};
+
+/** Under the pointer an outline button takes the quiet fill, as the plain one beside it does. */
+export const OutlineFill: Story = {
+  name: "Outline that fills under the pointer",
+  parameters: {
+    controls: { disable: true },
+    docs: { story: { inline: false, iframeHeight: 120 } },
+    swellConfig: { components: { button: { outline: { hover: "fill" } } } },
+  },
+  render: () => html`
+    <div style="display: flex; gap: 12px">
+      <swell-button appearance="outline">Cancel</swell-button>
+      <swell-button variant="secondary">Cancel</swell-button>
+      <swell-button appearance="plain">Cancel</swell-button>
+    </div>
+  `,
 };

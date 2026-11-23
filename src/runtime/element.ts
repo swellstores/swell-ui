@@ -219,6 +219,13 @@ export abstract class SwellFieldElement extends SwellElement {
   protected override extraStates(): string[] {
     if (!(this.definition as typeof SwellFieldElement).labelPosition) return [];
     const position = labelPosition(this);
-    return position ? [position] : [];
+    return [...(position ? [position] : []), ...fieldStates()];
   }
+}
+
+/** The states a field takes from the field settings: `invalid-focus` with `field.invalid.focus` at focus. */
+export function fieldStates(): string[] {
+  return resolveSetting("field.invalid", "focus") === "focus"
+    ? ["invalid-focus"]
+    : [];
 }
