@@ -9,13 +9,13 @@ Tokens are the design values of the components. The kit has a default for each t
 | Global | values that several components share | `color`, `font`, `border`, `focus`, `motion`, `control`, `field`, `overlay` | top level |
 | Components | one component each | one group per component, for example `button`, `radio` | under `components` |
 
-- `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, `warning`, and the palettes of the variants, such as `secondary`, a quieter one.
+- `color` is the global palette: `background`, `foreground`, `border`, `accent`, `danger`, `success`, `warning`, `muted`, and the palettes of the variants, such as `secondary`, a quieter one.
 - `font` holds the body font that every text starts from, such as `font.family` and `font.size`; two small sizes, `font.caption.size`, such as the text of a medium chip, and `font.footnote.size`, such as the text of a medium badge; three weights, `font.medium.weight`, such as a raised field label, `font.strong.weight`, such as field labels and errors, and `font.bold.weight`, such as the count of a quantity; and the heading font, `font.heading.family`, `font.heading.weight` and `font.heading.tracking`, for titles, headings, subheadings and the labels of vertical steps.
-- `border` holds the corner radius, `border.radius`, and the widths of borders: `border.width` for frames and lines, and `border.strong.width` for the borders that mark a control, such as an outline button or a radio circle.
+- `border` holds the corner radius, `border.radius`, with a value per size, `border.xsmall.radius` to `border.xlarge.radius`, each `border.radius` by default, and the widths of borders: `border.width` for frames and lines, and `border.strong.width` for the borders that mark a control, such as an outline button or a radio circle.
 - `focus` holds the focus outline, the same on every interactive component: `color`, `width`, `offset`.
 - `motion` holds the durations and the easings of every transition: `motion.easing`, and `motion.spring` for pops that overshoot, such as a check or a chip; and `motion.duration.loop`, the period of a continuous motion, such as the shimmer of a skeleton, whose spinner turns in two thirds of it.
-- `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, radio groups, status messages, plain links, skeletons, thumbnails and cards share; see [Size](#size). It also holds `control.disabled.opacity`, the fade of a disabled control, a disabled option, a busy quantity and the step of a quantity at its limit.
-- `field` holds the look of text fields — input, textarea, select and lookup: their appearance, fill, text and border, the colors of their states, their label, the space between the label, the field and the hint, `field.gap`, which checkboxes and radio groups take too, and the width of the ring around a focused or invalid outline field, `field.ring.width`, which the current step takes too. Checkboxes and radios take its border, and a radio group takes its label.
+- `control` holds the control scale: the height and text of each size, which buttons, fields, quantities, checkboxes, switches, radio groups, status messages, plain links, skeletons, thumbnails and cards share; see [Size](#size). It also holds `control.disabled.opacity`, the fade of a disabled control, a disabled option, a busy quantity and the step of a quantity at its limit.
+- `field` holds the look of text fields — input, textarea, select and lookup: their appearance, fill, text and border, the colors of their states, their label, the side padding of their text, `field.padding`, which has a value per size as the control scale does, the space under a label above a field, `field.label.gap`, which a radio group's label takes too unless `radio.label.gap` sets its own, the space between a field and its hint or error, `field.gap`, which checkboxes and radio groups take too, the weight of the error under a field, a checkbox or a radio group, `field.error.font.weight`, which a plain status message takes too, and the width of the ring around a focused or invalid outline field, `field.ring.width`, which the current step takes too. Checkboxes and radios take its border, a switch its border and hover border as the fill of its track, and a radio group takes its label.
 - `overlay` holds the look of surfaces that float above the page, such as the list of a select: their background, border, shadow, corner radius and padding, how far they keep from the field or the trigger that opens them, `overlay.offset`, and how tall they grow before they scroll, `overlay.height`.
 
 Global tokens are always defined on the page, so apps style their own markup with them; component tokens are read by their components.
@@ -34,13 +34,15 @@ A palette names its colors by role:
 | `shadow` | the color of a shadow |
 
 - Every group names its colors with these roles: `color.accent`, `button.color.background`, `status.danger.color.background`.
-- A variant is a palette of `color` with the roles `background`, `foreground`, `border`, `accent` and, optionally, `shadow`: the kit's `secondary` is a quieter one, `color.secondary.background` and `color.secondary.foreground`, with the page's border, `{color.border}`, and its quiet text where there is no fill, `{color.secondary.foreground}`. Every component that takes variants draws its secondary elements from it, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
+- A variant is a palette of `color` with the roles `background`, `foreground`, `border`, `accent` and, optionally, `shadow`: the kit's `secondary` is a quieter one, `color.secondary.background` and `color.secondary.foreground`, with the page's border, `{color.border}`, and the page's muted text where there is no fill, `{color.muted}`. The kit's `destructive` is the danger color for elements that destroy, such as a button that deletes: `color.destructive.background` and `border` are `{color.danger}`, its text on the fill `{color.background}` and its color where there is no fill `{color.danger}`. Every component that takes variants draws its secondary elements from `secondary`, and components without a variant take quiet areas from it: the background of status messages without a type and the fill of filled fields are `{color.secondary.background}`.
+- A variant may also hold its colors under the pointer, in `hover`: `color.secondary.hover.background`, `foreground`, `border` and `accent`. Each defaults to its color at rest, so nothing changes under the pointer until a host sets it. `color.secondary.hover.background` is also the quiet fill under the pointer of plain buttons, the options of selects and lookups, the action of a lookup and the steps of a quantity.
+- `color.muted` colors the muted text of the page: hints, placeholders, floating labels at rest, optional markers, unchosen tabs, divider labels, the icons of a select, and its chevron through `select.chevron.color.accent`; secondary text and links take it through `color.secondary.accent`. It defaults to `{color.secondary.foreground}`, the text on the secondary fill, so a host that gives secondary buttons their own text keeps its muted text in `color.muted`.
 - `color.danger` colors errors: invalid fields, error messages and danger status messages. `color.success` colors success messages and fills a successful button, whose text takes `color.background`. `color.warning` colors warning messages.
 - The kit computes no color from another: a color follows another one only when its default references it, as `button.color.background` follows `color.accent`, and a concrete color keeps its value. A host that changes a base color also sets the concrete colors drawn from it:
   - `color.background` and `color.foreground`: `color.border`, `color.secondary.background`, `color.secondary.foreground`, `field.color.border`, `field.hover.color.border`, `field.label.color.foreground`, and `color.secondary.shadow`, drawn from `color.secondary.background`;
   - `color.accent` and `focus.color`: `field.focus.color.ring`, `radio.checked.color.background`, `button.color.shadow`;
-  - `color.danger`: `field.invalid.color.ring`, `status.danger.color.background`, `status.danger.color.border`;
-  - `color.success` and `color.warning`: the background and border of their status type.
+  - `color.danger`: `field.invalid.color.ring`, `status.danger.color.background`, `status.danger.color.border`, `badge.danger.color.background`, `color.destructive.shadow`;
+  - `color.success` and `color.warning`: the background and border of their status type and the background of their badge type, `badge.success.color.background` and `badge.warning.color.background`.
 
 ## Attributes
 
@@ -48,11 +50,11 @@ Each attribute of an element answers one question:
 
 | Attribute | Question | Values | In the configuration |
 |---|---|---|---|
-| `variant` | which colors | `primary`, `secondary`, on `button`, `badge`, `link`, `text` and `thumbnail` | the variant's palette in `color`, and each component's appearance setting for it |
+| `variant` | which colors | `primary`, `secondary`, `destructive`, on `button`, `badge`, `link`, `text` and `thumbnail` | the variant's palette in `color`, and each component's appearance setting for it |
 | `appearance` | how the component is drawn | `filled`, `outline`, `plain`; fields: `outline`, `filled`, `underline`; `radio`: `plain`, `outline`, `segmented`, `button`; `link`: `underline`, `plain`; `status` also `quiet`; `badge`: `filled`, `outline`; `skeleton`: `card`; `card`: `outline`, `filled`; `tabs`: `underline`, `segmented`, `steps` | the default, as a setting |
 | `size` | how large it is | `xsmall`, `small`, `medium`, `large`, `xlarge`; every component but `text`, `divider`, `disclosure`, `popover` and `ui`; the options of a radio group, a select and a lookup and the tabs of a tab group take the group's | the size tokens |
 | `shape` | which corners | `button`: `pill`; `thumbnail`: `circle` | none |
-| `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status`: `danger`, `success`, `warning` | `text`: fonts; `status`: colors |
+| `type` | what it is | `text`: `title`, `heading`, `subheading`, `strong`, `body`, `caption`, `footnote`, `eyebrow`; `status` and `badge`: `danger`, `success`, `warning` | `text`: fonts; `status` and `badge`: colors |
 
 An element without an attribute uses the values of its group: the `primary` variant, the `medium` size, the group's corner radius, body text. Each group lists the attribute values that have their own tokens (see [Extensions](#extensions)); an unknown value counts as no attribute.
 
@@ -62,7 +64,8 @@ An element without an attribute uses the values of its group: the `primary` vari
 - Any other variant is a palette of `color`. An element with `variant="secondary"` draws each of its group's `color` tokens from the role of the same name in `color.secondary`: a filled secondary button's fill is `color.secondary.background`, a secondary link's color `color.secondary.accent`. The part each role colors stays in the component's appearance table. A secondary value the host doesn't pass takes the kit's default for `secondary`, not the host's primary value.
 - A component's appearance setting for a variant sits at the variant's name: `button.secondary.appearance`.
 - A variant changes colors and the appearance setting, and only on the element it is set on.
-- A host adds a variant of its own as a palette of `color`, with the four roles and, optionally, `shadow`: `color: { promo: { background, foreground, border, accent } }`, and an element takes it with `variant="promo"`; without `shadow`, a filled button of the variant casts none. Its name is a lowercase word other than `primary`, the palette roles and `variant`, `size`, `type` and `state`; a variant with another name or without one of the four roles is reported and skipped. A variant that an area's configuration adds applies inside that area; outside it, an element of that variant keeps its own colors and casts no shadow. A host's variant takes each component's own appearance setting.
+- A component may hold its own colors for one of the kit's variants, where it differs from the palette: `button.secondary.color.background`, `foreground`, `border`, `accent` and `shadow`. Each defaults to the palette's color of its role, `{color.secondary.<role>}`, and a host sets it to draw the component's secondary elements apart from the rest of the palette, such as the text of secondary buttons apart from secondary text. Under the pointer the component takes the palette's `hover`. Under the pointer it takes `button.secondary.hover.color.background`, `foreground`, `border` and `accent`, which default to the palette's colors there, `{color.secondary.hover.<role>}`, not to the button's own colors at rest: a host that gives secondary buttons their own colors gives them their own under the pointer too, apart from the options and plain buttons that share the palette's.
+- A host adds a variant of its own as a palette of `color`, with the four roles and, optionally, `shadow` and the four roles under the pointer, `hover`: `color: { promo: { background, foreground, border, accent, hover: { background } } }`, and an element takes it with `variant="promo"`; without `shadow`, a filled button of the variant casts none. Its name is a lowercase word other than `primary`, the kit's variants, `secondary` and `destructive`, the names of `color`'s own tokens, such as `muted`, `danger`, `success` and `warning`, the palette roles and `variant`, `size`, `type` and `state`; a variant with another name or without one of the four roles is reported and skipped. A variant that an area's configuration adds applies inside that area; outside it, an element of that variant keeps its own colors and casts no shadow. A host's variant takes each component's own appearance setting.
 
 ### Appearance
 
@@ -74,7 +77,7 @@ The component defines each appearance: which roles of its palette it uses for wh
 | `outline` | transparent | `border` | `accent` |
 | `plain` | transparent | — | `accent` |
 
-A filled button casts `button.shadow` in `button.color.shadow`, and `button.hover.shadow` under the pointer; a successful one casts `button.shadow` in `color.success`. A plain button under the pointer takes `color.secondary.background`, as an option does.
+A pressed button shrinks a little, or, with the `button.press` setting at `sink`, moves down half a pixel. A filled button casts `button.shadow` in `button.color.shadow`, and `button.hover.shadow` under the pointer; a successful one casts `button.shadow` in `color.success`. Under the pointer a button takes its colors there, `button.hover.color.background`, `foreground`, `border` and `accent`, for the same parts as at rest; a button of a variant takes them from its palette's `hover`, else from its colors at rest. A plain button under the pointer also takes `color.secondary.hover.background`, as an option does; with the `button.outline.hover` setting at `fill`, an outline button takes it too.
 
 | Text field and select | Background | Border |
 |---|---|---|
@@ -82,28 +85,28 @@ A filled button casts `button.shadow` in `button.color.shadow`, and `button.hove
 | `filled` | `field.color.background` | `field.color.border`, bottom |
 | `underline` | transparent | `field.color.border`, bottom |
 
-Under the pointer the border takes `field.hover.color.border`. A focused field draws it in `focus.color`, an invalid one in `color.danger`, and an outline field adds a ring outside it: `field.focus.color.ring` or `field.invalid.color.ring`. A focused invalid field keeps `color.danger` and `field.invalid.color.ring`, and its line doubles in `color.danger`: around an outline field, under a filled or underline one. A checkbox and the circle of a radio option take the same border and hover; an invalid one draws its focus outline in `color.danger`.
+Under the pointer the border takes `field.hover.color.border`. A focused field draws it in `focus.color`, an invalid one in `color.danger`, and an outline field adds a ring outside it: `field.focus.color.ring` or `field.invalid.color.ring`. A focused invalid field keeps `color.danger` and `field.invalid.color.ring`, and its line doubles in `color.danger`: around an outline field, under a filled or underline one. With the `field.invalid.focus` setting at `focus`, a focused invalid field takes the focus ring or line of a valid one instead and keeps only its border in `color.danger`. A disabled field fades by `field.disabled.opacity`, `control.disabled.opacity` by default, takes `field.disabled.color.background` over its own background, transparent by default, and draws its text in `field.disabled.color.foreground`, `field.color.foreground` by default. A checkbox and the circle of a radio option take the same border and hover; an invalid one draws its focus outline in `color.danger`. A switch fills its track with them: `field.color.border` off, `field.hover.color.border` under the pointer, `color.danger` while invalid and `color.accent` on; its thumb takes `switch.color.foreground` and casts `switch.shadow` in `switch.color.shadow`. The check in a checked box takes `checkbox.color.foreground`, `color.background` by default. The label of a checkbox or a switch takes `checkbox.label.font.weight` and `checkbox.label.color.foreground`, or `switch.label.…`, the base weight and `color.foreground` by default, and sits the text − 6px from the box or track, or `checkbox.gap` or `switch.gap` if more.
 
 | `radio` option | Frame | Circle |
 |---|---|---|
-| `plain` | none | `field.color.border`; chosen: filled with `color.accent` |
+| `plain` | none | `field.color.border` around the fill of an outline field, `field.outline.color.background`; chosen: filled with `color.accent`, its dot in `radio.color.foreground` |
 | `outline` | `radio.color.background`, `radio.color.border`; chosen: the border in `color.accent` | the same as `plain` |
-| `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `field.color.border` and `radio.shadow` in `radio.color.shadow`; the marker takes `border.radius`, the track 4px more | none |
+| `segmented` | none; the group draws a track in `color.secondary.background` and, under the chosen option, a marker in `radio.color.background` with a ring in `radio.segmented.color.ring`, `field.color.border` by default, and `radio.shadow` in `radio.color.shadow`; the marker takes `radio.segmented.border.radius`, `border.radius` by default, and the track `radio.segmented.track.growth` more, 4px by default; the track keeps 4px around the marker, its border in `radio.segmented.color.border`, transparent by default, and the padding inside it; the labels take `radio.segmented.font.weight` and, while not chosen nor under the pointer, `radio.segmented.color.foreground`, `color.muted` by default | none |
 | `button` | `radio.color.background`, a `radio.color.border` border, `border.radius`, the options in equal columns; chosen: the border and an inner ring in `color.accent`, the fill `radio.checked.color.background` and a label in `font.bold.weight` | none |
 
-A badge: `filled` takes `background` and `foreground` and has no border; `outline`, the default, takes `border` and `accent` on a transparent background.
+A badge: `filled` takes `background` and `foreground` and has no border, or, with the `badge.filled.border` setting at `solid`, a border in `border`; `outline`, the default, takes `border` and `accent` on a transparent background. A badge with a `type`, `danger`, `success` or `warning`, takes `badge.<type>.color.background`, `foreground` and `border` in their place: by default a soft fill of the type's color, as a status message has, a border in `color.<type>` and the text in `color.foreground`, as the success and warning colors are made for icons and borders and fall short of 4.5:1 as text. An outline one keeps `badge.color.accent` as its text. A variant's palette takes precedence over the type's colors.
 
 A skeleton is a bar that shimmers between `color.border` and `color.secondary.background`; `card`, from its attribute only, draws the empty frame of an option card: `control.height`, a `border.strong.width` border in `color.border`, `radio.border.radius` and the side padding of an outline option, text + 2, with its bars at its ends.
 
-Tabs: `underline`, the default, marks the chosen tab with a line of `tabs.indicator.width` in `color.accent` over a line in `color.border` under the list; `segmented` puts the tabs on a track in `color.secondary.background` and the chosen one on a marker in `tabs.color.background`, with a ring in `field.color.border` and `tabs.shadow` in `tabs.color.shadow`, rounded by `tabs.border.radius` and the track 4px more; `steps`, from the attribute only, numbers each tab in a circle with a `field.color.border` ring, draws the chosen one's circle in `color.accent` with the ring `field.focus.color.ring`, fills a done one's circle with `color.accent` and a check, and joins the steps with lines of `tabs.indicator.width` in `color.border` that turn `color.accent` after a done step. With `orientation="vertical"` the steps stand one under another: each takes its circle at its start, its label as a heading in `color.foreground`, and its line down to the next circle.
+Tabs: `underline`, the default, marks the chosen tab with a line of `tabs.indicator.width` in `color.accent` over a line in `color.border` under the list; its tabs are `tabs.height` high, the control's height by default, padded by `tabs.padding` and spaced by `tabs.gap`, both 0 by default, while their labels stay at least the text + 10px apart, and the chosen tab's line ends `tabs.indicator.inset` inside its sides, 0 by default, or, on the first tab, starts where the list's line does; `segmented` puts the tabs on a track in `color.secondary.background` and the chosen one on a marker in `tabs.color.background`, with a ring in `field.color.border` and `tabs.shadow` in `tabs.color.shadow`, rounded by `tabs.border.radius` and the track 4px more; `steps`, from the attribute only, numbers each tab in a circle with a `field.color.border` ring, draws the chosen one's circle in `color.accent` with the ring `field.focus.color.ring`, fills a done one's circle with `color.accent` and a check, and joins the steps with lines of `tabs.indicator.width` in `color.border` that turn `color.accent` after a done step. With `orientation="vertical"` the steps stand one under another: each takes its circle at its start, its label as a heading in `color.foreground`, and its line down to the next circle.
 
-A card: `outline`, the default, takes `card.color.background` and a `card.color.border` border; `filled` takes `color.secondary.background` without a border. Both take `card.border.radius`.
+A card: `outline`, the default, takes `card.color.background` and a `card.color.border` border; `filled` takes `color.secondary.background` without a border. Both take `card.border.radius`. Their padding follows the text of the size, text + 2, unless `card.padding.inline`, at the sides, or `card.padding.block`, at the top and bottom, asks for more at every size; both are 0 by default.
 
 A thumbnail: primary fills its box with `thumbnail.color.background`, the accent, and draws initials and icons in `thumbnail.color.foreground`; `secondary` takes `color.secondary.background` and `color.secondary.foreground` with a border in `color.secondary.border`, drawn over a photo too. A circle is fully round; any other thumbnail takes `thumbnail.border.radius`.
 
 A chip has one look: `chip.color.background`, `border` and `foreground`, and its remove button in `accent`.
 
-A quantity takes its colors from the palette: `color.border`, `color.background`, `color.foreground`, and `color.secondary.background` under the pointer.
+A quantity takes its colors from the palette: `color.border`, `color.background`, `color.foreground`, and `color.secondary.hover.background` under the pointer.
 
 Badges, chips, quantities, skeleton bars and buttons with `shape="pill"` are pills on every host: their corners are fully round, whatever the corner radius of the host's controls.
 
@@ -113,26 +116,30 @@ A status message: `filled` has its background, border and icon; `outline` its bo
 
 An element's appearance comes from its `appearance` attribute, else the component's `appearance` setting for its variant, such as `button.secondary.appearance`, else the component's own `appearance` setting. The options of a radio group take the group's appearance. A secondary badge takes `badge.appearance`. These appearances come from the attribute only, and no setting gives them: `segmented` and `button` of a radio group, `plain` of a link, `quiet` of a status message, `card` of a skeleton and `steps` of tabs.
 
-The lists of a select and a lookup and the panel of a popover take `overlay.color.background`, `overlay.color.border`, `overlay.border.radius` and `overlay.shadow` in `overlay.color.shadow`; the option under the pointer or the focus takes `color.secondary.background`, the chosen option of a select shows a check in `color.accent`, and the action at the end of a lookup's list takes `color.accent`.
+The lists of a select and a lookup and the panel of a popover take `overlay.color.background`, `overlay.color.border`, `overlay.border.radius` and `overlay.shadow` in `overlay.color.shadow`; the option under the pointer or the focus takes `color.secondary.hover.background`, the chosen option of a select shows a check in `color.accent`, and the action at the end of a lookup's list takes `color.accent`. The `select.list.appearance` setting lays the options out: `rows`, the default, across the list with a divider in `overlay.color.border` between them; `menu`, as rounded rows inside the list's padding, the text − 8, without dividers, each 4px lower than a control, with sides of the text − 4 and the corners of `border.radius` − 2, and the action of a lookup as such a row too.
 
 ### Size
 
-A size is one of five steps, `xsmall`, `small`, `medium`, `large` and `xlarge`, and picks the tokens of its step: `control.small.height`, `badge.large.font.size`. A step sets two values, a height and a text size, and every other measure of a component follows from them.
+A size is one of five steps, `xsmall`, `small`, `medium`, `large` and `xlarge`, and picks the tokens of its step: `control.small.height`, `badge.large.font.size`. A step sets two values, a height and a text size, and every other measure of a component follows from them; its corners take the radius of the step, `border.<size>.radius`, which is `border.radius` unless the host sets it. A component's own radius, such as `button.border.radius`, follows the step until the host sets it, and then holds at every size.
 
 Two scales hold the steps, in px:
 
 | Tokens | xsmall | small | medium | large | xlarge | Components |
 |---|---|---|---|---|---|---|
 | `control.<size>.height` | 32 | 40 | 48 | 56 | 64 | buttons, text fields, selects, lookups, quantities, segmented radio groups, skeleton cards, thumbnails, underlined and segmented tabs |
-| `control.<size>.font.size` | 12 | 13 | 14 | 16 | 18 | the ones above, checkboxes, radio options, status messages, plain links, skeleton bars and the padding of cards |
+| `control.<size>.font.size` | 12 | 13 | 14 | 16 | 18 | the ones above, checkboxes, switches, radio options, status messages, plain links, skeleton bars and the padding of cards |
+| `field.<size>.padding` | 12 | 13 | 14 | 16 | 18 | the side padding of the text of text fields, selects and lookups; each follows `control.<size>.font.size` |
+| `button.<size>.padding` | 0 | 0 | 0 | 0 | 0 | the least side padding of buttons: the sides are half the height less 4px unless this is more |
 | `badge.<size>.height` | 16 | 20 | 24 | 28 | 32 | badges |
 | `badge.<size>.font.size` | 10 | 11 | 12 | 13 | 14 | badges |
+| `badge.<size>.padding` | 0 | 0 | 0 | 0 | 0 | the least side padding of badges: the sides take half the height less 4px, or less where a one-digit count needs the room, unless this is more |
+| `tabs.<size>.height` | 32 | 40 | 48 | 56 | 64 | underlined tabs; each follows `control.<size>.height` |
 | `chip.<size>.height` | 24 | 28 | 32 | 36 | 40 | chips |
 | `chip.<size>.font.size` | 11 | 12 | 13 | 14 | 16 | chips |
 
-The medium step is the group's own token: `control.height`, `chip.font.size`. A button takes the control step of its size through its own tokens: `button.large.height` → `control.large.height`.
+The medium step is the group's own token: `control.height`, `chip.font.size`. A button takes the control step of its size through its own tokens: `button.large.height` → `control.large.height`. A field's padding takes it the same way: `field.large.padding` → `control.large.font.size`.
 
-A field of size `xsmall` puts its label above, whatever `field.label.position` says. Every target stays at least 24px: a checkbox, a radio option, the steps of a quantity and the remove button of a chip, which is as high as the chip.
+A field of size `xsmall` puts its label above, whatever `field.label.position` says. Every target stays at least 24px: a checkbox, a switch, a radio option, the steps of a quantity and the remove button of a chip, which is as high as the chip.
 
 ### Type
 
@@ -154,9 +161,9 @@ A token's name is its path from the general to the specific, and the last part i
 - **group**: a global group or a component: `color`, `control`, `button`;
 - **attribute value**: a value of `size` or `type` other than the default, or a variant in `color`: `small`, `heading`, `secondary`;
 - **appearance**: a value of the group's `appearance` setting whose look has a value of its own: `outline` in `field.outline.color.background`;
-- **state**: a state with values of its own: `hover`, `focus` and `invalid` in `field`, `checked` in `radio`, `hover` in `button`, `disabled` in `control`;
-- **part**: `color`, `border`, `font`, `duration` (in `motion`), `label` and `ring` (in `field`), `indicator` (in `radio` and `tabs`);
-- **property**: `radius`, `height`, `width`, `offset`, `family`, `size`, `weight`, `tracking`, `leading`, `padding`, `gap`, `position`, `opacity`, `shadow`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`, `loop`.
+- **state**: a state with values of its own: `hover`, `focus`, `invalid` and `disabled` in `field`, `checked` in `radio`, `hover` in `button`, `disabled` in `control`;
+- **part**: `color`, `border`, `font`, `duration` (in `motion`), `label`, `ring` and `error` (in `field`), `indicator` (in `radio` and `tabs`), `circle` and `track` (in `radio`), `chevron` and `list` (in `select`);
+- **property**: `radius`, `height`, `width`, `offset`, `inset`, `growth`, `family`, `size`, `weight`, `tracking`, `leading`, `padding` (with `inline` and `block` for its sides), `gap`, `position`, `opacity`, `shadow`, `easing`, `spring`; in a `color` part, a role; in a `duration` part, a speed: `fast`, `base`, `slow`, `loop`.
 
 Examples: `border.radius`, `control.small.height`, `color.secondary.background`, `field.outline.color.background`, `field.hover.color.border`, `text.heading.font.size`, `field.label.position`.
 
@@ -221,14 +228,21 @@ Settings hold the choices of a component that no value expresses:
 |---|---|---|
 | `button.appearance` | `filled`, `outline`, `plain` | `filled` |
 | `button.secondary.appearance` | `filled`, `outline`, `plain` | `outline` |
+| `button.destructive.appearance` | `filled`, `outline`, `plain` | `filled` |
+| `button.outline.hover` | `border`, `fill` | `border` |
+| `button.press` | `shrink`, `sink` | `shrink` |
 | `status.appearance` | `filled`, `outline`, `plain` | `filled` |
 | `badge.appearance` | `filled`, `outline` | `outline` |
+| `badge.filled.border` | `none`, `solid` | `none` |
 | `card.appearance` | `outline`, `filled` | `outline` |
+| `select.list.appearance` | `rows`, `menu` | `rows` |
 | `tabs.appearance` | `underline`, `segmented` | `underline` |
 | `field.appearance` | `outline`, `filled`, `underline` | `outline` |
 | `field.label.position` | `above`, `floating` | `floating` |
+| `field.invalid.focus` | `danger`, `focus` | `danger` |
 | `radio.appearance` | `plain`, `outline` | `plain` |
 | `radio.indicator.position` | `start`, `end` | `start` |
+| `radio.segmented.width` | `fill`, `fit` | `fill` |
 
 An element's attribute for a setting is named after the setting's path inside its group, and overrides the setting on that element: `appearance` for `button.appearance`, `indicator-position` on a radio group for `radio.indicator.position`.
 

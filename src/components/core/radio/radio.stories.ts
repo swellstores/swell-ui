@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, svg } from "lit";
+import { configure } from "../../../runtime/config.ts";
+import { inArea } from "../../../stories/area.ts";
+import { frameSettings } from "../../../stories/frame.ts";
 import {
   example,
   grid,
@@ -25,6 +28,7 @@ interface Args {
   disabled: boolean;
   "indicator-position": "" | "start" | "end";
   size: "xsmall" | "small" | "medium" | "large" | "xlarge";
+  segmentedWidth: "fill" | "fit";
 }
 
 /** An outline icon from the prototype, decorative. */
@@ -151,6 +155,7 @@ export const Playground: Story = {
     disabled: false,
     "indicator-position": "",
     size: "medium",
+    segmentedWidth: "fill",
   },
   argTypes: {
     size: SIZE_CONTROL,
@@ -166,7 +171,30 @@ export const Playground: Story = {
       control: { type: "inline-radio", labels: { "": "none" } },
       options: ["", "standard", "express", "overnight"],
     },
+    segmentedWidth: {
+      name: "segmented width",
+      description:
+        "The `radio.segmented.width` setting; it applies to every segmented group on the page.",
+      control: { type: "inline-radio", labels: { fill: "fill (default)" } },
+      options: ["fill", "fit"],
+    },
   },
+  // The decorator sets a page-wide setting, so the story renders in a frame of its own on the Docs page
+  parameters: { docs: { story: { inline: false, iframeHeight: 320 } } },
+  decorators: [
+    (story, { args, globals }) => {
+      configure(
+        frameSettings(globals, {
+          swellConfig: {
+            components: {
+              radio: { segmented: { width: args.segmentedWidth } },
+            },
+          },
+        }).config,
+      );
+      return story();
+    },
+  ],
   render: ({
     appearance,
     label,
@@ -365,6 +393,56 @@ export const Overview: Story = {
         ),
         "Each group puts the circle where its indicator-position attribute says, so both can share a page; the radio.indicator.position setting gives the default.",
       ),
+      section(
+        "A host's measures and colors",
+        grid(
+          example(
+            "A circle 2px larger than the text",
+            inArea(
+              "radio-circle",
+              {
+                components: {
+                  radio: {
+                    circle: { growth: "2px" },
+                    color: { foreground: "#ffffff" },
+                    label: { gap: "12px" },
+                  },
+                },
+              },
+              html`<swell-radio label="Delivery" value="standard"
+                >${rates()}</swell-radio
+              >`,
+            ),
+          ),
+          example(
+            "A segmented track with a border",
+            inArea(
+              "radio-track",
+              {
+                components: {
+                  radio: {
+                    segmented: {
+                      border: { radius: "4px" },
+                      track: { growth: "2px" },
+                      font: { weight: 500 },
+                      color: {
+                        border: { light: "#e3e6ec", dark: "#2b2e34" },
+                        ring: { light: "#e3e6ec", dark: "#2b2e34" },
+                      },
+                    },
+                  },
+                },
+              },
+              html`<swell-radio label="Size" value="m" appearance="segmented">
+                <swell-radio-option value="s">S</swell-radio-option>
+                <swell-radio-option value="m">M</swell-radio-option>
+                <swell-radio-option value="l">L</swell-radio-option>
+              </swell-radio>`,
+            ),
+          ),
+        ),
+        "An area of the page configured on its own: radio.circle.growth, radio.color.foreground and radio.label.gap; radio.segmented.border.radius, track.growth, font.weight, color.border and color.ring.",
+      ),
     ),
 };
 
@@ -433,6 +511,27 @@ export const Segmented: Story = {
         appearance="segmented"
         disabled
       >
+        ${fulfillment()}
+      </swell-radio>
+    </div>
+  `,
+};
+
+export const SegmentedFit: Story = {
+  name: "Segmented, as wide as its options",
+  parameters: {
+    controls: { disable: true },
+    docs: { story: { inline: false, iframeHeight: 220 } },
+    swellConfig: { components: { radio: { segmented: { width: "fit" } } } },
+  },
+  render: () => html`
+    <div style="display: grid; gap: 32px; max-width: 420px">
+      <swell-radio label="Size" value="m" appearance="segmented">
+        <swell-radio-option value="s">S</swell-radio-option>
+        <swell-radio-option value="m">M</swell-radio-option>
+        <swell-radio-option value="l">L</swell-radio-option>
+      </swell-radio>
+      <swell-radio label="Delivery method" value="ship" appearance="segmented">
         ${fulfillment()}
       </swell-radio>
     </div>

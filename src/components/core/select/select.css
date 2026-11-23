@@ -43,13 +43,18 @@
   color: var(--swell-field-label-color-foreground);
 }
 
+/* Above the field the label keeps field.label.gap from it: the grid's gap and the rest as a margin. */
+:host(:state(above)) .label {
+  margin-block-end: calc(var(--swell-field-label-gap) - var(--swell-field-gap));
+}
+
 :host .field {
   display: flex;
   box-sizing: border-box;
   gap: calc(var(--swell-control-font-size) - 6px);
   align-items: center;
   height: var(--swell-control-height);
-  padding-inline: var(--swell-control-font-size)
+  padding-inline: var(--swell-field-padding)
     calc(var(--swell-control-font-size) - 2px);
   border: var(--swell-border-width) solid var(--swell-field-color-border);
   border-radius: var(--swell-border-radius);
@@ -69,11 +74,6 @@
   border-color: var(--swell-field-hover-color-border);
 }
 
-:host(:disabled) .field {
-  cursor: not-allowed;
-  opacity: var(--swell-control-disabled-opacity);
-}
-
 :host(:state(outline)) .field {
   background: var(--swell-field-outline-color-background);
 }
@@ -88,6 +88,17 @@
   padding-inline: 0;
   border-width: 0 0 var(--swell-border-width);
   border-radius: 0;
+}
+
+/* A disabled field fades and takes the disabled fill over its own background, after the appearance's. */
+:host(:disabled) .field {
+  cursor: not-allowed;
+  opacity: var(--swell-field-disabled-opacity);
+  background-image: linear-gradient(
+    var(--swell-field-disabled-color-background),
+    var(--swell-field-disabled-color-background)
+  );
+  color: var(--swell-field-disabled-color-foreground);
 }
 
 :host([invalid]) .field {
@@ -138,6 +149,25 @@
     var(--swell-color-danger);
 }
 
+/* With field.invalid.focus at focus, a focused or open invalid field takes the focus ring or line of a valid one and keeps its danger border. */
+:host(:state(outline):state(invalid-focus)[invalid]) .field:focus,
+:host(:state(outline):state(invalid-focus)[invalid]:state(open)) .field {
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-focus-color-ring);
+}
+
+:host(:is(:state(filled), :state(underline)):state(invalid-focus)[invalid])
+  .field:focus,
+:host(
+    :is(:state(filled), :state(underline)):state(invalid-focus)[invalid]:state(
+        open
+      )
+  )
+  .field {
+  box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
+    var(--swell-focus-color);
+}
+
 @keyframes swell-select-shake {
   10%,
   90% {
@@ -184,7 +214,7 @@
   display: block;
   width: calc(var(--swell-control-font-size) + 4px);
   height: calc(var(--swell-control-font-size) + 4px);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 :host .text,
@@ -197,7 +227,7 @@
 }
 
 :host .placeholder {
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 :host .chevron {
@@ -205,7 +235,7 @@
   flex: none;
   width: calc(var(--swell-control-font-size) + 4px);
   height: calc(var(--swell-control-font-size) + 4px);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-select-chevron-color-accent);
   transition: transform var(--swell-motion-duration-base)
     var(--swell-motion-easing);
 }
@@ -224,11 +254,11 @@
   font: var(--swell-font-weight) var(--_swell-select-small-text) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 :host .swell-select-error:not([hidden]) {
-  font-weight: var(--swell-font-strong-weight);
+  font-weight: var(--swell-field-error-font-weight);
   color: var(--swell-color-danger);
   animation: swell-select-enter var(--swell-motion-duration-base)
     var(--swell-motion-easing);
@@ -248,7 +278,7 @@
 /* The optional marker after the label is quiet, at the body weight above the field and at the label's weight inside it. */
 :host .optional {
   font-weight: var(--swell-font-weight);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 :host(:state(floating)) .optional {
@@ -259,13 +289,13 @@
 :host(:state(floating)) .label {
   position: absolute;
   inset-inline-start: calc(
-    var(--swell-control-font-size) + var(--swell-border-width)
+    var(--swell-field-padding) + var(--swell-border-width)
   );
   top: calc(var(--swell-control-height) / 2);
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
   line-height: round(up, calc(var(--swell-control-font-size) * 4 / 3), 2px);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
   pointer-events: none;
   transform: translateY(-50%);
   transition:
@@ -318,6 +348,11 @@
   box-shadow: var(--swell-overlay-shadow) var(--swell-overlay-color-shadow);
   transform-origin: top;
   overscroll-behavior: contain;
+}
+
+/* A menu keeps its options the text − 8 inside its border. */
+:host(:state(menu)) .list {
+  padding: calc(var(--swell-control-font-size) - 8px);
 }
 
 /*

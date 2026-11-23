@@ -19,6 +19,28 @@ afterEach(() => {
 });
 
 describe("swell-textarea", () => {
+  it("draws a disabled field from field.disabled, as an input does", () => {
+    configure({
+      field: {
+        disabled: {
+          opacity: 1,
+          color: { background: "#101010", foreground: "#202020" },
+        },
+      },
+    });
+    const el = mount(
+      '<swell-textarea label="Note" disabled>Fragile</swell-textarea>',
+    );
+    const style = getComputedStyle(frame(el));
+    expect([
+      style.opacity,
+      style.backgroundImage.includes("rgb(16, 16, 16)"),
+    ]).toEqual(["1", true]);
+    expect(
+      getComputedStyle(el.querySelector("textarea") as Element).color,
+    ).toBe("rgb(32, 32, 32)");
+  });
+
   it("is a textbox named by its label and described by its hint", async () => {
     const el = mount(
       '<swell-textarea label="Note" hint="For the courier"></swell-textarea>',

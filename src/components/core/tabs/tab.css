@@ -31,7 +31,7 @@
     max(11px, calc(var(--swell-control-font-size) - 2px)) / 1
     var(--swell-font-family);
   background: var(--swell-color-background);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
   transition:
     background-color var(--swell-motion-duration-base)
       var(--swell-motion-easing),

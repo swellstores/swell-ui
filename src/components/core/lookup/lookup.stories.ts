@@ -53,6 +53,7 @@ interface Args {
   appearance: "" | "outline" | "filled" | "underline";
   size: "xsmall" | "small" | "medium" | "large" | "xlarge";
   labelPosition: "above" | "floating";
+  listAppearance: "rows" | "menu";
   start: "none" | "search";
 }
 
@@ -78,6 +79,7 @@ export const Playground: Story = {
     appearance: "",
     size: "medium",
     labelPosition: "floating",
+    listAppearance: "rows",
     start: "search",
   },
   argTypes: {
@@ -96,6 +98,13 @@ export const Playground: Story = {
       },
       options: ["above", "floating"],
     },
+    listAppearance: {
+      name: "list appearance",
+      description:
+        "The `select.list.appearance` setting; it applies to the lists of every select and lookup on the page.",
+      control: { type: "inline-radio", labels: { rows: "rows (default)" } },
+      options: ["rows", "menu"],
+    },
     start: {
       table: { category: "slots" },
       description: "Content the host puts into the `start` slot.",
@@ -110,6 +119,9 @@ export const Playground: Story = {
         frameSettings(globals, {
           swellConfig: {
             field: { label: { position: args.labelPosition } },
+            components: {
+              select: { list: { appearance: args.listAppearance } },
+            },
           },
         }).config,
       );
@@ -261,6 +273,18 @@ export const OpenDark: Story = {
   parameters: { controls: { disable: true }, swellTheme: "dark" },
   render: () => openList(),
   play: typeIn(1),
+};
+
+export const OpenMenu: Story = {
+  name: "Open as a menu",
+  parameters: {
+    controls: { disable: true },
+    docs: { story: { inline: false, iframeHeight: 420 } },
+    swellTheme: "light",
+    swellConfig: { components: { select: { list: { appearance: "menu" } } } },
+  },
+  render: () => openList(),
+  play: typeIn(0),
 };
 
 /** The keyboard points at the second suggestion: it shows the focus look, while the focus stays in the input. */

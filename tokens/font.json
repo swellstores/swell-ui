@@ -103,7 +103,7 @@
       "weight": {
         "$type": "fontWeight",
         "$value": 600,
-        "$description": "A strong weight: field labels, errors, plain status messages and links, tabs, the labels of outline and segmented options, badges and strong text."
+        "$description": "A strong weight: field labels, errors and plain status messages through field.error.font.weight, links, tabs, the labels of outline and segmented options, badges and strong text."
       }
     },
     "bold": {

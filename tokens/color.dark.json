@@ -83,6 +83,17 @@
           "alpha": 0.6
         }
       }
+    },
+    "destructive": {
+      "shadow": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.949, 0.3333, 0.3529],
+          "hex": "#f2555a",
+          "alpha": 0.6
+        }
+      }
     }
   }
 }

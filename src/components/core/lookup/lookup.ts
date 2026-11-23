@@ -3,7 +3,7 @@ import { defineElement } from "../../../runtime/define.ts";
 import { follow, place } from "../../../runtime/popup.ts";
 import inputStyles from "../input/input.css?inline";
 import { SwellInput } from "../input/input.ts";
-import { optionList } from "../select/select-option.ts";
+import { listStates, optionList } from "../select/select-option.ts";
 import { ownId } from "./lookup-list.ts";
 import { activate, SwellLookupOption } from "./lookup-option.ts";
 import styles from "./lookup.css?inline";
@@ -28,6 +28,8 @@ const POPUP = `<div part="list" popover="manual" tabindex="-1"><slot></slot><slo
  * @slot hint - Help content under the field in place of the `hint` text, as on an input.
  * @slot action - A row at the end of the list, such as a `<button type="button">` that opens a manual form; it shows with at least one suggestion, so it stays in the field, and a click on it closes the list.
  * @csspart list - The popup that holds the list and the action.
+ * @cssstate invalid-focus - A focused invalid field takes the focus ring of a valid one, as the `field.invalid.focus` setting says.
+ * @cssstate menu - The list lays out its suggestions and its action as a menu, as the `select.list.appearance` setting says.
  */
 export class SwellLookup extends SwellInput {
   // The input's stylesheet starts every selector with its tag, so the lookup takes it with its own tag.
@@ -73,6 +75,10 @@ export class SwellLookup extends SwellInput {
     this.addEventListener("click", this.#onClick);
     this.addEventListener("focusout", this.#onFocusOut);
     this.addEventListener("keydown", this.#onActionKeyDown);
+  }
+
+  protected override extraStates(): string[] {
+    return [...super.extraStates(), ...listStates()];
   }
 
   override disconnectedCallback(): void {

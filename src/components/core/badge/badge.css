@@ -1,4 +1,4 @@
-/* The height is also the least width, so a filled one-digit count is a circle: the sides are half the height less 4px, as on a button, but leave room for a digit, up to ⅔ em, inside the height. An icon is 1px larger than the text and 7px less than the text from it. */
+/* The height is also the least width, so a filled one-digit count is a circle: the sides are half the height less 4px, as on a button, but leave room for a digit, up to ⅔ em, inside the height, unless badge.padding asks for more. An icon is 1px larger than the text and 7px less than the text from it. */
 :host {
   display: inline-flex;
   align-items: center;
@@ -8,9 +8,12 @@
   height: var(--swell-badge-height);
   min-width: var(--swell-badge-height);
   padding: 0
-    min(
-      calc(var(--swell-badge-height) / 2 - 4px),
-      calc((var(--swell-badge-height) - 2em / 3) / 2)
+    max(
+      min(
+        calc(var(--swell-badge-height) / 2 - 4px),
+        calc((var(--swell-badge-height) - 2em / 3) / 2)
+      ),
+      var(--swell-badge-padding)
     );
   border: var(--swell-border-width) solid var(--swell-badge-color-border);
   border-radius: 999px;
@@ -26,6 +29,10 @@
   border: none;
   background: var(--swell-badge-color-background);
   color: var(--swell-badge-color-foreground);
+}
+
+:host(:state(filled):state(filled-border)) {
+  border: var(--swell-border-width) solid var(--swell-badge-color-border);
 }
 
 :host slot[name="start"]::slotted(svg) {

@@ -73,6 +73,20 @@ describe("swell-card", () => {
     expect(card.borderTopColor).toBe("rgb(18, 52, 86)");
   });
 
+  it("takes more padding from card.padding, at its sides and top and bottom apart, and never less", () => {
+    const padding = () => {
+      const card = style("<swell-card>Order details</swell-card>");
+      return [card.paddingTop, card.paddingInlineStart];
+    };
+    expect(padding()).toEqual(["16px", "16px"]);
+    configure({ components: { card: { padding: { inline: "18px" } } } });
+    expect(padding()).toEqual(["16px", "18px"]);
+    configure({
+      components: { card: { padding: { block: "20px", inline: "4px" } } },
+    });
+    expect(padding()).toEqual(["20px", "16px"]);
+  });
+
   it("lets the host set its padding", () => {
     mount("<style>swell-card.flush { padding: 0 }</style>");
     expect(style('<swell-card class="flush">A</swell-card>').paddingTop).toBe(

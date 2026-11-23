@@ -919,6 +919,25 @@ describe("swell-lookup action", () => {
     );
   });
 
+  it("lays its list out as a menu with select.list.appearance at menu, its action a rounded row too", async () => {
+    configure({ components: { select: { list: { appearance: "menu" } } } });
+    const el = mount(withAction());
+    await userEvent.type(control(el), "1");
+    rest(el);
+    expect(el.matches(":state(menu)")).toBe(true);
+    expect(getComputedStyle(popup(el)).paddingTop).toBe("6px");
+    const [suggestion] = options(el);
+    expect(getComputedStyle(suggestion as Element).borderTopLeftRadius).toBe(
+      "6px",
+    );
+    const style = getComputedStyle(action(el));
+    expect([
+      style.paddingLeft,
+      style.borderTopLeftRadius,
+      style.minHeight,
+    ]).toEqual(["10px", "6px", "44px"]);
+  });
+
   it("shows the action only with a suggestion, so the host keeps it in the field", async () => {
     const el = mount(withAction("<swell-lookup-list></swell-lookup-list>"));
     await userEvent.type(control(el), "zz");

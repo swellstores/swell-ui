@@ -33,6 +33,15 @@ export function validContract(root: string): Contract {
 const counterpart = (name: string, value: string) =>
   name.replace(/^([^.]+)\./, `$1.${value}.`);
 
+/** Whether a component reads `token` at its own size: a global token with a value per size, such as `control.height` or `field.padding`. */
+function followsSize(contract: Contract, token: Token): boolean {
+  if (token.layer !== "global") return false;
+  const sizes = contract.groups.get(token.group)?.attributes.size ?? [];
+  return sizes.some((value) =>
+    contract.tokens.has(counterpart(token.name, value)),
+  );
+}
+
 function attributeRules(
   contract: Contract,
   token: Token,
@@ -42,7 +51,7 @@ function attributeRules(
   const group = contract.groups.get(token.group);
   if (!group) return [];
   const own = token.layer === "components" && token.group === component;
-  const sizes = token.group === "control";
+  const sizes = followsSize(contract, token);
   if (!own && !sizes) return [];
   return Object.entries(group.attributes)
     .filter(([attribute]) => own || attribute === "size")
@@ -94,22 +103,44 @@ export function transformComponentCss(
         ? `${tag}[${attribute}]`
         : tag;
 
+  // A component token whose default is a global with a value per size, such as button.border.radius → border.radius,
+  // and that has no values per size of its own, follows the element's size too: its fallback reads the global's alias, declared as if the stylesheet read the global
+  const sized = (target: string): string => {
+    if (!followsSize(contract, contract.tokens.get(target) as Token))
+      return `var(${cssVar(target)})`;
+    if (option) return `var(${alias(target)}, var(${cssVar(target)}))`;
+    used.add(target);
+    return `var(${alias(target)})`;
+  };
+  // A token with a value per size of its own, such as button.height, takes the size from those values
+  const ownSizes = (token: Token) =>
+    attributeRules(contract, token, component).some(([attribute]) =>
+      attribute.startsWith("size="),
+    );
+  const chainOf = (name: string) => {
+    const token = contract.tokens.get(name) as Token;
+    return token.layer === "global" || ownSizes(token)
+      ? chain(contract, name)
+      : chain(contract, name, sized);
+  };
+  for (const name of [...used]) chainOf(name);
+
   const base: string[] = [];
   const byAttribute = new Map<string, string[]>();
   const aliased = new Set<string>();
   for (const name of used) {
     const token = contract.tokens.get(name) as Token;
-    if (option && token.group === "control") {
+    if (option && followsSize(contract, token)) {
       inherited.add(name);
       continue;
     }
     const rules = attributeRules(contract, token, component);
     if (token.layer === "global" && rules.length === 0) continue;
     aliased.add(name);
-    base.push(`${alias(name)}: ${chain(contract, name)};`);
+    base.push(`${alias(name)}: ${chainOf(name)};`);
     for (const [attribute, target] of rules) {
       const list = byAttribute.get(attribute) ?? [];
-      list.push(`${alias(name)}: ${chain(contract, target)};`);
+      list.push(`${alias(name)}: ${chainOf(target)};`);
       byAttribute.set(attribute, list);
     }
   }

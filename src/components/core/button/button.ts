@@ -1,3 +1,4 @@
+import { resolveSetting } from "../../../runtime/config.ts";
 import { milliseconds } from "../../../runtime/css.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import {
@@ -53,6 +54,8 @@ const SHAKE: Keyframe[] = [
  * @cssstate filled - The button is filled.
  * @cssstate outline - The button has an outline.
  * @cssstate plain - The button has neither a fill nor a border at rest; under the pointer it takes the quiet fill.
+ * @cssstate outline-fill - An outline button takes the quiet fill under the pointer, as the `button.outline.hover` setting says.
+ * @cssstate press-sink - A press moves the button down half a pixel in place of shrinking it, as the `button.press` setting says.
  */
 export class SwellButton extends SwellShadowElement {
   static override group = "button";
@@ -148,6 +151,16 @@ export class SwellButton extends SwellShadowElement {
     const anchor = this.shadowRoot?.querySelector("a");
     if (anchor) anchor.focus(options);
     else super.focus(options);
+  }
+
+  /** `outline-fill` when the `button.outline.hover` setting gives outline buttons the quiet fill under the pointer. */
+  protected override extraStates(): string[] {
+    return [
+      ...(resolveSetting("button.outline", "hover") === "fill"
+        ? ["outline-fill"]
+        : []),
+      ...(resolveSetting("button", "press") === "sink" ? ["press-sink"] : []),
+    ];
   }
 
   protected override update(name: string): void {

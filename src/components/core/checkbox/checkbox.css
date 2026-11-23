@@ -1,9 +1,9 @@
-/* The size's text sets the box (text + 2) and its gap to the label (text − 6); the target stays at least 24px. */
+/* The size's text sets the box (text + 2) and its gap to the label (text − 6, or checkbox.gap if more); the target stays at least 24px. */
 swell-checkbox {
   --_swell-checkbox-box: calc(var(--swell-control-font-size) + 2px);
   --_swell-checkbox-target: max(24px, calc(var(--_swell-checkbox-box) + 8px));
-  --_swell-checkbox-gap: calc(
-    var(--swell-control-font-size) - 6px -
+  --_swell-checkbox-space: calc(
+    max(var(--swell-control-font-size) - 6px, var(--swell-checkbox-gap)) -
       (var(--_swell-checkbox-target) - var(--_swell-checkbox-box)) / 2
   );
 
@@ -22,7 +22,7 @@ swell-checkbox [hidden] {
 
 swell-checkbox .swell-checkbox-row {
   display: flex;
-  gap: var(--_swell-checkbox-gap);
+  gap: var(--_swell-checkbox-space);
   align-items: flex-start;
 }
 
@@ -95,7 +95,7 @@ swell-checkbox .swell-checkbox-control:hover + .swell-checkbox-box {
 swell-checkbox .swell-checkbox-control:checked + .swell-checkbox-box {
   border-color: var(--swell-color-accent);
   background: var(--swell-color-accent);
-  color: var(--swell-color-background);
+  color: var(--swell-checkbox-color-foreground);
 }
 
 swell-checkbox .swell-checkbox-control:checked + .swell-checkbox-box svg {
@@ -124,10 +124,10 @@ swell-checkbox .swell-checkbox-label {
       ) /
       2
   );
-  font: var(--swell-font-weight) var(--swell-control-font-size) /
+  font: var(--swell-checkbox-label-font-weight) var(--swell-control-font-size) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
-  color: var(--swell-color-foreground);
+  color: var(--swell-checkbox-label-color-foreground);
   cursor: pointer;
 }
 
@@ -144,17 +144,17 @@ swell-checkbox:has(.swell-checkbox-control:disabled) .swell-checkbox-label {
 swell-checkbox .swell-checkbox-hint,
 swell-checkbox .swell-checkbox-error {
   padding-inline-start: calc(
-    var(--_swell-checkbox-target) + var(--_swell-checkbox-gap)
+    var(--_swell-checkbox-target) + var(--_swell-checkbox-space)
   );
   font: var(--swell-font-weight)
     max(12px, calc(var(--swell-control-font-size) - 1px)) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 swell-checkbox .swell-checkbox-error:not([hidden]) {
-  font-weight: var(--swell-font-strong-weight);
+  font-weight: var(--swell-field-error-font-weight);
   color: var(--swell-color-danger);
 }
 

@@ -681,6 +681,11 @@ describe("spacing and motion", () => {
       '<swell-checkbox label="Agree" hint="Hint"></swell-checkbox>',
       (el: Element) => el,
     ],
+    [
+      "a switch",
+      '<swell-switch label="Sync" hint="Hint"></swell-switch>',
+      (el: Element) => el,
+    ],
     ["a radio group", RADIO("plain"), (el: Element) => inner(el, ".group")],
   ])("spaces %s by field.gap", (_, html, part) => {
     expect(style(part(mount(html))).rowGap).toBe("11px");
@@ -765,6 +770,7 @@ const DISABLABLE = [
   '<swell-textarea label="Note"></swell-textarea>',
   '<swell-lookup label="Address"></swell-lookup>',
   '<swell-checkbox label="News"></swell-checkbox>',
+  '<swell-switch label="Sync"></swell-switch>',
   '<swell-select label="Country"><swell-select-option value="US">United States</swell-select-option></swell-select>',
   '<swell-radio label="Delivery" value="a"><swell-radio-option value="a">A</swell-radio-option></swell-radio>',
   '<swell-radio label="Delivery" appearance="segmented" value="a"><swell-radio-option value="a">A</swell-radio-option></swell-radio>',

@@ -1,4 +1,4 @@
-import { familyName, VARIANT_ROLES } from "./css.ts";
+import { familyName, REQUIRED_VARIANT_ROLES, VARIANT_ROLES } from "./css.ts";
 import { TOKENS } from "./tokens.generated.ts";
 
 const isPair = (value: unknown): value is { light: string; dark: string } =>
@@ -12,9 +12,9 @@ const UNSAFE = /[;{}!]|\/\*|\*\//;
 
 const safe = (value: string) => !UNSAFE.test(value);
 
-/** The tokens of a host's own variant, a palette of `color`, such as `color.promo.accent`. */
+/** The tokens of a host's own variant, a palette of `color`, such as `color.promo.accent` and, under the pointer, `color.promo.hover.accent`. */
 const HOST_VARIANT_TOKEN = new RegExp(
-  `^color\\.[a-z][a-z0-9-]*\\.(${VARIANT_ROLES.join("|")})$`,
+  `^color\\.[a-z][a-z0-9-]*\\.(${VARIANT_ROLES.join("|")}|hover\\.(${REQUIRED_VARIANT_ROLES.join("|")}))$`,
 );
 
 /** The token of `name`: the kit's, or a color of a host's variant. */

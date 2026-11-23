@@ -1,4 +1,7 @@
+/* The track keeps 4px around the marker: its border and the padding inside it. */
 :host {
+  --_swell-radio-inset: calc(4px - var(--swell-border-width));
+
   display: block;
 }
 
@@ -17,6 +20,9 @@
     var(--swell-font-leading) var(--swell-field-label-font-family);
   letter-spacing: var(--swell-field-label-font-tracking);
   color: var(--swell-field-label-color-foreground);
+
+  /* The label keeps radio.label.gap from the options: the grid's gap and the rest as a margin. */
+  margin-block-end: calc(var(--swell-radio-label-gap) - var(--swell-field-gap));
 }
 
 :host .options {
@@ -30,11 +36,11 @@
     max(12px, calc(var(--swell-control-font-size) - 1px)) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 :host .swell-radio-error:not([hidden]) {
-  font-weight: var(--swell-font-strong-weight);
+  font-weight: var(--swell-field-error-font-weight);
   color: var(--swell-color-danger);
 }
 
@@ -55,29 +61,41 @@
   grid-auto-flow: column;
   gap: 0;
   height: var(--swell-control-height);
-  padding: 4px;
-  border-radius: calc(var(--swell-border-radius) + 4px);
+  padding: var(--_swell-radio-inset);
+  border: var(--swell-border-width) solid
+    var(--swell-radio-segmented-color-border);
+  border-radius: calc(
+    var(--swell-radio-segmented-border-radius) +
+      var(--swell-radio-segmented-track-growth)
+  );
   background: var(--swell-color-secondary-background);
 }
 
+/* As wide as the widest option needs: the columns stay equal, so the marker still takes its place from the index alone. */
+:host(:state(segmented):state(fit)) .options {
+  justify-self: start;
+}
+
+/* An invalid track draws its border in the danger color, at its outer edge. */
 :host(:state(segmented)[invalid]) .options {
-  box-shadow: inset 0 0 0 var(--swell-border-width) var(--swell-color-danger);
+  border-color: var(--swell-color-danger);
 }
 
 :host(:state(segmented)) .marker:not([hidden]) {
   display: block;
   position: absolute;
-  inset-block: 4px;
+  inset-block: var(--_swell-radio-inset);
   inset-inline-start: calc(
-    4px + var(--marker-index) * (100% - 8px) / var(--marker-count)
+    var(--_swell-radio-inset) + var(--marker-index) *
+      (100% - 2 * var(--_swell-radio-inset)) / var(--marker-count)
   );
   box-sizing: border-box;
-  width: calc((100% - 8px) / var(--marker-count));
-  border-radius: var(--swell-border-radius);
+  width: calc((100% - 2 * var(--_swell-radio-inset)) / var(--marker-count));
+  border-radius: var(--swell-radio-segmented-border-radius);
   background: var(--swell-radio-color-background);
   box-shadow:
     var(--swell-radio-shadow) var(--swell-radio-color-shadow),
-    0 0 0 var(--swell-border-width) var(--swell-field-color-border);
+    0 0 0 var(--swell-border-width) var(--swell-radio-segmented-color-ring);
   transition:
     left var(--swell-motion-duration-slow) var(--swell-motion-easing),
     right var(--swell-motion-duration-slow) var(--swell-motion-easing);
@@ -94,7 +112,13 @@
 }
 
 @media (forced-colors: active) {
+  /* The track drops its border, which forced colors would draw, for an outline around it, the padding keeping the marker in its place. */
+  :host(:state(segmented)) {
+    --_swell-radio-inset: 4px;
+  }
+
   :host(:state(segmented)) .options {
+    border: none;
     outline: 1px solid CanvasText;
   }
 

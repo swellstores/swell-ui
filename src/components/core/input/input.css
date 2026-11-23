@@ -42,6 +42,11 @@ swell-input .swell-input-label {
   color: var(--swell-field-label-color-foreground);
 }
 
+/* Above the field the label keeps field.label.gap from it: the grid's gap and the rest as a margin. */
+swell-input:state(above) .swell-input-label {
+  margin-block-end: calc(var(--swell-field-label-gap) - var(--swell-field-gap));
+}
+
 /* The frame in the shadow root draws the field; the native input and a floating label share its cell. */
 swell-input::part(frame) {
   display: grid;
@@ -63,7 +68,7 @@ swell-input .swell-input-control {
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: 0 var(--swell-control-font-size);
+  padding: 0 var(--swell-field-padding);
   border: 0;
 
   /* The input rounds the corners it shares with the frame, so an autofill tint keeps them. */
@@ -78,6 +83,8 @@ swell-input .swell-input-control {
 
 swell-input .swell-input-control:disabled {
   cursor: not-allowed;
+  color: var(--swell-field-disabled-color-foreground);
+  -webkit-text-fill-color: var(--swell-field-disabled-color-foreground);
 }
 
 swell-input::part(frame):hover {
@@ -85,7 +92,7 @@ swell-input::part(frame):hover {
 }
 
 swell-input .swell-input-control::placeholder {
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
   opacity: 1;
 }
 
@@ -104,9 +111,13 @@ swell-input:state(underline)::part(frame) {
   border-radius: 0;
 }
 
-/* The native control is disabled by the field's attribute or by a disabled fieldset around it. */
+/* The native control is disabled by the field's attribute or by a disabled fieldset around it. The frame fades and takes the disabled fill over its own background. */
 swell-input:has(.swell-input-control:disabled)::part(frame) {
-  opacity: var(--swell-control-disabled-opacity);
+  opacity: var(--swell-field-disabled-opacity);
+  background-image: linear-gradient(
+    var(--swell-field-disabled-color-background),
+    var(--swell-field-disabled-color-background)
+  );
 }
 
 swell-input:state(filled) .swell-input-control {
@@ -124,7 +135,7 @@ swell-input::part(end) {
   display: none;
   align-items: center;
   gap: calc(var(--swell-control-font-size) - 6px);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 swell-input::part(start) {
@@ -216,6 +227,21 @@ swell-input:is(:state(filled), :state(underline))[invalid]:has(
     var(--swell-color-danger);
 }
 
+/* With field.invalid.focus at focus, a focused invalid field takes the focus ring or line of a valid one and keeps its danger border. */
+swell-input:state(outline):state(invalid-focus)[invalid]:has(
+    .swell-input-control:focus
+  )::part(frame) {
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-focus-color-ring);
+}
+
+swell-input:is(:state(filled), :state(underline)):state(
+    invalid-focus
+  )[invalid]:has(.swell-input-control:focus)::part(frame) {
+  box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
+    var(--swell-focus-color);
+}
+
 @keyframes swell-input-shake {
   10%,
   90% {
@@ -245,11 +271,11 @@ swell-input .swell-input-error {
   font: var(--swell-font-weight) var(--_swell-input-small-text) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 swell-input .swell-input-error:not([hidden]) {
-  font-weight: var(--swell-font-strong-weight);
+  font-weight: var(--swell-field-error-font-weight);
   color: var(--swell-color-danger);
   animation: swell-input-enter var(--swell-motion-duration-base)
     var(--swell-motion-easing);
@@ -265,7 +291,7 @@ swell-input .swell-input-error:not([hidden]) {
 /* The optional marker after the label is quiet, at the body weight above the field and at the label's weight inside it. */
 swell-input .swell-input-optional {
   font-weight: var(--swell-font-weight);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 swell-input:state(floating) .swell-input-optional {
@@ -281,14 +307,14 @@ swell-input:state(floating) .swell-input-label {
   contain: inline-size;
   box-sizing: border-box;
   max-width: 100%;
-  padding-inline: var(--swell-control-font-size);
+  padding-inline: var(--swell-field-padding);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
   line-height: round(up, calc(var(--swell-control-font-size) * 4 / 3), 2px);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
   pointer-events: none;
   transition:
     transform var(--swell-motion-duration-base) var(--swell-motion-easing),

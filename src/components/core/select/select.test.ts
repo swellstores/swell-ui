@@ -175,6 +175,53 @@ describe("swell-select", () => {
     expect(new FormData(form).has("country")).toBe(false);
   });
 
+  it("draws a disabled field from field.disabled, after its appearance", () => {
+    configure({
+      field: {
+        disabled: {
+          opacity: 1,
+          color: { background: "#101010", foreground: "#202020" },
+        },
+      },
+    });
+    const select = mount<SwellSelect>(COUNTRY);
+    select.disabled = true;
+    const style = getComputedStyle(part(select, "field"));
+    expect([
+      style.opacity,
+      style.backgroundImage.includes("rgb(16, 16, 16)"),
+      style.color,
+    ]).toEqual(["1", true, "rgb(32, 32, 32)"]);
+  });
+
+  it("draws its chevron in select.chevron.color.accent", () => {
+    configure({
+      components: { select: { chevron: { color: { accent: "#303030" } } } },
+    });
+    const select = mount<SwellSelect>(COUNTRY);
+    expect(getComputedStyle(part(select, "chevron")).color).toBe(
+      "rgb(48, 48, 48)",
+    );
+  });
+
+  it("gives a focused invalid field the focus ring of a valid one with field.invalid.focus at focus", () => {
+    configure({
+      field: {
+        invalid: { focus: "focus" },
+        focus: { color: { ring: "#101010" } },
+      },
+    });
+    const select = mount<SwellSelect>(
+      COUNTRY.replace('label="Country"', 'label="Country" invalid'),
+    );
+    const field = part(select, "field");
+    field.focus();
+    for (const animation of field.getAnimations()) animation.finish();
+    const style = getComputedStyle(field);
+    expect(style.boxShadow).toContain("rgb(16, 16, 16)");
+    expect(style.boxShadow).not.toContain("inset");
+  });
+
   it("is disabled by its own attribute", async () => {
     const form = mount<HTMLFormElement>(`<form>${COUNTRY}</form>`);
     const select = form.querySelector("swell-select") as SwellSelect;

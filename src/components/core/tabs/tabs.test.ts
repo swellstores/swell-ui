@@ -272,6 +272,57 @@ describe("swell-tabs", () => {
       expect(chosen.getBoundingClientRect().height).toBe(48);
     });
 
+    it("takes the height of underlined tabs from tabs.height at its size", () => {
+      configure({ components: { tabs: { height: "36px" } } });
+      const height = (attributes: string) =>
+        (
+          buttons(mount<SwellTabs>(TABS(attributes)))[0] as Element
+        ).getBoundingClientRect().height;
+      expect(height("")).toBe(36);
+      expect(height('size="small"')).toBe(40);
+    });
+
+    it("pads underlined tabs by tabs.padding and spaces them by tabs.gap, its labels at least the text + 10px apart", () => {
+      const spacing = () => {
+        const el = mount<SwellTabs>(TABS());
+        const list = (
+          el.shadowRoot?.querySelector('[role="tablist"]') as Element
+        ).getBoundingClientRect();
+        const [first, second] = buttons(el).map((tab) =>
+          (tab.querySelector(".label") as Element).getBoundingClientRect(),
+        );
+        return [
+          (first as DOMRect).left - list.left,
+          (second as DOMRect).left - (first as DOMRect).right,
+        ];
+      };
+      expect(spacing()).toEqual([0, 24]);
+      configure({ components: { tabs: { padding: "12px", gap: "2px" } } });
+      expect(spacing()).toEqual([12, 26]);
+      configure({ components: { tabs: { padding: "4px" } } });
+      expect(spacing()).toEqual([4, 24]);
+    });
+
+    it("ends the line of the chosen tab tabs.indicator.inset inside its sides, from the start of the list's line on the first tab", async () => {
+      configure({
+        components: { tabs: { padding: "12px", indicator: { inset: "6px" } } },
+      });
+      const el = mount<SwellTabs>(TABS());
+      const line = (tab: HTMLElement) => {
+        const box = tab.getBoundingClientRect();
+        const after = style(tab, "::after");
+        return [
+          parseFloat(after.left),
+          box.width - parseFloat(after.left) - parseFloat(after.width),
+        ].map((side) => Math.round(side * 10) / 10);
+      };
+      const [first, second] = buttons(el);
+      expect(line(first as HTMLElement)).toEqual([0, 6]);
+      el.value = "up";
+      await tick();
+      expect(line(second as HTMLElement)).toEqual([6, 6]);
+    });
+
     it("outlines a focused segmented tab inside, by the focus width", async () => {
       configure({ focus: { width: "3px" } });
       tabFromField();

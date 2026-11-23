@@ -1,0 +1,44 @@
+{
+  "badge": {
+    "$description": "Dark theme values of badge.",
+    "danger": {
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.949, 0.3333, 0.3529],
+            "hex": "#f2555a",
+            "alpha": 0.09
+          }
+        }
+      }
+    },
+    "success": {
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.2431, 0.8118, 0.5569],
+            "hex": "#3ecf8e",
+            "alpha": 0.09
+          }
+        }
+      }
+    },
+    "warning": {
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.9412, 0.6667, 0.2353],
+            "hex": "#f0aa3c",
+            "alpha": 0.09
+          }
+        }
+      }
+    }
+  }
+}

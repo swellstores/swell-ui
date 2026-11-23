@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page, server, userEvent } from "vitest/browser";
+import { cdp, page, server, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import {
   emulatesForcedColors,
@@ -36,6 +36,86 @@ afterEach(() => {
 });
 
 describe("swell-button", () => {
+  it("takes the radius of its size, unless the host gives buttons their own at every size", () => {
+    configure({ border: { small: { radius: "4px" } } });
+    const radius = (markup: string) =>
+      getComputedStyle(mount(markup)).borderTopLeftRadius;
+    expect(radius('<swell-button size="small">Pay</swell-button>')).toBe("4px");
+    expect(radius("<swell-button>Pay</swell-button>")).toBe(
+      probe("var(--swell-border-radius)", "border-top-left-radius"),
+    );
+    configure({
+      border: { small: { radius: "4px" } },
+      components: { button: { border: { radius: "10px" } } },
+    });
+    expect(radius('<swell-button size="small">Pay</swell-button>')).toBe(
+      "10px",
+    );
+  });
+
+  it.skipIf(!emulatesForcedColors)(
+    "sinks half a pixel under a press with button.press at sink, in place of shrinking, and stays still while loading",
+    async () => {
+      const el = mount('<swell-button id="press">Pay</swell-button>');
+      configure({ components: { button: { press: "sink" } } });
+      const session = cdp();
+      await session.send("DOM.enable");
+      await session.send("CSS.enable");
+      // The test runs in an iframe: find the button in the whole tree, frames included
+      const { root } = await session.send("DOM.getDocument", {
+        depth: -1,
+        pierce: true,
+      });
+      type Node = {
+        nodeId: number;
+        attributes?: string[];
+        children?: Node[];
+        contentDocument?: Node;
+      };
+      const find = (node: Node): Node | undefined => {
+        const id = node.attributes?.indexOf("id") ?? -1;
+        if (id >= 0 && node.attributes?.[id + 1] === "press") return node;
+        for (const child of [
+          ...(node.children ?? []),
+          ...(node.contentDocument ? [node.contentDocument] : []),
+        ]) {
+          const found = find(child);
+          if (found) return found;
+        }
+        return undefined;
+      };
+      const { nodeId } = find(root) as Node;
+      await session.send("CSS.forcePseudoState", {
+        nodeId,
+        forcedPseudoClasses: ["active"],
+      });
+      const settled = () => {
+        for (const animation of el.getAnimations()) animation.finish();
+        return getComputedStyle(el).transform;
+      };
+      try {
+        expect(settled()).toBe("matrix(1, 0, 0, 1, 0, 0.5)");
+        el.setAttribute("loading", "");
+        expect(settled()).toBe("none");
+      } finally {
+        await session.send("CSS.forcePseudoState", {
+          nodeId,
+          forcedPseudoClasses: [],
+        });
+      }
+    },
+  );
+
+  it("takes wider sides from button.padding at its size, and never narrower ones", () => {
+    configure({
+      components: { button: { large: { padding: "30px" }, padding: "2px" } },
+    });
+    const sides = (markup: string) =>
+      getComputedStyle(mount(markup)).paddingInlineStart;
+    expect(sides('<swell-button size="large">Pay</swell-button>')).toBe("30px");
+    expect(sides("<swell-button>Pay</swell-button>")).toBe("20px");
+  });
+
   it("is a button named by its content", async () => {
     mount("<swell-button>Continue</swell-button>");
     await expect
@@ -947,5 +1027,87 @@ describe("swell-button", () => {
         .element(page.getByRole("link", { name: "My account" }))
         .toBeInTheDocument();
     });
+  });
+});
+
+describe("swell-button colors under the pointer", () => {
+  /** The button's style once its color transitions finish. */
+  const settled = (el: HTMLElement) => {
+    for (const animation of el.getAnimations()) animation.finish();
+    return getComputedStyle(el);
+  };
+  const hovered = async (el: HTMLElement) => {
+    await userEvent.hover(el);
+    return settled(el);
+  };
+
+  it("takes its colors under the pointer, which are its colors at rest until a host sets them", async () => {
+    const el = mount("<swell-button>Pay</swell-button>");
+    expect((await hovered(el)).backgroundColor).toBe(ACCENT);
+    await userEvent.unhover(el);
+    configure({
+      components: { button: { hover: { color: { background: "#112233" } } } },
+    });
+    expect((await hovered(el)).backgroundColor).toBe("rgb(17, 34, 51)");
+  });
+
+  it("draws a secondary button in its own colors for the variant, which are the palette's until a host sets them", () => {
+    const el = mount(
+      '<swell-button variant="secondary" appearance="outline">Edit</swell-button>',
+    );
+    expect(settled(el).color).toBe("rgb(106, 107, 111)");
+    configure({
+      components: { button: { secondary: { color: { accent: "#112233" } } } },
+    });
+    expect(settled(el).color).toBe("rgb(17, 34, 51)");
+  });
+
+  it("takes a secondary button's own colors under the pointer from button.secondary.hover, the palette's there until a host sets them", async () => {
+    configure({ color: { secondary: { hover: { accent: "#445566" } } } });
+    const el = mount(
+      '<swell-button variant="secondary" appearance="plain">Edit</swell-button>',
+    );
+    expect((await hovered(el)).color).toBe("rgb(68, 85, 102)");
+    await userEvent.unhover(el);
+    configure({
+      color: { secondary: { hover: { accent: "#445566" } } },
+      components: {
+        button: { secondary: { hover: { color: { accent: "#112233" } } } },
+      },
+    });
+    expect((await hovered(el)).color).toBe("rgb(17, 34, 51)");
+  });
+
+  it("fills an outline button under the pointer only with button.outline.hover at fill", async () => {
+    configure({ color: { secondary: { hover: { background: "#112233" } } } });
+    const el = mount('<swell-button appearance="outline">Edit</swell-button>');
+    expect((await hovered(el)).backgroundColor).toBe(TRANSPARENT);
+    await userEvent.unhover(el);
+    configure({
+      color: { secondary: { hover: { background: "#112233" } } },
+      components: { button: { outline: { hover: "fill" } } },
+    });
+    expect(el.matches(":state(outline-fill)")).toBe(true);
+    expect((await hovered(el)).backgroundColor).toBe("rgb(17, 34, 51)");
+  });
+});
+
+describe("swell-button destructive", () => {
+  const DANGER = "rgb(215, 55, 61)";
+
+  it("draws a destructive button filled in the danger color, and a plain one in its text", () => {
+    const filled = mount(
+      '<swell-button variant="destructive">Delete</swell-button>',
+    );
+    const plain = mount(
+      '<swell-button variant="destructive" appearance="plain">Delete</swell-button>',
+    );
+    expect(filled.matches(":state(filled)")).toBe(true);
+    const style = getComputedStyle(filled);
+    expect([style.backgroundColor, style.color]).toEqual([
+      DANGER,
+      "rgb(255, 255, 255)",
+    ]);
+    expect(getComputedStyle(plain).color).toBe(DANGER);
   });
 });

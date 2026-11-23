@@ -178,6 +178,28 @@ describe("swell-checkbox", () => {
     expect(gap).toBeCloseTo(8, 1);
   });
 
+  it("takes its label, its check and more space before the label from its tokens", () => {
+    configure({
+      components: {
+        checkbox: {
+          gap: "10px",
+          label: { font: { weight: 500 }, color: { foreground: "#101010" } },
+          color: { foreground: "#202020" },
+        },
+      },
+    });
+    const el = mount<SwellCheckbox>(
+      '<swell-checkbox label="Subscribe" checked></swell-checkbox>',
+    );
+    const label = getComputedStyle(part(el, "label"));
+    expect([label.fontWeight, label.color]).toEqual(["500", "rgb(16, 16, 16)"]);
+    expect(getComputedStyle(box(el)).color).toBe("rgb(32, 32, 32)");
+    const gap =
+      part(el, "label").getBoundingClientRect().left -
+      box(el).getBoundingClientRect().right;
+    expect(gap).toBeCloseTo(10, 1);
+  });
+
   it("lines its hint up with its label", () => {
     const el = mount(
       '<swell-checkbox label="Subscribe" hint="Once a month"></swell-checkbox>',

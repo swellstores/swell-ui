@@ -4,7 +4,8 @@
     "$extensions": {
       "is.swell.ui": {
         "attributes": {
-          "type": ["strong"]
+          "type": ["strong"],
+          "size": ["xsmall", "small", "large", "xlarge"]
         }
       }
     },
@@ -14,7 +15,7 @@
         "value": 8,
         "unit": "px"
       },
-      "$description": "Base corner radius."
+      "$description": "Base corner radius: of medium components, and of every size that sets none of its own."
     },
     "width": {
       "$type": "dimension",
@@ -32,6 +33,34 @@
           "unit": "px"
         },
         "$description": "Width of a border that marks a control: outline buttons, the frames of outline radio options, radio circles, the circles of steps and skeleton cards."
+      }
+    },
+    "xsmall": {
+      "radius": {
+        "$type": "dimension",
+        "$value": "{border.radius}",
+        "$description": "Corner radius of extra small components, such as their fields and buttons."
+      }
+    },
+    "small": {
+      "radius": {
+        "$type": "dimension",
+        "$value": "{border.radius}",
+        "$description": "Corner radius of small components, such as their fields and buttons."
+      }
+    },
+    "large": {
+      "radius": {
+        "$type": "dimension",
+        "$value": "{border.radius}",
+        "$description": "Corner radius of large components, such as their fields and buttons."
+      }
+    },
+    "xlarge": {
+      "radius": {
+        "$type": "dimension",
+        "$value": "{border.radius}",
+        "$description": "Corner radius of extra large components, such as their fields and buttons."
       }
     }
   }

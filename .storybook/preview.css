@@ -55,9 +55,11 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
 }
 
-/* Groups, checkboxes and messages carry longer text and take wider columns. */
+/* Groups, checkboxes, switches and messages carry longer text and take wider columns. */
 .sb-grid:has(
-  > .sb-example > .sb-sample > :is(swell-radio, swell-checkbox, swell-status)
+  > .sb-example
+    > .sb-sample
+    > :is(swell-radio, swell-checkbox, swell-switch, swell-status)
 ) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));

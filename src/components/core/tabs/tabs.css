@@ -29,7 +29,7 @@
   letter-spacing: var(--swell-font-tracking);
   white-space: nowrap;
   background: none;
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
   cursor: pointer;
   transition: color var(--swell-motion-duration-base) var(--swell-motion-easing);
 }
@@ -44,25 +44,33 @@
   text-overflow: ellipsis;
 }
 
-/* Underline: the chosen tab stands on a line in the accent, over the list's own line. */
+/* Underline: the chosen tab stands on a line in the accent, over the list's own line. The labels keep at least the text + 10px apart, whatever the padding. */
 :host(:state(underline)) .list {
-  gap: calc(var(--swell-control-font-size) + 10px);
+  gap: max(
+    var(--swell-tabs-gap),
+    calc(var(--swell-control-font-size) + 10px - 2 * var(--swell-tabs-padding))
+  );
   border-bottom: var(--swell-border-width) solid var(--swell-color-border);
 }
 
 :host(:state(underline)) .tab {
   position: relative;
-  height: var(--swell-control-height);
+  height: var(--swell-tabs-height);
+  padding-inline: var(--swell-tabs-padding);
 }
 
 :host(:state(underline)) .tab[aria-selected="true"]::after {
   content: "";
   position: absolute;
-  inset-inline: 0;
+  inset-inline: var(--swell-tabs-indicator-inset);
   bottom: calc(-1 * var(--swell-border-width));
   height: var(--swell-tabs-indicator-width);
   border-radius: calc(var(--swell-tabs-indicator-width) / 2);
   background: var(--swell-color-accent);
+}
+
+:host(:state(underline)) .tab:first-of-type[aria-selected="true"]::after {
+  inset-inline-start: 0;
 }
 
 /* Segmented: the tabs share a track in equal columns, and a marker under the chosen one slides between them, as on a segmented radio group. */
@@ -128,7 +136,7 @@
     max(11px, calc(var(--swell-control-font-size) - 2px)) / 1
     var(--swell-font-family);
   background: var(--swell-color-background);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
   transition:
     background-color var(--swell-motion-duration-base)
       var(--swell-motion-easing),

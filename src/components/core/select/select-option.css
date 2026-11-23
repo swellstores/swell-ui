@@ -15,9 +15,19 @@
   border-top: var(--swell-border-width) solid var(--swell-overlay-color-border);
 }
 
+/* A menu: rounded rows inside the list's padding, without dividers, each 4px lower than a control, the sides the text − 4. */
+:host(:state(menu)) {
+  align-items: center;
+  min-height: calc(var(--swell-control-height) - 4px);
+  padding: calc((var(--swell-control-font-size) - 3px) / 2)
+    calc(var(--swell-control-font-size) - 4px);
+  border-top: none;
+  border-radius: calc(var(--swell-border-radius) - 2px);
+}
+
 :host(:hover),
 :host(:focus-visible) {
-  background: var(--swell-color-secondary-background);
+  background: var(--swell-color-secondary-hover-background);
 }
 
 :host(:focus-visible) {
@@ -38,8 +48,8 @@
   display: none;
 }
 
-/* The start and the check are as tall as the first line, so they sit in its middle. */
-:host .start {
+/* The start and the check are as tall as the first line, so they sit in its middle. An empty start is hidden and takes no room. */
+:host .start:not([hidden]) {
   display: flex;
   flex: none;
   align-items: center;
@@ -51,7 +61,7 @@
   display: block;
   width: calc(var(--swell-control-font-size) + 1px);
   height: calc(var(--swell-control-font-size) + 1px);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 :host .text {
@@ -65,7 +75,7 @@
     max(12px, calc(var(--swell-control-font-size) - 1px)) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
 
 :host .check {

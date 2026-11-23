@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
+import { configure } from "../../../runtime/config.ts";
+import { inArea } from "../../../stories/area.ts";
+import { frameSettings } from "../../../stories/frame.ts";
 import {
   example,
   grid,
@@ -23,6 +26,7 @@ interface Args {
   invalid: boolean;
   required: boolean;
   disabled: boolean;
+  listAppearance: "rows" | "menu";
 }
 
 /** A flag drawn as two stripes, so the stories need no network. */
@@ -79,6 +83,7 @@ export const Playground: Story = {
     invalid: false,
     required: false,
     disabled: false,
+    listAppearance: "rows",
   },
   argTypes: {
     appearance: {
@@ -93,7 +98,29 @@ export const Playground: Story = {
       control: { type: "inline-radio", labels: { "": "none" } },
       options: ["", "US", "CA", "GB", "DE"],
     },
+    listAppearance: {
+      name: "list appearance",
+      description:
+        "The `select.list.appearance` setting; it applies to the lists of every select and lookup on the page.",
+      control: { type: "inline-radio", labels: { rows: "rows (default)" } },
+      options: ["rows", "menu"],
+    },
   },
+  parameters: { docs: { story: { inline: false, iframeHeight: 360 } } },
+  decorators: [
+    (story, { args, globals }) => {
+      configure(
+        frameSettings(globals, {
+          swellConfig: {
+            components: {
+              select: { list: { appearance: args.listAppearance } },
+            },
+          },
+        }).config,
+      );
+      return story();
+    },
+  ],
   render: ({
     appearance,
     size,
@@ -227,6 +254,30 @@ export const Overview: Story = {
           ),
         ),
       ),
+      section(
+        "A host's chevron",
+        grid(
+          example(
+            "In the text color",
+            inArea(
+              "select-chevron",
+              {
+                components: {
+                  select: {
+                    chevron: {
+                      color: { accent: { light: "#0e1117", dark: "#e8eaef" } },
+                    },
+                  },
+                },
+              },
+              html`<swell-select label="Country" value="US"
+                >${countries()}</swell-select
+              >`,
+            ),
+          ),
+        ),
+        "An area of the page configured on its own: select.chevron.color.accent.",
+      ),
     ),
 };
 
@@ -256,6 +307,18 @@ export const OpenDark: Story = {
   parameters: { controls: { disable: true }, swellTheme: "dark" },
   render: openList,
   play: openIn(1),
+};
+
+export const OpenMenu: Story = {
+  name: "Open as a menu",
+  parameters: {
+    controls: { disable: true },
+    docs: { story: { inline: false, iframeHeight: 360 } },
+    swellTheme: "light",
+    swellConfig: { components: { select: { list: { appearance: "menu" } } } },
+  },
+  render: openList,
+  play: openIn(0),
 };
 
 export const LabelAbove: Story = {

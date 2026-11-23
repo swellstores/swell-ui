@@ -20,5 +20,5 @@
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);
   text-align: center;
-  color: var(--swell-color-secondary-foreground);
+  color: var(--swell-color-muted);
 }
