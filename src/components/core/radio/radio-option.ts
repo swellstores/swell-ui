@@ -100,12 +100,15 @@ export class SwellRadioOption extends SwellShadowElement {
   #hint: HTMLElement;
   #details: HTMLSlotElement;
   #content: HTMLElement;
-  /** Marks whether the `details` content has no height; it reports right after `observe()` too, before the next paint. */
-  #contentSize = new ResizeObserver(([entry]) => {
-    if (entry?.contentRect.height === 0)
-      this.internals.states.add("details-empty");
-    else this.internals.states.delete("details-empty");
-  });
+  /** Marks whether the `details` content has no height; it reports right after `observe()` too, before the next paint. A document without `ResizeObserver`, such as jsdom, has none. */
+  #contentSize =
+    typeof ResizeObserver === "undefined"
+      ? undefined
+      : new ResizeObserver(([entry]) => {
+          if (entry?.contentRect.height === 0)
+            this.internals.states.add("details-empty");
+          else this.internals.states.delete("details-empty");
+        });
   #start: HTMLSlotElement;
   /** The link of the group the option last sat in, to tell it when the option leaves. */
   #link: GroupLink | undefined;
@@ -161,14 +164,14 @@ export class SwellRadioOption extends SwellShadowElement {
     upgradeProperty(this, "disabled");
     super.connectedCallback();
     this.#syncSlots();
-    this.#contentSize.observe(this.#content);
+    this.#contentSize?.observe(this.#content);
     this.#link = radioGroup.linkOf(this);
     this.#link?.refresh();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.#contentSize.disconnect();
+    this.#contentSize?.disconnect();
     this.#link?.refresh();
     this.#link = undefined;
   }

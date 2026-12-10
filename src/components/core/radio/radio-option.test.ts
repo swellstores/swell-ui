@@ -1109,6 +1109,19 @@ describe("swell-radio-option", () => {
       }
     });
 
+    it("works without ResizeObserver, as in jsdom, and leaves the state off", async () => {
+      vi.stubGlobal("ResizeObserver", undefined);
+      try {
+        const option = chosen("outline", "");
+        await frames();
+        expect(option.checked).toBe(true);
+        expect(option.matches(":state(details-empty)")).toBe(false);
+        option.remove();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
     it("keeps the pixel of an iframe that draws nothing in view", async () => {
       for (const appearance of ["plain", "outline"]) {
         document.body.replaceChildren();
