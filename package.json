@@ -1,6 +1,6 @@
 {
   "name": "@swell/swell-ui",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Web components for Swell checkout, dashboard, apps and storefronts, styled by the host through design tokens.",
   "license": "MIT",
   "publishConfig": {
