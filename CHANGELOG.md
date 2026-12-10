@@ -4,9 +4,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-10
+
+### Fixed
+
+- A radio option works in a document without `ResizeObserver`, such as jsdom, where it never takes the `details-empty` state.
+
+## [0.1.4] - 2026-12-10
+
 ### Added
 
-- The `details-empty` state of a radio option: its `details` content has no height, margins included, such as an iframe that draws nothing. A document without `ResizeObserver`, such as jsdom, never sets it.
+- The `details-empty` state of a radio option: its `details` content has no height, margins included, such as an iframe that draws nothing.
 
 ### Fixed
 
