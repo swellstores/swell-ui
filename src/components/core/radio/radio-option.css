@@ -30,6 +30,11 @@
     var(--swell-motion-easing);
 }
 
+/* Details of no height leave what overflows them in view, such as the pixel of an iframe that draws nothing. */
+:host(:state(details-empty)) .frame {
+  overflow: visible;
+}
+
 /* An option drawn as a button: a frame with the corners of border.radius; the chosen one adds an inner ring and the checked fill. */
 :host(:state(button)) .frame {
   box-sizing: border-box;
@@ -302,7 +307,9 @@
   overflow: clip;
 }
 
+/* The content holds the margins of what it shows, so its height is that content's own, which the option observes. */
 :host .content {
+  display: flow-root;
   padding-block: 8px 0;
   padding-inline: calc(
       var(--_swell-radio-circle) + var(--swell-control-font-size) - 4px
@@ -325,6 +332,20 @@
 
 :host(:state(outline):state(end)) .content {
   padding-inline-start: var(--_swell-radio-inline);
+}
+
+/* Details of no height keep no room, so the option measures as one without details while they stay laid out. */
+:host(:state(plain):state(details-empty)) .content {
+  padding-top: 0;
+}
+
+/* The padding goes without a transition, so a chosen option never shows it while its content is empty. */
+:host(:state(outline):state(checked):state(details-empty)) .details {
+  padding-bottom: 0;
+  transition:
+    grid-template-rows var(--swell-motion-duration-slow)
+      var(--swell-motion-easing),
+    visibility 0s;
 }
 
 :host(:state(button)) .row {

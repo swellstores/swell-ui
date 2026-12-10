@@ -47,6 +47,12 @@ function settle(element: Element) {
     for (const animation of node.getAnimations()) animation.finish();
 }
 
+/** Waits until a frame has rendered, with its `ResizeObserver` notes. */
+const frames = () =>
+  new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve)),
+  );
+
 /** The timing function of the transition of `property` in a computed style. */
 function timingOf(style: CSSStyleDeclaration, property: string): string {
   const properties = style.transitionProperty.split(", ");
@@ -496,10 +502,6 @@ describe("swell-radio-option", () => {
       for (const node of element.shadowRoot?.querySelectorAll("*") ?? [])
         for (const animation of node.getAnimations()) animation.finish();
     };
-    const frames = () =>
-      new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      );
 
     it("draws a track as tall as a control, with equal segments", () => {
       const element = mount(segmented());
@@ -1052,6 +1054,74 @@ describe("swell-radio-option", () => {
       // The clip ends above the padding, give or take a ring's room: its own least height can keep it higher still.
       expect(bottomRoom()).toBeGreaterThanOrEqual(padding - ring - 0.5);
     }
+  });
+
+  describe("details of no height", () => {
+    /** An iframe that draws nothing, as Swell Checkout collapses it: 1px high, its room taken back by a negative margin. */
+    const EMPTY_FRAME =
+      '<div style="margin-bottom: -1px"><div class="pixel" style="height: 1px"></div></div>';
+    /** The room of details with content: the padding of each appearance. */
+    const ROOM = { plain: 8, outline: 16 };
+    const chosen = (appearance: string, details?: string) =>
+      options(
+        mount(
+          `<swell-radio label="Delivery" value="ship" appearance="${appearance}"><swell-radio-option value="ship">Ship${details === undefined ? "" : `<div slot="details">${details}</div>`}</swell-radio-option></swell-radio>`,
+        ),
+      )[0] as SwellRadioOption;
+    const height = (element: Element) => element.getBoundingClientRect().height;
+
+    it("measures a chosen option as one without details while they stay laid out", async () => {
+      for (const appearance of ["plain", "outline"]) {
+        for (const details of ["", EMPTY_FRAME]) {
+          document.body.replaceChildren();
+          const bare = chosen(appearance);
+          const option = chosen(appearance, details);
+          await frames();
+          const where = `${appearance} ${details ? "empty frame" : "empty div"}`;
+          expect(option.matches(":state(details-empty)"), where).toBe(true);
+          expect(style(option, "details").display, where).toBe("grid");
+          expect(style(option, "details").visibility, where).toBe("visible");
+          // Unsettled: the room goes without a transition.
+          expect(height(option), where).toBe(height(bare));
+        }
+      }
+    });
+
+    it("keeps the room of details while their content has height, 1px too", async () => {
+      for (const appearance of ["plain", "outline"] as const) {
+        document.body.replaceChildren();
+        const bare = chosen(appearance);
+        const option = chosen(appearance, "<div></div>");
+        const content = option.querySelector("[slot=details] > div");
+        for (const size of [0, 40, 0, 1]) {
+          (content as HTMLElement).style.height = `${size}px`;
+          await frames();
+          settle(option);
+          const where = `${appearance} ${size}px`;
+          expect(option.matches(":state(details-empty)"), where).toBe(
+            size === 0,
+          );
+          expect(height(option), where).toBeCloseTo(
+            height(bare) + (size === 0 ? 0 : size + ROOM[appearance]),
+            1,
+          );
+        }
+      }
+    });
+
+    it("keeps the pixel of an iframe that draws nothing in view", async () => {
+      for (const appearance of ["plain", "outline"]) {
+        document.body.replaceChildren();
+        const option = chosen(appearance, EMPTY_FRAME);
+        await frames();
+        const pixel = option.querySelector(".pixel") as Element;
+        const { left, right, top } = pixel.getBoundingClientRect();
+        expect(
+          document.elementFromPoint((left + right) / 2, top + 0.5),
+          appearance,
+        ).toBe(pixel);
+      }
+    });
   });
 
   it.skipIf(!emulatesForcedColors)(

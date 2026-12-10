@@ -56,7 +56,7 @@ const TEMPLATE = `
  * @slot - The label of the option.
  * @slot start - Content before the label, such as an icon or a logo; decoration, left out of the option's name.
  * @slot end - Content at the end of the row, such as a price or logos.
- * @slot details - Content shown while the option is chosen, such as card fields. While hidden it stays in the page and in the form: render it only while the option is chosen, or disable its fields.
+ * @slot details - Content shown while the option is chosen, such as card fields. While hidden it stays in the page and in the form: render it only while the option is chosen, or disable its fields. Content of no height, margins included, takes no room in the option.
  * @attr {string} value - The value the group takes when the option is chosen; `on` by default.
  * @attr {string} hint - Help text under the label.
  * @attr {boolean} disabled - Disables the option.
@@ -71,6 +71,7 @@ const TEMPLATE = `
  * @cssstate invalid - The group is invalid.
  * @cssstate start-content - The option has content in its `start` slot.
  * @cssstate details - The option has content in its `details` slot.
+ * @cssstate details-empty - The option's `details` content has no height, such as an iframe that draws nothing: the option measures as one without details, and the content stays laid out.
  * @cssstate focused - The option's radio has the keyboard focus.
  */
 export class SwellRadioOption extends SwellShadowElement {
@@ -98,6 +99,13 @@ export class SwellRadioOption extends SwellShadowElement {
   #radio: HTMLElement;
   #hint: HTMLElement;
   #details: HTMLSlotElement;
+  #content: HTMLElement;
+  /** Marks whether the `details` content has no height; it reports right after `observe()` too, before the next paint. */
+  #contentSize = new ResizeObserver(([entry]) => {
+    if (entry?.contentRect.height === 0)
+      this.internals.states.add("details-empty");
+    else this.internals.states.delete("details-empty");
+  });
   #start: HTMLSlotElement;
   /** The link of the group the option last sat in, to tell it when the option leaves. */
   #link: GroupLink | undefined;
@@ -115,6 +123,7 @@ export class SwellRadioOption extends SwellShadowElement {
       'slot[name="details"]',
     ) as HTMLSlotElement;
     this.#details.addEventListener("slotchange", () => this.#syncSlots());
+    this.#content = root.querySelector(".content") as HTMLElement;
     this.#start = root.querySelector('slot[name="start"]') as HTMLSlotElement;
     this.#start.addEventListener("slotchange", () => this.#syncSlots());
     this.#radio.addEventListener("focus", () => {
@@ -152,12 +161,14 @@ export class SwellRadioOption extends SwellShadowElement {
     upgradeProperty(this, "disabled");
     super.connectedCallback();
     this.#syncSlots();
+    this.#contentSize.observe(this.#content);
     this.#link = radioGroup.linkOf(this);
     this.#link?.refresh();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.#contentSize.disconnect();
     this.#link?.refresh();
     this.#link = undefined;
   }

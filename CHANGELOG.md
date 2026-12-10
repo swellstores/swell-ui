@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- The `details-empty` state of a radio option: its `details` content has no height, margins included, such as an iframe that draws nothing.
+
+### Fixed
+
+- A chosen radio option whose `details` content has no height measures as one without details: it keeps no padding for them, while the content stays laid out and what overflows it, such as an iframe's last pixel, stays in view.
+
+## [0.1.3] - 2026-11-23
+
+### Added
+
 - A secondary button's own colors under the pointer: `button.secondary.hover.color.background`, `foreground`, `border` and `accent`. Each defaults to the palette's color there, as before.
 - `select.chevron.color.accent`, the chevron of a select. It defaults to `color.muted`, its color until now.
 - The `field.invalid.focus` setting: at `focus`, a focused invalid field takes the focus ring or line of a valid one and keeps its danger border. It defaults to `danger`, the look until now.
