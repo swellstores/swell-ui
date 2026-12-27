@@ -121,6 +121,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     problems.push(
       "a host that imports SwellButton from @swell/swell-ui/react doesn't get the button alone",
     );
+  const table = await bundle(
+    ".",
+    'import { SwellTable } from "@swell/swell-ui/react";\nconsole.log(SwellTable);\n',
+  );
+  if (!table.includes('"swell-input"'))
+    problems.push(
+      "a host that imports SwellTable from @swell/swell-ui/react doesn't get the elements in its shadow root",
+    );
   const require = createRequire(import.meta.url);
   // An entry for a framework this repository doesn't install, such as vue, stays out of the compile.
   const installed = (file: string) =>

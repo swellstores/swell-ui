@@ -1,0 +1,34 @@
+/* One frame with a line between its numbers: each draws the line at its start and above it, and the first ones' go under the frame's edge. */
+:host {
+  display: block;
+  box-sizing: border-box;
+  overflow: clip;
+  border: var(--swell-border-width) solid var(--swell-color-border);
+  border-radius: var(--swell-stats-border-radius);
+  background: var(--swell-color-background);
+}
+
+:host .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(164px, 1fr));
+}
+
+:host .grid.several {
+  --_swell-stats-wrap: nowrap;
+}
+
+:host ::slotted(*) {
+  box-sizing: border-box;
+  margin: calc(-1 * var(--swell-border-width)) 0 0;
+  margin-inline-start: calc(-1 * var(--swell-border-width));
+  padding: var(--swell-font-size) calc(var(--swell-font-size) + 2px);
+  border: 0 solid var(--swell-color-border);
+  border-block-start-width: var(--swell-border-width);
+  border-inline-start-width: var(--swell-border-width);
+}
+
+@media print {
+  :host {
+    break-inside: avoid;
+  }
+}

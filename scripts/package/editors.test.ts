@@ -8,6 +8,7 @@ import {
   withoutAugmentations,
   withoutDomImports,
   withoutRepeatedProps,
+  withReachableTypes,
 } from "./editors.ts";
 
 describe("the generated framework types", () => {
@@ -19,6 +20,28 @@ describe("the generated framework types", () => {
     ).toBe(
       'import type { SwellPopover } from "../types/popover.js";\ntype A = 1;\n',
     );
+  });
+
+  it("reach a type a component's module declares through the component's class", () => {
+    const members = (text: string) => ({
+      modules: [
+        {
+          path: "src/components/core/table/table.ts",
+          declarations: [
+            {
+              name: "SwellTable",
+              members: [{ kind: "field", name: "rows", type: { text } }],
+            },
+          ],
+        },
+      ],
+    });
+    expect(withReachableTypes(members("TableRow[]"))).toEqual(
+      members(
+        'import("../types/components/core/table/table.js").SwellTable["rows"]',
+      ),
+    );
+    expect(withReachableTypes(members("string"))).toEqual(members("string"));
   });
 
   it("keep the JSX types and leave each framework's augmentation to its own file", () => {

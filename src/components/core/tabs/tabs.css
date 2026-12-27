@@ -42,6 +42,22 @@
 :host .label {
   overflow: hidden;
   text-overflow: ellipsis;
+
+  /* Room for the tail of a "y", which the clip would cut off, without a taller tab. */
+  margin-block: -0.25em;
+  padding-block: 0.25em;
+}
+
+/* A count is one step smaller than the label and stays quiet on the chosen tab. */
+:host .count {
+  font-size: max(11px, calc(var(--swell-control-font-size) - 1px));
+  font-weight: var(--swell-font-weight);
+  font-variant-numeric: tabular-nums;
+  color: var(--swell-color-muted);
+}
+
+:host .count:empty {
+  display: none;
 }
 
 /* Underline: the chosen tab stands on a line in the accent, over the list's own line. The labels keep at least the text + 10px apart, whatever the padding. */

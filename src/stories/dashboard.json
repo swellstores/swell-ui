@@ -513,6 +513,20 @@
           }
         }
       }
+    },
+    "table": {
+      "padding": {
+        "block": "10px",
+        "inline": "12px"
+      },
+      "border": {
+        "radius": "8px"
+      }
+    },
+    "stats": {
+      "border": {
+        "radius": "8px"
+      }
     }
   }
 }

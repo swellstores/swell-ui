@@ -1,0 +1,503 @@
+/* A frame with 1px lines between its rows. The text follows the control of the size, and the headings are one step smaller. */
+:host {
+  --_swell-table-small-text: max(
+    12px,
+    calc(var(--swell-control-font-size) - 1px)
+  );
+
+  /* How far the fill and the ring of a row stick out of it. */
+  --_swell-table-reach: 0px;
+
+  /* Its own width decides between the table and the cards, not its content's: it asks for the narrowest screen where nothing gives it a width. */
+  display: block;
+  container-type: inline-size;
+  contain-intrinsic-inline-size: 320px;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: clip;
+  border: var(--swell-border-width) solid var(--swell-color-border);
+  border-radius: var(--swell-table-border-radius);
+  font: var(--swell-font-weight) var(--swell-control-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  background: var(--swell-color-background);
+  color: var(--swell-color-foreground);
+}
+
+:host [hidden] {
+  display: none !important;
+}
+
+:host .said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The first tab's label stands over the text of the cells, whatever the padding of the tabs. Their line goes on to the edges of the frame, and more tabs than fit scroll sideways. */
+:host .filters {
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
+    var(--swell-color-border);
+}
+
+:host .filters swell-tabs {
+  --swell-focus-offset: calc(-1 * var(--swell-focus-width));
+
+  /* The first label stands over the text of the first column. */
+  --swell-tabs-padding: var(--swell-table-padding-inline);
+
+  gap: 0;
+  width: max-content;
+  min-width: 100%;
+}
+
+:host .bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: var(--swell-table-padding-block) var(--swell-table-padding-inline);
+  border-bottom: var(--swell-border-width) solid var(--swell-color-border);
+}
+
+:host .bar.only-sort {
+  display: none;
+}
+
+:host .search {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 360px;
+}
+
+:host .clear {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  margin-inline-end: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--swell-color-muted);
+  cursor: pointer;
+}
+
+:host .clear:hover {
+  color: var(--swell-color-foreground);
+}
+
+:host .clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+:host .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+:host .sort {
+  display: none;
+}
+
+/* The table has its own button to clear the search. */
+:host .search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* A table wider than its frame scrolls in it. */
+:host .scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--swell-color-border) transparent;
+}
+
+:host table {
+  isolation: isolate;
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+:host :is(th, td) {
+  height: 1px;
+  padding: var(--swell-table-padding-block) var(--swell-table-padding-inline);
+  border-bottom: var(--swell-border-width) solid var(--swell-color-border);
+  font-weight: inherit;
+  text-align: start;
+  white-space: nowrap;
+}
+
+:host :is(.number, .date) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A column without a heading is as wide as its content. */
+:host thead td {
+  width: 1%;
+}
+
+/* Numbers end in one line, and so do the buttons of a column without a heading. */
+:host .number,
+:host tr:not(.bone) > td:not([data-label]) {
+  text-align: end;
+}
+
+:host thead > tr > * {
+  padding-block: calc(var(--swell-table-padding-block) - 1px);
+  font-weight: var(--swell-font-medium-weight);
+  font-size: var(--_swell-table-small-text);
+  color: var(--swell-color-muted);
+}
+
+:host tbody > tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* A heading that sorts is a button over its whole cell. */
+:host thead th:has(.by) {
+  padding: 0;
+}
+
+:host .by {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: calc(var(--swell-table-padding-block) - 1px)
+    var(--swell-table-padding-inline);
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+
+:host .number .by {
+  flex-direction: row-reverse;
+}
+
+:host .by:is(:hover, :focus-visible),
+:host [aria-sort] .by {
+  color: var(--swell-color-foreground);
+}
+
+:host .by:focus-visible {
+  border-radius: 4px;
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: calc(-1 * var(--swell-focus-width));
+}
+
+/* The arrow keeps its place while it is hidden, so the headings stay still. */
+:host .by svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transition: rotate var(--swell-motion-duration-fast)
+    var(--swell-motion-easing);
+}
+
+:host [aria-sort] .by svg {
+  opacity: 1;
+}
+
+:host [aria-sort="descending"] .by svg {
+  rotate: 180deg;
+}
+
+:host .go {
+  display: none;
+}
+
+/* A long text takes two lines and its title says the rest. */
+:host .long .text {
+  display: -webkit-box;
+  overflow: hidden;
+  min-width: 24ch;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+:host .open {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  white-space: inherit;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Beside its own content, or with none, the button lies over the row for the keyboard and lets the pointer through. */
+:host tbody tr {
+  position: relative;
+}
+
+:host :is(.slotted, .blank) .open {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+:host tr:focus-visible {
+  outline: none;
+}
+
+:host([openable]) tbody tr:not(.bone) {
+  cursor: pointer;
+}
+
+/* The fill of a row under the pointer lies behind it and its ring over it. Both are drawn from its first cell: a pseudo-element of the row itself would be a cell. */
+:host .open::after,
+:host tbody tr > :first-child::before {
+  position: absolute;
+  inset: 0 calc(-1 * var(--_swell-table-reach));
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  :host([openable]) tbody tr:not(.bone):hover > :first-child::before {
+    content: "";
+    z-index: -1;
+    border-radius: var(--_swell-table-reach);
+    background: var(--swell-color-secondary-hover-background);
+  }
+}
+
+:host .open:focus-visible::after,
+:host tr:focus-visible > :first-child::before {
+  content: "";
+  border-radius: 4px;
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: calc(-1 * var(--swell-focus-width));
+}
+
+/* The rows that are there fade while others are on their way. */
+:host([loading]) tbody tr:not(.bone) {
+  opacity: 0.6;
+}
+
+:host .foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: var(--swell-table-padding-block) var(--swell-table-padding-inline);
+  border-top: var(--swell-border-width) solid var(--swell-color-border);
+  font-size: var(--_swell-table-small-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--swell-color-muted);
+}
+
+/* Plain: no frame, and the text runs to the edges of what holds the table, so it lines up with a card's title. A row's fill reaches past them. */
+:host([plain]) {
+  --_swell-table-reach: 8px;
+
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+:host([plain]) :is(.bar, .foot) {
+  padding-inline: 0;
+}
+
+:host([plain]) .filters swell-tabs {
+  --swell-tabs-padding: 0px;
+}
+
+:host([plain]) .bar {
+  padding-top: 0;
+}
+
+:host([plain]) .foot {
+  padding-bottom: 0;
+}
+
+:host([plain]) .scroll {
+  margin-inline: calc(-1 * var(--_swell-table-reach));
+  padding-inline: var(--_swell-table-reach);
+}
+
+:host([plain]) tr > :first-child,
+:host([plain]) tr > :first-child .by {
+  padding-inline-start: 0;
+}
+
+:host([plain]) tr > :last-child,
+:host([plain]) tr > :last-child .by {
+  padding-inline-end: 0;
+}
+
+/* Narrow: each record is a card, its first column the title, and the others its labels and values. */
+@container (width < 560px) {
+  :host .bar.only-sort {
+    display: flex;
+  }
+
+  :host .sort {
+    display: flex;
+    flex: 1 1 150px;
+    gap: 8px;
+  }
+
+  :host .sort swell-select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :host .turn {
+    flex: none;
+  }
+
+  :host .search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  :host .download span {
+    display: none;
+  }
+
+  :host thead {
+    display: none;
+  }
+
+  :host :is(table, tbody) {
+    display: block;
+  }
+
+  :host tbody tr {
+    display: grid;
+    gap: 4px;
+    padding: calc(var(--swell-table-padding-block) + 2px)
+      var(--swell-table-padding-inline);
+    border-bottom: var(--swell-border-width) solid var(--swell-color-border);
+  }
+
+  :host tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  :host tbody tr > * {
+    display: grid;
+    grid-template-columns: minmax(72px, 32%) minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+    height: auto;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :host tbody tr > :is(.number, td) {
+    text-align: start;
+  }
+
+  :host tbody tr > [data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    font-size: var(--_swell-table-small-text);
+    color: var(--swell-color-muted);
+  }
+
+  :host tbody tr > :first-child {
+    font-weight: var(--swell-font-strong-weight);
+  }
+
+  :host tbody tr > :is(:first-child, :not([data-label])) {
+    display: block;
+  }
+
+  :host tbody tr > .blank:not(:first-child) {
+    display: none;
+  }
+
+  /* A record without a title still has its place. */
+  :host tbody tr > .blank:first-child > .value::before {
+    content: "–";
+  }
+
+  /* Without a pointer to show it, a chevron says that the row opens. */
+  :host([openable]) tbody tr:not(.bone) > :first-child {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  :host .go {
+    display: block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-inline-end: -4px;
+    color: var(--swell-color-muted);
+  }
+
+  :host(:dir(rtl)) .go {
+    scale: -1 1;
+  }
+
+  :host([plain]) tbody tr {
+    padding-inline: 0;
+  }
+
+  :host .long .text {
+    min-width: 0;
+  }
+}
+
+/* On paper: every word, the headings on each page, and no controls. */
+@media print {
+  :host {
+    overflow: visible;
+    border: 0;
+    color-scheme: light;
+  }
+
+  :host :is(.filters, .bar, .more, .go) {
+    display: none;
+  }
+
+  :host .scroll {
+    overflow: visible;
+  }
+
+  :host :is(th, td):not(.number, .date) {
+    white-space: normal;
+  }
+
+  :host .long .text {
+    display: block;
+    overflow: visible;
+    min-width: 0;
+  }
+
+  :host :is(thead, tr) {
+    break-inside: avoid;
+  }
+}

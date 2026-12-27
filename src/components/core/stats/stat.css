@@ -1,0 +1,66 @@
+/* The label and the line under the value are one step smaller than the text, the value 9px larger, each at least the size that reads. */
+:host {
+  --_swell-stat-small-text: max(12px, calc(var(--swell-font-size) - 1px));
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font: var(--swell-font-weight) var(--_swell-stat-small-text) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  overflow-wrap: anywhere;
+  color: var(--swell-color-muted);
+}
+
+:host [hidden] {
+  display: none !important;
+}
+
+/* In a group of several columns a number stays on one line, so the group sees when it doesn't fit and takes fewer. */
+:host .value {
+  font: var(--swell-font-heading-weight) calc(var(--swell-font-size) + 9px) /
+    1.35 var(--swell-font-heading-family);
+  letter-spacing: var(--swell-font-heading-tracking);
+  font-variant-numeric: tabular-nums;
+  white-space: var(--_swell-stats-wrap, normal);
+  color: var(--swell-color-foreground);
+}
+
+:host .change {
+  margin-inline-end: 4px;
+  font-weight: var(--swell-font-medium-weight);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--swell-color-foreground);
+}
+
+:host .change svg {
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 2px;
+  vertical-align: -0.125em;
+  color: var(--swell-color-muted);
+}
+
+/* Only the arrow has the color of the news: the status colors are made for icons and borders, not for small text. */
+:host .change[data-news="good"] svg {
+  color: var(--swell-color-success);
+}
+
+:host .change[data-news="bad"] svg {
+  color: var(--swell-color-danger);
+}
+
+:host .change[data-way="down"] svg {
+  rotate: 180deg;
+}
+
+:host .change[data-way="none"] svg {
+  display: none;
+}
+
+/* A note that doesn't fit beside the change goes under it whole. */
+:host .note {
+  display: inline-block;
+}

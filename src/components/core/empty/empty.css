@@ -1,0 +1,63 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 48px 24px;
+  font: var(--swell-font-weight) var(--swell-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  text-align: center;
+  color: var(--swell-color-muted);
+}
+
+:host [hidden] {
+  display: none !important;
+}
+
+:host .icon {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  border: var(--swell-border-width) solid var(--swell-color-border);
+  border-radius: var(--swell-border-radius);
+  background: var(--swell-color-secondary-background);
+}
+
+:host slot[name="start"]::slotted(svg) {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* A line of about 46 characters is easy to read centered. */
+:host .words {
+  display: grid;
+  gap: 4px;
+  max-width: 46ch;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+:host .heading {
+  font: var(--swell-font-heading-weight) calc(var(--swell-font-size) + 2px) /
+    var(--swell-font-leading) var(--swell-font-heading-family);
+  letter-spacing: var(--swell-font-heading-tracking);
+  color: var(--swell-color-foreground);
+}
+
+@media (forced-colors: active) {
+  :host .icon {
+    border-color: CanvasText;
+  }
+}
+
+@media print {
+  :host slot[name="action"] {
+    display: none;
+  }
+}
