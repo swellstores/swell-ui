@@ -60,9 +60,9 @@ export function cut(text: string, mark: RegExp): string[] {
   return parts.map((part) => part.trim()).filter(Boolean);
 }
 
-/** What a color starts with: a hash, a name or a function of one. */
+/** What a color starts with: a hash, a name or a function of one. `inherit` and its like are none: they take over what stands around. */
 const COLOR =
-  /^(?:#[\da-f]+$|[a-z]+$|(?:rgba?|hsla?|hwb|(?:ok)?(?:lab|lch)|color(?:-mix)?|light-dark|contrast-color)\()/i;
+  /^(?:#[\da-f]+$|(?!(?:inherit|initial|unset|revert)$)[a-z]+$|(?:rgba?|hsla?|hwb|(?:ok)?(?:lab|lch)|color(?:-mix)?|light-dark|contrast-color)\()/i;
 /** A variable, with a value in its place or none. One of the kit's own that isn't a color could hold a length. */
 const VARIABLE =
   /^var\(\s*--(?!swell-(?!dashboard-|[\w-]*color))[\w-]+\s*(?:,(.*))?\)$/is;
@@ -77,6 +77,12 @@ export function isColor(value: string): boolean {
     ? instead === undefined || isColor(instead)
     : COLOR.test(color);
 }
+
+/** Fonts of pictures, which would write an error or a price in signs. */
+const PICTURES =
+  /dings\b|dingbats|ornament|last ?resort|barcode|\b(?:icons?|symbols|blank)\b/i;
+/** Whether the fonts of `value` hold letters. */
+export const hasLetters = (value: string): boolean => !PICTURES.test(value);
 
 /** The tokens of a host's own variant, a palette of `color`, such as `color.promo.accent` and, under the pointer, `color.promo.hover.accent`. */
 const HOST_VARIANT_TOKEN = new RegExp(
@@ -100,10 +106,9 @@ export function isTokenValue(name: string, value: unknown): boolean {
         ? isColor(value)
         : isPair(value) && isColor(value.light) && isColor(value.dark);
     case "fontFamily":
-      return typeof value === "string"
-        ? safe(value)
-        : Array.isArray(value) &&
-            value.every((item) => typeof item === "string" && safe(item));
+      return (Array.isArray(value) ? (value as unknown[]) : [value]).every(
+        (item) => typeof item === "string" && safe(item) && hasLetters(item),
+      );
     case "number":
       return typeof value === "number";
     case "fontWeight":

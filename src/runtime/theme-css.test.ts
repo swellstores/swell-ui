@@ -367,12 +367,12 @@ describe("what stays the kit's", () => {
   it("the focus of a button beside a shadow in its color", async () => {
     const button = mount<HTMLElement>("<swell-button>A</swell-button>");
     theme(
-      "swell-button { box-shadow: 0 0 0 9px var(--swell-focus-color); border-width: 3px }",
+      "swell-button { box-shadow: 0 0 0 7px var(--swell-focus-color); border-width: 3px }",
     );
-    expect(style(button).boxShadow).toContain("9px");
+    expect(style(button).boxShadow).toContain("7px");
     await userEvent.keyboard("{Tab}");
     expect(document.activeElement).toBe(button);
-    expect(style(button).boxShadow).not.toContain("9px");
+    expect(style(button).boxShadow).not.toContain("7px");
     expect(style(button).borderTopWidth).toBe("3px");
   });
 
@@ -393,7 +393,7 @@ describe("what stays the kit's", () => {
 
 describe("what an element says", () => {
   const RING =
-    "{ border: 3px solid var(--swell-focus-color); box-shadow: 0 0 0 5px var(--swell-focus-color) }";
+    "{ border: 3px solid var(--swell-focus-color); box-shadow: 0 0 0 4px var(--swell-focus-color) }";
   const drawn = (element: Element) => {
     const { borderTopColor, boxShadow } = style(element);
     return { borderTopColor, boxShadow };
@@ -619,7 +619,6 @@ describe("what a theme's css can't do", () => {
     "text-decoration: underline 40px var(--swell-color-danger)",
     "border-image: linear-gradient(#fff, #fff) 1",
     "border-width: 400px",
-    "border: 400px solid var(--swell-color-accent)",
     "border-left-width: calc(1px * 400)",
     "border-width: var(--none, 400px)",
     "border-width: 30em",
@@ -681,14 +680,17 @@ describe("what a theme's css can't do", () => {
     );
   });
 
-  it("thickens a border without end, in one line with the rest of it", () => {
-    const { kept, said } = theme(
-      "swell-card { border: 400px solid transparent }",
-    );
-    expect(kept).toContain("solid");
-    expect(kept).not.toContain("400px");
-    expect(said).toContain("border-width of swell-card");
-  });
+  it.each(["transparent", "var(--swell-color-accent)"])(
+    "thickens a border without end, in one line with the rest of it: %s",
+    (color) => {
+      const { kept, said } = theme(
+        `swell-card { border: 400px solid ${color} }`,
+      );
+      expect(kept).toContain("solid");
+      expect(kept).not.toContain("400px");
+      expect(said).toContain("border-width of swell-card");
+    },
+  );
 
   it("joins a text that's cut into a rule of its own", () => {
     const { kept } = theme(`
@@ -743,6 +745,11 @@ describe("what a theme's css can't do", () => {
     expect(said).toContain("up to 65536 characters");
   });
 
+  it("says how long a short one reads", () => {
+    const { said } = theme("swell-card{border:1px solid var(--a)}".repeat(600));
+    expect(said).toMatch(/the browser reads \d{5,}/);
+  });
+
   it("stops the page: nested without end", () => {
     const { kept, said } = theme(
       `${"@media all{".repeat(5000)} swell-button { color: red }`,
@@ -767,6 +774,8 @@ describe("what a theme's css can't do", () => {
     ["an escape that closes them", "a{\\}".repeat(8000)],
     ["an escaped quote", `\\"${"a{".repeat(8000)}"`],
     ["an address spelled with an escape", `u\\72l(a")${"a{".repeat(8000)}`],
+    ["a wide space in an address", `a{b:url(\u00a0")}${"a{".repeat(8000)}"`],
+    ["a tab from above", `a{b:url(\u000b")}${"a{".repeat(8000)}"`],
   ])("ends the page in the browser's own parser: %s", (_, css) => {
     expect(theme(css).kept).toBe("");
   });
@@ -813,12 +822,12 @@ describe("what a theme's css can't do", () => {
       }
   });
 
-  it("grows a button under a press", () => {
+  it("grows a button under a press, or takes its corners away", () => {
     const { kept, said } = theme(
-      "swell-button:active, swell-button:hover { border: 12px solid red; letter-spacing: 4px; font-weight: 900; border-radius: 0; background: red }",
+      "swell-button:active, swell-button:hover { border: 4px solid red; letter-spacing: 2px; font-weight: 900; border-radius: 0; background: red }",
     );
-    expect(kept).not.toMatch(/width|solid|spacing|weight/);
-    expect(kept).toMatch(/radius: 0/);
+    expect(kept).not.toMatch(/width|solid|spacing|weight|radius/);
+    expect(kept).toMatch(/background: red/);
     expect(said).toContain("letter-spacing, which would move it");
     // In a list, the other selectors keep it.
     const button = mount("<swell-button>A</swell-button>");
@@ -875,26 +884,66 @@ describe("what a theme's css can't do", () => {
     expect(said).toContain("text-shadow of swell-card");
   });
 
-  it("covers the message below with the shadow of what lies over the page", async () => {
+  it("covers what stands around an element with its shadow", async () => {
     await load(Object.keys(ELEMENTS));
     await ready();
-    const lifted = Object.keys(ELEMENTS)
-      .filter((tag) => style(mount(`<${tag}></${tag}>`)).position !== "static")
-      .concat("swell-select::part(frame)", "swell-tabs::part(tab)");
-    expect(lifted).toContain("swell-disclosure");
-    for (const name of lifted) {
-      expect(
-        theme(`${name} { box-shadow: 0 32px 0 32px red }`).kept,
-        name,
-      ).toBe("");
-      expect(
-        theme(`${name} { box-shadow: 8px 8px 0 red }`).kept,
-        name,
-      ).toContain("8px");
-    }
-    expect(theme("swell-card { box-shadow: 0 20px 40px -10px red }").said).toBe(
-      "",
+    const lifted = Object.keys(ELEMENTS).filter(
+      (tag) => style(mount(`<${tag}></${tag}>`)).position !== "static",
     );
+    expect(lifted).toContain("swell-disclosure");
+    // What lies over the page as it's positioned, fades or is under the pointer.
+    for (const name of [
+      ...lifted,
+      "swell-button",
+      "swell-input",
+      "swell-tab",
+      "swell-radio-option:state(checked)",
+      "swell-select::part(frame)",
+      "swell-tabs::part(tab)",
+      "swell-table::part(cell)",
+    ])
+      for (const shadow of [
+        "0 64px 0 32px",
+        "0 32px 0 32px",
+        "0 16px 0 0",
+        "0 24px 48px",
+        "32px 0 0",
+        "-16px 0 0",
+        "0 -16px 0",
+        "0 8px 24px red, 0 8px 24px",
+      ])
+        expect(
+          theme(`${name} { box-shadow: ${shadow} red }`).kept,
+          `${name} ${shadow}`,
+        ).toBe("");
+    for (const shadow of ["8px 0 0", "0 0 0 6px", "0 8px 20px"])
+      expect(theme(`swell-badge { box-shadow: ${shadow} red }`).kept).toBe("");
+  });
+
+  it.each([
+    ["swell-button, swell-thumbnail", "6px 6px 0 #111, 0 0 0 2px red"],
+    [
+      "swell-button",
+      "0 8px 24px rgb(0 0 0 / 40%), 0 1px 2px red, inset 0 1px 0 #fff",
+    ],
+    ["swell-button, swell-card", "-6px -6px 12px #fff, 6px 6px 12px #bbb"],
+    ["swell-button", "inset 2px 2px 0 #fff, inset -2px -2px 0 #888"],
+    ["swell-badge", "2px 2px 0 #111, 0 1px 4px red"],
+    ["swell-card, swell-dialog::part(dialog)", "0 20px 40px -10px red"],
+    ["swell-menu::part(panel)", "0 24px 48px red, 0 0 0 1px red"],
+    ["swell-stats", "0 20px 60px rgb(0 0 0 / 30%)"],
+    ["swell-status::part(message)", "8px 8px 0 #111"],
+  ])("but leaves %s a shadow: %s", (names, shadow) => {
+    expect(theme(`${names} { box-shadow: ${shadow} }`).said).toBe("");
+  });
+
+  it("takes the kit's ground away with a picture that's left out", () => {
+    const button = mount("<swell-button>A</swell-button>");
+    const before = style(button).backgroundColor;
+    expect(theme("swell-button { background: url(x.png) }").kept).toBe("");
+    expect(style(button).backgroundColor).toBe(before);
+    theme("swell-button { background: red url(x.png) }");
+    expect(style(button).backgroundColor).toBe(RED);
   });
 
   it("stays open at the end of the text", () => {
@@ -907,6 +956,142 @@ describe("what a theme's css can't do", () => {
       configure({ css: `${getConfig().css}\nswell-button { color: red }` });
       expect(themeSheet?.cssRules.length).toBeLessThanOrEqual(2);
     }
+  });
+});
+
+describe("what a theme's css can't say in the kit's name", () => {
+  it.each([
+    // The other answer, on what holds the box or in its lines.
+    "swell-switch { background: radial-gradient(circle at 29px 14px, #fff 8px, #0000 9px) }",
+    "swell-checkbox { background-image: linear-gradient(red, blue) }",
+    "swell-radio-option { background: radial-gradient(circle at 10px 12px, #fff 3px, var(--swell-color-accent) 3px) }",
+    "swell-select-option { background: linear-gradient(red, blue) }",
+    "swell-switch { box-shadow: 2px 2px 0 red }",
+    "swell-switch::part(thumb) { border: 1px solid red }",
+    "swell-switch::part(track) { border-right: 4px solid #fff }",
+    "swell-switch::part(track) { border-color: red #fff red red }",
+    // A line through a price, or through what's typed.
+    "swell-text { background: linear-gradient(#0000 47%, red 47% 54%, #0000 54%) }",
+    "swell-table::part(cell) { background-image: linear-gradient(#0000 47%, red 47% 54%, #0000 54%) }",
+    "swell-input::part(frame) { background: linear-gradient(#0000 47%, var(--swell-color-foreground) 47%) }",
+    "swell-text { box-shadow: inset 0 9px 0 #fff, inset 0 11px 0 red }",
+    // Words that can't be read.
+    "swell-status::part(message) { font-family: Webdings }",
+    'swell-text { font-family: "Nope", "Bodoni Ornaments" }',
+    "swell-text { font-family: Wingdings, sans-serif }",
+    "swell-text { font-style: oblique 89deg }",
+    'swell-text { font-feature-settings: "numr" }',
+    'swell-text { font-variation-settings: "wght" 1 }',
+    "swell-text { font-variant-position: sub }",
+    "swell-text { font-weight: 1 }",
+    "swell-tabs { text-shadow: 1px 0 red }",
+    "swell-text { text-shadow: 3px 0 red }",
+    "swell-text { text-shadow: 1px 0 red, -1px 0 red }",
+    "swell-badge { border-width: 12px }",
+    "swell-input::part(frame) { border-top-width: 12px }",
+    "swell-link { border-width: 4px }",
+    // Corners that cut a word or a button off.
+    "swell-dialog::part(dialog) { border-radius: 50% }",
+    "swell-dialog::part(dialog) { border-radius: 200px }",
+    "swell-table { border-radius: 999px }",
+    "swell-button:active { border-radius: 9px }",
+    // The words of the page.
+    "swell-ui { color: transparent }",
+    "swell-ui { font-family: Courier }",
+    // What stands around an element.
+    "swell-bar-list { box-shadow: inherit }",
+    "swell-card { color: inherit }",
+    "swell-card { background-color: unset }",
+    "swell-card { border-top-color: revert }",
+    // The size of the text around it.
+    "swell-link { border-width: .15em }",
+    "swell-divider { box-shadow: 0 .2em red }",
+  ])("%s", (css) => {
+    const { kept, said } = theme(css);
+    expect(kept).toBe("");
+    expect(said).toContain("leaves out");
+  });
+
+  it.each([
+    "swell-tabs::part(tab tab)",
+    "swell-tabs::part(tab)",
+    "swell-radio-option",
+  ])("which segment is chosen: %s", async (name) => {
+    await load(["swell-radio", "swell-radio-option"]);
+    await ready();
+    theme(`${name} { background: red; box-shadow: 0 0 0 2px red }`);
+    const tabs = mount(
+      '<swell-tabs appearance="segmented" value="a"><swell-tab label="A" value="a"></swell-tab><swell-tab label="B" value="b"></swell-tab></swell-tabs>',
+    );
+    const radio = mount(
+      '<swell-radio appearance="segmented" value="a"><swell-radio-option value="a">A</swell-radio-option><swell-radio-option value="b">B</swell-radio-option></swell-radio>',
+    );
+    await expect
+      .poll(() => tabs.shadowRoot?.querySelectorAll(".tab").length)
+      .toBe(2);
+    for (const each of [
+      ...(tabs.shadowRoot?.querySelectorAll(".tab") ?? []),
+      ...radio.children,
+    ])
+      expect(style(each).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  });
+
+  it.each([
+    ["button", "14px"],
+    ["outline", "14px"],
+    ["segmented", "14px"],
+  ])(
+    "but gives a chosen %s option its fill with its color",
+    async (appearance) => {
+      await load(["swell-radio", "swell-radio-option"]);
+      await ready();
+      theme(
+        "swell-radio-option:state(checked) { background: rgb(255 221 0); color: rgb(17 17 17) }",
+      );
+      const radio = mount(
+        `<swell-radio appearance="${appearance}" value="a"><swell-radio-option value="a">A</swell-radio-option></swell-radio>`,
+      );
+      const option = radio.firstElementChild as HTMLElement;
+      await expect
+        .poll(() => style(option).backgroundColor)
+        .toBe("rgb(255, 221, 0)");
+      expect(style(inside(option, ".frame")).backgroundColor).toBe(
+        "rgba(0, 0, 0, 0)",
+      );
+      expect(style(inside(option, ".label")).color).toBe("rgb(17, 17, 17)");
+    },
+  );
+});
+
+describe("what a gradient holds", () => {
+  it.each([
+    "repeating-radial-gradient(red 16000000px, blue 16000001px)",
+    "repeating-conic-gradient(red 10000turn, blue 10000.001turn)",
+    "repeating-linear-gradient(red 100px, blue 104px)",
+    "repeating-linear-gradient(red calc(1px * 1e9), blue calc(1px * 1e9 + 1px))",
+    "repeating-linear-gradient(red max(0px, 1e9px), blue)",
+    "linear-gradient(red 1e9px, blue)",
+    "linear-gradient(red calc(1px + 1%), blue)",
+    `linear-gradient(${Array(17).fill("red").join(", ")})`,
+    "radial-gradient(circle at 99999px 0, red, blue)",
+  ])("without end: %s", (value) => {
+    expect(theme(`swell-card { background-image: ${value} }`).kept).toBe("");
+  });
+
+  it.each([
+    "linear-gradient(135deg, light-dark(rgb(255 255 255 / 80%), #0004), transparent)",
+    "linear-gradient(to top right in oklab, red, blue 50%, 60%, green)",
+    "radial-gradient(circle at 20% 30%, var(--swell-color-accent) 0 2px, transparent 3px)",
+    "radial-gradient(farthest-corner at top left, red, blue)",
+    "conic-gradient(from 45deg at 50% 50%, red, blue 90deg, red)",
+    "repeating-linear-gradient(45deg, red 0 4px, blue 4px 8px)",
+    "repeating-linear-gradient(0deg, transparent, transparent 2px, red 2px, red 4px)",
+    "linear-gradient(red, blue), radial-gradient(circle, red, blue)",
+  ])("of a theme: %s", (value) => {
+    const { kept, said } = theme(`swell-card { background-image: ${value} }`);
+    expect(said).toBe("");
+    expect(theme(kept)).toEqual({ kept, said: "" });
+    expect(theme(`swell-card { background: ${value} }`).said).toBe("");
   });
 });
 
@@ -1045,6 +1230,9 @@ describe("the configuration", () => {
     [{ font: { family: '"Courier' } }],
     [{ font: { family: '"\f"' } }],
     [{ font: { family: '"\r"' } }],
+    [{ font: { family: "Webdings" } }],
+    [{ font: { family: ["Material Icons", "sans-serif"] } }],
+    [{ color: { accent: "inherit" } }],
     [{ color: { accent: "red, 0 0 0 99px red" } }],
     [{ color: { accent: "env(x, 900px red)" } }],
     [{ color: { accent: "var(--x, 900px red)" } }],

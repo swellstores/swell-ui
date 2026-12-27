@@ -24,10 +24,11 @@ All notable changes to this project are documented in this file. The format foll
 ### Changed
 
 - In React, a prop that goes back to `undefined` resets its property. `value`, `month`, `sort`, `name`, `type` and `label` stay as they are, as every property did until now, and booleans still turn off.
+- The background and the fade of a disabled `<swell-radio-option>` in a frame are the element's own, no longer those of a box inside it. It looks the same.
 
 ### Fixed
 
-- A token value that loads an address, such as `url()`, or leaves a quote or a bracket open is reported and skipped, as every value that doesn't fit its token.
+- A token value that loads an address, such as `url()`, or leaves a quote or a bracket open is reported and skipped, as every value that doesn't fit its token. So is `inherit` for a color, and a font of signs, such as Webdings.
 - A text field shows nothing for the value `null`, in place of the word "null".
 - An input, a textarea, a lookup, a checkbox and a switch without a `label` take their name from their own `aria-label`.
 - The list of a select or a lookup and the panel of a popover follow their field or trigger when it scrolls inside a shadow root.
