@@ -151,6 +151,31 @@ describe("custom-elements.json", () => {
     );
   });
 
+  it("lists the attributes, the files and the events of swell-file", () => {
+    expect(names(element("swell-file")?.attributes)).toEqual(
+      expect.arrayContaining([
+        "label",
+        "hint",
+        "error",
+        "invalid",
+        "name",
+        "accept",
+        "multiple",
+        "required",
+        "disabled",
+        "size",
+        "choose-label",
+        "drop-label",
+        "remove-label",
+        "refused-label",
+      ]),
+    );
+    expect(names(element("swell-file")?.members)).toEqual(
+      expect.arrayContaining(["files", "multiple", "disabled", "focus"]),
+    );
+    expect(names(element("swell-file")?.events)).toEqual(["input", "change"]);
+  });
+
   it("lists the attributes, slots and events of swell-radio and swell-radio-option", () => {
     expect(names(element("swell-radio")?.attributes)).toEqual(
       expect.arrayContaining([

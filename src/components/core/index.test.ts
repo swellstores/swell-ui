@@ -142,6 +142,12 @@ describe("strokes", () => {
           .borderTopWidth,
     ],
     [
+      "a file field's area",
+      '<swell-file label="Photo"></swell-file>',
+      (el: Element) =>
+        style(el.querySelector(".swell-file-area") as Element).borderTopWidth,
+    ],
+    [
       "a button",
       "<swell-button>Pay</swell-button>",
       (el: Element) => style(el).borderTopWidth,
@@ -686,6 +692,11 @@ describe("spacing and motion", () => {
       '<swell-switch label="Sync" hint="Hint"></swell-switch>',
       (el: Element) => el,
     ],
+    [
+      "a file field",
+      '<swell-file label="Photo" hint="Hint"></swell-file>',
+      (el: Element) => el,
+    ],
     ["a radio group", RADIO("plain"), (el: Element) => inner(el, ".group")],
   ])("spaces %s by field.gap", (_, html, part) => {
     expect(style(part(mount(html))).rowGap).toBe("11px");
@@ -771,6 +782,7 @@ const DISABLABLE = [
   '<swell-lookup label="Address"></swell-lookup>',
   '<swell-checkbox label="News"></swell-checkbox>',
   '<swell-switch label="Sync"></swell-switch>',
+  '<swell-file label="Photo"></swell-file>',
   '<swell-select label="Country"><swell-select-option value="US">United States</swell-select-option></swell-select>',
   '<swell-radio label="Delivery" value="a"><swell-radio-option value="a">A</swell-radio-option></swell-radio>',
   '<swell-radio label="Delivery" appearance="segmented" value="a"><swell-radio-option value="a">A</swell-radio-option></swell-radio>',
