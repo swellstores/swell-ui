@@ -2,13 +2,17 @@ import { paints } from "./values.ts";
 
 /** What a theme's CSS may hold, in characters: the time to read it grows faster than its length. */
 export const MOST = 65_536;
+/** What one value, one selector and one list of selectors may hold: gradients without end could write words or stop the page, and WebKit throws at a selector without end. */
+const MOST_OF_VALUE = 1000;
+const MOST_OF_SELECTOR = 200;
+const MOST_SELECTORS = 100;
 
 /** A theme's shape of an element: it stays through every state. The control scale holds the size of its text. */
 const SHAPE =
   /^(?:border-(?!image)[a-z-]*(?:width|style|radius)|font-(?!size)[a-z-]+|letter-spacing|text-transform)$/;
 /** Its paint, which leaves the look of an error, a success and a chosen box to the kit. */
 const PAINT =
-  /^(?:background-[a-z-]+|color|text-shadow|text-decoration-(?:line|style|color))$/;
+  /^(?:background-[a-z-]+|color|text-shadow|text-decoration(?:-(?:line|style|color))?)$/;
 /** Its lines, which leave the focus of a field to the kit too. */
 const LINE = /^(?:border-(?!image)[a-z-]*color|box-shadow)$/;
 
@@ -22,9 +26,14 @@ const SELECTOR = new RegExp(
 );
 
 /** The states a theme's paint doesn't reach. */
-const KEPT = `:where(:not([invalid], [success], [type="danger"], [type="success"], [type="warning"], [variant="destructive"]))`;
-/** The fields that show their focus with the border and the shadow of their frame; the rest have an outline, which a theme can't set. */
-const FIELDS = /^swell-(?:input|textarea|select|lookup|quantity|file)$/;
+const KEPT = `[success], [type="danger"], [type="success"], [type="warning"], [variant="destructive"]`;
+/** The same in a selector of a theme, which never applies its paint. */
+const NEVER =
+  /\[(?:type="(?:danger|success|warning)"|variant="destructive")\](?![^(]*\))/;
+/** The fields that show their focus, and what's wrong with them, in the border and the shadow of their frame; the rest have an outline, which a theme can't set. */
+const FIELDS = /^swell-(?:input|textarea|select|lookup)$/;
+/** The boxes whose look says whether they're chosen: a picture or a shadow could draw the other answer. */
+const CHOICES = /^swell-(?:checkbox|switch)::/;
 
 /** The parts of the fields that draw them in light DOM, which `::part()` doesn't reach: what draws one, and the state that keeps the kit's paint. */
 const LIGHT_PARTS: Record<string, readonly [string, string]> = {
@@ -34,25 +43,17 @@ const LIGHT_PARTS: Record<string, readonly [string, string]> = {
   "swell-file::part(frame)": [".swell-file-area", ".swell-file-over *"],
 };
 
-/** The shorthands of a border that `var()` can stand in, and each of the others with its longhands. */
-const BORDERS = [
-  "border",
-  "border-top",
-  "border-right",
-  "border-bottom",
-  "border-left",
-];
+/** The shorthands that `var()` can stand in, each with its longhands. */
 const SHORTHANDS: readonly (readonly [string, RegExp])[] = [
   ["background", /^background-/],
-  ["border-color", /^border-[a-z]+-color$/],
-  ["border-width", /^border-(?!image)[a-z]+-width$/],
-  ["border-style", /^border-[a-z]+-style$/],
   ["border-radius", /^border-[a-z-]+-radius$/],
+  ["text-decoration", /^text-decoration-/],
 ];
+const SIDES = ["border-top", "border-right", "border-bottom", "border-left"];
 
 /** The values that a shorthand sets beside the ones its author wrote. */
 const RESET =
-  /^(?:border-image-[a-z]+:(?:none|stretch|100%|0|1)?|text-decoration-thickness:auto|font-size-adjust:none|line-height:normal)$/;
+  /^(?:border-image-[a-z]+:(?:none|stretch|100%|0|1)?|text-decoration-thickness:(?:auto|initial)|font-size-adjust:none|line-height:(?:normal)?)$/;
 
 const LINE_STYLE =
   /^(?:none|hidden|solid|dashed|dotted|double|groove|ridge|inset|outset)$/;
@@ -70,50 +71,108 @@ function cut(text: string, mark: RegExp): string[] {
   return parts.map((part) => part.trim()).filter(Boolean);
 }
 
-/** Whether no length in `value` is longer than `most` pixels. One it can't tell the length of counts as longer. */
-function within(value: string, most: number): boolean {
-  if (/(?:calc|min|max|clamp|env)\(/i.test(value)) return false;
-  const lengths = value.matchAll(
-    /#[\da-f]+|--[\w-]+|[+-]?(\d+\.?\d*(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?)([a-z]*)/gi,
-  );
-  return [...lengths].every(([, size, unit]) => {
-    if (!size || !unit || /^(?:deg|g?rad|turn)$/i.test(unit)) return true;
-    const pixels = { px: 1, em: 16, rem: 16 }[unit.toLowerCase()];
-    return pixels !== undefined && Number(size) * pixels <= most;
-  });
+/** The pixels of a length in `px`, `em` or `rem`; undefined for anything else, such as a sum. */
+function pixels(text: string): number | undefined {
+  const [, size, unit] =
+    /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(px|r?em)?$/i.exec(text) ?? [];
+  if (!size || (!unit && Number(size) !== 0)) return undefined;
+  return Number(size) * (unit && !/px/i.test(unit) ? 16 : 1);
 }
 
 /** A width that thickens a line, and can't lay a border over what's around it. */
-const isWidth = (value: string): boolean =>
-  /^(?:thin|medium|thick|0|var\(--swell-border-width\))$/.test(value) ||
-  (/^[\d.]+px$/.test(value) && within(value, 12));
+const isWidth = (value: string, most = 12): boolean => {
+  const width = pixels(value) ?? 1;
+  return (
+    /^(?:thin|medium|thick|0|[\d.]+(?:px|r?em)|var\(--swell-border-width\))$/.test(
+      value,
+    ) &&
+    width >= 0 &&
+    width <= most
+  );
+};
 
-function fits(name: string, value: string): boolean {
-  if (!paints(value)) return false;
-  if (!SHAPE.test(name)) {
-    if (name.endsWith("-shadow"))
-      return within(value, 64) && cut(value, /,/).length <= 6;
-    return PAINT.test(name) || LINE.test(name);
-  }
-  if (name.endsWith("-width")) return cut(value, /\s/).every(isWidth);
-  return name !== "letter-spacing" || within(value, 4);
+/** A color, by a variable only when the kit has it: a length of the page's own in its place would be the size of a shadow. */
+const isColor = (value: string): boolean =>
+  CSS.supports("color", value) &&
+  (!value.startsWith("var(") ||
+    /^var\(--swell-[\w-]*color[\w-]*\)$/.test(value));
+
+/** Whether a shadow stays near its element: one laid over the line above could hide an error there. */
+function isNear(value: string, name: string): boolean {
+  const layers = value === "none" ? [] : cut(value, /,/);
+  const isText = name === "text-shadow";
+  return (
+    layers.length <= (isText ? 2 : 4) &&
+    layers.every((layer) => {
+      const parts = cut(layer, /\s/).filter((part) => part !== "inset");
+      const lengths = parts.map(pixels).filter((size) => size !== undefined);
+      const [color, more] = parts.filter((part) => pixels(part) === undefined);
+      if (more || (color && !isColor(color))) return false;
+      const [x = 0, y = 0, blur = 0, spread = 0] = lengths;
+      const reach = spread + blur / 2;
+      return isText
+        ? Math.abs(x) <= 3 && Math.abs(y) <= 3 && blur <= 16
+        : Math.abs(x) + reach <= 32 && reach - y <= 16 && y <= 64;
+    })
+  );
 }
 
-/** Splits `border: 3px solid var(--color)`, which has no longhands to read, into its width, style and color. */
+function fits(name: string, value: string, isChoice: boolean): boolean {
+  if (value.length > MOST_OF_VALUE || !paints(value)) return false;
+  // A value for a variable that isn't there would be a second one, which nothing here reads.
+  if (/var\((?!\s*--[\w-]+\s*\))/i.test(value)) return false;
+  if (name.endsWith("-shadow")) return !isChoice && isNear(value, name);
+  if (name.startsWith("background"))
+    return (
+      cut(value, /,/).length <= 8 && !(isChoice && /gradient\(/i.test(value))
+    );
+  if (/^border-.*-width$/.test(name)) return isWidth(value, isChoice ? 4 : 12);
+  if (/^border-.*-style$/.test(name)) return LINE_STYLE.test(value);
+  if (name === "text-decoration")
+    return cut(value, /\s/).every(
+      (part) => /^[a-z-]+$/i.test(part) || CSS.supports("color", part),
+    );
+  if (name === "letter-spacing") {
+    const space = value === "normal" ? 0 : pixels(value);
+    return space !== undefined && space >= -0.5 && space <= 4;
+  }
+  return SHAPE.test(name) || PAINT.test(name) || LINE.test(name);
+}
+
+/** Writes the borders that `var()` stands in side by side, as they have no longhands to read, and a side without a line as one without a color: the kit's own line then still shows an error or a focus there, and nothing moves with it. */
 function splitBorders(style: CSSStyleDeclaration): void {
-  for (const border of BORDERS) {
+  for (const border of ["border", ...SIDES]) {
     const text = style.getPropertyValue(border);
     if (!text.includes("var(") || style.getPropertyPriority(border)) continue;
     const parts = cut(text, /\s/);
-    const width = parts.find(isWidth);
+    const width = parts.find((part) => isWidth(part));
     const line = parts.find((part) => LINE_STYLE.test(part));
-    const [color, more] = parts.filter(
+    const [color = "currentcolor", more] = parts.filter(
       (part) => part !== width && part !== line,
     );
-    if (!line || more || !CSS.supports("color", color ?? "red")) continue;
-    style.setProperty(`${border}-width`, width ?? "medium");
-    style.setProperty(`${border}-style`, line);
-    style.setProperty(`${border}-color`, color ?? "currentcolor");
+    if (!line || more || !CSS.supports("color", color)) continue;
+    for (const side of border === "border" ? SIDES : [border]) {
+      style.setProperty(`${side}-width`, width ?? "medium");
+      style.setProperty(`${side}-style`, line);
+      style.setProperty(`${side}-color`, color);
+    }
+  }
+  for (const part of ["color", "width", "style"]) {
+    const value = style.getPropertyValue(`border-${part}`);
+    if (!value.includes("var(") || cut(value, /\s/).length > 1) continue;
+    if (style.getPropertyPriority(`border-${part}`)) continue;
+    for (const side of SIDES) style.setProperty(`${side}-${part}`, value);
+  }
+  for (const name of [...style]) {
+    const [, side] =
+      /^(border-(?!image)[a-z-]+)-(?:width|style)$/.exec(name) ?? [];
+    if (!side || style.getPropertyPriority(name)) continue;
+    const value = style.getPropertyValue(name);
+    if (!/^(?:none|hidden)$/.test(value) && (pixels(value) ?? 1) >= 0.5)
+      continue;
+    style.setProperty(`${side}-color`, "transparent");
+    style.removeProperty(`${side}-width`);
+    style.removeProperty(`${side}-style`);
   }
 }
 
@@ -126,20 +185,36 @@ function valueOf(style: CSSStyleDeclaration, name: string): [string, string] {
   return [shorthand, style.getPropertyValue(shorthand)];
 }
 
-function cleanStyle(style: CSSStyleDeclaration): string[] {
+/** What a property goes through: every state (0), not an error, a success or a chosen box (1), nor the focus (2). */
+const reachOf = (name: string): 0 | 1 | 2 =>
+  LINE.test(name) ? 2 : SHAPE.test(name) ? 0 : 1;
+
+function cleanStyle(style: CSSStyleDeclaration, names: string[]): string[] {
   const left = new Set<string>();
+  const isChoice = names.some((name) => CHOICES.test(name));
+  const never = names.every((name) => NEVER.test(name))
+    ? 1
+    : names.every((name) => /:focus-(?:visible|within)/.test(name))
+      ? 2
+      : 3;
   splitBorders(style);
   for (const name of [...style]) {
-    const [, value] = valueOf(style, name);
-    if (value && fits(name, value) && !style.getPropertyPriority(name))
+    const [own, value] = valueOf(style, name);
+    const isKept = reachOf(own) >= never;
+    if (
+      value &&
+      !isKept &&
+      fits(own, value, isChoice) &&
+      !style.getPropertyPriority(name)
+    )
       continue;
     style.removeProperty(name);
     if (RESET.test(`${name}:${value}`)) continue;
-    left.add(
-      value
-        ? name
-        : `${name.split("-")[0] ?? ""} with var() beside one of its own longhands`,
-    );
+    if (value) left.add(isKept ? `${name}, which stays the kit's,` : name);
+    else
+      left.add(
+        `${/^(?:text-decoration|[a-z]+)/.exec(name)?.[0] ?? name} with var(), whose parts take a rule each,`,
+      );
   }
   return [...left];
 }
@@ -170,19 +245,30 @@ export function cleanTheme(
       at++;
       continue;
     }
-    const other =
-      rule instanceof CSSStyleRule
-        ? selectors(rule).filter((name) => !SELECTOR.test(name))
-        : [rule.cssText.split(/[\s{(]/)[0] ?? ""];
-    if (!(rule instanceof CSSStyleRule) || other.length) {
+    if (!(rule instanceof CSSStyleRule)) {
       sheet.deleteRule(at);
-      left.push(other.join(", "));
+      left.push(rule.cssText.split(/[\s{(]/)[0] ?? "");
       continue;
     }
+    const all = selectors(rule);
+    const names = all
+      .filter((name) => name.length <= MOST_OF_SELECTOR && SELECTOR.test(name))
+      .slice(0, MOST_SELECTORS);
+    if (names.length < all.length)
+      left.push(
+        ...all
+          .filter((name) => !names.includes(name))
+          .map((name) => name.slice(0, MOST_OF_SELECTOR)),
+      );
+    if (!names.length) {
+      sheet.deleteRule(at);
+      continue;
+    }
+    if (names.length < all.length) rule.selectorText = names.join(", ");
     if (rule.cssRules.length) left.push(`the rules in ${rule.selectorText}`);
     while (rule.cssRules.length) rule.deleteRule(0);
     left.push(
-      ...cleanStyle(rule.style).map(
+      ...cleanStyle(rule.style, names).map(
         (name) => `${name} of ${rule.selectorText}`,
       ),
     );
@@ -192,27 +278,44 @@ export function cleanTheme(
   return left;
 }
 
-/** The selector of the kit's own markup for `name`, for properties that reach through every state (0), not into an error, a success or a chosen box (1), nor into the focus of a field (2). The guards add no weight, so a theme's rules keep their order among themselves; `:not([_])` puts them over the appearances of a field. */
+/** The selector that says an element, or its `part`, hasn't the focus to show: a field shows it from the mouse too, and what holds a control of its own has it inside. */
+function unfocused(tag: string, part: string): [element: string, part: string] {
+  if (FIELDS.test(tag))
+    return [":where(:not(:focus-within, :state(open)))", ""];
+  if (/^swell-(?:checkbox|switch|file)$/.test(tag))
+    return [":where(:not(:focus-visible, :has(:focus-visible)))", ""];
+  return [
+    ":where(:not(:focus-visible, :is([href], swell-chip):focus-within))",
+    part && ":where(:not(:focus-visible))",
+  ];
+}
+
+/** The selector of the kit's own markup for `name` and a property that reaches as far. The guards add no weight, so a theme's rules keep their order among themselves; `:not([_])` puts them over the appearances of a field. */
 function aim(name: string, reach: 0 | 1 | 2): string {
   const [, tag = "", looks = "", part = "", states = ""] =
     SELECTOR.exec(name) ?? [];
-  const focus =
-    reach < 2
-      ? ""
-      : FIELDS.test(tag)
-        ? ":where(:not(:focus-within, :state(open)))"
-        : ":where(:not(:focus-visible))";
-  const element = `${tag}:not([_])${looks}${reach ? KEPT : ""}${focus}`;
+  // What's typed stays on the ground it was painted for: only the line and the shadow of a frame say what's wrong.
+  const isFrame = part === "::part(frame)" && reach === 1;
+  const kept = reach
+    ? `:where(:not(${isFrame ? "" : "[invalid], "}${KEPT}))`
+    : "";
+  const [focus, inside] = reach === 2 ? unfocused(tag, part) : ["", ""];
+  const element = `${tag}:not([_])${looks}${kept}${focus}`;
   const light = LIGHT_PARTS[tag + part];
   if (light) {
     const [[box, after = ""], state] = [light[0].split(/(?=::)/), light[1]];
     const free = reach ? `:where(:not(${state}))` : "";
-    return `${element} ${box ?? ""}${free}${states}${after}`;
+    return `${element} ${box ?? ""}:not([_]):not([_])${free}${states}${after}`;
   }
-  const aimed = `${element}${part}${states}`;
+  // The type of a message is its own, not the toast's.
+  const own =
+    tag === "swell-toast" && reach
+      ? part.replace("(message", "(message plain")
+      : part;
+  const aimed = `${element}${own}${inside}${states}`;
   // An open dialog holds the messages of a toast in its own root.
   return tag === "swell-toast" && !looks && part
-    ? `${aimed}, .swell-toast-box:not([_])${part}${states}`
+    ? `${aimed}, .swell-toast-box:not([_])${own}${inside}${states}`
     : aimed;
 }
 
@@ -223,26 +326,18 @@ export function aimTheme(sheet: CSSStyleSheet | CSSMediaRule): void {
     if (rule instanceof CSSMediaRule) aimTheme(rule);
     if (!(rule instanceof CSSStyleRule)) continue;
     const names = selectors(rule);
-    const values = [...rule.style].map((name) => valueOf(rule.style, name));
-    // Without its line, an invalid field wouldn't show the color of an error.
-    const bare = values.some(
-      ([name, value]) =>
-        /-(?:width|style)$/.test(name) &&
-        /^(?:none|hidden|0(?:px)?)$/.test(value),
-    );
-    const reachOf = (name: string) => {
-      if (LINE.test(name)) return 2;
-      if (bare && /-(?:width|style)$/.test(name)) return 1;
-      return SHAPE.test(name) ? 0 : 1;
-    };
+    // Its text, whole: a longhand on its own can print a value that doesn't read back.
+    const text = rule.style.cssText;
     sheet.deleteRule(at);
     for (const reach of [0, 1, 2] as const) {
-      const own = values.filter(([name]) => reachOf(name) === reach);
-      if (!own.length) continue;
       const selector = names.map((name) => aim(name, reach)).join(", ");
-      sheet.insertRule(`${selector} {}`, at);
+      sheet.insertRule(`${selector} { ${text} }`, at);
       const { style } = sheet.cssRules[at] as CSSStyleRule;
-      for (const [name, value] of own) style.setProperty(name, value);
+      for (const name of [...style]) {
+        const [own] = valueOf(style, name);
+        if (reachOf(own) !== reach) style.removeProperty(own);
+      }
+      if (!style.length) sheet.deleteRule(at);
     }
   }
 }

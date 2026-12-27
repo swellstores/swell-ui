@@ -54,14 +54,20 @@ function createRuntime(): Runtime {
   const listeners = new Set<() => void>();
   const configSheet = new CSSStyleSheet();
   configSheet.replaceSync(buildConfigCss(current));
-  const themeSheet = new CSSStyleSheet();
+  // Forced colors are the person's own.
+  const themeSheet = new CSSStyleSheet({ media: "(forced-colors: none)" });
 
   function apply() {
     configSheet.replaceSync(buildConfigCss(current, areas));
     // Cleaned again where it's used: what the page shows is what was checked, not a text made from it.
-    themeSheet.replaceSync(current.config.css ?? "");
-    cleanTheme(themeSheet);
-    aimTheme(themeSheet);
+    try {
+      themeSheet.replaceSync(current.config.css ?? "");
+      cleanTheme(themeSheet);
+      aimTheme(themeSheet);
+    } catch (error) {
+      themeSheet.replaceSync("");
+      console.warn("Swell UI: css doesn't apply", error);
+    }
     for (const listener of listeners) listener();
   }
 
