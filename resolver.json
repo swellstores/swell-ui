@@ -91,6 +91,9 @@
         },
         {
           "$ref": "src/components/calendar/calendar/tokens.json"
+        },
+        {
+          "$ref": "src/components/board/board/tokens.json"
         }
       ]
     }
@@ -127,6 +130,9 @@
           },
           {
             "$ref": "src/components/calendar/calendar/tokens.dark.json"
+          },
+          {
+            "$ref": "src/components/board/board/tokens.dark.json"
           }
         ]
       },
