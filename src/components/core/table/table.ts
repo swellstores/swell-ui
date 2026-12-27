@@ -33,7 +33,7 @@ export interface TableColumn {
   value?: string | ((row: any) => unknown);
   /** What a cell says for its value, such as a status in words: a function of the value and the record, or for a number the options of `Intl.NumberFormat`, such as `{ style: "currency", currency: "USD" }`. The search finds it. An empty value says nothing and isn't asked for. */
   format?: ((value: any, row: any) => string) | Intl.NumberFormatOptions;
-  /** What the values are; numbers and `Date`s are known by themselves, a date in a text needs `date`. */
+  /** What the values are; numbers and `Date`s are known by themselves, a date in a text, such as `2026-12-28` or a full time, needs `date`. Say `number` of a table that is `loading` before its first rows, so the heading stands where the numbers will. */
   type?: "text" | "number" | "date";
   /** `false` for a heading that doesn't sort. */
   sortable?: boolean;
@@ -140,7 +140,7 @@ function field(text: string): string {
 
 /**
  * A table of records, for a page of them or in a card: it sorts, searches, filters, shows more and saves a CSV by itself.
- * Give it `columns` and `rows` from script. Numbers align to the end; dates and numbers are written in the page's language.
+ * Give it `columns` and `rows`, arrays of plain objects, from a script. Numbers align to the end; dates and numbers are written in the page's language.
  * Pressing a heading sorts by it, the largest number and the latest date first.
  * Where it is narrower than 560px and its columns don't fit, each record is a small card: the first column its title, the others with their labels, and a select sorts.
  * For more than text in a cell, add a child with the slot `<column>:<id of the record>`; the search and the CSV still go by the column, so let its `format` say what such a cell shows.

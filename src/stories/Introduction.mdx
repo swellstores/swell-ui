@@ -11,7 +11,7 @@ The components are custom elements, so they work with any framework or none. The
 ## Loading the kit
 
 ```html
-<script src="https://<cdn>/v1/ui.js"></script>
+<script type="module" src="/.swell/ui/v1/index.js"></script>
 ```
 
 ## Configuring it
@@ -24,10 +24,11 @@ SwellUI.configure({
 });
 ```
 
-The configuration and the token contract are described in `TOKENS.md` in the repository; installation and usage in `README.md`.
+The configuration and the token contract are described in `TOKENS.md` in the repository; installation, usage and the element for each purpose in `README.md`.
 
 ## Reading this Storybook
 
 - **Foundations** show the global tokens: colors, typography, controls and motion.
-- **Core** holds the components of the base bundle. Each has a **Docs** page with its attributes, slots, events, states and tokens, a **Playground** with controls, and an **Overview** of every variant and state.
+- **Core** holds the components every interface is built from; **Board**, **Calendar** and **Chart** are modules of their own. Each component has a **Docs** page with its attributes, slots, events, states and tokens, a **Playground** with controls, and an **Overview** of every variant and state.
+- The code of a Playground shows attributes only. Arrays, such as the `rows` of a table or a chart and the `items` of a board or a calendar, are properties: set them from JavaScript.
 - The toolbar switches the theme (light and dark side by side, or one of them), the brand configuration and the text direction.

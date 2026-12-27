@@ -166,7 +166,7 @@ function preview(file: File, place: HTMLElement) {
  * @attr {string} choose-label - The words in the area; `Choose a file` by default, or `Choose files`.
  * @attr {string} drop-label - The words after them, where files can be dropped: not on a touch screen; `or drop it here` by default, or `or drop them here`.
  * @attr {string} remove-label - The name of a remove button, with `{name}` for the file's name; `Remove {name}` by default.
- * @attr {string} refused-label - What is said of a file of another kind, with `{name}` for its name and `{kinds}` for the kinds in `accept`; by default `{name} can’t be used: only {kinds} files work here.`
+ * @attr {string} refused-label - What is said of a file of another kind, with `{name}` for its name and `{kinds}` for the kinds in `accept`; by default `{name} can’t be used: only {kinds} files work here.`, or `{name} can’t be used here.` where a kind has no short name.
  * @fires input - The user picked, dropped or removed a file; it bubbles from the native input.
  * @fires change - The user picked, dropped or removed a file, after `input`; it bubbles from the native input.
  */

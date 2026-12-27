@@ -233,6 +233,7 @@ function scrollNear(x: number, y: number, scrollers: Element[], step: number) {
 
 /**
  * A board: records as cards in columns, such as repairs by their status, which the user drags from one column to another.
+ * Give it `columns` and `items`, arrays of plain objects, from a script.
  * A mouse drags a card at once, a finger after resting on it for a moment, so the page still scrolls; Escape puts the card back. Every card also has a small menu with the columns, the way for the keyboard.
  * The card moves at once and `move` tells the host, which saves it, or calls `revert()` when that fails. In a column the cards keep the order of `items`.
  * The columns share the width, at least 220px each, and scroll sideways when they don't fit. With a height of its own, set by the host, each column scrolls by itself.
@@ -248,6 +249,8 @@ function scrollNear(x: number, y: number, scrollers: Element[], step: number) {
  * @attr {string} moved-label - What a screen reader hears once a card moved, with `{item}` and `{column}`; `{item} moved to {column}` by default.
  * @attr {number} level - The heading level of the columns, 1 to 6; 2 by default.
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the text and its spacing are; `medium` by default.
+ * @attr {string} aria-label - The name of the board for screen readers.
+ * @attr {string} aria-labelledby - The id of an element in the page that names the board in place of `aria-label`, such as its heading.
  * @fires {CustomEvent<{ item: any; from: string; to: string; revert: () => void }>} move - The user moved a card to another column, where it shows already: `detail` holds the item, as the host passed it, the `id` of both columns and `revert()`, which puts the card back when the host couldn't save it. It bubbles. A new record for the item in `items` wins over the move.
  * @fires {CustomEvent<{ item: any }>} open - The user pressed a card of an `openable` board, with its item in `detail.item`; it bubbles. A listener that cancels the click keeps it from firing.
  * @csspart columns - The row of columns.

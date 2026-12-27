@@ -4,6 +4,33 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `<swell-table>`: a list of records that sorts, searches, filters, shows more and saves a CSV. A cell can hold the host's own content, and in a narrow place each record is a card. Its tokens are `table.padding` and `table.small.padding`, each with `block` and `inline`, and `table.border.radius`.
+- `<swell-stats>` and `<swell-stat>`: numbers side by side, each with its name and how it changed. The corners take `stats.border.radius`.
+- `<swell-empty>`: an empty state, with an icon and what to do about it.
+- The `chart` module, `@swell/swell-ui/chart`: `<swell-line-chart>`, `<swell-bar-chart>`, `<swell-donut-chart>` and `<swell-bar-list>`. Their colors are a new global group of tokens, `chart`: `chart.color.1` to `chart.color.6` for the series, and `chart.color.muted`, `border` and `background`.
+- The `board` module, `@swell/swell-ui/board`: `<swell-board>`, records as cards in columns, which the user drags from one to another or moves from a card's menu. Its tokens are `board.color.background`, `board.color.border` and `board.border.radius`.
+- The `calendar` module, `@swell/swell-ui/calendar`: `<swell-calendar>`, a month of items on their days, and in a narrow place a small month above a list. Its tokens are `calendar.border.radius` and `calendar.color.background`, with a fill of its own for each type of item: `calendar.success.color.background`, `warning`, `danger` and `neutral`.
+- `<swell-dialog>`: a modal dialog in the middle of the window, a panel at its side with `placement="side"`, and a sheet at the bottom of a phone. Its tokens are `dialog.padding` and `dialog.backdrop.color.background`.
+- `<swell-toast>`: short messages about what just happened, above an open dialog too.
+- `<swell-menu>` and `<swell-menu-item>`: a list of actions and links under a button.
+- `<swell-file>`: a file field that takes files from the browser's dialog and files dropped on it, and shows the picked ones. Its border under the pointer is `file.hover.color.border`.
+- The types `date`, `time`, `datetime-local` and `month` of `<swell-input>`, with the browser's own picker.
+- The `count` attribute of `<swell-tab>`: a quiet number after its label.
+
+### Changed
+
+- In React, a prop that goes back to `undefined` resets its property. `value`, `month`, `sort`, `name`, `type` and `label` stay as they are, as every property did until now, and booleans still turn off.
+
+### Fixed
+
+- A text field shows nothing for the value `null`, in place of the word "null".
+- An input, a textarea, a lookup, a checkbox and a switch without a `label` take their name from their own `aria-label`.
+- The list of a select or a lookup and the panel of a popover follow their field or trigger when it scrolls inside a shadow root.
+- A popover that opens before its place in the page is drawn, such as in a slot, finds its trigger.
+- The label of a tab shows the tail of a letter such as "y" in full.
+
 ## [0.1.5] - 2026-12-10
 
 ### Fixed

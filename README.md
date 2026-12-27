@@ -9,6 +9,7 @@ The components are custom elements (`<swell-button>`, `<swell-input>`, `<swell-c
 - [Background](#background)
 - [Install](#install)
 - [Usage](#usage)
+- [Elements](#elements)
 - [Loading](#loading)
 - [Frameworks](#frameworks)
 - [Apps and storefronts](#apps-and-storefronts)
@@ -33,7 +34,7 @@ Import the kit once. Its entry holds the configuration and the loader, which loa
 import { configure } from "@swell/swell-ui";
 ```
 
-Every module other than `core` is also an entry of its own, `@swell/swell-ui/<module>`, which defines all of that module's elements at once: `import "@swell/swell-ui/<module>";`.
+The modules `board`, `calendar` and `chart` are also entries of their own, which define all of a module's elements at once: `import "@swell/swell-ui/chart";`.
 
 Without a bundler, a page loads the entry the Swell platform serves as a module script ([Apps and storefronts](#apps-and-storefronts)); the entry also sets the `SwellUI` global.
 
@@ -69,6 +70,101 @@ configure({
 
 [TOKENS.md → Configuration](TOKENS.md#configuration) describes the configuration, the theme and the areas of a page that take values of their own, such as an order summary in the brand's colors (`configure(config, id)` and `<swell-ui config="id">`).
 
+## Elements
+
+| For | Element |
+|---|---|
+| a list of records | `<swell-table>` |
+| numbers side by side, each with its change | `<swell-stats>`, with a `<swell-stat>` each |
+| numbers over time | `<swell-line-chart>`, `<swell-bar-chart>` |
+| the parts of a whole | `<swell-donut-chart>` |
+| a ranking | `<swell-bar-list>` |
+| a board of records, dragged from column to column | `<swell-board>` |
+| a calendar of bookings, classes or rentals | `<swell-calendar>` |
+| an empty state, also in the `empty` slot of a table | `<swell-empty>` |
+| a dialog, for a form, a question or a record's details | `<swell-dialog>` |
+| a message about what just happened | `<swell-toast>` |
+| a message that stays in the page | `<swell-status>` |
+| a menu of actions | `<swell-menu>`, with a `<swell-menu-item>` each |
+| any other content under a button | `<swell-popover>` |
+| a text, a number, a date, a time or a month | `<swell-input>` |
+| a long text | `<swell-textarea>` |
+| a text with suggestions | `<swell-lookup>` |
+| a file | `<swell-file>` |
+| one of several options | `<swell-radio>`, `<swell-select>` |
+| yes or no | `<swell-checkbox>`; `<swell-switch>` for a setting that takes effect at once |
+| how many of an item | `<swell-quantity>` |
+| an action or a link | `<swell-button>`, `<swell-link>` |
+| views that take turns, or steps | `<swell-tabs>` |
+| content that opens in its place | `<swell-disclosure>` |
+| headings and text | `<swell-text>` |
+| a frame, a line between parts | `<swell-card>`, `<swell-divider>` |
+| a state or a count, a value to remove, a small picture | `<swell-badge>`, `<swell-chip>`, `<swell-thumbnail>` |
+| the place of content on its way | `<swell-skeleton>` |
+
+### Records
+
+A table, a chart, a board and a calendar draw an app's records as they are:
+
+```html
+<h2 id="title">Repairs</h2>
+<swell-table aria-labelledby="title" search="Find a repair" openable></swell-table>
+
+<script type="module">
+  const table = document.querySelector("swell-table");
+  table.columns = [
+    { id: "customer.name", label: "Customer" },
+    { id: "due", label: "Due", type: "date" },
+    { id: "cost", label: "Cost", format: { style: "currency", currency: "USD" } },
+  ];
+  table.rows = [
+    { id: 1042, customer: { name: "Mara Lind" }, due: "2026-12-28", cost: 48 },
+    { id: 1043, customer: { name: "Omar Haddad" }, due: "2027-01-04", cost: 120.5 },
+  ];
+  table.addEventListener("open", (event) => console.log(event.detail.row));
+</script>
+```
+
+- Records, columns, series and filters are arrays, so they are properties, not attributes: `rows` of a table or a chart, `items` of a board or a calendar. Set a new array to show a change.
+- An attribute, or a column of a table, names the field to show, `customer.name` for one inside another: `<swell-bar-chart category="month" value="sales">`. A property and a column also take a function of the record: `chart.value = (order) => order.total - order.refunded`.
+- `aria-label`, or `aria-labelledby` with the id of its heading, names the element.
+- Pass a day as `2026-12-28`. A full time shows on the reader's clock, or in the `time-zone` of a calendar. So of a day stored as midnight UTC, `2026-12-28T00:00:00Z`, pass a table and a calendar `.slice(0, 10)`; a chart takes it as it is.
+- `open`, and a calendar's `add`, fire once for a double click, and not at all when a listener calls `preventDefault()` on the click.
+- `item-label` and `item-type` name a field. Every other `…-label` attribute, and `empty`, is a text of the element itself, English by default. Dates and numbers follow the nearest `lang`.
+- The element fills the width it gets: in a flex row, give it `flex: 1`. In a `<swell-card>`, a table and a calendar go without a frame of their own: `appearance="plain"`.
+
+### Above the page
+
+A menu opens a form in a dialog, and a toast says it is saved:
+
+```html
+<swell-menu>
+  <swell-button slot="trigger" type="button" variant="secondary">Actions</swell-button>
+  <swell-menu-item id="edit">Edit</swell-menu-item>
+  <swell-divider></swell-divider>
+  <swell-menu-item variant="destructive">Delete</swell-menu-item>
+</swell-menu>
+
+<swell-dialog heading="Edit repair">
+  <form id="repair">
+    <swell-input label="Due" type="date" name="due" value="2026-12-28" required></swell-input>
+  </form>
+  <swell-button slot="actions" form="repair">Save</swell-button>
+</swell-dialog>
+
+<swell-toast></swell-toast>
+
+<script type="module">
+  const dialog = document.querySelector("swell-dialog");
+  document.querySelector("#edit").addEventListener("click", () => dialog.show());
+  document.querySelector("#repair").addEventListener("submit", (event) => {
+    event.preventDefault();
+    dialog.close();
+    document.querySelector("swell-toast").show("Repair saved", { type: "success" });
+  });
+</script>
+```
+
 ## Loading
 
 The entry, `dist/index.js`, holds the loader and the `SwellUI` global, and imports the configuration from a chunk. Each element is a chunk of its own in `dist/chunks/`, with a content hash in its file name, and the code several elements share sits in chunks there too. A page downloads the entry, the configuration and the chunks of the elements it renders.
@@ -81,7 +177,7 @@ The entry, `dist/index.js`, holds the loader and the `SwellUI` global, and impor
   SwellUI.load(this.shadowRoot);
   ```
 
-- `load(tags)` loads elements before they appear, and `ready(tags)` waits until they are defined; `ready()` waits for every kit element on the page now. Both reject when a chunk can't load.
+- `load(tags)` loads elements before they appear, and `ready(tags)` waits until they are defined; `ready()` waits for every kit element on the page now, such as before a script calls a method, `show()`, as the page loads. Both reject when a chunk can't load.
 
   ```js
   import { load, ready } from "@swell/swell-ui";
@@ -110,6 +206,23 @@ The elements work in any framework, and the package carries the types and editor
   <SwellQuantity aria-label="Quantity" value={count} onChange={(event) => setCount(event.currentTarget.value)} />;
   ```
 
+  An array or a function is a prop like any other, and what an event tells is in `event.detail`:
+
+  ```jsx
+  import { SwellCalendar } from "@swell/swell-ui/react";
+
+  <SwellCalendar
+    aria-label="Rentals"
+    items={rentals}
+    from="start"
+    to="end"
+    itemLabel={(rental) => rental.customer.name}
+    onMonth={(event) => loadRentals(event.detail.first, event.detail.last)}
+  />;
+  ```
+
+  A prop that goes back to `undefined` takes its default again; `value`, `month`, `sort`, `name`, `type` and `label` stay as they are. Send a form of controlled fields in `onSubmit`, with `event.preventDefault()`: React 19 resets a form after its `action`, which empties them.
+
 - **Preact, Solid, Vue and Svelte**: use the elements by their tags and add the framework's type entry to `compilerOptions.types` in `tsconfig.json`, next to the type packages listed there; it types every element's attributes, properties and events:
 
   ```json
@@ -117,6 +230,8 @@ The elements work in any framework, and the package carries the types and editor
   ```
 
   The entries are `@swell/swell-ui/preact`, `/solid`, `/vue` and `/svelte`. Vue renders the elements as custom elements when its compiler option `isCustomElement` returns `true` for tags that start with `swell-`.
+
+  Preact and Vue write a property of an element that isn't defined yet as an attribute, `rows="[object Object]"`. So import an element that takes an array or a function where you render it, `import "@swell/swell-ui/elements/table";`, or, in the kit the platform serves, wait for it before the first render: `await SwellUI.load(["swell-table"]);`. In Solid, such a property is `prop:rows`.
 - **Editors**: JetBrains IDEs read the package's `web-types.json` by themselves. VS Code reads its custom data from the workspace settings:
 
   ```json

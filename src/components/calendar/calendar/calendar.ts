@@ -162,7 +162,7 @@ const nameOf = (entry: Entry, formats: Formats) =>
  * A month of items on their days, like a wall calendar: bookings, classes, rentals, deadlines. An item that lasts several days runs across them as a bar, on into the next week; one with a time shows it.
  * A day shows three items, or four when that is all, then "2 more", which opens the day's list. Under 640px of its own width the calendar is a small month with a dot for each item, up to three, above a list of the days that have something; a press on a day lists that day alone. Under 900px a day shows labels without their times, which their tooltips keep.
  * The arrow keys move between the days, Home and End to the ends of the week, PageUp and PageDown between the months; Tab goes on to what the day holds.
- * Name it with `aria-label`, such as `Bookings`, or `aria-labelledby`. Set `items` from script; to load only what shows, ask for the records of `first` to `last`, at the start and on `month`.
+ * Name it with `aria-label`, such as `Bookings`, or `aria-labelledby`. Give it `items`, an array of plain objects, from a script; to load only what shows, ask for the records of `first` to `last`, at the start and on `month`.
  *
  * @tag swell-calendar
  * @slot item:<id> - What the item with this `id` shows in place of its label, such as its label and a badge. An item without an `id` goes by its place in `items`: `item:0`. Its time stays beside it. A day has room for a line and cuts off its end, so a badge goes first, extra small. In the weeks after its first one the item shows its label.
@@ -266,7 +266,7 @@ export class SwellCalendar extends SwellShadowElement {
 
   // The types of the properties are spelled out: the frameworks' declarations are made from their text.
 
-  /** The records shown, plain objects; `null` shows none. */
+  /** The records shown, plain objects. Set a new array when they change; `null` shows none. */
   get items(): readonly Record<string, any>[] | null | undefined {
     return this.#items;
   }
