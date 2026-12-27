@@ -18,11 +18,11 @@ const FUNCTIONS = new Set(
 );
 
 const withoutStrings = (value: string) =>
-  value.replace(/"[^"\n]*"|'[^'\n]*'/g, "");
+  value.replace(/"[^"\n\r\f]*"|'[^'\n\r\f]*'/g, "");
 
-/** Whether `value` calls only those. An escape could spell the name of any other. */
+/** Whether `value` calls only those. An escape could spell the name of any other, and a quote in a comment hide it. */
 export const paints = (value: string): boolean =>
-  !value.includes("\\") &&
+  !/\\|\/\*/.test(value) &&
   [...withoutStrings(value).matchAll(/([\w-]+)\(/g)].every(([, name]) =>
     FUNCTIONS.has((name as string).toLowerCase()),
   );
@@ -39,6 +39,8 @@ function isClosed(value: string): boolean {
 
 const safe = (value: string) =>
   !UNSAFE.test(value) && isClosed(value) && paints(value);
+const isColor = (value: string) =>
+  safe(value) && CSS.supports("color", value.trim());
 
 /** The tokens of a host's own variant, a palette of `color`, such as `color.promo.accent` and, under the pointer, `color.promo.hover.accent`. */
 const HOST_VARIANT_TOKEN = new RegExp(
@@ -59,8 +61,8 @@ export function isTokenValue(name: string, value: unknown): boolean {
   switch (token.type) {
     case "color":
       return typeof value === "string"
-        ? safe(value)
-        : isPair(value) && safe(value.light) && safe(value.dark);
+        ? isColor(value)
+        : isPair(value) && isColor(value.light) && isColor(value.dark);
     case "fontFamily":
       return typeof value === "string"
         ? safe(value)

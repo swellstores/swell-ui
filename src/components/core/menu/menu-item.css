@@ -1,6 +1,7 @@
 :host {
   display: block;
   min-width: 180px;
+  border: 0 solid transparent;
   border-radius: var(--_swell-menu-item-corner);
   font: var(--swell-font-weight) var(--swell-control-font-size) / 1.35
     var(--swell-font-family);
@@ -47,7 +48,7 @@
 
 :host(:hover),
 :host(:focus-visible),
-:host(:focus-within) {
+:host a:focus-visible {
   background: var(--swell-color-secondary-hover-background);
 }
 

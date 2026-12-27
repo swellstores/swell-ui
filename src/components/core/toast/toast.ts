@@ -31,6 +31,7 @@ const MOST = 3;
  *
  * @tag swell-toast
  * @csspart message - Each message.
+ * @csspart plain - A message without a type, beside `message`.
  * @attr {string} close-label - The name of the close button of each message; `Close` by default.
  */
 export class SwellToast extends SwellShadowElement {
@@ -55,7 +56,7 @@ export class SwellToast extends SwellShadowElement {
     const root = this.shadowRoot as ShadowRoot;
     box.className = "swell-toast-box";
     box.setAttribute("popover", "manual");
-    box.setAttribute("exportparts", "message");
+    box.setAttribute("exportparts", "message, plain");
     box
       .attachShadow({ mode: "open" })
       .adoptedStyleSheets.push(...root.adoptedStyleSheets);
@@ -135,7 +136,7 @@ export class SwellToast extends SwellShadowElement {
     const button = (name: string, attributes: string, content = "") =>
       `<swell-button class="${name}" type="button" size="xsmall" variant="secondary" ${attributes}>${content}</swell-button>`;
     element.className = `toast ${type}`;
-    element.setAttribute("part", "message");
+    element.setAttribute("part", type ? "message" : "message plain");
     element.innerHTML = `${TYPE_ICONS[type] ?? ""}<span class="text"></span>${action ? button("action", "") : ""}${button("close", 'appearance="plain"', CLOSE_ICON)}`;
     const [act, cross] = ["action", "close"].map((name) =>
       element.querySelector(`.${name}`),
