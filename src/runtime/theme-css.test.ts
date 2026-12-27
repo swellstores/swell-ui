@@ -518,15 +518,24 @@ describe("what an element says", () => {
     },
   );
 
-  it("shows the focus of a radio option and a card beside a line in its color", async () => {
+  it("shows the focus of a radio option, a row and a card beside a line in its color", async () => {
     await load(["swell-radio", "swell-radio-option", "swell-board"]);
     await ready();
-    theme(`swell-radio-option ${RING} swell-board::part(card) ${RING}`);
+    theme(
+      `swell-radio-option ${RING} swell-table::part(cell) ${RING} swell-board::part(card) ${RING}`,
+    );
     const radio = mount(
       '<swell-radio appearance="button" value="a"><swell-radio-option value="a">A</swell-radio-option></swell-radio>',
     );
     const option = radio.firstElementChild as HTMLElement;
     await expect.poll(() => style(option).boxShadow).not.toBe("none");
+    const table = mount<HTMLElementTagNameMap["swell-table"]>(
+      '<swell-table openable label="A"></swell-table>',
+    );
+    table.columns = [{ id: "a" }];
+    table.rows = [{ id: "1", a: "One" }];
+    const cell = () => inside(table, "tbody [part~='cell']");
+    await expect.poll(cell).toBeTruthy();
     const board = mount<HTMLElementTagNameMap["swell-board"]>(
       '<swell-board openable label="A"></swell-board>',
     );
@@ -536,6 +545,7 @@ describe("what an element says", () => {
     await expect.poll(card).toBeTruthy();
     for (const [drawn_, focus] of [
       [() => option, () => inside(option, ".radio")],
+      [cell, () => inside(table, "tbody .open")],
       [card, () => inside(board, ".open")],
     ] as const) {
       expect(style(drawn_()).boxShadow).not.toBe("none");

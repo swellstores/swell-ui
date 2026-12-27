@@ -1452,6 +1452,24 @@ describe("swell-select", () => {
     expect(getComputedStyle(part(select, "placeholder")).opacity).toBe("1");
   });
 
+  it("cuts its value and its label in a narrow place, and keeps the first letters", () => {
+    const select = (label: string) =>
+      `<swell-select label="${label}" value="a"><swell-select-option value="a">Standard shipping and handling</swell-select-option></swell-select>`;
+    const place = mount(
+      `<div style="display: grid; grid-template-columns: min-content; width: 60px">${select("Shipping method")}</div>`,
+    );
+    const el = place.firstElementChild as Element;
+    expect(el.getBoundingClientRect().width).toBe(84);
+    const label = part(el, "label");
+    expect(label.getClientRects()).toHaveLength(1);
+    expect(label.offsetWidth).toBeLessThan(60);
+    expect(label.offsetHeight).toBe(
+      parseFloat(getComputedStyle(label).lineHeight),
+    );
+    const wide = mount(`<div style="width: 160px">${select("A")}</div>`);
+    expect(wide.scrollWidth).toBe(160);
+  });
+
   describe("forced colors", () => {
     it.skipIf(!emulatesForcedColors)(
       "draws the option under the focus in the highlight colors, its hint too, without a backplate",

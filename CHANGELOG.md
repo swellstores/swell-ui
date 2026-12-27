@@ -33,6 +33,7 @@ All notable changes to this project are documented in this file. The format foll
 - The list of a select or a lookup and the panel of a popover follow their field or trigger when it scrolls inside a shadow root.
 - A popover that opens before its place in the page is drawn, such as in a slot, finds its trigger.
 - The label of a tab shows the tail of a letter such as "y" in full.
+- A select fits a narrow place, such as a cell of a table, and cuts its value and its label there.
 - A color token takes one color: a value with `env()`, or with a length beside the color in the place of a variable, is reported and skipped.
 
 ## [0.1.5] - 2026-12-10

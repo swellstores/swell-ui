@@ -277,6 +277,7 @@
   font: inherit;
   letter-spacing: inherit;
   text-align: inherit;
+  text-transform: inherit;
   background: none;
   color: inherit;
   cursor: pointer;
@@ -402,6 +403,16 @@
   border-radius: 4px;
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
   outline-offset: calc(-1 * var(--swell-focus-width));
+}
+
+/* A theme's line and shadow in the color of the focus would hide it. Firefox finds no focus with `:has()` under a bare `:host`. */
+:host(:focus-within)
+  tbody
+  tr:is(:focus-visible, :has(.open:focus-visible))
+  > * {
+  border-block-color: var(--swell-color-border) !important;
+  border-inline-color: transparent !important;
+  box-shadow: none !important;
 }
 
 /* A bar stands in the middle of a line of text, so the rows keep their height when they come. */

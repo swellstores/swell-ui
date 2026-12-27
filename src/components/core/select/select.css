@@ -22,8 +22,11 @@
     )
   );
 
+  /* A narrow place cuts the value, and leaves its first letters. */
+  --_swell-select-least: calc(var(--swell-control-font-size) * 6);
+
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(var(--_swell-select-least), 1fr);
   gap: var(--swell-field-gap);
 }
 
@@ -33,7 +36,7 @@
 
 :host .box {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(var(--_swell-select-least), 1fr);
   gap: var(--swell-field-gap);
   position: relative;
 }
@@ -297,6 +300,13 @@
   font-size: var(--swell-control-font-size);
   font-weight: var(--swell-font-weight);
   line-height: round(up, calc(var(--swell-control-font-size) * 4 / 3), 2px);
+  box-sizing: border-box;
+  max-width: calc(
+    100% - 2 * (var(--swell-field-padding) + var(--swell-border-width))
+  );
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--swell-color-muted);
   pointer-events: none;
   transform: translateY(-50%);
