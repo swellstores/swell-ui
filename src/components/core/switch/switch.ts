@@ -7,7 +7,7 @@ import styles from "./switch.css?inline";
  * A switch: a checkbox drawn as a track with a thumb, for a setting that takes effect at once, such as turning syncing on. Screen readers announce it as a switch, on or off.
  *
  * @tag swell-switch
- * @attr {string} label - The label beside the switch.
+ * @attr {string} label - The label beside the switch. Without it, such as in a table's cell, the switch takes its name from its own `aria-label`.
  * @attr {string} hint - Help text under the switch.
  * @attr {string} error - The error shown while the switch is invalid.
  * @attr {boolean} invalid - Marks the switch invalid and shows the error.

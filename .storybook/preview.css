@@ -59,7 +59,7 @@
 .sb-grid:has(
   > .sb-example
     > .sb-sample
-    > :is(swell-radio, swell-checkbox, swell-switch, swell-status)
+    > :is(swell-radio, swell-checkbox, swell-switch, swell-status, swell-file)
 ) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));

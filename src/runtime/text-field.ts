@@ -2,6 +2,7 @@ import { upgradeProperty } from "./define.ts";
 import {
   createDescription,
   describe,
+  nameControl,
   type Description,
 } from "./description.ts";
 import { cloneTemplate, SwellFieldElement } from "./element.ts";
@@ -17,6 +18,7 @@ const OWN = [
   "invalid",
   "value",
   "placeholder",
+  "aria-label",
 ];
 /** The attributes a text field sets on its native control as they are. */
 const FLAGS = ["disabled", "readonly", "required"];
@@ -223,6 +225,7 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
     else if (name === "value") control.defaultValue = value ?? "";
     else if (name === "placeholder") control.placeholder = value ?? " ";
     else if (name === "label" || name === "optional") this.#syncLabel();
+    else if (name === "aria-label") nameControl(this, control);
     else this.#describe();
   }
 
@@ -244,6 +247,8 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
     const optional = this.getAttribute("optional");
     label.textContent = text;
     label.hidden = !text;
+    if (this.hasAttribute("aria-label"))
+      nameControl(this, this.#control as Control);
     if (!text || !optional) return;
     const marker = document.createElement("span");
     marker.className = `${this.#field.prefix}-optional`;

@@ -190,6 +190,19 @@ describe("swell-lookup", () => {
     expect(list(el).getAttribute("role")).toBe("listbox");
   });
 
+  it("names its input and its list after its aria-label without a label, and follows both", async () => {
+    const el = mount(LOOKUP.replace(/label="[^"]*"/, 'aria-label="Ship to"'));
+    expect(control(el).getAttribute("aria-label")).toBe("Ship to");
+    expect(list(el).getAttribute("aria-label")).toBe("Ship to");
+    expect(list(el).hasAttribute("aria-labelledby")).toBe(false);
+    el.setAttribute("label", "Address");
+    await expect
+      .poll(() => list(el).getAttribute("aria-labelledby"))
+      .toBe(label(el).id);
+    expect(list(el).hasAttribute("aria-label")).toBe(false);
+    expect(control(el).hasAttribute("aria-label")).toBe(false);
+  });
+
   it("keeps a name and an id the host gave its list", () => {
     const named = mount(
       `<swell-lookup label="Address"><swell-lookup-list id="swell-lookup-list-billing" aria-label="Places"></swell-lookup-list></swell-lookup>`,

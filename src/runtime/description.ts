@@ -43,3 +43,12 @@ export function describe(
   if (ids) control.setAttribute("aria-describedby", ids);
   else control.removeAttribute("aria-describedby");
 }
+
+/** Names the field's native control with the field's `aria-label` while the field has no `label`. */
+export function nameControl(field: HTMLElement, control: HTMLElement): void {
+  const name = field.getAttribute("label")
+    ? null
+    : field.getAttribute("aria-label");
+  if (name) control.setAttribute("aria-label", name);
+  else control.removeAttribute("aria-label");
+}

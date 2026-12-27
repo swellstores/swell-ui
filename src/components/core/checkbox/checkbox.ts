@@ -2,6 +2,7 @@ import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import {
   createDescription,
   describe,
+  nameControl,
   type Description,
 } from "../../../runtime/description.ts";
 import { SwellFieldElement } from "../../../runtime/element.ts";
@@ -9,7 +10,7 @@ import styles from "./checkbox.css?inline";
 
 const PASSED = ["name", "value"];
 const FLAGS = ["disabled", "required"];
-const OWN = ["label", "hint", "error", "invalid", "checked"];
+const OWN = ["label", "hint", "error", "invalid", "checked", "aria-label"];
 
 const CHECK = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>`;
 
@@ -19,7 +20,7 @@ let count = 0;
  * A checkbox: a native checkbox with its label, hint and error, rendered into light DOM.
  *
  * @tag swell-checkbox
- * @attr {string} label - The label beside the box.
+ * @attr {string} label - The label beside the box. Without it, such as in a table's cell, the checkbox takes its name from its own `aria-label`.
  * @attr {string} hint - Help text under the checkbox.
  * @attr {string} error - The error shown while the checkbox is invalid.
  * @attr {boolean} invalid - Marks the checkbox invalid and shows the error.
@@ -161,8 +162,10 @@ export class SwellCheckbox extends SwellFieldElement {
       if (value === null) input.removeAttribute(name);
       else input.setAttribute(name, value);
     } else if (name === "checked") input.defaultChecked = value !== null;
-    else if (name === "label")
+    else if (name === "label") {
       (this.#label as HTMLLabelElement).textContent = value ?? "";
+      if (this.hasAttribute("aria-label")) nameControl(this, input);
+    } else if (name === "aria-label") nameControl(this, input);
     else describe(this, input, this.#description as Description);
   }
 }

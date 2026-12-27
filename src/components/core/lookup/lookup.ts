@@ -8,7 +8,7 @@ import { ownId } from "./lookup-list.ts";
 import { activate, SwellLookupOption } from "./lookup-option.ts";
 import styles from "./lookup.css?inline";
 
-/** The name each list took from a lookup's label, so a name the host gave stays. */
+/** The name each list took from its lookup, so a name the host gave stays. */
 const named = new WeakMap<Element, string>();
 
 /** The popup in the shadow root: the host's list, then its action. It scrolls, but takes no Tab stop: the keyboard moves through it from the input. */
@@ -121,6 +121,7 @@ export class SwellLookup extends SwellInput {
   protected override update(name: string): void {
     super.update(name);
     if (name === "disabled" || name === "readonly") this.#update();
+    else if (name === "label" || name === "aria-label") this.#schedule();
   }
 
   /** The host's list: a direct child, upgraded or not. */
@@ -178,15 +179,17 @@ export class SwellLookup extends SwellInput {
         refresh: () => this.#schedule(),
       });
       ownId(list, "swell-lookup-list");
-      // The list takes the field's label as its name, unless the host named it.
-      const label = (this.#label as HTMLElement).id;
-      const names = list.getAttribute("aria-labelledby");
-      if (
-        !list.hasAttribute("aria-label") &&
-        (names === null || named.get(list) === names)
-      ) {
-        list.setAttribute("aria-labelledby", label);
-        named.set(list, label);
+      // The list takes the field's name, its label or else its `aria-label`, unless the host named it.
+      const name = this.getAttribute("label")
+        ? null
+        : this.getAttribute("aria-label");
+      const source = name || (this.#label as HTMLElement).id;
+      const names =
+        list.getAttribute("aria-label") ?? list.getAttribute("aria-labelledby");
+      if (names !== source && (names === null || named.get(list) === names)) {
+        list.removeAttribute(name ? "aria-labelledby" : "aria-label");
+        list.setAttribute(name ? "aria-label" : "aria-labelledby", source);
+        named.set(list, source);
       }
       control.setAttribute("role", "combobox");
       control.setAttribute("aria-autocomplete", "list");

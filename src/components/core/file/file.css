@@ -1,0 +1,345 @@
+/* The area is as high as a control and its text; a picture leaves 2px of the control's height above and below. */
+swell-file {
+  --_swell-file-small-text: max(
+    12px,
+    calc(var(--swell-control-font-size) - 1px)
+  );
+  --_swell-file-icon: calc(var(--swell-control-font-size) + 4px);
+  --_swell-file-picture: calc(var(--swell-control-height) - 4px);
+  --_swell-file-inset: calc(
+    var(--swell-control-font-size) / 2 + 2px - var(--swell-border-width)
+  );
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swell-field-gap);
+}
+
+/* The browser's `[hidden]` rule loses to the field's own `display`, so the field brings it back. */
+swell-file[hidden] {
+  display: none !important;
+}
+
+swell-file [hidden] {
+  display: none;
+}
+
+/* The label keeps field.label.gap from the area: the grid's gap and the rest as a margin. */
+swell-file .swell-file-label {
+  margin-block-end: calc(var(--swell-field-label-gap) - var(--swell-field-gap));
+  font: var(--swell-field-label-font-weight) var(--_swell-file-small-text) /
+    var(--swell-font-leading) var(--swell-field-label-font-family);
+  letter-spacing: var(--swell-field-label-font-tracking);
+  color: var(--swell-field-label-color-foreground);
+}
+
+swell-file .swell-file-optional {
+  font-weight: var(--swell-font-weight);
+  color: var(--swell-color-muted);
+}
+
+swell-file .swell-file-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swell-field-gap);
+  font: var(--swell-font-weight) var(--swell-control-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  color: var(--swell-field-color-foreground);
+}
+
+swell-file .swell-file-area {
+  display: grid;
+  position: relative;
+  box-sizing: border-box;
+  place-items: center;
+  min-height: calc(
+    var(--swell-control-height) + var(--swell-control-font-size)
+  );
+  border: var(--swell-border-width) dashed var(--swell-field-color-border);
+  border-radius: var(--swell-border-radius);
+  background: var(--swell-field-outline-color-background);
+  transition:
+    border-color var(--swell-motion-duration-fast) var(--swell-motion-easing),
+    box-shadow var(--swell-motion-duration-base) var(--swell-motion-easing);
+}
+
+/* The native input covers the area unseen, so a press, a key and the browser's own message for a required field all land on it. */
+swell-file .swell-file-control,
+swell-file .swell-file-control::file-selector-button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+swell-file .swell-file-prompt {
+  display: flex;
+  gap: calc(var(--swell-control-font-size) - 6px);
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 6px var(--swell-field-padding);
+  color: var(--swell-color-muted);
+  pointer-events: none;
+}
+
+swell-file .swell-file-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+swell-file .swell-file-choose {
+  font-weight: var(--swell-font-medium-weight);
+  color: var(--swell-field-color-foreground);
+}
+
+swell-file svg {
+  display: block;
+  flex: none;
+  width: var(--_swell-file-icon);
+  height: var(--_swell-file-icon);
+}
+
+/* A finger drops no files. */
+@media (hover: none) {
+  swell-file .swell-file-drop {
+    display: none;
+  }
+}
+
+swell-file .swell-file-area:hover {
+  border-color: var(--swell-file-hover-color-border);
+}
+
+/* Several files stand in a box under the area, which scrolls when it is taller than about six of them. */
+swell-file .swell-file-list {
+  box-sizing: border-box;
+  max-height: calc(6.5 * (var(--_swell-file-picture) + 8px));
+  border: var(--swell-border-width) solid var(--swell-color-border);
+  border-radius: var(--swell-border-radius);
+  overflow: hidden auto;
+}
+
+swell-file .swell-file-item {
+  display: flex;
+  gap: calc(var(--swell-control-font-size) - 4px);
+  align-items: center;
+  padding: 4px;
+}
+
+swell-file .swell-file-item + .swell-file-item {
+  border-block-start: var(--swell-border-width) solid var(--swell-color-border);
+}
+
+swell-file .swell-file-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--_swell-file-picture);
+  height: var(--_swell-file-picture);
+  border-radius: calc(var(--swell-border-radius) * 0.6);
+  background: var(--swell-color-secondary-background);
+  color: var(--swell-color-muted);
+  overflow: clip;
+}
+
+swell-file .swell-file-picture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+swell-file .swell-file-about {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+/* A name or a size in another direction than the page keeps its own, at the page's start. */
+swell-file .swell-file-name,
+swell-file .swell-file-size {
+  width: fit-content;
+  max-width: 100%;
+}
+
+swell-file .swell-file-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+swell-file .swell-file-size {
+  font-size: var(--_swell-file-small-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--swell-color-muted);
+}
+
+swell-file .swell-file-remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--_swell-file-icon) + 14px);
+  height: max(24px, var(--_swell-file-picture));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--swell-border-radius) * 0.6);
+  background: none;
+  color: var(--swell-color-muted);
+  cursor: pointer;
+  transition: color var(--swell-motion-duration-fast) var(--swell-motion-easing);
+}
+
+swell-file .swell-file-remove:hover {
+  color: var(--swell-color-foreground);
+}
+
+swell-file .swell-file-remove:focus-visible {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: calc(-1 * var(--swell-focus-width));
+}
+
+/* One file takes the place of the words in the area, which still opens the dialog for another one around the remove button. */
+swell-file:not([multiple]) .swell-file-area,
+swell-file:not([multiple]) .swell-file-list {
+  grid-area: 1 / 1;
+}
+
+swell-file:not([multiple]) .swell-file-list {
+  position: relative;
+  align-self: center;
+  max-height: none;
+  border: 0;
+  pointer-events: none;
+}
+
+swell-file:not([multiple]) .swell-file-item {
+  padding: 0 var(--_swell-file-inset);
+}
+
+swell-file:not([multiple]) .swell-file-remove {
+  pointer-events: auto;
+}
+
+swell-file:not([multiple]):has(.swell-file-item) .swell-file-prompt {
+  visibility: hidden;
+}
+
+swell-file[invalid] .swell-file-area {
+  border-color: var(--swell-color-danger);
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-invalid-color-ring);
+  animation: swell-file-shake var(--swell-motion-duration-slow)
+    var(--swell-motion-easing);
+}
+
+@keyframes swell-file-shake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+
+  30%,
+  50%,
+  70% {
+    transform: translateX(-5px);
+  }
+
+  40%,
+  60% {
+    transform: translateX(5px);
+  }
+}
+
+swell-file .swell-file-over .swell-file-area {
+  border-color: var(--swell-focus-color);
+  box-shadow: 0 0 0 var(--swell-field-ring-width)
+    var(--swell-field-focus-color-ring);
+}
+
+/* The native input is disabled by the field's attribute or by a disabled fieldset around it. */
+swell-file:has(.swell-file-control:disabled) .swell-file-box {
+  opacity: var(--swell-field-disabled-opacity);
+  color: var(--swell-field-disabled-color-foreground);
+}
+
+swell-file:has(.swell-file-control:disabled) .swell-file-area {
+  border-color: var(--swell-field-color-border);
+  background-image: linear-gradient(
+    var(--swell-field-disabled-color-background),
+    var(--swell-field-disabled-color-background)
+  );
+}
+
+swell-file:not([multiple]):has(.swell-file-item) .swell-file-area {
+  border-style: solid;
+}
+
+swell-file:has(.swell-file-control:disabled) .swell-file-choose {
+  color: inherit;
+}
+
+swell-file .swell-file-area:has(.swell-file-control:focus-visible) {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: var(--swell-focus-offset);
+}
+
+swell-file[invalid] .swell-file-area:has(.swell-file-control:focus-visible) {
+  outline-color: var(--swell-color-danger);
+}
+
+swell-file .swell-file-control:disabled,
+swell-file .swell-file-control:disabled::file-selector-button,
+swell-file .swell-file-remove:disabled {
+  cursor: not-allowed;
+}
+
+swell-file .swell-file-remove:disabled {
+  color: var(--swell-color-muted);
+}
+
+swell-file .swell-file-hint,
+swell-file .swell-file-error,
+swell-file .swell-file-refused {
+  font: var(--swell-font-weight) var(--_swell-file-small-text) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  overflow-wrap: anywhere;
+  color: var(--swell-color-muted);
+}
+
+swell-file .swell-file-error:not([hidden]),
+swell-file .swell-file-refused {
+  font-weight: var(--swell-field-error-font-weight);
+  color: var(--swell-color-danger);
+}
+
+/* Empty, the message stays for screen readers to watch, without a gap of its own. */
+swell-file .swell-file-refused:empty {
+  position: absolute;
+}
+
+@media (forced-colors: active) {
+  swell-file .swell-file-over .swell-file-area {
+    outline: 3px solid Highlight;
+  }
+}
+
+@media print {
+  swell-file .swell-file-list {
+    max-height: none;
+  }
+
+  swell-file .swell-file-remove {
+    display: none;
+  }
+}

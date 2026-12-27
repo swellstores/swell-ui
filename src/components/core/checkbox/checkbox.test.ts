@@ -41,6 +41,19 @@ describe("swell-checkbox", () => {
     await expect.element(checkbox).toBeInTheDocument();
   });
 
+  it("takes its name from its aria-label while it has no label", () => {
+    const el = mount(
+      '<swell-checkbox aria-label="Choose TS-01"></swell-checkbox>',
+    );
+    expect(control(el).getAttribute("aria-label")).toBe("Choose TS-01");
+    el.setAttribute("label", "Choose");
+    expect(control(el).hasAttribute("aria-label")).toBe(false);
+    el.removeAttribute("label");
+    expect(control(el).getAttribute("aria-label")).toBe("Choose TS-01");
+    el.removeAttribute("aria-label");
+    expect(control(el).hasAttribute("aria-label")).toBe(false);
+  });
+
   it("keeps a checked state set before it was connected", () => {
     const el = document.createElement("swell-checkbox");
     el.checked = true;

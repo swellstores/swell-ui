@@ -671,11 +671,10 @@ export interface Config {
       };
       appearance?: "underline" | "segmented";
     };
-    dialog?: {
-      padding?: string;
-      backdrop?: {
+    file?: {
+      hover?: {
         color?: {
-          background?: Color;
+          border?: Color;
         };
       };
     };
@@ -706,7 +705,7 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "thumbnail": "components",
   "card": "components",
   "tabs": "components",
-  "dialog": "components"
+  "file": "components"
 };
 
 export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonly unit?: string }>> = {
@@ -1565,10 +1564,7 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "tabs.xlarge.height": {
     "type": "dimension"
   },
-  "dialog.padding": {
-    "type": "dimension"
-  },
-  "dialog.backdrop.color.background": {
+  "file.hover.color.border": {
     "type": "color"
   }
 };
@@ -1809,7 +1805,7 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "xlarge"
     ]
   },
-  "dialog": {}
+  "file": {}
 };
 
 export const STATES: Readonly<Record<string, readonly string[]>> = {
@@ -1827,6 +1823,9 @@ export const STATES: Readonly<Record<string, readonly string[]>> = {
   ],
   "radio": [
     "checked"
+  ],
+  "file": [
+    "hover"
   ]
 };
 

@@ -96,6 +96,68 @@ swell-input .swell-input-control::placeholder {
   opacity: 1;
 }
 
+/* A date or a time that isn't whole is as quiet as a placeholder. While it's typed the browser draws it: Safari shows today's date in the parts still empty, in a color it picks against the background's lightness, so a light theme has a white one, fully transparent. */
+swell-input .swell-input-empty {
+  background-color: light-dark(rgb(255 255 255 / 0%), transparent);
+}
+
+swell-input .swell-input-empty:not(:focus) {
+  -webkit-text-fill-color: var(--swell-color-muted);
+}
+
+/* The browser pads the parts of a date inside the field, so the text moves back to where the label starts. */
+swell-input .swell-input-control::-webkit-datetime-edit {
+  margin-inline-start: -1px;
+}
+
+@supports (-moz-appearance: none) {
+  swell-input
+    .swell-input-control:is(
+      [type="date"],
+      [type="time"],
+      [type="datetime-local"]
+    ) {
+    text-indent: -2px;
+  }
+}
+
+/* An iPhone draws a date as a button with its text in the middle, and an empty one without a line of text. */
+swell-input
+  .swell-input-control:is(
+    [type="date"],
+    [type="time"],
+    [type="datetime-local"],
+    [type="month"]
+  ) {
+  appearance: none;
+}
+
+swell-input .swell-input-control::-webkit-date-and-time-value {
+  min-height: 1lh;
+  text-align: start;
+}
+
+/* Chrome's button that opens the picker: an icon of the size and about the color of the others, in a target of at least 24px. */
+swell-input .swell-input-control::-webkit-calendar-picker-indicator {
+  --_swell-input-picker-inset: max(
+    0px,
+    calc(10px - var(--swell-control-font-size) / 2)
+  );
+
+  box-sizing: border-box;
+  width: max(24px, calc(var(--swell-control-font-size) + 4px));
+  height: max(24px, calc(var(--swell-control-font-size) + 4px));
+  margin-inline: 4px calc(-2px - var(--_swell-input-picker-inset));
+  padding: var(--_swell-input-picker-inset);
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+swell-input:state(underline)
+  .swell-input-control::-webkit-calendar-picker-indicator {
+  margin-inline-end: calc(-1 * var(--_swell-input-picker-inset));
+}
+
 swell-input:state(outline)::part(frame) {
   background: var(--swell-field-outline-color-background);
 }
