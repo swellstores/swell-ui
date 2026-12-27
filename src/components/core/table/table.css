@@ -231,13 +231,33 @@
   border-bottom: 0;
 }
 
-/* The buttons at the end of a row stay in sight while a wide table scrolls under them, and a fade says that it does. */
+/* The buttons at the end of a row stay in sight while a wide table scrolls under them. Their cell covers it with the ground of the table, whose front fades to say that it does, under the fill the cell shares with its row. */
 :host(:not(:state(narrow))) tr:not(.bone) > td:last-child:not([data-label]) {
   --_swell-table-fill: var(--swell-color-background);
 
   position: sticky;
   inset-inline-end: 0;
   z-index: 1;
+  background: inherit;
+}
+
+:host(:not(:state(narrow)))
+  tr:not(.bone)
+  > td:last-child:not([data-label])::before,
+:host(:not(:state(narrow)))
+  tr:not(.bone)
+  > td:last-child:not([data-label])::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+:host(:not(:state(narrow)))
+  tr:not(.bone)
+  > td:last-child:not([data-label])::before {
   background: linear-gradient(
       var(--_swell-table-fill),
       var(--_swell-table-fill)
@@ -245,18 +265,35 @@
     var(--swell-color-background);
 }
 
-:host(:state(beyond)) tr > td:last-child:not([data-label])::after {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 100%;
-  width: 28px;
-  background: linear-gradient(to left, var(--_swell-table-fill), transparent);
-  content: "";
-  pointer-events: none;
+:host(:state(beyond)) tr:not(.bone) > td:last-child:not([data-label])::before {
+  inset-inline-start: -28px;
+  background:
+    linear-gradient(
+      to left,
+      var(--_swell-table-fill) calc(100% - 28px),
+      transparent
+    ),
+    linear-gradient(
+      to left,
+      var(--swell-color-background) calc(100% - 28px),
+      transparent
+    );
 }
 
-:host(:state(beyond):dir(rtl)) tr > td:last-child:not([data-label])::after {
-  background: linear-gradient(to right, var(--_swell-table-fill), transparent);
+:host(:state(beyond):dir(rtl))
+  tr:not(.bone)
+  > td:last-child:not([data-label])::before {
+  background:
+    linear-gradient(
+      to right,
+      var(--_swell-table-fill) calc(100% - 28px),
+      transparent
+    ),
+    linear-gradient(
+      to right,
+      var(--swell-color-background) calc(100% - 28px),
+      transparent
+    );
 }
 
 /* A heading that sorts is a button over its whole cell. */

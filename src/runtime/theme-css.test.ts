@@ -1061,6 +1061,24 @@ describe("what a theme's css can't say in the kit's name", () => {
       expect(style(inside(option, ".label")).color).toBe("rgb(17, 17, 17)");
     },
   );
+
+  it("covers what scrolls under the last cell of a tinted table", async () => {
+    theme("swell-table::part(row) { background: rgb(0 0 255 / 10%) }");
+    const table = mount<HTMLElementTagNameMap["swell-table"]>(
+      '<swell-table label="A" style="width: 900px"></swell-table>',
+    );
+    table.columns = [{ id: "a", label: "A" }, { id: "b" }];
+    table.rows = [{ id: "1", a: "One", b: "Two" }];
+    const cell = () => inside(table, "tbody tr:not(.bone) > td:last-child");
+    await expect.poll(cell).toBeTruthy();
+    expect(style(cell()).backgroundColor).toBe("rgba(0, 0, 255, 0.1)");
+    expect(style(cell(), "::after").backgroundColor).toBe(
+      "rgba(0, 0, 255, 0.1)",
+    );
+    expect(style(cell(), "::before").backgroundColor).toBe(
+      "rgb(255, 255, 255)",
+    );
+  });
 });
 
 describe("what a gradient holds", () => {
