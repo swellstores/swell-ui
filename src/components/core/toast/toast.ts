@@ -30,6 +30,7 @@ const MOST = 3;
  * What the user must answer or fix belongs in the page or a dialog, such as an error in its field.
  *
  * @tag swell-toast
+ * @csspart message - Each message.
  * @attr {string} close-label - The name of the close button of each message; `Close` by default.
  */
 export class SwellToast extends SwellShadowElement {
@@ -53,6 +54,7 @@ export class SwellToast extends SwellShadowElement {
     const box = this.#box;
     const root = this.shadowRoot as ShadowRoot;
     box.setAttribute("popover", "manual");
+    box.setAttribute("exportparts", "message");
     box
       .attachShadow({ mode: "open" })
       .adoptedStyleSheets.push(...root.adoptedStyleSheets);
@@ -132,6 +134,7 @@ export class SwellToast extends SwellShadowElement {
     const button = (name: string, attributes: string, content = "") =>
       `<swell-button class="${name}" type="button" size="xsmall" variant="secondary" ${attributes}>${content}</swell-button>`;
     element.className = `toast ${type}`;
+    element.setAttribute("part", "message");
     element.innerHTML = `${TYPE_ICONS[type] ?? ""}<span class="text"></span>${action ? button("action", "") : ""}${button("close", 'appearance="plain"', CLOSE_ICON)}`;
     const [act, cross] = ["action", "close"].map((name) =>
       element.querySelector(`.${name}`),

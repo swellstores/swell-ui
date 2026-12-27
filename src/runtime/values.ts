@@ -12,6 +12,22 @@ const UNSAFE = /[;{}!]|\/\*|\*\//;
 
 const safe = (value: string) => !UNSAFE.test(value);
 
+/** The functions of a color, a gradient and their numbers. No other one: `url()` and `image-set()` load an address. */
+const PAINTS = new Set(
+  `rgb rgba hsl hsla hwb lab lch oklab oklch color color-mix light-dark contrast-color
+  linear-gradient radial-gradient conic-gradient repeating-linear-gradient repeating-radial-gradient repeating-conic-gradient
+  calc min max clamp var env`.split(/\s+/),
+);
+
+/** Whether `value` calls only those. An escape could spell the name of any other. */
+export const paints = (value: string): boolean =>
+  !value.includes("\\") &&
+  [...value.matchAll(/([^\s(),"']+)\(/g)].every(([, name]) =>
+    PAINTS.has((name as string).toLowerCase()),
+  );
+
+const isColor = (value: string) => safe(value) && paints(value);
+
 /** The tokens of a host's own variant, a palette of `color`, such as `color.promo.accent` and, under the pointer, `color.promo.hover.accent`. */
 const HOST_VARIANT_TOKEN = new RegExp(
   `^color\\.[a-z][a-z0-9-]*\\.(${VARIANT_ROLES.join("|")}|hover\\.(${REQUIRED_VARIANT_ROLES.join("|")}))$`,
@@ -31,8 +47,8 @@ export function isTokenValue(name: string, value: unknown): boolean {
   switch (token.type) {
     case "color":
       return typeof value === "string"
-        ? safe(value)
-        : isPair(value) && safe(value.light) && safe(value.dark);
+        ? isColor(value)
+        : isPair(value) && isColor(value.light) && isColor(value.dark);
     case "fontFamily":
       return typeof value === "string"
         ? safe(value)

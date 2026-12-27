@@ -18,6 +18,8 @@ All notable changes to this project are documented in this file. The format foll
 - `<swell-file>`: a file field that takes files from the browser's dialog and files dropped on it, and shows the picked ones. Its border under the pointer is `file.hover.color.border`.
 - The types `date`, `time`, `datetime-local` and `month` of `<swell-input>`, with the browser's own picker.
 - The `count` attribute of `<swell-tab>`: a quiet number after its label.
+- The `css` key of `configure`: what a theme paints beyond the tokens, on the kit's elements and their parts. Only paint and type get through; [TOKENS.md → Theme CSS](TOKENS.md#theme-css) has the lists.
+- CSS parts for a theme: `frame` and `list` of a select, `tab` and `chosen` of the tabs, `message` of a toast.
 
 ### Changed
 
@@ -25,6 +27,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- A color that loads an address, such as `url()`, is reported and skipped, as every value that isn't one.
 - A text field shows nothing for the value `null`, in place of the word "null".
 - An input, a textarea, a lookup, a checkbox and a switch without a `label` take their name from their own `aria-label`.
 - The list of a select or a lookup and the panel of a popover follow their field or trigger when it scrolls inside a shadow root.

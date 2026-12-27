@@ -97,8 +97,8 @@
   background-image: linear-gradient(
     var(--swell-field-disabled-color-background),
     var(--swell-field-disabled-color-background)
-  );
-  color: var(--swell-field-disabled-color-foreground);
+  ) !important;
+  color: var(--swell-field-disabled-color-foreground) !important;
 }
 
 :host([invalid]) .field {
@@ -107,9 +107,10 @@
     var(--swell-motion-easing);
 }
 
+/* Whatever a theme paints the frame in, the focus and the disabled look show with `!important`. */
 :host .field:focus,
 :host(:state(open)) .field {
-  border-color: var(--swell-focus-color);
+  border-color: var(--swell-focus-color) !important;
   outline: none;
 }
 
@@ -121,39 +122,39 @@
 :host(:state(outline)) .field:focus,
 :host(:state(outline):state(open)) .field {
   box-shadow: 0 0 0 var(--swell-field-ring-width)
-    var(--swell-field-focus-color-ring);
+    var(--swell-field-focus-color-ring) !important;
 }
 
 :host(:is(:state(filled), :state(underline))) .field:focus,
 :host(:is(:state(filled), :state(underline)):state(open)) .field {
   box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
-    var(--swell-focus-color);
+    var(--swell-focus-color) !important;
 }
 
 /* Focused or open, an invalid field keeps its danger border and ring, and the focus thickens its line in the danger color: the outline ring shows without the focus too. */
 :host([invalid]) .field:focus,
 :host([invalid]:state(open)) .field {
-  border-color: var(--swell-color-danger);
+  border-color: var(--swell-color-danger) !important;
 }
 
 :host(:state(outline)[invalid]) .field:focus,
 :host(:state(outline)[invalid]:state(open)) .field {
   box-shadow:
     0 0 0 var(--swell-field-ring-width) var(--swell-field-invalid-color-ring),
-    inset 0 0 0 var(--swell-border-width) var(--swell-color-danger);
+    inset 0 0 0 var(--swell-border-width) var(--swell-color-danger) !important;
 }
 
 :host(:is(:state(filled), :state(underline))[invalid]) .field:focus,
 :host(:is(:state(filled), :state(underline))[invalid]:state(open)) .field {
   box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
-    var(--swell-color-danger);
+    var(--swell-color-danger) !important;
 }
 
 /* With field.invalid.focus at focus, a focused or open invalid field takes the focus ring or line of a valid one and keeps its danger border. */
 :host(:state(outline):state(invalid-focus)[invalid]) .field:focus,
 :host(:state(outline):state(invalid-focus)[invalid]:state(open)) .field {
   box-shadow: 0 0 0 var(--swell-field-ring-width)
-    var(--swell-field-focus-color-ring);
+    var(--swell-field-focus-color-ring) !important;
 }
 
 :host(:is(:state(filled), :state(underline)):state(invalid-focus)[invalid])
@@ -165,7 +166,7 @@
   )
   .field {
   box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
-    var(--swell-focus-color);
+    var(--swell-focus-color) !important;
 }
 
 @keyframes swell-select-shake {

@@ -9,6 +9,7 @@ export type Attribute = "variant" | "size" | "type";
 
 export interface Config {
   theme?: Theme;
+  css?: string;
   color?: {
     [variant: string]: Color | Variant | undefined;
     background?: Color;

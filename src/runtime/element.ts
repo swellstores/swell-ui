@@ -1,4 +1,4 @@
-import { onChange, resolveSetting } from "./config.ts";
+import { onChange, resolveSetting, themeSheet } from "./config.ts";
 import { SETTINGS } from "./tokens.generated.ts";
 import { takesVariant, variantSheet } from "./variants.ts";
 
@@ -64,6 +64,7 @@ export abstract class SwellElement extends HTMLElement {
   }
 
   connectedCallback(): void {
+    if (themeSheet) adopt(this.getRootNode(), themeSheet);
     this.#unsubscribe ??= onChange(() => this.updateStates());
     this.updateStates();
   }
@@ -189,10 +190,14 @@ export abstract class SwellShadowElement extends SwellElement {
   }
 }
 
+/** Adds a sheet to a root once, before the theme's CSS, which comes last. */
 function adopt(root: Node, sheet: CSSStyleSheet) {
   if (!(root instanceof Document || root instanceof ShadowRoot)) return;
-  if (!root.adoptedStyleSheets.includes(sheet))
-    root.adoptedStyleSheets.push(sheet);
+  const sheets = [...root.adoptedStyleSheets];
+  if (sheets.includes(sheet)) return;
+  const theme = themeSheet ? sheets.indexOf(themeSheet) : -1;
+  sheets.splice(theme < 0 ? sheets.length : theme, 0, sheet);
+  root.adoptedStyleSheets = sheets;
 }
 
 /** A field component: it renders its own markup into light DOM and styles it from the root that holds it. */

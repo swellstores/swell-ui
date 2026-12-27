@@ -290,6 +290,7 @@ SwellUI.setTheme("dark");
 - **A host's variant is a palette in `color`** at its name, as [Variants](#variants) describes.
 - **A color is one value for both themes or `{ light, dark }` with both.** Every other token takes one value for both themes: a CSS string, such as `"40px"`, or `"0 4px 8px -4px"` for a shadow: one outer layer of geometry, without a color, since a component draws it in its color token; a shadow of `"0 0"` or a transparent color token casts none; a number for `fontWeight` and `tracking`, a name or a list of names for `fontFamily`.
 - **Font families are names.** The host loads the font files.
+- **`css` holds what a theme paints beyond the tokens,** as [Theme CSS](#theme-css) describes. It applies to the whole page, so an area reports and skips it.
 - **`configure` replaces the page's configuration,** the theme included, on each call; a token the host leaves out takes its default, and `configure()` with no configuration restores the defaults. The configurations of areas stay until `configure(undefined, id)` removes them.
 - **Unknown keys and invalid values are reported in the console and skipped,** and so is a configuration that is not an object. The type `Config` of `@swell/swell-ui` lists every key.
 - **The theme is `light`, `dark` or `system`,** set with the `theme` key or with `setTheme`, which keeps the rest of the configuration; `system` follows the system setting. Without a theme, the kit follows the `color-scheme` of the page and writes none.
@@ -305,3 +306,25 @@ SwellUI.setTheme("dark");
 
 - **`getConfig()` returns the applied configuration with the theme in effect:** the keys and values `configure` accepted, and the theme read from the page's `color-scheme` when the host set none. `getConfig(id)` returns the area's own configuration.
 - **`onChange(listener)` calls `listener` after every change of the configuration:** each `configure`, the page's or an area's, and each `setTheme`. It returns the function that unsubscribes the listener. A host that passes the configuration on, such as to a frame, sends `getConfig()` from the listener.
+
+### Theme CSS
+
+A theme can go further than the tokens, with a thick border, a hard shadow or a gradient. Its CSS goes into the `css` key and reaches every element of the kit on the page, also those inside the kit's own:
+
+```js
+SwellUI.configure({
+  css: `
+    swell-button:not([variant], [appearance]) { background: linear-gradient(#ffe45e, #ff9f1c); border: 3px solid #17130e; box-shadow: 4px 4px 0 #17130e }
+    swell-button:hover { box-shadow: 2px 2px 0 #17130e }
+    swell-input::part(frame), swell-select::part(frame) { border-width: 3px }
+    swell-tabs::part(tab chosen) { background: #17130e; color: #fff }
+  `,
+});
+```
+
+- **A selector names an element and maybe one of its parts,** narrowed by `variant`, `appearance`, `size`, `type`, `shape`, `placement` and `disabled`, by `:not()` of those, by `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:disabled` and `:state()`. The parts are the CSS parts of each element, and `swell-checkbox::part(box)`, `swell-switch::part(track)`, `swell-switch::part(thumb)` and `swell-file::part(frame)`, which only work here.
+- **It sets backgrounds, borders, shadows, colors and type:** `background`, `border`, `box-shadow`, `color`, `font`, `letter-spacing`, `text-shadow`, `text-transform` and `text-decoration`, with colors, gradients, `var()` and `calc()`. An address, such as `url()`, and `!important` are left out. So is `font-size`: the tokens of the control scale hold the sizes.
+- **`@media` works;** every other rule with an `@` is left out.
+- **Errors, successes, focus and a chosen checkbox or switch keep the kit's look,** in the colors of the tokens.
+- **What is left out is reported in the console,** and `getConfig().css` holds what applies.
+- **The theme answers for its contrast:** text on the background it paints needs 4.5:1.

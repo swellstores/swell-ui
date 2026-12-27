@@ -5,6 +5,7 @@ import {
   THEMES,
   type Flattened,
 } from "./sheet.ts";
+import { aimTheme, cleanTheme } from "./theme-css.ts";
 import {
   DEFAULTS_CSS,
   SETTINGS,
@@ -26,6 +27,8 @@ interface Runtime {
   onChange: (listener: () => void) => () => void;
   /** The host's own variants in the page's and the areas' configurations; a first copy older than this member lacks it. */
   variants?: () => readonly string[];
+  /** The theme's CSS, last in every root that holds the kit's elements; a first copy older than this member lacks it. */
+  themeSheet?: CSSStyleSheet;
 }
 
 const RUNTIME = Symbol.for("swell-ui.runtime");
@@ -51,15 +54,21 @@ function createRuntime(): Runtime {
   const listeners = new Set<() => void>();
   const configSheet = new CSSStyleSheet();
   configSheet.replaceSync(buildConfigCss(current));
+  const themeSheet = new CSSStyleSheet();
 
   function apply() {
     configSheet.replaceSync(buildConfigCss(current, areas));
+    // Cleaned again where it's used: what the page shows is what was checked, not a text made from it.
+    themeSheet.replaceSync(current.config.css ?? "");
+    cleanTheme(themeSheet);
+    aimTheme(themeSheet);
     for (const listener of listeners) listener();
   }
 
   return {
     version: VERSION,
     configSheet,
+    themeSheet,
     configure(config, id) {
       if (id !== undefined && (typeof id !== "string" || !id)) {
         console.warn(
@@ -140,6 +149,9 @@ export const version = runtime.version;
 
 /** The host's values and theme, on the page root after the defaults, and each area's on its `<swell-ui>`. */
 export const configSheet = runtime.configSheet;
+
+/** The theme's CSS on the kit's elements. */
+export const themeSheet = runtime.themeSheet;
 
 /**
  * Replaces the page's configuration, its theme included; with no configuration, restores the defaults. The configurations of areas stay.

@@ -7,6 +7,7 @@ import {
   type Config,
   type Theme,
 } from "./tokens.generated.ts";
+import { cleanTheme, textOf } from "./theme-css.ts";
 import { isTokenValue, plain, toCss } from "./values.ts";
 
 export interface Flattened {
@@ -92,6 +93,8 @@ export function flatten(config: unknown, area?: string): Flattened {
         result.warnings.push(
           `Swell UI: theme is ${JSON.stringify(value)}; it takes ${THEMES.join(", ")}`,
         );
+    } else if (key === "css") {
+      readCss(result, value);
     } else if (key === "components") {
       for (const [component, values] of Object.entries(
         isObject(value) ? value : {},
@@ -112,6 +115,26 @@ export function flatten(config: unknown, area?: string): Flattened {
     }
   }
   return result;
+}
+
+/** Reads a theme's CSS and keeps the paint of the kit's elements in it. */
+function readCss(result: Flattened, value: unknown) {
+  if (typeof value !== "string" || result.area !== undefined) {
+    result.warnings.push(
+      result.area === undefined
+        ? "Swell UI: css takes a text"
+        : `Swell UI: css applies to the whole page; the configuration of area ${JSON.stringify(result.area)} skips it`,
+    );
+    return;
+  }
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(value);
+  const left = cleanTheme(sheet);
+  if (left.length)
+    result.warnings.push(
+      `Swell UI: css paints the kit's elements and their parts; it leaves out ${left.join("; ")}`,
+    );
+  place(result, "css", textOf(sheet));
 }
 
 function readGroup(
@@ -159,7 +182,7 @@ function read(
       place(result, configPath, copy);
     } else
       result.warnings.push(
-        `Swell UI: ${configPath} takes a CSS value of its type without ; { } ! or comments, not ${JSON.stringify(value)}`,
+        `Swell UI: ${configPath} takes a CSS value of its type without ; { } !, comments or addresses, not ${JSON.stringify(value)}`,
       );
     return;
   }
@@ -215,7 +238,7 @@ function readVariant(
       whole = false;
     } else if (!isTokenValue(name, copy)) {
       result.warnings.push(
-        `Swell UI: ${configPath}.${role} takes a color without ; { } ! or comments, not ${JSON.stringify(value)}`,
+        `Swell UI: ${configPath}.${role} takes a color without ; { } !, comments or addresses, not ${JSON.stringify(value)}`,
       );
       whole = false;
     } else colors.set(name, copy);
