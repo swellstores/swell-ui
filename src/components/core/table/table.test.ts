@@ -474,7 +474,7 @@ describe("swell-table", () => {
       await page.getByRole("button", { name: "Show 50 more" }).click();
       await page.getByRole("button", { name: "Show 20 more" }).click();
       expect(lines(el)).toHaveLength(120);
-      expect(part(el, ".count").textContent).toBe("120");
+      expect(part(el, ".foot").checkVisibility()).toBe(false);
       expect(part(el, ".more").checkVisibility()).toBe(false);
       expect(el.shadowRoot?.activeElement).toBe(lines(el)[100]);
     });
@@ -501,11 +501,11 @@ describe("swell-table", () => {
       expect(foot.checkVisibility()).toBe(false);
     });
 
-    it("says a number without words as one of all to screen readers", async () => {
+    it("says how many there are to screen readers only, without words for it", async () => {
       const el = table('search="Find"');
       await tick();
       await search(el, "kowalski");
-      expect(part(el, ".foot").innerText.trim()).toBe("1");
+      expect(part(el, ".foot").checkVisibility()).toBe(false);
       await expect
         .poll(() => part(el, ".announcement")?.textContent)
         .toBe("1 of 1");

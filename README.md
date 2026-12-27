@@ -127,7 +127,7 @@ A table, a chart, a board and a calendar draw an app's records as they are:
 
 - Records, columns, series and filters are arrays, so they are properties, not attributes: `rows` of a table or a chart, `items` of a board or a calendar. Set a new array to show a change.
 - An attribute, or a column of a table, names the field to show, `customer.name` for one inside another: `<swell-bar-chart category="month" value="sales">`. A property and a column also take a function of the record: `chart.value = (order) => order.total - order.refunded`.
-- The `filters` of a table, each a `label` and a `match` function, are a picker before its search. Under its rows it says how many there are, by name with `total-label="{count} repair | {count} repairs"`, the words for one first.
+- The `filters` of a table, each a `label` and a `match` function, are a picker before its search. Under its rows it says how many there are with `total-label="{count} repair | {count} repairs"`, the words for one first.
 - A cell without a value shows a dash, which the search and the CSV leave out, so don't write one yourself.
 - `aria-label`, or `aria-labelledby` with the id of its heading, names the element.
 - Pass a day as `2026-12-28`. A full time shows on the reader's clock, or in the `time-zone` of a calendar. So of a day stored as midnight UTC, `2026-12-28T00:00:00Z`, pass a table and a calendar `.slice(0, 10)`; a chart takes it as it is.

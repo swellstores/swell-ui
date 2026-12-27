@@ -71,7 +71,7 @@ const WORDS = {
   "all-label": "All",
   "more-label": "Show {count} more",
   "count-label": "{shown} of {total}",
-  "total-label": "{count}",
+  "total-label": "",
   "none-label": "Nothing matches.",
   "reset-label": "Show all",
   "clear-label": "Clear",
@@ -165,7 +165,7 @@ function field(text: string): string {
  * @attr {string} reset-label - The button that then clears the search and the filter; `Show all` by default.
  * @attr {string} more-label - The button for more rows; `Show {count} more` by default.
  * @attr {string} count-label - How many rows show while there are more; `{shown} of {total}` by default.
- * @attr {string} total-label - How many there are once all of them show, such as `{count} repairs`, or `{count} repair | {count} repairs` with the words for one first; `{count}` by default.
+ * @attr {string} total-label - How many there are once all of them show, such as `{count} repairs`, or `{count} repair | {count} repairs` with the words for one first; without it the table doesn't say.
  * @attr {string} clear-label - The name of the button that clears the search; `Clear` by default.
  * @attr {string} download-label - The button that saves the CSV; `Download` by default.
  * @attr {string} sort-label - The name of the select that sorts a narrow table; `Sort by` by default.
@@ -697,15 +697,16 @@ export class SwellTable extends SwellShadowElement {
     const numbers = new Intl.NumberFormat(languageOf(this));
     const rest = rows.length - shown;
     const total = numbers.format(rows.length);
-    this.#find(".foot").hidden = !shown;
+    const counts = this.hasAttribute("total-label");
+    this.#find(".foot").hidden = !shown || !(rest || counts);
     const some = fill(this.#word("count-label"), {
       shown: numbers.format(shown),
       total,
     });
     const all = fill(this.#totalFor(rows.length), { count: total });
     this.#find(".count").textContent = rest ? some : all;
-    // A number alone tells nobody what it counts when it is only heard.
-    this.#spoken = rest || !this.hasAttribute("total-label") ? some : all;
+    // Who can't see the rows hears how many are left after a search.
+    this.#spoken = rest || !counts ? some : all;
     this.#find(".more").hidden = !rest;
     this.#find(".more").textContent = fill(this.#word("more-label"), {
       count: numbers.format(Math.min(this.#size, rest)),
