@@ -1,0 +1,76 @@
+{
+  "chart": {
+    "$description": "The colors of the charts: the series in their order, and the quiet parts around them. Text takes `color` and `font`, and the tip `overlay`.",
+    "color": {
+      "1": {
+        "$type": "color",
+        "$value": "{color.accent}",
+        "$description": "The first series, and the only one of a chart without series."
+      },
+      "2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0, 0.5098, 0.6196],
+          "hex": "#00829e"
+        },
+        "$description": "The second series."
+      },
+      "3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7843, 0.4549, 0.1843],
+          "hex": "#c8742f"
+        },
+        "$description": "The third series."
+      },
+      "4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6275, 0.2118, 0.4],
+          "hex": "#a03666"
+        },
+        "$description": "The fourth series."
+      },
+      "5": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6706, 0.4667, 0.8431],
+          "hex": "#ab77d7"
+        },
+        "$description": "The fifth series."
+      },
+      "6": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3961, 0.4118, 0.0745],
+          "hex": "#656913"
+        },
+        "$description": "The sixth series."
+      },
+      "muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.5451, 0.5529, 0.5647],
+          "hex": "#8b8d90"
+        },
+        "$description": "The line of the earlier period, the other parts of a donut together, a seventh series and those after it, and the line at the pointer."
+      },
+      "border": {
+        "$type": "color",
+        "$value": "{color.border}",
+        "$description": "The lines behind bars and lines."
+      },
+      "background": {
+        "$type": "color",
+        "$value": "{color.border}",
+        "$description": "The bars of a bar list, and the ring of a donut whose parts are all zero."
+      }
+    }
+  }
+}

@@ -29,6 +29,9 @@
         },
         {
           "$ref": "tokens/overlay.json"
+        },
+        {
+          "$ref": "tokens/chart.json"
         }
       ]
     },
@@ -100,6 +103,9 @@
           },
           {
             "$ref": "tokens/field.dark.json"
+          },
+          {
+            "$ref": "tokens/chart.dark.json"
           },
           {
             "$ref": "src/components/core/button/tokens.dark.json"

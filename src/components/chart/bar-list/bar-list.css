@@ -1,0 +1,78 @@
+:host ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The bar lies under the name and the number, so its length is what the eye compares. */
+:host li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: calc(var(--swell-font-size) + 18px);
+  padding: 0 10px;
+}
+
+:host .bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  min-width: 2px;
+  border-radius: min(var(--swell-border-radius), 8px);
+  background: var(--swell-chart-color-background);
+  print-color-adjust: exact;
+}
+
+:host .name {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host b {
+  position: relative;
+  max-width: 60%;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--swell-font-medium-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host ul:not(.all) .more {
+  display: none;
+}
+
+/* The button's text starts where the names do. */
+:host swell-button {
+  margin-top: 6px;
+  padding-inline: calc(10px - var(--swell-border-width));
+}
+
+:host .empty {
+  padding: 24px 0;
+}
+
+/* Paper has no button to press, so it takes the whole list. */
+@media print {
+  :host ul:not(.all) .more {
+    display: flex;
+  }
+
+  :host swell-button {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :host .bar {
+    border: 1px solid GrayText;
+  }
+}

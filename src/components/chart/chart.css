@@ -1,0 +1,101 @@
+/* What every chart shares: its text, the colors of its series, and the word for no records. */
+:host {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  font: var(--swell-font-weight) var(--swell-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  color: var(--swell-color-foreground);
+}
+
+:host [data-series="1"] {
+  --_swell-chart-series: var(--swell-chart-color-1);
+}
+
+:host [data-series="2"] {
+  --_swell-chart-series: var(--swell-chart-color-2);
+}
+
+:host [data-series="3"] {
+  --_swell-chart-series: var(--swell-chart-color-3);
+}
+
+:host [data-series="4"] {
+  --_swell-chart-series: var(--swell-chart-color-4);
+}
+
+:host [data-series="5"] {
+  --_swell-chart-series: var(--swell-chart-color-5);
+}
+
+:host [data-series="6"] {
+  --_swell-chart-series: var(--swell-chart-color-6);
+}
+
+:host [data-series="muted"] {
+  --_swell-chart-series: var(--swell-chart-color-muted);
+}
+
+/* The square that names a color, in a legend and in the tip. */
+:host .key {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--_swell-chart-series);
+  print-color-adjust: exact;
+}
+
+:host .empty {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--swell-color-muted);
+}
+
+:host [hidden] {
+  display: none;
+}
+
+/* The focus is the browser's when a press gives it, and the kit's when the keys do. */
+:host .plot {
+  position: relative;
+  border-radius: var(--swell-border-radius);
+  outline: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+:host .plot:focus-visible {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: var(--swell-focus-offset);
+}
+
+/* On paper the light theme's colors, whatever the page's. */
+@media print {
+  :host {
+    color-scheme: light;
+  }
+}
+
+/* The system has too few colors for six series, so all but the first and the quiet one keep theirs. */
+@media (forced-colors: active) {
+  :host [data-series] {
+    forced-color-adjust: none;
+  }
+
+  :host [data-series="1"] {
+    --_swell-chart-series: CanvasText;
+  }
+
+  :host [data-series="muted"] {
+    --_swell-chart-series: GrayText;
+  }
+}
