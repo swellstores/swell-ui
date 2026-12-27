@@ -86,6 +86,11 @@ interface Manifest {
     path: string;
     declarations?: {
       name: string;
+      attributes?: {
+        name: string;
+        fieldName?: string;
+        type?: { text: string };
+      }[];
       members?: { kind: string; name: string; type?: { text: string } }[];
     }[];
   }[];
@@ -104,6 +109,23 @@ export function withReachableTypes<T extends Manifest>(manifest: T): T {
           member.type = {
             text: `import("${componentTypePath(name, undefined, file)}").${name}["${member.name}"]`,
           };
+  return result;
+}
+
+/** The manifest with each attribute whose property takes more than its text, such as a function, tied to that property, so the generators declare the property's type. */
+export function withPropertyTypes<T extends Manifest>(manifest: T): T {
+  const result = structuredClone(manifest);
+  for (const { declarations = [] } of result.modules)
+    for (const { attributes = [], members = [] } of declarations)
+      for (const attribute of attributes) {
+        const field = members.find(
+          ({ kind, name }) => kind === "field" && name === attribute.name,
+        );
+        if (attribute.type?.text !== "string" || !field?.type) continue;
+        if (field.type.text === "string") continue;
+        attribute.fieldName = attribute.name;
+        attribute.type = field.type;
+      }
   return result;
 }
 
@@ -138,7 +160,7 @@ export function writeEditorFiles(root: string) {
     stronglyTypedEvents: true,
     useCemTypes: true,
   };
-  const typed = withReachableTypes(manifest);
+  const typed = withPropertyTypes(withReachableTypes(manifest));
   generateJsxTypes(typed, { ...types, fileName: "jsx.d.ts" });
   generateVuejsTypes(typed, { ...types, fileName: "vue.d.ts" });
   // Without a component's class, the Svelte generator types each attribute from the manifest.

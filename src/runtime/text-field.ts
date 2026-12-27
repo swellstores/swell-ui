@@ -101,8 +101,10 @@ export abstract class SwellTextFieldElement extends SwellFieldElement {
   }
 
   set value(value: string) {
-    if (this.#control) this.#control.value = String(value);
-    else this.#pending = String(value);
+    const text = String(value ?? "");
+    if (!this.#control) this.#pending = text;
+    // A host that keeps the value itself sets it again after each key: the empty one of a date with a part left out would clear the other parts.
+    else if (this.#control.value !== text) this.#control.value = text;
   }
 
   get disabled(): boolean {

@@ -2,9 +2,13 @@ import { createElement, createRef, type ReactElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import "../components/chart/line-chart/line-chart.ts";
+import type { SwellLineChart } from "../components/chart/line-chart/line-chart.ts";
 import "../components/core/index.ts";
 import type { SwellPopover } from "../components/core/popover/popover.ts";
 import type { SwellQuantity } from "../components/core/quantity/quantity.ts";
+import "../components/core/table/table.ts";
+import type { SwellTable } from "../components/core/table/table.ts";
 import { createComponent } from "./create.ts";
 
 const Quantity = createComponent(
@@ -20,6 +24,17 @@ const Input = createComponent("swell-input", {}, [
   "name",
   "disabled",
   "invalid",
+]);
+const Table = createComponent("swell-table", { onSort: "sort" }, [
+  "columns",
+  "rows",
+  "sort",
+]);
+const LineChart = createComponent("swell-line-chart", {}, [
+  "category",
+  "value",
+  "compare",
+  "format",
 ]);
 const Disclosure = createComponent("swell-disclosure", {}, ["open"]);
 
@@ -139,6 +154,38 @@ describe("createComponent", () => {
       "ada@example.com",
       "email",
       false,
+    ]);
+  });
+
+  it("has a property that holds data start over when its prop goes, and keeps the sort the user chose", () => {
+    const table = render(
+      createElement(Table, {
+        "aria-label": "Repairs",
+        columns: [{ id: "number", label: "Number" }],
+        rows: [{ number: "R-1" }],
+        sort: "number",
+      }),
+    ).querySelector("swell-table") as SwellTable;
+    render(createElement(Table, { "aria-label": "Repairs" }));
+    expect([table.columns, table.rows, table.sort]).toEqual([[], [], "number"]);
+  });
+
+  it("has a field and a format start over when their prop goes", () => {
+    const chart = render(
+      createElement(LineChart, {
+        "aria-label": "Sales",
+        category: ({ day }: { day: string }) => day,
+        value: "sales",
+        compare: "before",
+        format: { style: "percent" },
+      }),
+    ).querySelector("swell-line-chart") as SwellLineChart;
+    render(createElement(LineChart, { "aria-label": "Sales" }));
+    expect([chart.category, chart.value, chart.compare, chart.format]).toEqual([
+      "",
+      "sales",
+      "",
+      undefined,
     ]);
   });
 

@@ -10,6 +10,9 @@ import {
 
 type Props = Record<string, unknown>;
 
+/** The properties that stay as they are when their prop goes, as a native input keeps its value: those the user changes, and those that hold a text of a field, a button or a tab. */
+const KEPT = ["value", "month", "sort", "name", "type", "label"];
+
 /** An attribute's text: a string as it is, a number or a boolean as written. */
 const text = (value: unknown) =>
   typeof value === "string" ? value : JSON.stringify(value);
@@ -73,10 +76,11 @@ export function createComponent(
       ])) {
         const before = previous.current[name];
         const value = values[name];
-        // A prop that goes leaves the element as it is, as a native input keeps its value; a boolean turns off.
-        if (value === undefined) {
-          if (typeof before === "boolean") element[name] = false;
-        } else if (!Object.is(before, value)) element[name] = value;
+        if (Object.is(before, value)) continue;
+        // A prop that goes turns a boolean off, and has any other property but the kept ones start over.
+        if (value !== undefined) element[name] = value;
+        else if (typeof before === "boolean") element[name] = false;
+        else if (!KEPT.includes(name)) element[name] = undefined;
       }
       previous.current = values;
       const host = node.current;

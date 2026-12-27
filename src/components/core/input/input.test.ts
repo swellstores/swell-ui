@@ -342,6 +342,21 @@ describe("swell-input", () => {
       },
     );
 
+    it("keeps the other parts of a date when the host sets the value it told of again", () => {
+      const el = mount<SwellInput>(
+        '<swell-input label="Due" type="date"></swell-input>',
+      );
+      const native = el.querySelector("input") as HTMLInputElement;
+      const set = vi.spyOn(HTMLInputElement.prototype, "value", "set");
+      // A date with a part left out has the value "": to set it again would clear the other parts.
+      el.value = native.value;
+      el.value = null as unknown as string;
+      expect(set).not.toHaveBeenCalled();
+      el.value = VALUES.date;
+      expect(native.value).toBe(VALUES.date);
+      set.mockRestore();
+    });
+
     it("is quiet again when its form is reset, and as loud as any text in another type", async () => {
       const host = mount<HTMLFormElement>(
         '<form><swell-input label="Due" type="date"></swell-input></form>',

@@ -8,6 +8,7 @@ import {
   withoutAugmentations,
   withoutDomImports,
   withoutRepeatedProps,
+  withPropertyTypes,
   withReachableTypes,
 } from "./editors.ts";
 
@@ -42,6 +43,46 @@ describe("the generated framework types", () => {
       ),
     );
     expect(withReachableTypes(members("string"))).toEqual(members("string"));
+  });
+
+  it("give an attribute the type of its property where that takes more than text", () => {
+    const text = (text: string) => ({ type: { text } });
+    const manifest = (
+      ...attributes: { name: string; type: { text: string } }[]
+    ) => ({
+      modules: [
+        {
+          path: "board.ts",
+          declarations: [
+            {
+              name: "SwellBoard",
+              attributes,
+              members: [
+                { kind: "field", name: "column", ...text("string | Read") },
+                { kind: "field", name: "size", ...text("Size") },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const size = { name: "size", ...text('"small" | "medium"') };
+    const label = { name: "item-label", ...text("string") };
+    expect(
+      withPropertyTypes(
+        manifest({ name: "column", ...text("string") }, size, label),
+      ),
+    ).toEqual(
+      manifest(
+        {
+          name: "column",
+          fieldName: "column",
+          ...text("string | Read"),
+        } as never,
+        size,
+        label,
+      ),
+    );
   });
 
   it("keep the JSX types and leave each framework's augmentation to its own file", () => {
