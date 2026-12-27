@@ -671,6 +671,34 @@ export interface Config {
       };
       appearance?: "underline" | "segmented";
     };
+    calendar?: {
+      border?: {
+        radius?: string;
+      };
+      color?: {
+        background?: Color;
+      };
+      success?: {
+        color?: {
+          background?: Color;
+        };
+      };
+      warning?: {
+        color?: {
+          background?: Color;
+        };
+      };
+      danger?: {
+        color?: {
+          background?: Color;
+        };
+      };
+      neutral?: {
+        color?: {
+          background?: Color;
+        };
+      };
+    };
   };
 }
 
@@ -697,7 +725,8 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "chip": "components",
   "thumbnail": "components",
   "card": "components",
-  "tabs": "components"
+  "tabs": "components",
+  "calendar": "components"
 };
 
 export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonly unit?: string }>> = {
@@ -1555,6 +1584,24 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "tabs.xlarge.height": {
     "type": "dimension"
+  },
+  "calendar.border.radius": {
+    "type": "dimension"
+  },
+  "calendar.color.background": {
+    "type": "color"
+  },
+  "calendar.success.color.background": {
+    "type": "color"
+  },
+  "calendar.warning.color.background": {
+    "type": "color"
+  },
+  "calendar.danger.color.background": {
+    "type": "color"
+  },
+  "calendar.neutral.color.background": {
+    "type": "color"
   }
 };
 
@@ -1793,7 +1840,8 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "large",
       "xlarge"
     ]
-  }
+  },
+  "calendar": {}
 };
 
 export const STATES: Readonly<Record<string, readonly string[]>> = {

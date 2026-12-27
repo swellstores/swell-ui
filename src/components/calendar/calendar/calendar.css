@@ -1,0 +1,593 @@
+/* The texts follow the page's: the days and their items take the footnote size, the list the body's. A line is what a press needs. */
+:host {
+  --_swell-calendar-line: max(
+    24px,
+    calc(var(--swell-font-footnote-size) + 12px)
+  );
+  --_swell-calendar-inset: 4px;
+
+  display: block;
+  box-sizing: border-box;
+  border: var(--swell-border-width) solid var(--swell-color-border);
+  border-radius: var(--swell-calendar-border-radius);
+  font: var(--swell-font-weight) var(--swell-font-footnote-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  background: var(--swell-color-background);
+  color: var(--swell-color-foreground);
+}
+
+:host([plain]) {
+  border: none;
+  border-radius: 0;
+}
+
+:host .head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: calc(var(--swell-font-size) - 2px) calc(var(--swell-font-size) - 2px)
+    calc(var(--swell-font-size) - 2px) calc(var(--swell-font-size) + 2px);
+}
+
+:host([plain]) .head {
+  padding: 0 0 calc(var(--swell-font-size) - 2px);
+}
+
+:host .title {
+  flex: 1;
+  min-width: min-content;
+}
+
+/* A step is a square button. */
+:host :is(.previous, .next) {
+  width: var(--swell-control-xsmall-height);
+  padding: 0;
+}
+
+:host :is(.previous, .next) svg {
+  width: calc(var(--swell-control-xsmall-font-size) + 4px);
+  height: calc(var(--swell-control-xsmall-font-size) + 4px);
+}
+
+:host .now {
+  margin-inline-start: 4px;
+}
+
+:host button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+:host button:focus-visible {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: calc(-1 * var(--swell-focus-width));
+}
+
+/* Said by screen readers, and not drawn. */
+:host .said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The month. Every day has a line at its start, the first one's outside what shows, so all days are as wide. */
+:host .grid {
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: clip;
+  border-end-start-radius: calc(
+    var(--swell-calendar-border-radius) - var(--swell-border-width)
+  );
+  border-end-end-radius: calc(
+    var(--swell-calendar-border-radius) - var(--swell-border-width)
+  );
+}
+
+:host :is(.names, .week) {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-inline-start: calc(-1 * var(--swell-border-width));
+}
+
+:host .name {
+  padding: 0 8px 6px;
+  overflow: hidden;
+  font-weight: var(--swell-font-medium-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--swell-color-muted);
+}
+
+/* A week's days share its lines: the number, a lane for each item, and the rest of the height. */
+:host .week {
+  grid-template-rows: auto repeat(var(--_swell-calendar-lanes), auto) minmax(
+      4px,
+      1fr
+    );
+  row-gap: 2px;
+  min-height: calc(5 * var(--_swell-calendar-line));
+  border-top: var(--swell-border-width) solid var(--swell-color-border);
+}
+
+:host .day {
+  position: relative;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-row: 1 / -1;
+  border-inline-start: var(--swell-border-width) solid var(--swell-color-border);
+}
+
+/* A day's focus shows over the bars that run through it. */
+:host .day:focus-visible {
+  outline: none;
+}
+
+:host .day:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: calc(-1 * var(--swell-focus-width));
+  content: "";
+  pointer-events: none;
+}
+
+:host .number {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: start;
+  box-sizing: border-box;
+  min-width: 24px;
+  margin-block-start: 4px;
+  margin-inline-start: 4px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+:host [data-outside] .number {
+  color: var(--swell-color-muted);
+}
+
+:host [aria-current] .number {
+  font-weight: var(--swell-font-strong-weight);
+  background: var(--swell-color-accent);
+  color: var(--swell-color-background);
+}
+
+/* The + shows under the pointer and with the keyboard on the day; a press on the day itself does the same. */
+:host .add {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: min(var(--swell-border-xsmall-radius), 5px);
+  color: var(--swell-color-muted);
+}
+
+:host .add svg {
+  width: 16px;
+  height: 16px;
+}
+
+:host(:dir(rtl)) :is(.previous, .next) svg {
+  transform: scaleX(-1);
+}
+
+:host .day .add {
+  grid-row: 1;
+  grid-column: 2;
+  margin-block-start: 4px;
+  margin-inline-end: 4px;
+  opacity: 0;
+}
+
+:host .day:is(:hover, :focus-within) .add {
+  opacity: 1;
+}
+
+:host([addable]) .day {
+  cursor: pointer;
+}
+
+:host .item {
+  z-index: 1;
+  display: flex;
+  grid-row: calc(var(--_swell-calendar-lane) + 2);
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: calc(
+    var(--_swell-calendar-span) * (100% + var(--swell-border-width)) -
+      var(--swell-border-width) - var(--_swell-calendar-before) -
+      var(--_swell-calendar-after)
+  );
+  min-height: var(--_swell-calendar-line);
+  margin-inline-start: var(--_swell-calendar-before);
+  padding: 0 6px;
+  border-radius: min(var(--swell-border-xsmall-radius), 5px);
+  cursor: default;
+
+  --_swell-calendar-before: var(--_swell-calendar-inset);
+  --_swell-calendar-after: var(--_swell-calendar-inset);
+}
+
+/* What goes on from the week before or into the next one runs to that edge. */
+:host [data-before] {
+  --_swell-calendar-before: 0px;
+
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+:host [data-after] {
+  --_swell-calendar-after: 0px;
+
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* What lasts whole days is filled, over the lines between them; what has a time is a line of text. */
+:host [data-whole] {
+  background: linear-gradient(
+      var(--_swell-calendar-fill),
+      var(--_swell-calendar-fill)
+    )
+    var(--swell-color-background);
+
+  --_swell-calendar-fill: var(--swell-calendar-color-background);
+}
+
+:host [data-whole][data-type="success"] {
+  --_swell-calendar-fill: var(--swell-calendar-success-color-background);
+}
+
+:host [data-whole][data-type="warning"] {
+  --_swell-calendar-fill: var(--swell-calendar-warning-color-background);
+}
+
+:host [data-whole][data-type="danger"] {
+  --_swell-calendar-fill: var(--swell-calendar-danger-color-background);
+}
+
+:host [data-whole][data-type="neutral"] {
+  --_swell-calendar-fill: var(--swell-calendar-neutral-color-background);
+}
+
+:host :is(button.item, button.row) {
+  cursor: pointer;
+}
+
+:host :is(button.item, button.row, .more, .add):hover {
+  background: var(--swell-color-secondary-hover-background);
+}
+
+/* Its fill twice, a step deeper. */
+:host button[data-whole]:hover {
+  background:
+    linear-gradient(var(--_swell-calendar-fill), var(--_swell-calendar-fill)),
+    linear-gradient(var(--_swell-calendar-fill), var(--_swell-calendar-fill))
+      var(--swell-color-background);
+}
+
+:host .dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--swell-color-accent);
+  print-color-adjust: exact;
+}
+
+:host .dot[data-type="success"] {
+  background: var(--swell-color-success);
+}
+
+:host .dot[data-type="warning"] {
+  background: var(--swell-color-warning);
+}
+
+:host .dot[data-type="danger"] {
+  background: var(--swell-color-danger);
+}
+
+:host .dot[data-type="neutral"] {
+  background: var(--swell-color-muted);
+}
+
+:host .time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--swell-color-muted);
+}
+
+/* Days too small for both keep the label; the time is in its tooltip, and paper has room for more lines. */
+@media screen {
+  @container (width < 900px) {
+    :host .time {
+      display: none;
+    }
+  }
+}
+
+:host .item .label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The day's part of an item that started before it: only its focus shows. */
+:host .rest {
+  z-index: 2;
+  grid-row: calc(var(--_swell-calendar-lane) + 2);
+  grid-column: 1 / -1;
+  pointer-events: none;
+}
+
+:host .more {
+  grid-row: calc(var(--_swell-calendar-lane) + 2);
+  grid-column: 1 / -1;
+  justify-self: start;
+  max-width: calc(100% - 2 * var(--_swell-calendar-inset));
+  min-height: var(--_swell-calendar-line);
+  margin-inline-start: var(--_swell-calendar-inset);
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: min(var(--swell-border-xsmall-radius), 5px);
+  font-weight: var(--swell-font-medium-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--swell-color-muted);
+}
+
+/* The list of a day, over the month and under the small one. */
+:host .panel {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: calc(var(--swell-font-size) - 2px);
+  overflow: auto;
+  border: var(--swell-border-width) solid var(--swell-overlay-color-border);
+  border-radius: var(--swell-overlay-border-radius);
+  background: var(--swell-overlay-color-background);
+  color: inherit;
+  outline: none;
+  box-shadow: var(--swell-overlay-shadow) var(--swell-overlay-color-shadow);
+  overscroll-behavior: contain;
+}
+
+:host .top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding-inline: 8px 4px;
+}
+
+:host .heading {
+  font-size: var(--swell-font-size);
+  font-weight: var(--swell-font-strong-weight);
+}
+
+:host .mark {
+  color: var(--swell-color-accent);
+}
+
+:host .row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: baseline;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: min(var(--swell-border-xsmall-radius), 5px);
+  font-size: var(--swell-font-size);
+}
+
+:host .row .dot {
+  align-self: start;
+  margin-top: calc(0.5lh - 3px);
+}
+
+:host .row .label {
+  overflow-wrap: anywhere;
+}
+
+:host .when {
+  grid-column: 2;
+  font-size: max(12px, calc(var(--swell-font-size) - 1px));
+  color: var(--swell-color-muted);
+}
+
+:host .empty {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: var(--swell-font-size);
+  color: var(--swell-color-muted);
+}
+
+:host .list {
+  display: none;
+}
+
+/* Under 640px: a small month, and the list under it. */
+:host(:state(narrow)) .grid {
+  padding: 0 calc(var(--swell-font-size) - 6px)
+    calc(var(--swell-font-size) - 6px);
+}
+
+:host(:state(narrow)) .name {
+  padding-inline: 0;
+  text-align: center;
+}
+
+:host(:state(narrow)) .week {
+  grid-template-rows: none;
+  min-height: 0;
+  border: none;
+}
+
+:host(:state(narrow)) .day {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  grid-row: auto;
+  min-height: 44px;
+  padding-top: 2px;
+  border: none;
+  border-radius: min(var(--swell-border-radius), 8px);
+  font-size: var(--swell-font-size);
+  cursor: pointer;
+}
+
+:host(:state(narrow)) .day:hover {
+  background: var(--swell-color-secondary-hover-background);
+}
+
+:host(:state(narrow)) .number {
+  min-width: 28px;
+  margin: 0;
+  line-height: 28px;
+}
+
+:host(:state(narrow)) [aria-current] .number {
+  background: none;
+  color: var(--swell-color-accent);
+}
+
+:host(:state(narrow)) [aria-selected="true"] .number {
+  font-weight: var(--swell-font-strong-weight);
+  background: var(--swell-color-accent);
+  color: var(--swell-color-background);
+}
+
+:host .dots {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+
+:host(:state(narrow)) .list {
+  display: grid;
+  gap: calc(var(--swell-font-size) - 2px);
+  padding: calc(var(--swell-font-size) - 2px) calc(var(--swell-font-size) - 6px)
+    calc(var(--swell-font-size) + 2px);
+  border-top: var(--swell-border-width) solid var(--swell-color-border);
+  outline: none;
+}
+
+:host .all {
+  justify-self: start;
+  margin-inline-start: 8px;
+}
+
+@media print {
+  :host {
+    color-scheme: light;
+  }
+
+  :host .head swell-button,
+  :host :is(.add, .all) {
+    display: none;
+  }
+
+  :host .week,
+  :host .section {
+    break-inside: avoid;
+  }
+
+  /* The text wraps, from under its time on, so nothing is cut. */
+  :host .item {
+    display: block;
+    align-self: start;
+    padding-block: 3px;
+  }
+
+  :host .item .label {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  :host .item .dot {
+    display: inline-block;
+    margin-inline-end: 4px;
+    vertical-align: middle;
+  }
+
+  :host .item .time {
+    margin-inline-end: 4px;
+  }
+
+  :host [data-whole] {
+    border: var(--swell-border-width) solid var(--swell-color-border);
+  }
+
+  :host [aria-current] .number,
+  :host(:state(narrow)) [aria-selected="true"] .number {
+    background: none;
+    color: inherit;
+  }
+}
+
+/* Fills are dropped, so frames mark what they held; the highlight marks today and the picked day. */
+@media (forced-colors: active) {
+  :host,
+  :host .panel {
+    border-color: CanvasText;
+  }
+
+  :host [data-whole] {
+    border: 1px solid CanvasText;
+  }
+
+  :host .dot[data-type] {
+    background: CanvasText;
+  }
+
+  :host button:is(.item, .row, .more, .add) {
+    color: ButtonText;
+  }
+
+  :host [aria-current] .number {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  :host(:state(narrow)) [aria-current] .number {
+    background: none;
+    color: Highlight;
+  }
+
+  :host(:state(narrow)) [aria-selected="true"] .number {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
