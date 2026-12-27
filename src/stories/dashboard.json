@@ -355,6 +355,8 @@
         "weight": 500
       },
       "color": {
+        "background": "#424fff",
+        "border": "#424fff",
         "foreground": "#ffffff",
         "shadow": "transparent"
       },
@@ -365,11 +367,11 @@
         "color": {
           "background": {
             "light": "#2f39e0",
-            "dark": "#9aa1ff"
+            "dark": "#5560ff"
           },
           "border": {
             "light": "#2f39e0",
-            "dark": "#9aa1ff"
+            "dark": "#5560ff"
           }
         }
       }
