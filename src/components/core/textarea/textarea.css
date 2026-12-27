@@ -136,9 +136,8 @@ swell-textarea[invalid]::part(frame) {
     var(--swell-motion-easing);
 }
 
-/* Whatever a theme paints the frame in, the focus shows with `!important`. */
 swell-textarea:has(.swell-textarea-control:focus)::part(frame) {
-  border-color: var(--swell-focus-color) !important;
+  border-color: var(--swell-focus-color);
 }
 
 swell-textarea:state(outline)[invalid]::part(frame) {
@@ -148,19 +147,19 @@ swell-textarea:state(outline)[invalid]::part(frame) {
 
 swell-textarea:state(outline):has(.swell-textarea-control:focus)::part(frame) {
   box-shadow: 0 0 0 var(--swell-field-ring-width)
-    var(--swell-field-focus-color-ring) !important;
+    var(--swell-field-focus-color-ring);
 }
 
 swell-textarea:is(:state(filled), :state(underline)):has(
     .swell-textarea-control:focus
   )::part(frame) {
   box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
-    var(--swell-focus-color) !important;
+    var(--swell-focus-color);
 }
 
 /* Focused, an invalid field keeps its danger border and ring, and the focus thickens its line in the danger color: the outline ring shows without the focus too. */
 swell-textarea[invalid]:has(.swell-textarea-control:focus)::part(frame) {
-  border-color: var(--swell-color-danger) !important;
+  border-color: var(--swell-color-danger);
 }
 
 swell-textarea:state(outline)[invalid]:has(.swell-textarea-control:focus)::part(
@@ -168,14 +167,14 @@ swell-textarea:state(outline)[invalid]:has(.swell-textarea-control:focus)::part(
   ) {
   box-shadow:
     0 0 0 var(--swell-field-ring-width) var(--swell-field-invalid-color-ring),
-    inset 0 0 0 var(--swell-border-width) var(--swell-color-danger) !important;
+    inset 0 0 0 var(--swell-border-width) var(--swell-color-danger);
 }
 
 swell-textarea:is(:state(filled), :state(underline))[invalid]:has(
     .swell-textarea-control:focus
   )::part(frame) {
   box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
-    var(--swell-color-danger) !important;
+    var(--swell-color-danger);
 }
 
 /* With field.invalid.focus at focus, a focused invalid field takes the focus ring or line of a valid one and keeps its danger border. */
@@ -183,14 +182,14 @@ swell-textarea:state(outline):state(invalid-focus)[invalid]:has(
     .swell-textarea-control:focus
   )::part(frame) {
   box-shadow: 0 0 0 var(--swell-field-ring-width)
-    var(--swell-field-focus-color-ring) !important;
+    var(--swell-field-focus-color-ring);
 }
 
 swell-textarea:is(:state(filled), :state(underline)):state(
     invalid-focus
   )[invalid]:has(.swell-textarea-control:focus)::part(frame) {
   box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
-    var(--swell-focus-color) !important;
+    var(--swell-focus-color);
 }
 
 @keyframes swell-textarea-shake {

@@ -27,7 +27,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
-- A color that loads an address, such as `url()`, is reported and skipped, as every value that isn't one.
+- A token value that loads an address, such as `url()`, or leaves a quote or a bracket open is reported and skipped, as every value that doesn't fit its token.
 - A text field shows nothing for the value `null`, in place of the word "null".
 - An input, a textarea, a lookup, a checkbox and a switch without a `label` take their name from their own `aria-label`.
 - The list of a select or a lookup and the panel of a popover follow their field or trigger when it scrolls inside a shadow root.

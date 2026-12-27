@@ -314,17 +314,20 @@ A theme can go further than the tokens, with a thick border, a hard shadow or a 
 ```js
 SwellUI.configure({
   css: `
-    swell-button:not([variant], [appearance]) { background: linear-gradient(#ffe45e, #ff9f1c); border: 3px solid #17130e; box-shadow: 4px 4px 0 #17130e }
-    swell-button:hover { box-shadow: 2px 2px 0 #17130e }
-    swell-input::part(frame), swell-select::part(frame) { border-width: 3px }
-    swell-tabs::part(tab chosen) { background: #17130e; color: #fff }
+    swell-button:not([variant], [appearance]) { background: linear-gradient(#ffe45e, #ff9f1c); color: #17130e }
+    swell-button, swell-card, swell-input::part(frame), swell-select::part(frame) { border: 3px solid light-dark(#17130e, #f4f0e6) }
+    swell-button, swell-card { box-shadow: 4px 4px 0 light-dark(#17130e, #f4f0e6) }
+    swell-button:hover { box-shadow: 2px 2px 0 light-dark(#17130e, #f4f0e6) }
+    swell-tabs::part(chosen) { text-transform: uppercase }
   `,
 });
 ```
 
-- **A selector names an element and maybe one of its parts,** narrowed by `variant`, `appearance`, `size`, `type`, `shape`, `placement` and `disabled`, by `:not()` of those, by `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:disabled` and `:state()`. The parts are the CSS parts of each element, and `swell-checkbox::part(box)`, `swell-switch::part(track)`, `swell-switch::part(thumb)` and `swell-file::part(frame)`, which only work here.
-- **It sets backgrounds, borders, shadows, colors and type:** `background`, `border`, `box-shadow`, `color`, `font`, `letter-spacing`, `text-shadow`, `text-transform` and `text-decoration`, with colors, gradients, `var()` and `calc()`. An address, such as `url()`, and `!important` are left out. So is `font-size`: the tokens of the control scale hold the sizes.
-- **`@media` works;** every other rule with an `@` is left out.
-- **Errors, successes, focus and a chosen checkbox or switch keep the kit's look,** in the colors of the tokens.
-- **What is left out is reported in the console,** and `getConfig().css` holds what applies.
-- **The theme answers for its contrast:** text on the background it paints needs 4.5:1.
+- **A selector names an element and maybe one of its parts.** It narrows the element by `variant`, `appearance`, `size`, `type`, `shape`, `placement` and `disabled`, by `:not()` of those, and by `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:disabled` and `:state()`. The state stands on the element, before the part: `swell-checkbox:hover::part(box)`. For a disabled field write `[disabled]`, for an appearance that a setting gives `:state(outline)`.
+- **The parts** are the CSS parts of each element, and `swell-checkbox::part(box)`, `swell-switch::part(track)`, `swell-switch::part(thumb)` and `swell-file::part(frame)`, which only work here.
+- **It sets backgrounds, borders, shadows, colors and type:** `background`, `border`, `border-radius`, `box-shadow`, `color`, `font-family`, `font-weight`, `font-style`, `letter-spacing`, `text-shadow`, `text-transform` and the line, style and color of `text-decoration`, with colors, gradients and `var()`. Borders go up to 12px and shadows to 64px, in `px`, `em` or `rem`. `font-size`, addresses such as `url()` and `!important` are left out.
+- **`var()` in a shorthand** hides its parts from a script, so set one of them in a rule of its own: `swell-card { border: 3px solid var(--line) } swell-card { border-bottom-width: 6px }`. Instead of `font`, write its parts.
+- **`@media` works;** every other rule with an `@` and rules in a rule are left out. For a color per theme write `light-dark()`: `prefers-color-scheme` doesn't follow `setTheme()`.
+- **States keep the colors of the tokens.** The width, corners and type of a theme go through every state. Its colors and shadows don't reach an invalid field, a success, a danger or warning message or badge, a destructive action or a chosen checkbox or switch, and its border color and shadow don't reach a focused field.
+- **The theme answers for its contrast.** Text on what it paints needs 4.5:1. What is typed in a field, labels, hints, counts and table headings take their color from the tokens, so a theme that paints behind them sets `field.color.foreground`, `color.foreground` and `color.muted` too.
+- **What is left out is reported in the console,** and `getConfig().css` holds what applies. A text over 65,536 characters doesn't apply at all. A theme's rules win over the classes of the page.

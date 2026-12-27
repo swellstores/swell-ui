@@ -53,6 +53,7 @@ export class SwellToast extends SwellShadowElement {
     super();
     const box = this.#box;
     const root = this.shadowRoot as ShadowRoot;
+    box.className = "swell-toast-box";
     box.setAttribute("popover", "manual");
     box.setAttribute("exportparts", "message");
     box

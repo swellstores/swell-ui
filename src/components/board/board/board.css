@@ -51,9 +51,11 @@
 }
 
 /* The column a dragged card would go to. */
+
+/* Whatever a theme paints a column in, the one under a card shows with `!important`. */
 :host .column.over {
-  border-color: var(--swell-color-accent);
-  box-shadow: inset 0 0 0 var(--swell-border-width) var(--swell-color-accent);
+  border-color: var(--swell-color-accent) !important;
+  box-shadow: inset 0 0 0 var(--swell-border-width) var(--swell-color-accent) !important;
 }
 
 :host .head {
@@ -364,7 +366,7 @@
   }
 
   :host .column.over {
-    border-color: Highlight;
+    border-color: Highlight !important;
     outline: 2px solid Highlight;
     outline-offset: -3px;
   }

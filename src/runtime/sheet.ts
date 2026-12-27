@@ -7,7 +7,7 @@ import {
   type Config,
   type Theme,
 } from "./tokens.generated.ts";
-import { cleanTheme, textOf } from "./theme-css.ts";
+import { cleanTheme, MOST, textOf } from "./theme-css.ts";
 import { isTokenValue, plain, toCss } from "./values.ts";
 
 export interface Flattened {
@@ -128,13 +128,20 @@ function readCss(result: Flattened, value: unknown) {
     return;
   }
   const sheet = new CSSStyleSheet();
-  sheet.replaceSync(value);
+  if (value.length <= MOST) sheet.replaceSync(value);
   const left = cleanTheme(sheet);
+  const text = textOf(sheet);
+  if (value.length > MOST || text.length > MOST) {
+    result.warnings.push(
+      `Swell UI: css takes up to ${String(MOST)} characters, and none of this one applies`,
+    );
+    return;
+  }
   if (left.length)
     result.warnings.push(
-      `Swell UI: css paints the kit's elements and their parts; it leaves out ${left.join("; ")}`,
+      `Swell UI: css paints the kit's elements and their parts; it leaves out ${left.slice(0, 20).join("; ")}${left.length > 20 ? `; and ${String(left.length - 20)} more` : ""}`,
     );
-  place(result, "css", textOf(sheet));
+  place(result, "css", text);
 }
 
 function readGroup(

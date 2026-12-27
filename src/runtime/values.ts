@@ -8,25 +8,37 @@ const isPair = (value: unknown): value is { light: string; dark: string } =>
   typeof (value as { dark?: unknown }).dark === "string";
 
 /** Characters that would end the declaration, open or close a rule, or comment out the rest. */
-const UNSAFE = /[;{}!]|\/\*|\*\//;
+const UNSAFE = /[;{}!\\]|\/\*|\*\//;
 
-const safe = (value: string) => !UNSAFE.test(value);
-
-/** The functions of a color, a gradient and their numbers. No other one: `url()` and `image-set()` load an address. */
-const PAINTS = new Set(
+/** The functions of a color, a gradient, a curve and their numbers. No other one: `url()` and `image-set()` load an address. */
+const FUNCTIONS = new Set(
   `rgb rgba hsl hsla hwb lab lch oklab oklch color color-mix light-dark contrast-color
   linear-gradient radial-gradient conic-gradient repeating-linear-gradient repeating-radial-gradient repeating-conic-gradient
-  calc min max clamp var env`.split(/\s+/),
+  calc min max clamp round var env cubic-bezier linear steps`.split(/\s+/),
 );
+
+const withoutStrings = (value: string) =>
+  value.replace(/"[^"\n]*"|'[^'\n]*'/g, "");
 
 /** Whether `value` calls only those. An escape could spell the name of any other. */
 export const paints = (value: string): boolean =>
   !value.includes("\\") &&
-  [...value.matchAll(/([^\s(),"']+)\(/g)].every(([, name]) =>
-    PAINTS.has((name as string).toLowerCase()),
+  [...withoutStrings(value).matchAll(/([\w-]+)\(/g)].every(([, name]) =>
+    FUNCTIONS.has((name as string).toLowerCase()),
   );
 
-const isColor = (value: string) => safe(value) && paints(value);
+/** Whether every quote and bracket of `value` is closed: an open one takes in the rest of the sheet. */
+function isClosed(value: string): boolean {
+  const open: string[] = [];
+  for (const mark of withoutStrings(value).match(/["'()[\]]/g) ?? [])
+    if (mark === "(") open.push(")");
+    else if (mark === "[") open.push("]");
+    else if (mark !== open.pop()) return false;
+  return open.length === 0;
+}
+
+const safe = (value: string) =>
+  !UNSAFE.test(value) && isClosed(value) && paints(value);
 
 /** The tokens of a host's own variant, a palette of `color`, such as `color.promo.accent` and, under the pointer, `color.promo.hover.accent`. */
 const HOST_VARIANT_TOKEN = new RegExp(
@@ -47,8 +59,8 @@ export function isTokenValue(name: string, value: unknown): boolean {
   switch (token.type) {
     case "color":
       return typeof value === "string"
-        ? isColor(value)
-        : isPair(value) && isColor(value.light) && isColor(value.dark);
+        ? safe(value)
+        : isPair(value) && safe(value.light) && safe(value.dark);
     case "fontFamily":
       return typeof value === "string"
         ? safe(value)

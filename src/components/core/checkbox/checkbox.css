@@ -92,11 +92,10 @@ swell-checkbox .swell-checkbox-control:hover + .swell-checkbox-box {
   border-color: var(--swell-field-hover-color-border);
 }
 
-/* Whatever a theme paints the box in, a chosen one shows with `!important`. */
 swell-checkbox .swell-checkbox-control:checked + .swell-checkbox-box {
-  border-color: var(--swell-color-accent) !important;
-  background: var(--swell-color-accent) !important;
-  color: var(--swell-checkbox-color-foreground) !important;
+  border-color: var(--swell-color-accent);
+  background: var(--swell-color-accent);
+  color: var(--swell-checkbox-color-foreground);
 }
 
 swell-checkbox .swell-checkbox-control:checked + .swell-checkbox-box svg {

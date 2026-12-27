@@ -7,6 +7,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { userEvent } from "vitest/browser";
 import { configure, getConfig, themeSheet } from "./config.ts";
 import "../components/core/index.ts";
 import { load, ready } from "../components/core/index.ts";
@@ -149,6 +150,54 @@ describe("a theme's css", () => {
       .toEqual([true, false]);
   });
 
+  it("paints the messages of a toast while a dialog holds them", async () => {
+    await load(["swell-dialog"]);
+    await ready();
+    theme("swell-toast::part(message) { background-color: red }");
+    const toast = mount<HTMLElementTagNameMap["swell-toast"]>(
+      "<swell-toast></swell-toast>",
+    );
+    const dialog = mount<HTMLElementTagNameMap["swell-dialog"]>(
+      '<swell-dialog heading="A">B</swell-dialog>',
+    );
+    toast.show("Saved");
+    dialog.open = true;
+    const message = () =>
+      dialog.shadowRoot
+        ?.querySelector(".swell-toast-box")
+        ?.shadowRoot?.querySelector(".toast");
+    await expect.poll(message).toBeTruthy();
+    expect(style(message() as Element).backgroundColor).toBe(RED);
+    dialog.open = false;
+  });
+
+  it.each(["", "checked"])(
+    "keeps the thumb of a switch in a track with a thick border: %s",
+    (state) => {
+      theme("swell-switch::part(track) { border: 3px solid black }");
+      const box = mount(
+        `<swell-switch label="A" ${state}></swell-switch>`,
+      ).querySelector(".swell-switch-box") as HTMLElement;
+      const thumb = style(box, "::after");
+      const [start, size] = [thumb.insetInlineStart, thumb.width].map(
+        parseFloat,
+      ) as [number, number];
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(start + size).toBeLessThanOrEqual(box.clientWidth);
+      expect(parseFloat(thumb.marginTop)).toBe(parseFloat(thumb.marginBottom));
+    },
+  );
+
+  it("paints a menu item under the pointer", async () => {
+    await load(["swell-menu-item"]);
+    await ready();
+    const item = mount("<swell-menu-item>A</swell-menu-item>");
+    theme("swell-menu-item:hover { background: red }");
+    await userEvent.hover(item);
+    expect(style(item).backgroundColor).toBe(RED);
+    expect(style(inside(item, "a")).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  });
+
   it("reaches the kit's elements inside a shadow root, the kit's own and the host's", () => {
     theme("swell-button, swell-input::part(frame) { background-color: red }");
     const host = mount<HTMLElement>("<div></div>").attachShadow({
@@ -247,16 +296,78 @@ describe("what stays the kit's", () => {
     expect(look(frame)).toMatchObject({ borderTopColor, boxShadow });
   });
 
-  it("the fill of a disabled select", () => {
+  it("the shape of a theme goes through an error, without its colors", () => {
+    const input = mount("<swell-input invalid></swell-input>");
+    const frame = inside(input, '[part="frame"]');
+    const { borderTopColor } = look(frame);
+    theme(
+      "swell-input::part(frame) { border: 3px solid red; border-radius: 0; background: red }",
+    );
+    expect(style(frame).borderTopWidth).toBe("3px");
+    expect(style(frame).borderTopLeftRadius).toBe("0px");
+    expect(look(frame).borderTopColor).toBe(borderTopColor);
+    expect(look(frame).backgroundColor).not.toBe(RED);
+  });
+
+  it("an error keeps its line under a theme without one", () => {
     const frame = inside(
-      mount("<swell-select disabled></swell-select>"),
+      mount("<swell-input invalid></swell-input>"),
       '[part="frame"]',
     );
-    const { backgroundImage } = style(frame);
+    theme("swell-input::part(frame) { border: none }");
+    expect(style(frame).borderTopStyle).toBe("solid");
+    expect(style(frame).borderTopWidth).toBe("1px");
+  });
+
+  it.each([
+    ["swell-status", 'type="danger"', '[part="message"]'],
+    ["swell-badge", 'type="success"', ""],
+    ["swell-menu-item", 'variant="destructive"', ""],
+  ])("the colors of a %s with %s", async (tag, attribute, target) => {
+    await load([tag]);
+    await ready();
+    const element = mount(`<${tag} ${attribute}>Failed</${tag}>`);
+    const drawn = target ? inside(element, target) : element;
+    const before = look(drawn);
     theme(
-      "swell-select:hover::part(frame), swell-select::part(frame) { background: red }",
+      `${tag}, ${tag}[${attribute}], ${tag}::part(message), ${tag}[${attribute}]::part(message) { background: red; color: red; border-color: red; box-shadow: 0 0 0 9px red }`,
     );
-    expect(style(frame).backgroundImage).toBe(backgroundImage);
+    expect(look(drawn)).toEqual(before);
+  });
+
+  it("a state through a rule with a selector of a thumb in it", () => {
+    const button = mount("<swell-button success>A</swell-button>");
+    const before = look(button);
+    theme(
+      "swell-button, swell-switch::part(thumb):hover, swell-switch::part(thumb):focus { background: red; border-color: red; box-shadow: none }",
+    );
+    expect(look(button)).toEqual(before);
+  });
+
+  it("the focus of a button beside a shadow in its color", async () => {
+    const button = mount<HTMLElement>("<swell-button>A</swell-button>");
+    theme(
+      "swell-button { box-shadow: 0 0 0 9px var(--swell-focus-color); border-width: 3px }",
+    );
+    expect(style(button).boxShadow).toContain("9px");
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement).toBe(button);
+    expect(style(button).boxShadow).not.toContain("9px");
+    expect(style(button).borderTopWidth).toBe("3px");
+  });
+
+  it("where a file lands", () => {
+    const box = mount('<swell-file label="A"></swell-file>').querySelector(
+      ".swell-file-area",
+    ) as Element;
+    theme("swell-file::part(frame) { border: 3px solid red }");
+    expect(look(box).borderTopColor).toBe(RED);
+    box.closest(".swell-file-box")?.classList.add("swell-file-over");
+    expect(look(box).borderTopColor).not.toBe(RED);
+  });
+
+  it("everything, for a page without a theme's css", () => {
+    expect(themeSheet?.cssRules).toHaveLength(0);
   });
 });
 
@@ -293,6 +404,20 @@ describe("what a theme's css can't do", () => {
     "outline: none",
     "width: 900px",
     "font-size: 0",
+    "font-size-adjust: 0",
+    "text-decoration-thickness: 40px",
+    "border-image: linear-gradient(#fff, #fff) 1",
+    "border-width: 400px",
+    "border: 400px solid var(--swell-color-accent)",
+    "border-left-width: calc(1px * 400)",
+    "border-width: var(--none, 400px)",
+    "border-width: 30em",
+    "border-top-width: var(--swell-dialog-width)",
+    "box-shadow: 0 0 0 2000px white",
+    "box-shadow: 0 0 0 2e3px white",
+    "box-shadow: 0 0 0 var(--none, 2000px) white",
+    "box-shadow: 0 0 1px red, 0 0 1px red, 0 0 1px red, 0 0 1px red, 0 0 1px red, 0 0 1px red, 0 0 1px red",
+    "letter-spacing: -30px",
     "cursor: url(x.png), auto",
     "mask: url(x.png)",
     "--swell-color-accent: red",
@@ -325,6 +450,15 @@ describe("what a theme's css can't do", () => {
     );
   });
 
+  it("thickens a border without end, in one line with the rest of it", () => {
+    const { kept, said } = theme(
+      "swell-card { border: 400px solid transparent }",
+    );
+    expect(kept).toContain("solid");
+    expect(kept).not.toContain("400px");
+    expect(said).toContain("border-top-width of swell-card");
+  });
+
   it("joins a text that's cut into a rule of its own", () => {
     const { kept } = theme(`
       swell-button { quotes: "x; color: red } main:has(swell-input) { display: none } .a { x: " "y"; color: blue }
@@ -350,6 +484,42 @@ describe("what a theme's css can't do", () => {
     expect(said).toContain("@namespace");
   });
 
+  it("moves a press, with a border over what's beside it", async () => {
+    const pressed = vi.fn();
+    const page = mount<HTMLElement>(
+      '<div style="padding: 40px"><button type="button">Keep</button><swell-chip removable>A</swell-chip></div>',
+    );
+    await load(["swell-chip"]);
+    await ready();
+    theme(
+      "swell-chip::part(remove) { border: solid transparent; border-width: 400px 0 0 400px; background-clip: padding-box } swell-toast::part(message) { border: solid transparent; border-width: 2000px 2000px 0 }",
+    );
+    const keep = page.querySelector("button") as HTMLElement;
+    keep.addEventListener("click", pressed);
+    const { x, y, width, height } = keep.getBoundingClientRect();
+    expect(document.elementFromPoint(x + width / 2, y + height / 2)).toBe(keep);
+  });
+
+  it.each([
+    ["too long", `swell-button { color: red } /*${"a".repeat(70_000)}*/`],
+    [
+      "too long once read",
+      "swell-button{color:red}".repeat(2800) + "swell-card{color:red}",
+    ],
+  ])("stops the page: %s", (_, css) => {
+    const { kept, said } = theme(css);
+    expect(kept).toBe("");
+    expect(said).toContain("up to 65536 characters");
+  });
+
+  it("stops the page: nested without end", () => {
+    const { kept, said } = theme(
+      `${"@media all{".repeat(5000)} swell-button { color: red }`,
+    );
+    expect(kept).not.toContain("red");
+    expect(said).toContain("@media");
+  });
+
   it("stays open at the end of the text", () => {
     for (const css of [
       "swell-card { background: var(--x, (",
@@ -360,6 +530,44 @@ describe("what a theme's css can't do", () => {
       configure({ css: `${getConfig().css}\nswell-button { color: red }` });
       expect(themeSheet?.cssRules.length).toBeLessThanOrEqual(2);
     }
+  });
+});
+
+describe("a shorthand with var()", () => {
+  const bordered = (css: string) => {
+    const card = mount("<swell-card>A</swell-card>");
+    const { kept, said } = theme(`swell-card { ${css} }`);
+    return { kept, said, card: style(card) };
+  };
+
+  it("draws the border, in its three parts", () => {
+    const { card, said } = bordered("border: 3px dashed var(--none, red)");
+    expect(card.borderTopWidth).toBe("3px");
+    expect(card.borderTopStyle).toBe("dashed");
+    expect(card.borderTopColor).toBe(RED);
+    expect(said).toBe("");
+  });
+
+  it("draws a background, and its size from a rule of its own", () => {
+    theme(`
+      swell-card { background: linear-gradient(var(--swell-color-accent) 1px, transparent 1px) }
+      swell-card { background-size: 8px 8px }
+    `);
+    const card = style(mount("<swell-card>A</swell-card>"));
+    expect(card.backgroundImage).toContain("linear-gradient");
+    expect(card.backgroundSize).toBe("8px 8px");
+  });
+
+  it.each([
+    "border: 3px solid var(--none, red); border-bottom-width: 6px",
+    "background: var(--none, red); background-size: 8px",
+    "font: 700 14px/1 var(--none, Courier)",
+    "border: var(--none, 3px solid red)",
+  ])("is reported when its parts are lost: %s", (css) => {
+    const { kept, said } = bordered(css);
+    expect(said).toMatch(/(border|background|font) with var\(\) beside/);
+    expect(kept).not.toMatch(/: *;/);
+    expect(theme(kept)).toEqual({ kept, said: "" });
   });
 });
 
@@ -382,6 +590,43 @@ describe("the configuration", () => {
     expect(warn).toHaveBeenLastCalledWith("Swell UI: css takes a text");
     expect(getConfig()).not.toHaveProperty("css");
     configure(undefined, "summary");
+  });
+
+  it("reports the rules in a rule, and keeps the rest", () => {
+    const { kept, said } = theme(
+      "swell-button { color: red; &:hover { color: blue } }",
+    );
+    expect(kept).toMatch(/^swell-button \{ color: red; ?\}$/);
+    expect(said).toContain("the rules in swell-button");
+  });
+
+  it("keeps the order of a theme's rules, whatever they reach", () => {
+    const card = mount("<swell-card>A</swell-card>");
+    theme(
+      "swell-card { border-style: dashed; box-shadow: 1px 1px red } swell-card { border-style: none; box-shadow: none }",
+    );
+    expect(style(card).borderTopStyle).toBe("none");
+    expect(style(card).boxShadow).toBe("none");
+    theme(
+      "swell-card { border-style: none } swell-card { border-style: dashed }",
+    );
+    expect(style(card).borderTopStyle).toBe("dashed");
+  });
+
+  it.each([
+    [{ font: { family: "url(x.png)" } }],
+    [{ border: { large: { radius: 'image-set("x.png" 1x)' } } }],
+    [{ font: { medium: { weight: "url(x.png)" } } }],
+    [{ components: { button: { shadow: "var(--none) url(x.png)" } } }],
+    [{ color: { accent: "rgb(" } }],
+    [{ color: { accent: "red)" } }],
+    [{ font: { family: '"Courier' } }],
+    [{ border: { radius: "calc(1px + [2px)" } }],
+  ])("takes no address and nothing left open: %j", (config) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    configure(config);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(getConfig()).toEqual({ theme: "light" });
   });
 
   it("takes no address for a color", () => {

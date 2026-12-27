@@ -32,10 +32,11 @@ swell-switch .swell-switch-box {
 swell-switch .swell-switch-box::after {
   content: "";
   position: absolute;
-  inset-block-start: 2px;
+  inset-block: 0;
   inset-inline-start: 2px;
   width: calc(var(--_swell-switch-box) - 4px);
   height: calc(var(--_swell-switch-box) - 4px);
+  margin-block: auto;
   border-radius: 50%;
   background: var(--swell-switch-color-foreground);
   box-shadow: var(--swell-switch-shadow) var(--swell-switch-color-shadow);
@@ -52,9 +53,7 @@ swell-switch[invalid] .swell-switch-control:not(:checked) + .swell-switch-box {
 }
 
 swell-switch .swell-switch-control:checked + .swell-switch-box::after {
-  inset-inline-start: calc(
-    var(--_swell-switch-width) - var(--_swell-switch-box) + 2px
-  );
+  inset-inline-start: calc(100% - var(--_swell-switch-box) + 2px);
 }
 
 /* Forced colors drop fills and shadows, so the track keeps an outline and the thumb a system color. */
