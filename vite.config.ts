@@ -46,6 +46,11 @@ function elementEntries(): Plugin {
       id.startsWith("\0") && id.endsWith(ELEMENT)
         ? `export * from ${JSON.stringify(id.slice(1, -ELEMENT.length))};`
         : undefined,
+    // `sideEffects` in package.json names the files in `dist/` only, so the build would drop an `import "../button/button.ts"`, which an element makes to define the elements in its shadow root.
+    transform: (_, id) =>
+      ELEMENT_FILES.some((file) => id.endsWith(`/src/components/${file}`))
+        ? { moduleSideEffects: true }
+        : undefined,
     generateBundle() {
       for (const file of ELEMENT_FILES)
         this.emitFile({
