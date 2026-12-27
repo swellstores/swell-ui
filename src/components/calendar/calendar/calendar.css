@@ -6,8 +6,12 @@
   );
   --_swell-calendar-inset: 4px;
 
+  /* The room it is given decides between the month and the small one, not its content: it asks for a phone's card where nothing gives it a width, such as in a row. */
   display: block;
+  container-type: inline-size;
+  contain-intrinsic-inline-size: 280px;
   box-sizing: border-box;
+  width: 100%;
   border: var(--swell-border-width) solid var(--swell-color-border);
   border-radius: var(--swell-calendar-border-radius);
   font: var(--swell-font-weight) var(--swell-font-footnote-size) /
@@ -17,7 +21,7 @@
   color: var(--swell-color-foreground);
 }
 
-:host([plain]) {
+:host(:state(plain)) {
   border: none;
   border-radius: 0;
 }
@@ -31,7 +35,7 @@
     calc(var(--swell-font-size) - 2px) calc(var(--swell-font-size) + 2px);
 }
 
-:host([plain]) .head {
+:host(:state(plain)) .head {
   padding: 0 0 calc(var(--swell-font-size) - 2px);
 }
 
@@ -151,7 +155,6 @@
   grid-column: 1;
   justify-self: start;
   box-sizing: border-box;
-  min-width: 24px;
   margin-block-start: 4px;
   margin-inline-start: 4px;
   padding: 0 4px;
@@ -167,6 +170,7 @@
 }
 
 :host [aria-current] .number {
+  min-width: 24px;
   font-weight: var(--swell-font-strong-weight);
   background: var(--swell-color-accent);
   color: var(--swell-color-background);
@@ -398,9 +402,8 @@
 }
 
 :host .row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 8px;
+  display: flex;
+  gap: 8px;
   align-items: baseline;
   box-sizing: border-box;
   width: 100%;
@@ -415,11 +418,17 @@
 }
 
 :host .row .label {
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
+/* The hour stands at the end of the label's line. */
 :host .when {
-  grid-column: 2;
+  flex: none;
+  max-width: 45%;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
   font-size: max(12px, calc(var(--swell-font-size) - 1px));
   color: var(--swell-color-muted);
 }
@@ -433,6 +442,31 @@
 
 :host .list {
   display: none;
+}
+
+/* A finger gets more room than the buttons show. */
+@media (pointer: coarse) {
+  :host .head {
+    column-gap: 14px;
+  }
+
+  :host .now {
+    margin-inline-start: 0;
+  }
+
+  :host :is(.previous, .next, .now, .top .add) {
+    position: relative;
+  }
+
+  :host :is(.previous, .next, .now, .top .add)::after {
+    position: absolute;
+    inset: -8px -7px;
+    content: "";
+  }
+
+  :host .top .add::after {
+    inset: -8px;
+  }
 }
 
 /* Under 640px: a small month, and the list under it. */

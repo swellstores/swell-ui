@@ -9,7 +9,7 @@ interface Args {
   month: string;
   openable: boolean;
   addable: boolean;
-  plain: boolean;
+  appearance: string;
   "time-zone": string;
   "first-day": string;
 }
@@ -91,7 +91,7 @@ const calendar = ({
     first-day=${attributes["first-day"] || nothing}
     ?openable=${attributes.openable ?? true}
     ?addable=${attributes.addable ?? true}
-    ?plain=${attributes.plain ?? false}
+    appearance=${attributes.appearance || nothing}
     .items=${items}
     >${content}</swell-calendar
   >`;
@@ -103,11 +103,12 @@ export const Playground: Story = {
     month: "2026-12",
     openable: true,
     addable: true,
-    plain: false,
+    appearance: "",
     "time-zone": "America/Los_Angeles",
     "first-day": "",
   },
   argTypes: {
+    appearance: { control: "select", options: ["", "plain"] },
     "first-day": {
       control: { type: "select", labels: { "": "the reader's (default)" } },
       options: ["", "0", "1", "2", "3", "4", "5", "6"],
@@ -179,9 +180,9 @@ export const Overview: Story = {
       section(
         "Inside a card",
         html`<swell-card
-          >${calendar({ attributes: { plain: true } })}</swell-card
+          >${calendar({ attributes: { appearance: "plain" } })}</swell-card
         >`,
-        "plain leaves out the calendar's own frame.",
+        "The plain appearance leaves out the calendar's own frame.",
       ),
     )}`,
 };

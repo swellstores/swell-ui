@@ -85,7 +85,8 @@ export function momentOf(
         : typeof value === "number"
           ? value
           : Date.parse(text);
-  if (Number.isNaN(time)) return null;
+  // A number out of a date's range counts as none too, such as nanoseconds.
+  if (Number.isNaN(new Date(time).getTime())) return null;
   const shown = day || own ? time : clock(time, zone);
   return { day: dayOf(shown), time: day ? null : shown };
 }

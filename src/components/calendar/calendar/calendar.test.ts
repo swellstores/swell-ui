@@ -19,11 +19,13 @@ function calendar(
   attributes = 'month="2026-12"',
   { width = 1000, content = "", around = "" } = {},
 ): SwellCalendar {
-  const host = mount(
-    `<div style="width: ${width}px" ${around}><swell-calendar aria-label="Bookings" first-day="0" ${attributes}>${content}</swell-calendar></div>`,
-  );
-  const el = host.firstElementChild as SwellCalendar;
+  const host = mount(`<div style="width: ${width}px" ${around}></div>`);
+  const template = document.createElement("template");
+  template.innerHTML = `<swell-calendar aria-label="Bookings" first-day="0" ${attributes}>${content}</swell-calendar>`;
+  const el = document.importNode(template.content, true)
+    .firstElementChild as SwellCalendar;
   el.items = items as object[];
+  host.append(el);
   return el;
 }
 
@@ -53,11 +55,14 @@ const active = (el: Element) => el.shadowRoot?.activeElement as HTMLElement;
 const box = (element: Element) => element.getBoundingClientRect();
 const near = (a: number, b: number) => Math.abs(a - b) < 1;
 
+/** The calendar draws once for all that a script sets together, right after it. */
+const settled = () => Promise.resolve();
+
 /** The calendar's own events from now on, as text. */
 function events(el: Element): string[] {
   const log: string[] = [];
-  document.body.addEventListener("change", () =>
-    log.push(`change ${(el as SwellCalendar).month}`),
+  el.addEventListener("month", (event) =>
+    log.push(`month ${(event as CustomEvent<{ month: string }>).detail.month}`),
   );
   document.body.addEventListener("add", (event) =>
     log.push(`add ${(event as CustomEvent<{ day: string }>).detail.day}`),
@@ -88,7 +93,7 @@ const at = (now: string) => vi.useFakeTimers({ now: new Date(now) });
 
 describe("swell-calendar", () => {
   describe("the month", () => {
-    it("shows the month of its attribute in full weeks, and tells its first and last day", () => {
+    it("shows the month of its attribute in full weeks, and tells its first and last day", async () => {
       const el = calendar([]);
       expect(title(el)).toBe("December 2026");
       expect(el.month).toBe("2026-12");
@@ -104,24 +109,28 @@ describe("swell-calendar", () => {
         "2027-01-02",
       ]);
       el.month = "2026-02";
+      await settled();
       expect([el.first, el.last]).toEqual(["2026-02-01", "2026-02-28"]);
       expect(days(el)).toHaveLength(28);
       el.month = "2026-08";
+      await settled();
       expect(days(el)).toHaveLength(42);
     });
 
-    it("shows today's month without one, or with one it can't read, in the calendar's zone", () => {
+    it("shows today's month without one, or with one it can't read, in the calendar's zone", async () => {
       at("2027-01-01T02:00:00Z");
       const el = calendar([], `time-zone="${LA}"`);
       expect(el.month).toBe("2026-12");
       expect(cell(el, "2026-12-31").getAttribute("aria-current")).toBe("date");
       el.setAttribute("time-zone", "Asia/Tokyo");
+      await settled();
       expect(el.month).toBe("2027-01");
       expect(all(el, "[aria-current]").map((day) => day.dataset.day)).toEqual([
         "2027-01-01",
       ]);
       for (const month of ["soon", "2026-13", "2026-1", "0000-01"]) {
         el.month = month;
+        await settled();
         expect(title(el)).toBe("January 2027");
       }
     });
@@ -135,20 +144,24 @@ describe("swell-calendar", () => {
       expect(today()).toEqual(["2027-01-01"]);
     });
 
-    it("starts its weeks on first-day, or on the reader's", () => {
+    it("starts its weeks on first-day, or on the reader's", async () => {
       const names = (el: Element) =>
         all(el, ".name").map((name) => name.getAttribute("aria-label"));
       const el = calendar([]);
       expect(names(el)[0]).toBe("Sunday");
       el.setAttribute("first-day", "1");
+      await settled();
       expect(names(el)[0]).toBe("Monday");
       expect(el.first).toBe("2026-11-30");
       el.setAttribute("first-day", "7");
+      await settled();
       expect(names(el)[0]).toBe("Sunday");
       for (const language of ["de-DE", "ar-EG", "en-US"]) {
         vi.spyOn(navigator, "language", "get").mockReturnValue(language);
         el.removeAttribute("first-day");
+        await settled();
         el.setAttribute("first-day", "");
+        await settled();
         expect(names(el)[0]).toBe(
           { "de-DE": "Monday", "ar-EG": "Saturday", "en-US": "Sunday" }[
             language
@@ -157,7 +170,7 @@ describe("swell-calendar", () => {
       }
     });
 
-    it("goes to the months around it and to today's, and fires change only for the person", async () => {
+    it("goes to the months around it and to today's, and fires month only for the user", async () => {
       at("2026-12-26T12:00:00Z");
       const el = calendar([], 'month="2026-12" time-zone="UTC"');
       const log = events(el);
@@ -175,11 +188,7 @@ describe("swell-calendar", () => {
       });
       await userEvent.click(page.getByRole("button", { name: "Today" }));
       await userEvent.click(page.getByRole("button", { name: "Today" }));
-      expect(log).toEqual([
-        "change 2027-02",
-        "change 2027-01",
-        "change 2026-12",
-      ]);
+      expect(log).toEqual(["month 2027-02", "month 2027-01", "month 2026-12"]);
     });
 
     it("is a grid named by its label and its month, with a full date per day", async () => {
@@ -205,7 +214,7 @@ describe("swell-calendar", () => {
   });
 
   describe("items", () => {
-    it("reads fields by name, with dots, and by function", () => {
+    it("reads fields by name, with dots, and by function", async () => {
       const items = [
         { start_date: "2026-12-03", customer: { name: "Ada" }, kind: "danger" },
       ];
@@ -216,12 +225,16 @@ describe("swell-calendar", () => {
       expect(drawn(el, "2026-12-03")).toEqual(["Ada"]);
       expect(bars(el, "Ada")[0]?.dataset.type).toBe("danger");
       el.itemLabel = (item) => `For ${(item as { kind: string }).kind}`;
+      await settled();
       el.itemType = () => "success";
+      await settled();
       el.from = () => new Date(2026, 11, 4, 9);
+      await settled();
       expect(drawn(el, "2026-12-04")).toEqual(["9 AM", "For danger"]);
       expect(bars(el, "For danger")[0]?.dataset.type).toBe("success");
       expect(typeof el.from).toBe("function");
       el.itemLabel = "kind";
+      await settled();
       expect(drawn(el, "2026-12-04")).toEqual(["9 AM", "danger"]);
       expect(el.getAttribute("item-label")).toBe("kind");
     });
@@ -235,7 +248,7 @@ describe("swell-calendar", () => {
       expect(drawn(el, "2026-12-03")).toEqual(["A"]);
     });
 
-    it("shows full times on the days and clock of its zone, also on the days the clock changes", () => {
+    it("shows full times on the days and clock of its zone, also on the days the clock changes", async () => {
       const spring = [
         { label: "Before", from: "2026-03-08T09:59:00Z" },
         { label: "After", from: "2026-03-08T10:00:00Z" },
@@ -253,7 +266,9 @@ describe("swell-calendar", () => {
       ]);
       expect(drawn(el, "2026-03-09").map(plain)).toEqual(["12 AM", "Next"]);
       el.month = "2026-11";
+      await settled();
       el.setAttribute("first-day", "1");
+      await settled();
       el.items = [
         {
           label: "Night",
@@ -262,6 +277,7 @@ describe("swell-calendar", () => {
         },
         { label: "Whole", from: "2026-10-30", to: "2026-11-01" },
       ];
+      await settled();
       expect(bars(el, "Whole")).toHaveLength(1);
       expect(spanOf(bars(el, "Whole")[0])).toBe(3);
       // From the evening of October 31 to that of November 1, 25 hours long.
@@ -269,16 +285,18 @@ describe("swell-calendar", () => {
       expect(spanOf(bars(el, "Night")[0])).toBe(2);
     });
 
-    it("moves with its zone, across a year's end too", () => {
+    it("moves with its zone, across a year's end too", async () => {
       const el = calendar(
         [{ label: "Party", from: "2026-12-31T23:30:00Z" }],
         'month="2026-12" time-zone="UTC"',
       );
       expect(drawn(el, "2026-12-31")).toHaveLength(2);
       el.setAttribute("time-zone", "Pacific/Kiritimati");
+      await settled();
       expect(drawn(el, "2026-12-31")).toEqual([]);
       expect(drawn(el, "2027-01-01").map(plain)).toEqual(["1:30 PM", "Party"]);
       el.setAttribute("time-zone", "Pacific/Pago_Pago");
+      await settled();
       expect(drawn(el, "2026-12-31").map(plain)).toEqual(["12:30 PM", "Party"]);
     });
 
@@ -302,13 +320,41 @@ describe("swell-calendar", () => {
       expect(spanOf(bars(el, "Ends first")[0])).toBe(1);
     });
 
-    it("shows none for null, and for what isn't a list", () => {
+    it("shows none for null, and for what isn't a list", async () => {
       const el = calendar([{ from: "2026-12-05", label: "A" }]);
       for (const items of [null, undefined, {}, "text"]) {
         el.items = items as never;
+        await settled();
         expect(all(el, ".item")).toHaveLength(0);
         expect(el.items).toEqual([]);
       }
+    });
+
+    it("shows the id of an item without a label", () => {
+      const el = calendar([{ id: "B-12", from: "2026-12-05" }]);
+      expect(drawn(el, "2026-12-05")).toEqual(["B-12"]);
+    });
+
+    it("leaves out a number out of a date's range", () => {
+      const el = calendar([
+        { from: 1.7e18, label: "Nanoseconds" },
+        { from: "2026-12-05", to: 1.7e18, label: "A" },
+      ]);
+      expect(all(el, ".item .label").map((e) => e.textContent)).toEqual(["A"]);
+    });
+
+    it("reads its items once for all that a page sets together", async () => {
+      const el = calendar([{ from: "2026-12-05", label: "A" }]);
+      const from = vi.fn((item: { from: string }) => item.from);
+      Object.assign(el, {
+        items: [{ from: "2026-12-06", title: "B" }],
+        from,
+        to: () => null,
+        itemLabel: (item: { title: string }) => item.title,
+      });
+      await settled();
+      expect(drawn(el, "2026-12-06")).toEqual(["B"]);
+      expect(from).toHaveBeenCalledTimes(1);
     });
 
     it("draws thousands of items without a wait", () => {
@@ -426,10 +472,11 @@ describe("swell-calendar", () => {
   });
 
   describe("a day with more than it has room for", () => {
-    it("shows four items, and three of more with the number of the rest", () => {
+    it("shows four items, and three of more with the number of the rest", async () => {
       const el = calendar(FULL.slice(0, 4));
       expect(drawn(el, "2026-12-09")).toHaveLength(4);
       el.items = FULL;
+      await settled();
       expect(drawn(el, "2026-12-09")).toEqual([
         "Full 0",
         "Full 1",
@@ -472,6 +519,16 @@ describe("swell-calendar", () => {
       expect(document.activeElement).toBe(field);
     });
 
+    it("closes with a press on a day, which adds nothing then", async () => {
+      const el = calendar(FULL, 'month="2026-12" addable');
+      const log = events(el);
+      await userEvent.click(one(el, ".more"));
+      await userEvent.click(cell(el, "2026-12-29"));
+      expect(isOpen(el)).toBe(false);
+      await userEvent.click(cell(el, "2026-12-30"));
+      expect(log).toEqual(["add 2026-12-30"]);
+    });
+
     it("closes before it opens an item, with the focus back where it was", async () => {
       const el = calendar(FULL, 'month="2026-12" openable');
       const log = events(el);
@@ -492,12 +549,14 @@ describe("swell-calendar", () => {
       await userEvent.click(one(el, ".more"));
       (all(el, ".panel .row")[2] as HTMLElement).focus();
       el.items = [{ id: "new", label: "New", from: "2026-12-09" }, ...FULL];
+      await settled();
       expect(isOpen(el)).toBe(true);
       expect(all(el, ".panel .row")).toHaveLength(7);
       expect(active(el).dataset.key).toBe("item:f2");
       expect(panel(el).contains(active(el))).toBe(true);
       el.items = [];
-      expect(panel(el).textContent).toContain("Nothing here.");
+      await settled();
+      expect(panel(el).textContent).toContain("Nothing here yet.");
       expect(active(el)).toBe(panel(el));
       await userEvent.keyboard("{Escape}");
       expect(active(el)).toBe(cell(el, "2026-12-09"));
@@ -573,6 +632,39 @@ describe("swell-calendar", () => {
       expect(log).toEqual([open, open, open]);
     });
 
+    it("adds and opens once for a double click, and not for a click the page cancels", async () => {
+      const el = calendar(items, 'month="2026-12" openable addable');
+      const log = events(el);
+      const all = ["add 2026-12-15", `open ${JSON.stringify(items[0])}`];
+      await userEvent.dblClick(cell(el, "2026-12-15"));
+      await userEvent.dblClick(bars(el, "A")[0] as HTMLElement);
+      expect(log).toEqual(all);
+      document.body.addEventListener("click", (event) =>
+        event.preventDefault(),
+      );
+      await userEvent.click(cell(el, "2026-12-22"));
+      await userEvent.click(bars(el, "A")[0] as HTMLElement);
+      expect(log).toEqual(all);
+    });
+
+    it("keeps the buttons of an item and a day whose content changes, for a dialog to give the focus back", async () => {
+      const el = calendar(items, 'month="2026-12" openable addable');
+      const kept = [
+        bars(el, "A")[0],
+        cell(el, "2026-12-09").querySelector(".add"),
+      ];
+      el.items = [
+        { ...items[0], label: "A new" },
+        { id: 2, label: "B", from: "2026-12-09" },
+      ];
+      await settled();
+      expect([
+        bars(el, "A new")[0],
+        cell(el, "2026-12-09").querySelector(".add"),
+      ]).toEqual(kept);
+      expect(drawn(el, "2026-12-09")).toEqual(["A new", "B"]);
+    });
+
     it("adds on the day that is pressed, or on its +", async () => {
       const el = calendar(items, 'month="2026-12" openable addable');
       const log = events(el);
@@ -602,13 +694,14 @@ describe("swell-calendar", () => {
   });
 
   describe("keyboard", () => {
-    it("has one day in the tab order, today or the first", () => {
+    it("has one day in the tab order, today or the first", async () => {
       at("2026-12-26T12:00:00Z");
       const el = calendar([], 'month="2026-12" time-zone="UTC"');
       const stops = () =>
         all(el, '.day[tabindex="0"]').map((day) => day.dataset.day);
       expect(stops()).toEqual(["2026-12-26"]);
       el.month = "2027-01";
+      await settled();
       expect(stops()).toEqual(["2027-01-01"]);
     });
 
@@ -641,7 +734,7 @@ describe("swell-calendar", () => {
       expect(active(el).dataset.day).toBe("2026-12-08");
     });
 
-    it("goes on into the months around it and fires change", async () => {
+    it("goes on into the months around it and fires month", async () => {
       const el = calendar([]);
       const log = events(el);
       cell(el, "2026-12-31").focus();
@@ -649,13 +742,13 @@ describe("swell-calendar", () => {
       await userEvent.keyboard("{ArrowRight}{ArrowRight}");
       expect(log).toEqual([]);
       await userEvent.keyboard("{ArrowRight}");
-      expect(log).toEqual(["change 2027-01"]);
+      expect(log).toEqual(["month 2027-01"]);
       expect(active(el).dataset.day).toBe("2027-01-03");
       await userEvent.keyboard("{PageDown}");
       expect(active(el).dataset.day).toBe("2027-02-03");
       await userEvent.keyboard("{PageUp}{PageUp}");
       expect(active(el).dataset.day).toBe("2026-12-03");
-      expect(log.at(-1)).toBe("change 2026-12");
+      expect(log.at(-1)).toBe("month 2026-12");
     });
 
     it("tabs from the day to what it holds, then out", async () => {
@@ -685,7 +778,7 @@ describe("swell-calendar", () => {
       expect(log).toEqual(["add 2026-12-09", "add 2026-12-09"]);
     });
 
-    it("keeps the focus when the items are replaced", () => {
+    it("keeps the focus when the items are replaced", async () => {
       const items = [{ id: "a", label: "A", from: "2026-12-09" }];
       const el = calendar(items, 'month="2026-12" openable');
       bars(el, "A")[0]?.focus();
@@ -693,9 +786,11 @@ describe("swell-calendar", () => {
         { id: "b", label: "B", from: "2026-12-09" },
         { ...items[0], label: "A new" },
       ];
+      await settled();
       expect(active(el).textContent).toContain("A new");
       expect(active(el).tabIndex).toBe(0);
       el.items = [];
+      await settled();
       expect(active(el)).toBe(cell(el, "2026-12-09"));
     });
 
@@ -763,7 +858,7 @@ describe("swell-calendar", () => {
         all(el, '[aria-selected="true"]').map((day) => day.dataset.day),
       ).toEqual(["2026-12-10"]);
       await userEvent.click(cell(el, "2026-12-11"));
-      expect(one(el, ".list").textContent).toContain("Nothing here.");
+      expect(one(el, ".list").textContent).toContain("Nothing here yet.");
       expect(log).toEqual([]);
       await userEvent.click(one(el, ".list .add"));
       expect(log).toEqual(["add 2026-12-11"]);
@@ -779,12 +874,12 @@ describe("swell-calendar", () => {
       const log = events(el);
       await expect.poll(() => el.matches(":state(narrow)")).toBe(true);
       await userEvent.click(cell(el, "2027-01-01"));
-      expect(log).toEqual(["change 2027-01"]);
+      expect(log).toEqual(["month 2027-01"]);
       expect(headings(el)).toEqual(["Friday, January 1"]);
       expect(active(el).dataset.day).toBe("2027-01-01");
       await userEvent.click(page.getByRole("button", { name: "Next month" }));
       expect(headings(el)).toEqual([]);
-      expect(one(el, ".list").textContent).toBe("Nothing here.");
+      expect(one(el, ".list").textContent).toBe("Nothing here yet.");
     });
 
     it("opens an item from its list, and picks with the keyboard", async () => {
@@ -797,6 +892,31 @@ describe("swell-calendar", () => {
       expect(active(el).dataset.day).toBe("2026-12-02");
       await userEvent.click(all(el, ".list .row")[1] as HTMLElement);
       expect(log).toEqual([`open ${JSON.stringify(items[1])}`]);
+    });
+
+    it("takes its form from the room it is given, not from what it holds", async () => {
+      const el = calendar(items);
+      const row = el.parentElement as HTMLElement;
+      row.style.display = "flex";
+      expect(el.offsetWidth).toBe(1000);
+      row.style.cssText = "width: max-content";
+      await expect.poll(() => el.matches(":state(narrow)")).toBe(true);
+      const { offsetWidth } = el;
+      el.items = [{ label: "A long name ".repeat(30), from: "2026-12-09" }];
+      await settled();
+      expect(el.offsetWidth).toBe(offsetWidth);
+    });
+
+    it("turns without an error of its observer", async () => {
+      const errors: string[] = [];
+      const listen = (event: ErrorEvent) => void errors.push(event.message);
+      addEventListener("error", listen);
+      const el = calendar(items);
+      (el.parentElement as HTMLElement).style.width = "340px";
+      await expect.poll(() => el.matches(":state(narrow)")).toBe(true);
+      await new Promise(requestAnimationFrame);
+      removeEventListener("error", listen);
+      expect(errors).toEqual([]);
     });
 
     it("turns with the room it gets", async () => {
@@ -872,6 +992,14 @@ describe("swell-calendar", () => {
     await expect.poll(() => one(el, ".time").checkVisibility()).toBe(true);
   });
 
+  it("takes its name from an element in the page", () => {
+    mount('<h2 id="heading">Bookings of the shop</h2>');
+    const el = calendar([], 'month="2026-12" aria-labelledby="heading"');
+    expect(one(el, ".grid").getAttribute("aria-label")).toBe(
+      "Bookings of the shop, December 2026",
+    );
+  });
+
   it("shows every item on paper", () => {
     const el = calendar(FULL);
     dispatchEvent(new Event("beforeprint"));
@@ -895,7 +1023,7 @@ describe("swell-calendar", () => {
     configure({ components: { calendar: { border: { radius: "3px" } } } });
     const el = calendar([]);
     expect(getComputedStyle(el).borderTopLeftRadius).toBe("3px");
-    el.setAttribute("plain", "");
+    el.setAttribute("appearance", "plain");
     expect(getComputedStyle(el).borderTopWidth).toBe("0px");
   });
 

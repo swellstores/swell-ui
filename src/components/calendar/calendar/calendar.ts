@@ -1,7 +1,10 @@
+import { accessibleName, fill } from "../../../runtime/content.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
 import { languageOf } from "../../../runtime/language.ts";
 import { follow, place } from "../../../runtime/popup.ts";
+import { afterClick } from "../../../runtime/press.ts";
+import { fieldsOf, read, type Field } from "../../../runtime/records.ts";
 import "../../core/button/button.ts";
 import "../../core/text/text.ts";
 import {
@@ -20,13 +23,15 @@ import styles from "./calendar.css?inline";
 
 /** A record of the host's, shown as it is; its fields are the host's own. */
 type Item = Record<string, any>;
-type Get = (item: any) => unknown;
 
-/** Which value of an item to take: a field's name, with dots for one inside, or a function of the item. */
-type Field = string | Get;
-
-const FIELDS = ["from", "to", "item-label", "item-type"] as const;
-type FieldName = (typeof FIELDS)[number];
+/** The attributes that name a field of an item, and the field each names by default. */
+const FIELDS = {
+  from: "from",
+  to: "to",
+  "item-label": "label",
+  "item-type": "",
+};
+type FieldName = keyof typeof FIELDS;
 
 /** The words the calendar says by itself, in English; each is an attribute. */
 const WORDS = {
@@ -35,8 +40,8 @@ const WORDS = {
   "today-label": "Today",
   "more-label": "{count} more",
   "add-label": "Add on {day}",
-  "all-label": "Show all days",
-  empty: "Nothing here.",
+  "reset-label": "Show all days",
+  empty: "Nothing here yet.",
 };
 type Word = keyof typeof WORDS;
 
@@ -58,6 +63,7 @@ const step = (name: string, path: string) =>
 
 /** The list of a day comes first, so an item's slot shows there while it is open: of slots of one name, the first takes the content. */
 const TEMPLATE = `
+  <div class="ruler"></div>
   <div class="head">
     <swell-text class="title" type="subheading" level="2"><span aria-live="polite"></span></swell-text>
     ${step("previous", "m15 18-6-6 6-6")}${step("next", "m9 18 6-6-6-6")}
@@ -156,40 +162,45 @@ const nameOf = (entry: Entry, formats: Formats) =>
  * A month of items on their days, like a wall calendar: bookings, classes, rentals, deadlines. An item that lasts several days runs across them as a bar, on into the next week; one with a time shows it.
  * A day shows three items, or four when that is all, then "2 more", which opens the day's list. Under 640px of its own width the calendar is a small month with a dot for each item, up to three, above a list of the days that have something; a press on a day lists that day alone. Under 900px a day shows labels without their times, which their tooltips keep.
  * The arrow keys move between the days, Home and End to the ends of the week, PageUp and PageDown between the months; Tab goes on to what the day holds.
- * Name it with `aria-label`, such as `Bookings`. Set `items` from script; to load only what shows, ask for the records of `first` to `last`, at the start and on `change`.
+ * Name it with `aria-label`, such as `Bookings`, or `aria-labelledby`. Set `items` from script; to load only what shows, ask for the records of `first` to `last`, at the start and on `month`.
  *
  * @tag swell-calendar
- * @slot item:id - What an item shows in place of its label, such as its label and a badge: `item:` and the item's `id`, or its place in `items` when it has none. Its time stays beside it. A day has room for a line and cuts off its end, so a badge goes first, extra small. In the weeks after its first one the item shows its label.
- * @attr {string} month - The month shown, such as `2026-12`; today's by default. It follows the person.
+ * @slot item:<id> - What the item with this `id` shows in place of its label, such as its label and a badge. An item without an `id` goes by its place in `items`: `item:0`. Its time stays beside it. A day has room for a line and cuts off its end, so a badge goes first, extra small. In the weeks after its first one the item shows its label.
+ * @attr {string} month - The month shown, such as `2026-12`; today's by default. It follows the user.
  * @attr {string} from - The field with the day an item starts, such as `2026-12-28`, or its full time, such as `2026-12-28T18:00:00Z`; `from` by default. An item without one isn't shown.
  * @attr {string} to - The field with an item's last day, or the time it ends; `to` by default. Without one the item is on one day.
- * @attr {string} item-label - The field with an item's text; `label` by default.
+ * @attr {string} item-label - The field with an item's text, such as `title`; `label` by default. An item without one shows its `id`.
  * @attr {string} item-type - The field with an item's color: `success`, `warning`, `danger` or `neutral`; any other value is the accent. Color alone doesn't reach everyone: let the label or the slot say it too.
  * @attr {string} time-zone - The zone whose days and clock the full times are shown in, such as `America/Los_Angeles`; the reader's by default.
  * @attr {number} first-day - The day a week starts on, 0 for Sunday to 6 for Saturday; the reader's own by default.
  * @attr {boolean} openable - A press on an item fires `open`.
  * @attr {boolean} addable - A press on a day, or its +, fires `add`.
- * @attr {boolean} plain - Without its own frame, for a calendar inside a card.
+ * @attr {"plain"} appearance - `plain` draws no frame, for a calendar in a `<swell-card>`; only the attribute sets it.
  * @attr {string} previous-label - The name of the button to the month before; `Previous month` by default.
  * @attr {string} next-label - The name of the button to the month after; `Next month` by default.
  * @attr {string} today-label - The button to today's month; `Today` by default.
  * @attr {string} more-label - The button to the items a day has no room for; `{count} more` by default.
  * @attr {string} add-label - The name of a day's +; `Add on {day}` by default.
- * @attr {string} all-label - The button back from one day to the whole month's list; `Show all days` by default.
- * @attr {string} empty - What the list says when it has nothing; `Nothing here.` by default.
- * @fires {CustomEvent<{ item: Record<string, any> }>} open - The person pressed an item of an `openable` calendar: the record, in `detail.item`. It bubbles.
- * @fires {CustomEvent<{ day: string }>} add - The person pressed a day of an `addable` calendar, or its +: the day, such as `2026-12-28`, in `detail.day`. It bubbles.
- * @fires change - The person moved to another month: `month`, `first` and `last` tell which. It bubbles.
+ * @attr {string} reset-label - The button back from one day to the whole month's list; `Show all days` by default.
+ * @attr {string} empty - What the list says when it has nothing; `Nothing here yet.` by default.
+ * @attr {string} aria-label - The name of the calendar for screen readers.
+ * @attr {string} aria-labelledby - The id of an element in the page that names the calendar in place of `aria-label`, such as its heading.
+ * @fires {CustomEvent<{ item: any }>} open - The user pressed an item of an `openable` calendar, with its record in `detail.item`; it bubbles. A listener that cancels the click keeps it from firing.
+ * @fires {CustomEvent<{ day: string }>} add - The user pressed a day of an `addable` calendar, or its +, with the day, such as `2026-12-28`, in `detail.day`; it bubbles. A listener that cancels the click keeps it from firing.
+ * @fires {CustomEvent<{ month: string; first: string; last: string }>} month - The user moved to another month, with the new `month`, `first` and `last` in `detail`; it bubbles.
  * @cssstate narrow - The calendar is a small month with a list under it.
  */
 export class SwellCalendar extends SwellShadowElement {
+  static override appearance = "calendar";
+  static override appearances = ["plain"];
   static override styles = styles;
   static override template = TEMPLATE;
   static override observedAttributes = [
     ...SwellShadowElement.observedAttributes,
-    ...FIELDS,
+    ...Object.keys(FIELDS),
     ...Object.keys(WORDS),
     "aria-label",
+    "aria-labelledby",
     "month",
     "time-zone",
     "first-day",
@@ -198,8 +209,7 @@ export class SwellCalendar extends SwellShadowElement {
   ];
 
   #items: readonly Item[] = [];
-  /** The fields the host gave as functions; an attribute holds a name. */
-  #functions: Partial<Record<FieldName, Get>> = {};
+  #fields = fieldsOf(this);
   /** `items` as last read, in the order they are laid out; none when they or how to read them changed. */
   #entries: Entry[] | undefined;
   #language: string | undefined;
@@ -220,6 +230,7 @@ export class SwellCalendar extends SwellShadowElement {
   /** The list closes because the focus left it, so the focus stays where it went. */
   #focusLeft = false;
   #narrow = false;
+  #queued = false;
   #most = MOST;
   #unfollow: (() => void) | undefined;
   #tick: ReturnType<typeof setInterval> | undefined;
@@ -256,14 +267,14 @@ export class SwellCalendar extends SwellShadowElement {
   // The types of the properties are spelled out: the frameworks' declarations are made from their text.
 
   /** The records shown, plain objects; `null` shows none. */
-  get items(): readonly Record<string, any>[] {
+  get items(): readonly Record<string, any>[] | null | undefined {
     return this.#items;
   }
 
   set items(value: readonly Record<string, any>[] | null | undefined) {
     this.#items = Array.isArray(value) ? (value as Item[]) : [];
     this.#entries = undefined;
-    this.#render();
+    this.#queue();
   }
 
   /** The field, or a function of the item, with the day or the time it starts. */
@@ -271,7 +282,7 @@ export class SwellCalendar extends SwellShadowElement {
     return this.#field("from");
   }
 
-  set from(value: string | ((item: any) => unknown)) {
+  set from(value: string | ((item: any) => unknown) | null | undefined) {
     this.#setField("from", value);
   }
 
@@ -280,7 +291,7 @@ export class SwellCalendar extends SwellShadowElement {
     return this.#field("to");
   }
 
-  set to(value: string | ((item: any) => unknown)) {
+  set to(value: string | ((item: any) => unknown) | null | undefined) {
     this.#setField("to", value);
   }
 
@@ -289,7 +300,7 @@ export class SwellCalendar extends SwellShadowElement {
     return this.#field("item-label");
   }
 
-  set itemLabel(value: string | ((item: any) => unknown)) {
+  set itemLabel(value: string | ((item: any) => unknown) | null | undefined) {
     this.#setField("item-label", value);
   }
 
@@ -298,7 +309,7 @@ export class SwellCalendar extends SwellShadowElement {
     return this.#field("item-type");
   }
 
-  set itemType(value: string | ((item: any) => unknown)) {
+  set itemType(value: string | ((item: any) => unknown) | null | undefined) {
     this.#setField("item-type", value);
   }
 
@@ -349,7 +360,8 @@ export class SwellCalendar extends SwellShadowElement {
     super.connectedCallback();
     this.#measure();
     this.#render();
-    this.#resize?.observe(this);
+    // The ruler has no height, which a narrow one changes: an observer that changes what it observes reports an error.
+    this.#resize?.observe(this.#part("ruler"));
     // A page left open overnight marks the new day.
     this.#tick = setInterval(() => {
       if (this.#now() !== this.#today) this.#render();
@@ -368,12 +380,9 @@ export class SwellCalendar extends SwellShadowElement {
   }
 
   protected override update(name: string): void {
-    if (FIELDS.includes(name as FieldName)) {
-      delete this.#functions[name as FieldName];
-      this.#entries = undefined;
-    }
-    if (name === "time-zone") this.#entries = undefined;
-    this.#render();
+    this.#fields.forget(name);
+    if (name in FIELDS || name === "time-zone") this.#entries = undefined;
+    this.#queue();
   }
 
   protected override extraStates(): string[] {
@@ -393,27 +402,13 @@ export class SwellCalendar extends SwellShadowElement {
   }
 
   #field(name: FieldName): Field {
-    return (
-      this.#functions[name] ??
-      this.getAttribute(name) ??
-      { from: "from", to: "to", "item-label": "label", "item-type": "" }[name]
-    );
+    return this.#fields.get(name) || FIELDS[name];
   }
 
   #setField(name: FieldName, value: Field | null | undefined) {
-    if (typeof value === "function") {
-      this.#functions[name] = value;
-      this.#entries = undefined;
-      this.#render();
-      return;
-    }
-    if (this.#functions[name]) {
-      delete this.#functions[name];
-      this.#entries = undefined;
-    }
-    if (value == null) this.removeAttribute(name);
-    else this.setAttribute(name, value);
-    this.#render();
+    this.#fields.set(name, value);
+    this.#entries = undefined;
+    this.#queue();
   }
 
   #word(name: Word): string {
@@ -456,35 +451,27 @@ export class SwellCalendar extends SwellShadowElement {
   #read(): Entry[] {
     if (this.#entries) return this.#entries;
     const zone = this.#zone;
-    const [from, to, label, type] = FIELDS.map((name) => {
-      const field = this.#field(name);
-      if (typeof field === "function") return field;
-      return (item: Item): unknown =>
-        field in item
-          ? item[field]
-          : field
-              .split(".")
-              .reduce<unknown>(
-                (value, key) => (value as Item | null | undefined)?.[key],
-                item,
-              );
-    }) as [Get, Get, Get, Get];
+    const value = (item: Item, name: FieldName) =>
+      read(item, this.#field(name));
     this.#entries = this.#items
       .flatMap((item, index): Entry[] => {
         const starts =
-          item && typeof item === "object" ? momentOf(from(item), zone) : null;
+          item && typeof item === "object"
+            ? momentOf(value(item, "from"), zone)
+            : null;
         if (!starts) return [];
-        const ends = momentOf(to(item), zone);
-        const kind = textOf(type(item));
+        const ends = momentOf(value(item, "to"), zone);
+        const kind = textOf(value(item, "item-type"));
+        const id = textOf(item.id);
         return [
           {
             index,
-            id: textOf(item.id) || String(index),
+            id: id || String(index),
             first: starts.day,
             last: lastDay(starts, ends),
             from: starts,
             to: ends,
-            label: textOf(label(item)) || "–",
+            label: textOf(value(item, "item-label")) || id || "–",
             type: TYPES.includes(kind) ? kind : "",
           },
         ];
@@ -523,8 +510,8 @@ export class SwellCalendar extends SwellShadowElement {
   };
 
   /**
-   * Draws what's in `box` again when `view`, all it shows, has changed.
-   * The focus goes back to the same control, or to the box when that is gone.
+   * Draws what's in `box` again when `view`, all it shows, has changed. A control that is still there stays, with its new content, so a dialog it opened gives the focus back to it.
+   * The focus in the box goes back to the same control, or to the box when that is gone.
    */
   #fill(box: HTMLElement, view: unknown, draw: () => Node[]) {
     const text = JSON.stringify(view);
@@ -532,15 +519,39 @@ export class SwellCalendar extends SwellShadowElement {
     this.#drawn.set(box, text);
     const focused = this.shadowRoot?.activeElement as HTMLElement | null;
     const inside = focused && focused !== box && box.contains(focused);
-    box.replaceChildren(...draw());
-    if (!inside) return;
-    const same = [...box.querySelectorAll<HTMLElement>("[data-key]")].find(
-      ({ dataset }) => dataset.key === focused.dataset.key,
+    const controls = (root: HTMLElement) =>
+      root.querySelectorAll<HTMLElement>("[data-key]");
+    const old = new Map(
+      [...controls(box)].map((each) => [each.dataset.key, each]),
     );
-    (same ?? box).focus({ preventScroll: true });
+    const next = make("div", "", ...draw());
+    for (const control of controls(next)) {
+      const same = old.get(control.dataset.key);
+      if (same?.localName !== control.localName) continue;
+      for (const { name } of [...same.attributes]) same.removeAttribute(name);
+      for (const { name, value } of control.attributes)
+        if (name !== "style") same.setAttribute(name, value);
+      // A page's content policy may refuse a style attribute.
+      same.style.cssText = control.style.cssText;
+      same.replaceChildren(...control.childNodes);
+      control.replaceWith(same);
+    }
+    box.replaceChildren(...next.childNodes);
+    if (inside)
+      (focused.isConnected ? focused : box).focus({ preventScroll: true });
+  }
+
+  /** Draws once for all the changes a script makes together. */
+  #queue() {
+    if (this.#queued) return;
+    this.#queued = true;
+    queueMicrotask(() => {
+      if (this.#queued) this.#render();
+    });
   }
 
   #render() {
+    this.#queued = false;
     if (!this.isConnected) return;
     const formats = this.#syncFormats();
     const month = this.month;
@@ -559,7 +570,7 @@ export class SwellCalendar extends SwellShadowElement {
     const title = formats.capital(formats.month.format(at(`${month}-01`)));
     const text = this.#part("title").firstElementChild as HTMLElement;
     if (text.textContent !== title) text.textContent = title;
-    const name = this.getAttribute("aria-label");
+    const name = accessibleName(this);
     this.#grid.setAttribute("aria-label", name ? `${name}, ${title}` : title);
     this.#part("previous").setAttribute(
       "aria-label",
@@ -689,14 +700,13 @@ export class SwellCalendar extends SwellShadowElement {
   }
 
   #count(count: number, formats: Formats): string {
-    return this.#word("more-label").replace(
-      "{count}",
-      formats.number.format(count),
-    );
+    return fill(this.#word("more-label"), {
+      count: formats.number.format(count),
+    });
   }
 
   #addLabel(day: string): string {
-    return this.#word("add-label").replace("{day}", day);
+    return fill(this.#word("add-label"), { day });
   }
 
   /** The number of a day, which a screen reader says in full: what a day holds is its name. */
@@ -859,7 +869,7 @@ export class SwellCalendar extends SwellShadowElement {
         const day = entry.first < month ? `${month}-01` : entry.first;
         days.set(day, [...(days.get(day) ?? []), entry]);
       }
-    const all = this.#picked ? this.#word("all-label") : "";
+    const all = this.#picked ? this.#word("reset-label") : "";
     const sections = [...days];
     this.#fill(
       list,
@@ -907,11 +917,19 @@ export class SwellCalendar extends SwellShadowElement {
   #show(day: string) {
     this.#day = day;
     const month = day.slice(0, 7);
-    if (month === this.month) return this.#render();
-    this.setAttribute("month", month);
+    const other = month !== this.month;
+    if (other) this.setAttribute("month", month);
+    this.#render();
+    if (!other) return;
     if (this.#grid.contains(this.shadowRoot?.activeElement ?? null))
       this.#cell(day)?.focus();
-    this.dispatchEvent(new Event("change", { bubbles: true }));
+    const { first, last } = this;
+    this.dispatchEvent(
+      new CustomEvent("month", {
+        bubbles: true,
+        detail: { month, first, last },
+      }),
+    );
   }
 
   /** Lists a day alone; the picked day again, all days. */
@@ -927,8 +945,7 @@ export class SwellCalendar extends SwellShadowElement {
     );
   }
 
-  #open(index: number) {
-    const item = this.#items[index];
+  #open(item: Item | undefined) {
     // The list closes first and gives the focus back, so what the host opens gives it back there too.
     if (this.#listed) this.#panel.hidePopover();
     this.dispatchEvent(
@@ -951,18 +968,21 @@ export class SwellCalendar extends SwellShadowElement {
     const add = find(".add")?.dataset.add;
     const more = find(".more")?.dataset.more;
     const item = find("[data-item]")?.dataset.item;
+    const record = this.#items[Number(item)];
     const day = find(".day")?.dataset.day;
     const month = `${this.month}-01`;
     if (find(".previous")) this.#show(addMonths(month, -1));
     else if (find(".next")) this.#show(addMonths(month, 1));
     else if (find(".now")) this.#toToday();
     else if (find(".all")) this.#pick(this.#picked);
-    else if (add) this.#add(add);
+    else if (add) afterClick(event, () => this.#add(add));
     else if (more) {
       if (more !== pressed) this.#list(more);
     } else if (item) {
-      if (this.openable) this.#open(Number(item));
-    } else if (day) this.#press(day);
+      if (this.openable) afterClick(event, () => this.#open(record));
+    }
+    // The press that closed a day's list only did that.
+    else if (day && !pressed) afterClick(event, () => this.#press(day));
   };
 
   /** A press on a day itself. */
