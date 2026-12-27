@@ -9,7 +9,7 @@ const PASSED = ["name", "autocomplete", "minlength", "maxlength", "rows"];
  * Enter adds a line; the field grows only when the user drags its corner.
  *
  * @tag swell-textarea
- * @attr {string} label - The label of the field.
+ * @attr {string} label - The label of the field. Without it, such as in a table's cell, the field takes its name from its own `aria-label`.
  * @attr {string} optional - A marker after the label, such as `(optional)`, in the host's language; it joins the field's name.
  * @attr {string} hint - Help text under the field.
  * @slot hint - Help content under the field in place of the `hint` text; it describes the textarea, and hiding it with `hidden` brings the `hint` text back.

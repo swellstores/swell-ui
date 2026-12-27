@@ -39,6 +39,13 @@ describe("swell-switch", () => {
     expect(change).toHaveBeenCalledTimes(2);
   });
 
+  it("takes its name from its aria-label without a label", async () => {
+    mount('<swell-switch aria-label="Sell TS-01"></swell-switch>');
+    await expect
+      .element(page.getByRole("switch", { name: "Sell TS-01" }))
+      .toBeInTheDocument();
+  });
+
   it("takes part in its form while on", () => {
     const form = mount<HTMLFormElement>(
       '<form><swell-switch name="sync" checked></swell-switch></form>',

@@ -286,6 +286,46 @@ export const Overview: Story = {
         "The host passes the marker in its language; it follows the label in the quiet color and joins the field's name.",
       ),
       section(
+        "Dates and times",
+        html`${[
+          ["date", "2026-12-28"],
+          ["time", "14:30"],
+          ["datetime-local", "2026-12-28T14:30"],
+          ["month", "2026-12"],
+        ].map(([type, value]) =>
+          grid(
+            example(
+              `${name(type as string)} · empty`,
+              html`<swell-input label="Due" type=${type}></swell-input>`,
+            ),
+            example(
+              `${name(type as string)} · with a value`,
+              html`<swell-input
+                label="Due"
+                type=${type}
+                value=${value}
+              ></swell-input>`,
+            ),
+          ),
+        )}`,
+        "The browser draws the parts, its own mm/dd/yyyy and the picker, and shows a date as the reader writes it. Firefox and Safari on a computer have no month picker: there a month is typed as 2026-12.",
+      ),
+      section(
+        "In a table's cell",
+        grid(
+          example(
+            "Named by aria-label",
+            html`<swell-input
+              size="xsmall"
+              aria-label="Cost of TS-01"
+              value="12.40"
+              inputmode="decimal"
+            ></swell-input>`,
+          ),
+        ),
+        "Without a label the field takes its name from its own aria-label.",
+      ),
+      section(
         "Hint content",
         grid(
           example(

@@ -19,6 +19,13 @@ afterEach(() => {
 });
 
 describe("swell-textarea", () => {
+  it("takes its name from its aria-label without a label", async () => {
+    mount('<swell-textarea aria-label="Note for TS-01"></swell-textarea>');
+    await expect
+      .element(page.getByRole("textbox", { name: "Note for TS-01" }))
+      .toBeInTheDocument();
+  });
+
   it("draws a disabled field from field.disabled, as an input does", () => {
     configure({
       field: {

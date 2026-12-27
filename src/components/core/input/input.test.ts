@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page, server, userEvent } from "vitest/browser";
 import { configure } from "../../../runtime/config.ts";
 import { mount, probe, tabFromField } from "../../../testing/probe.ts";
 import "../button/button.ts";
@@ -268,6 +268,154 @@ describe("swell-input", () => {
     document.body.append(el);
     customElements.define("swell-input-late", class extends SwellInput {});
     expect(control(el).disabled).toBe(true);
+  });
+
+  it("takes its name from its aria-label while it has no label", async () => {
+    const el = mount('<swell-input aria-label="Cost of TS-01"></swell-input>');
+    await expect
+      .element(page.getByRole("textbox", { name: "Cost of TS-01" }))
+      .toBeInTheDocument();
+    el.setAttribute("label", "Cost");
+    expect(control(el).hasAttribute("aria-label")).toBe(false);
+    el.setAttribute("label", "");
+    expect(control(el).getAttribute("aria-label")).toBe("Cost of TS-01");
+    el.setAttribute("aria-label", "Cost of TS-02");
+    expect(control(el).getAttribute("aria-label")).toBe("Cost of TS-02");
+    el.removeAttribute("aria-label");
+    expect(control(el).hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("leaves a name the host gave the native input", () => {
+    const el = mount("<swell-input></swell-input>");
+    control(el).setAttribute("aria-label", "Cost");
+    el.setAttribute("label", "Price");
+    expect(control(el).getAttribute("aria-label")).toBe("Cost");
+  });
+
+  describe("dates and times", () => {
+    const VALUES = {
+      date: "2026-12-28",
+      time: "14:30",
+      "datetime-local": "2026-12-28T14:30",
+      month: "2026-12",
+    };
+    const MUTED = () => probe("var(--swell-color-muted)", "color");
+    const fill = (el: Element) =>
+      getComputedStyle(control(el)).getPropertyValue("-webkit-text-fill-color");
+
+    it.each(Object.entries(VALUES))(
+      "takes and gives a %s in one form, quiet while it is empty",
+      (type, value) => {
+        const el = mount<SwellInput>(
+          `<swell-input label="Due" type="${type}"></swell-input>`,
+        );
+        const input = control(el);
+        // Firefox and WebKit have no month field.
+        const drawn = input.type === type;
+        expect(drawn || type === "month").toBe(true);
+        if (drawn) expect(fill(el)).toBe(MUTED());
+        el.value = value;
+        expect([el.value, input.value]).toEqual([value, value]);
+        expect(input.checkValidity()).toBe(true);
+        expect(fill(el)).not.toBe(MUTED());
+        el.value = "";
+        if (drawn) expect(fill(el)).toBe(MUTED());
+      },
+    );
+
+    it.each(["date", "time", "datetime-local"])(
+      "keeps the label of an empty %s above the browser's own text",
+      (type) => {
+        const el = mount(
+          `<swell-input label="Due" type="${type}"></swell-input>`,
+        );
+        const raised = mount(
+          '<swell-input label="Due" value="1"></swell-input>',
+        );
+        const top = (field: Element) =>
+          part(field, "label").getBoundingClientRect().top -
+          field.getBoundingClientRect().top;
+        for (const field of [el, raised])
+          for (const animation of field.getAnimations({ subtree: true }))
+            animation.finish();
+        expect(top(el)).toBeCloseTo(top(raised), 1);
+      },
+    );
+
+    it("is quiet again when its form is reset, and as loud as any text in another type", async () => {
+      const host = mount<HTMLFormElement>(
+        '<form><swell-input label="Due" type="date"></swell-input></form>',
+      );
+      const el = host.querySelector("swell-input") as SwellInput;
+      el.value = VALUES.date;
+      host.reset();
+      await expect.poll(() => fill(el)).toBe(MUTED());
+      el.setAttribute("type", "text");
+      expect(fill(el)).not.toBe(MUTED());
+    });
+
+    it("keeps a date in its range and steps", () => {
+      const el = mount<SwellInput>(
+        '<swell-input label="Due" type="date" min="2026-12-01" max="2026-12-31" step="7"></swell-input>',
+      );
+      const { validity } = control(el);
+      el.value = "2026-11-30";
+      expect(validity.rangeUnderflow).toBe(true);
+      el.value = "2027-01-01";
+      expect(validity.rangeOverflow).toBe(true);
+      el.value = "2026-12-02";
+      expect(validity.stepMismatch).toBe(true);
+      el.value = "2026-12-08";
+      expect(validity.valid).toBe(true);
+    });
+
+    it.skipIf(server.browser === "chromium")(
+      "takes a written month where the browser has no month field",
+      () => {
+        const el = mount<SwellInput>(
+          '<swell-input type="month" aria-label="Month"></swell-input>',
+        );
+        const input = control(el);
+        expect(input.placeholder).toMatch(/^\d{4}-\d{2}$/);
+        el.value = "December";
+        expect(input.validity.patternMismatch).toBe(true);
+        el.value = "2026-12";
+        expect(input.validity.valid).toBe(true);
+        el.setAttribute("type", "text");
+        expect([input.placeholder, input.hasAttribute("pattern")]).toEqual([
+          " ",
+          false,
+        ]);
+      },
+    );
+
+    const FORM =
+      '<swell-input label="Due" type="date" value="2026-12-28"></swell-input><swell-input label="Name"></swell-input><swell-button>Save</swell-button>';
+
+    it("submits through the form's swell-button on Enter, and leaves no button behind", async () => {
+      const submit = form(FORM);
+      const el = document.querySelector("swell-input") as SwellInput;
+      el.focus();
+      await userEvent.keyboard("{Enter}");
+      await settle();
+      expect(submit).toHaveBeenCalledTimes(1);
+      expect(el.querySelector("button")).toBeNull();
+    });
+
+    it.skipIf(server.browser === "webkit")(
+      "opens the picker and submits nothing on Enter on the browser's own button",
+      async () => {
+        const submit = form(FORM);
+        const el = document.querySelector("swell-input") as SwellInput;
+        el.focus();
+        await userEvent.keyboard("{Tab}{Tab}{Tab}");
+        expect(document.activeElement).toBe(control(el));
+        await userEvent.keyboard("{Enter}");
+        await settle();
+        expect(submit).not.toHaveBeenCalled();
+        await userEvent.keyboard("{Escape}");
+      },
+    );
   });
 
   describe("optional marker", () => {
