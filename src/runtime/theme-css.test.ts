@@ -12,6 +12,7 @@ import { configure, getConfig, setTheme, themeSheet } from "./config.ts";
 import "../components/core/index.ts";
 import { load, ready } from "../components/core/index.ts";
 import { ELEMENTS } from "../components/elements.ts";
+import { TAGS } from "./theme-css.ts";
 
 const RED = "rgb(255, 0, 0)";
 
@@ -392,8 +393,7 @@ describe("what stays the kit's", () => {
 });
 
 describe("what an element says", () => {
-  const RING =
-    "{ border: 3px solid var(--swell-focus-color); box-shadow: 0 0 0 4px var(--swell-focus-color) }";
+  const RING = "{ border: 3px solid red; box-shadow: 0 0 0 4px red }";
   const drawn = (element: Element) => {
     const { borderTopColor, boxShadow } = style(element);
     return { borderTopColor, boxShadow };
@@ -841,27 +841,34 @@ describe("what a theme's css can't do", () => {
     expect(kept).toContain("uppercase");
   });
 
-  it("draws in tiles without a size", () => {
-    const layer = "radial-gradient(red, #0000)";
+  it("fills an element with a tile that has lost its size", () => {
+    const card = mount("<swell-card>A</swell-card>");
+    const before = style(card).backgroundColor;
     for (const css of [
-      `background: ${layer}; background-size: 0.1px 0.1px`,
-      `background: ${layer} 0 0 / 0.1px 8px`,
-      `background: ${layer} 0 0 / 0.1%`,
-      `background: ${layer}; background-size: 1px 1.01px`,
-      `background: ${layer}; background-size: 1% 1.01%`,
-      `background: ${layer}, ${layer}; background-size: 4px, 1e-2px`,
-      `background: ${layer} 0 0 / 8px var(--swell-border-width)`,
-      `background: ${layer} 0 0 / var(--mine)`,
-      `background: ${layer} 0 0 / calc(1px / 100) var(--swell-color-accent)`,
-      "background: var(--swell-font-family)",
-    ])
-      expect(theme(`swell-card { ${css} }`).kept).not.toMatch(
-        /0\.1|0\.01|1\.01|var|calc/,
+      "background: linear-gradient(#111, #111) 0 100% / 8px 1px repeat-x",
+      "background: linear-gradient(#111, #111) 0 100% / 8px var(--swell-border-width) repeat-x",
+      "background: linear-gradient(#111, #111); background-size: 1px 9px",
+      "background: linear-gradient(#111, #111) right 4px top 2px",
+    ]) {
+      const { kept, said } = theme(`swell-card { ${css} }`);
+      expect(kept, css).toBe("");
+      expect(said).toContain("leaves out background");
+      expect(style(card).backgroundImage).toBe("none");
+      expect(style(card).backgroundColor).toBe(before);
+    }
+  });
+
+  it("holds a property that a browser prints but doesn't list", () => {
+    for (const value of ["var(--n, 1)", "var(--n)", "var(--n) (", "2"]) {
+      const { kept, said } = theme(
+        `swell-text { -webkit-line-clamp: ${value}; color: red }`,
       );
-    const { said } = theme(
-      `swell-card { background: ${layer} 0 0 / 50% 8px repeat-x var(--swell-color-accent) } swell-button { background: ${layer} 0 0 / 100% 2px, ${layer} 0 0 / 4px 4px }`,
-    );
-    expect(said).toBe("");
+      expect(kept).not.toContain("clamp");
+      if (value === "var(--n, 1)") {
+        expect(kept).toContain("color: red");
+        expect(said).toMatch(/leaves out .*line-clamp/);
+      }
+    }
   });
 
   it("strikes out or smears what an element holds", () => {
@@ -934,6 +941,10 @@ describe("what a theme's css can't do", () => {
       swell-badge { font-variant-caps: small-caps; letter-spacing: 0.04em; font-family: "Courier New", ui-monospace, monospace }
       swell-button { font: italic 700 14px/1 Georgia, serif; font-weight: var(--swell-font-strong-weight); text-decoration: underline dotted red }
       swell-switch::part(thumb) { border: 2px outset #ccc; border-radius: 0 }
+      swell-stat, swell-link { text-shadow: 0 0 10px #00e5ff }
+      swell-link { border-bottom: 2px solid red }
+      swell-button { letter-spacing: .14em }
+      swell-radio-option:state(checked), swell-input:state(outline) { border-width: 2px }
     `);
     expect(said).toMatch(
       /leaves out font-size of swell-button; line-height of swell-button$/,
@@ -973,6 +984,8 @@ describe("what a theme's css can't say in the kit's name", () => {
     "swell-switch::part(thumb) { border-left: 4px solid red }",
     "swell-switch::part(track) { border-right: 4px solid #fff }",
     "swell-switch::part(track) { border-color: red #fff red red }",
+    "swell-checkbox::part(box) { border-style: double }",
+    "swell-tabs { background: linear-gradient(90deg, #fff, #eee) }",
     // A line through a price, or through what's typed.
     "swell-text { background: linear-gradient(#0000 47%, red 47% 54%, #0000 54%) }",
     "swell-table::part(cell) { background-image: linear-gradient(#0000 47%, red 47% 54%, #0000 54%) }",
@@ -993,6 +1006,12 @@ describe("what a theme's css can't say in the kit's name", () => {
     "swell-badge { border-width: 12px }",
     "swell-input::part(frame) { border-top-width: 12px }",
     "swell-link { border-width: 4px }",
+    // The line above a link.
+    "swell-link, swell-link::part(link) { border-top-width: 1px; border-block-start-style: solid }",
+    "swell-link::part(link) { box-shadow: 0 0 0 4px #fff }",
+    // What moves as the pointer goes down.
+    "swell-select:state(open) { border-width: 4px }",
+    "swell-menu:state(closing) { border-radius: 4px }",
     // Corners that cut a word or a button off.
     "swell-dialog::part(dialog) { border-radius: 50% }",
     "swell-dialog::part(dialog) { border-radius: 200px }",
@@ -1001,6 +1020,14 @@ describe("what a theme's css can't say in the kit's name", () => {
     // The words of the page.
     "swell-ui { color: transparent }",
     "swell-ui { font-family: Courier }",
+    "swell-disclosure { color: #fff }",
+    "swell-disclosure[open] { color: #fff }",
+    "swell-tab { font-family: Courier }",
+    "swell-tabs:state(outline) { text-transform: uppercase; letter-spacing: 1px }",
+    "swell-disclosure { text-decoration: underline }",
+    "swell-app { color: #fff }",
+    "swell-buton { color: #fff }",
+    "swell-card-list { color: #fff }",
     // What stands around an element.
     "swell-bar-list { box-shadow: inherit }",
     "swell-card { color: inherit }",
@@ -1068,34 +1095,91 @@ describe("what a theme's css can't say in the kit's name", () => {
 
 describe("what a gradient holds", () => {
   it.each([
+    // Without end.
     "repeating-radial-gradient(red 16000000px, blue 16000001px)",
     "repeating-conic-gradient(red 10000turn, blue 10000.001turn)",
-    "repeating-linear-gradient(red 100px, blue 104px)",
     "repeating-linear-gradient(red calc(1px * 1e9), blue calc(1px * 1e9 + 1px))",
-    "repeating-linear-gradient(red max(0px, 1e9px), blue)",
     "linear-gradient(red 1e9px, blue)",
+    "linear-gradient(red -900%, blue)",
     "linear-gradient(red calc(1px + 1%), blue)",
     `linear-gradient(${Array(17).fill("red").join(", ")})`,
     "radial-gradient(circle at 99999px 0, red, blue)",
-  ])("without end: %s", (value) => {
+    // A line, an edge or a letter.
+    "linear-gradient(#0000 48%, red 48% 52%, #0000 52%)",
+    "linear-gradient(#0000 30%, red 50%, #0000 70%)",
+    "linear-gradient(red 50%, blue 50%)",
+    "linear-gradient(red 0 80%, blue)",
+    "linear-gradient(#0000 51px, red 53px)",
+    "linear-gradient(red, blue 100%, 100%, green 150%)",
+    "linear-gradient(red, 1%, blue)",
+    "linear-gradient(90deg, red, blue, green, red)",
+    "linear-gradient(red 20%, blue, red 80%)",
+    "linear-gradient(red, blue 90%, red)",
+    "linear-gradient(red 90%, blue)",
+    "linear-gradient(in hsl longer hue, red, red)",
+    "repeating-linear-gradient(#0000 0 19px, red 19px 21px)",
+    "repeating-linear-gradient(red 0 .02px, #0000 .02px 1.01px)",
+    "conic-gradient(red, blue)",
+    // A dot.
+    "radial-gradient(red 2px, transparent 3px)",
+    "radial-gradient(red, transparent 20%)",
+    "radial-gradient(red, blue, red)",
+    "radial-gradient(8px 2px at 9px 50%, red, transparent)",
+    "radial-gradient(circle 4px at 9px 50%, red, transparent)",
+    "radial-gradient(closest-side at 2px 50%, red, transparent)",
+    // Two that let each other through.
+    "linear-gradient(#fff, #0000, #fff), linear-gradient(#fff, #0000, #fff)",
+  ])("that draws: %s", (value) => {
     expect(theme(`swell-card { background-image: ${value} }`).kept).toBe("");
+    const { kept } = theme(
+      `swell-card { background: ${value} border-box, var(--swell-color-accent) }`,
+    );
+    expect(kept).toBe("");
   });
 
   it.each([
+    "background-size: 9px 2px",
+    "background-size: 50%",
+    "background-size: 100% 2px",
+    "background-size: var(--mine)",
+    "background-position: 6px 52px",
+    "background-attachment: fixed",
+  ])("in a tile, or cut off: %s", (css) => {
+    const { kept } = theme(
+      `swell-stats { background-image: linear-gradient(red, blue) } swell-stats { ${css} }`,
+    );
+    expect(kept.match(/\{/g)).toHaveLength(1);
+  });
+
+  it.each([
+    "linear-gradient(red, blue)",
+    "linear-gradient(180deg, #d8b45f 0%, #f0dca0 45%, #b58a32 100%)",
     "linear-gradient(135deg, light-dark(rgb(255 255 255 / 80%), #0004), transparent)",
-    "linear-gradient(to top right in oklab, red, blue 50%, 60%, green)",
-    "radial-gradient(circle at 20% 30%, var(--swell-color-accent) 0 2px, transparent 3px)",
+    "linear-gradient(to top right in oklab, red, blue 50%, green)",
+    "linear-gradient(0.25turn, transparent, var(--swell-color-accent), transparent)",
+    "radial-gradient(circle at 20% 30%, var(--swell-color-accent), transparent 70%)",
     "radial-gradient(farthest-corner at top left, red, blue)",
-    "conic-gradient(from 45deg at 50% 50%, red, blue 90deg, red)",
-    "repeating-linear-gradient(45deg, red 0 4px, blue 4px 8px)",
-    "repeating-linear-gradient(0deg, transparent, transparent 2px, red 2px, red 4px)",
-    "linear-gradient(red, blue), radial-gradient(circle, red, blue)",
-  ])("of a theme: %s", (value) => {
+    "radial-gradient(at 50% 0, red 0, blue)",
+  ])("that runs over the whole element: %s", (value) => {
     const { kept, said } = theme(`swell-card { background-image: ${value} }`);
     expect(said).toBe("");
     expect(theme(kept)).toEqual({ kept, said: "" });
     expect(theme(`swell-card { background: ${value} }`).said).toBe("");
+    expect(
+      theme(`swell-card { background: ${value} no-repeat, #ffe }`).said,
+    ).toBe("");
+    expect(
+      theme(`swell-card { background: center / cover ${value} }`).said,
+    ).toBe("");
   });
+});
+
+it("a theme paints every element of the kit but swell-ui", () => {
+  expect(TAGS.split(" ").map((name) => `swell-${name}`)).toEqual(
+    Object.keys(ELEMENTS)
+      .filter((tag) => tag !== "swell-ui")
+      .sort(),
+  );
 });
 
 describe("a selector without end", () => {
@@ -1139,15 +1223,16 @@ describe("a shorthand with var()", () => {
     expect(said).toBe("");
   });
 
-  it("draws two layers of a background with a size of one", () => {
+  it("draws a gradient over a color", () => {
     theme(
-      "swell-card { background: radial-gradient(red 2px, transparent 3px) 0 0 / 8px 8px, #ffe }",
+      "swell-card { background: radial-gradient(var(--swell-color-accent), transparent) 0 0 / 200% 100%, #ffe }",
     );
     const { kept, said } = theme(getConfig().css ?? "");
     expect(said).toBe("");
     expect(theme(kept).kept).toBe(kept);
     const card = style(mount("<swell-card>A</swell-card>"));
-    expect(card.backgroundSize).toBe("8px 8px, auto");
+    expect(card.backgroundImage).toContain("radial-gradient");
+    expect(card.backgroundSize).toBe("200% 100%, auto");
     expect(card.backgroundColor).toBe("rgb(255, 255, 238)");
   });
 
@@ -1162,12 +1247,12 @@ describe("a shorthand with var()", () => {
 
   it("draws a background, and its size from a rule of its own", () => {
     theme(`
-      swell-card { background: linear-gradient(var(--swell-color-accent) 1px, transparent 1px) }
-      swell-card { background-size: 8px 8px }
+      swell-card { background: linear-gradient(var(--swell-color-accent), transparent) }
+      swell-card { background-size: 150% }
     `);
     const card = style(mount("<swell-card>A</swell-card>"));
     expect(card.backgroundImage).toContain("linear-gradient");
-    expect(card.backgroundSize).toBe("8px 8px");
+    expect(card.backgroundSize).toMatch(/^150%/);
   });
 
   it.each([
