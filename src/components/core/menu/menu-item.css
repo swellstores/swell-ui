@@ -8,6 +8,8 @@
   outline: none;
   cursor: pointer;
   user-select: none;
+  transition: background-color var(--swell-motion-duration-fast)
+    var(--swell-motion-easing);
 }
 
 :host a {
@@ -22,8 +24,6 @@
   color: inherit;
   text-decoration: none;
   outline: none;
-  transition: background-color var(--swell-motion-duration-fast)
-    var(--swell-motion-easing);
 }
 
 :host .label {
@@ -45,12 +45,13 @@
   color: var(--swell-color-destructive-accent);
 }
 
-/* The anchor draws the row, as it takes the focus of a link. */
-:host(:hover) a,
-:host(:focus-visible) a,
-:host a:focus-visible {
+:host(:hover),
+:host(:focus-visible),
+:host(:focus-within) {
   background: var(--swell-color-secondary-hover-background);
 }
+
+/* The anchor draws the ring, as it takes the focus of a link. */
 
 :host(:focus-visible) a,
 :host a:focus-visible {
@@ -60,16 +61,13 @@
 
 :host([disabled]) {
   opacity: var(--swell-control-disabled-opacity);
-  cursor: not-allowed;
-}
-
-:host([disabled]) a {
   background: transparent;
+  cursor: not-allowed;
 }
 
 /* The item under the focus takes the highlight colors, as an option of a select does. */
 @media (forced-colors: active) {
-  :host a {
+  :host {
     transition: none;
   }
 

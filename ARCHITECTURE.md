@@ -139,9 +139,14 @@ The host passes:
 - the values of an area of the page, such as an order summary in the brand's colors: tokens and a theme, through `configure(config, id)`, applied inside `<swell-ui config="id">`;
 - the theme, through `configure` or `setTheme`;
 - font files: the host loads them, and the configuration carries the family names;
-- the variant, appearance, size, type and shape of a single element, as its attributes.
+- the variant, appearance, size, type and shape of a single element, as its attributes;
+- the CSS of a theme that goes beyond the tokens, such as a merchant's, through the `css` key of `configure`.
 
-**Architecture Invariant:** hosts change how components look only through tokens and attributes. When a host needs a difference, the kit gains a token, a setting, an attribute or an attribute value.
+**Architecture Invariant:** hosts change how components look only through tokens, attributes and a theme's `css`. When a host needs a difference, the kit gains a token, a setting, an attribute or an attribute value; `css` is for a theme that others write, which no list of tokens foresees.
+
+**Architecture Invariant:** `css` comes from people the page doesn't know, through a host that may frame it, so it can only paint. `src/runtime/theme-css.ts` lets the browser parse it and takes everything out of the parsed rules that isn't on its lists: the tags that start with `swell-` and their parts, the attributes and states of a look, paint and type properties, and the functions of a color. Text is never cut or joined, and the sheet on the page is cleaned itself, not made from a text that was. A property goes on the list only when it can't take an element away, move it over another or keep a press from it; a function only when it can't load an address; an attribute only when it says nothing of what the page holds. Lengths have a limit, as a border 400px wide takes the presses of what's around it.
+
+**Architecture Invariant:** a theme's `css` never takes away a state. Its shape of an element, such as a thick border, stays through all of them; its paint doesn't reach an invalid field, a success, a danger or warning message, a destructive action or a chosen checkbox or switch, and its border color and shadow don't reach a field with the focus or a button with a visible one. `src/runtime/theme-css.ts` splits each rule for that, so the components hold nothing for themes and a page without one draws as before. The theme's sheet is the last of every root that holds the kit's elements.
 
 ### Kit → editor
 

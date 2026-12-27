@@ -18,6 +18,8 @@ import styles from "./tabs.css?inline";
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the tabs are: they take the height and the text of a control of the size; `medium` by default.
  * @fires {CustomEvent<{ value: string }>} request - The user asks for another tab, by a press or an arrow, with its value in `detail.value`, before the group chooses it; it bubbles. Cancelling it keeps the choice. It fires for a disabled tab too, which stays unchosen, so a host can answer a press on a locked step, such as by checking the open one.
  * @fires change - The user chose another tab. A listener that cancels the click on a tab, also a framework's handler on the page, keeps the choice.
+ * @csspart tab - Each tab.
+ * @csspart chosen - The chosen tab, which is a `tab` too.
  * @cssstate underline - A line marks the chosen tab.
  * @cssstate segmented - The tabs share a track.
  * @cssstate steps - The tabs are numbered steps.
@@ -166,6 +168,7 @@ export class SwellTabs extends SwellShadowElement {
       (button.querySelector(".done-label") as HTMLElement).textContent =
         tab.done ? ` ${doneLabel}` : "";
       button.setAttribute("aria-selected", String(tab === selected));
+      button.setAttribute("part", tab === selected ? "tab chosen" : "tab");
       // An explicit tabindex keeps the tab in WebKit's Tab order, which skips native buttons as Safari does.
       button.tabIndex = tab === stop ? 0 : -1;
       if (tab.disabled) button.setAttribute("aria-disabled", "true");

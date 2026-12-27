@@ -19,13 +19,13 @@ const CHEVRON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const TEMPLATE = `
   <div class="box">
     <div class="label" id="label" hidden></div>
-    <div class="field" role="combobox" tabindex="0" aria-haspopup="listbox" aria-controls="list" aria-expanded="false">
+    <div class="field" part="frame" role="combobox" tabindex="0" aria-haspopup="listbox" aria-controls="list" aria-expanded="false">
       <span class="value" hidden><span class="start" aria-hidden="true"></span><span class="text"></span></span>
       <span class="placeholder"></span>
       <span class="chevron" aria-hidden="true">${CHEVRON}</span>
     </div>
   </div>
-  <div class="list" id="list" role="listbox" popover="auto"><slot></slot></div>
+  <div class="list" part="list" id="list" role="listbox" popover="auto"><slot></slot></div>
   <select class="autofill" hidden></select>`;
 
 /** How many options PageUp and PageDown move. */
@@ -67,6 +67,8 @@ function requiredMessage(): string {
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the field is; `medium` by default. At `xsmall` the label sits above the field.
  * @fires input - The user chose another option.
  * @fires change - The user chose another option, after `input`.
+ * @csspart frame - The box that draws the field.
+ * @csspart list - The list of options.
  * @cssstate outline - The field has a border on all sides.
  * @cssstate filled - The field has a fill and a bottom border.
  * @cssstate underline - The field has a bottom border.

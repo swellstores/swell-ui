@@ -69,6 +69,7 @@ function emitType(tree: TypeTree, depth: number): string {
 function configType(contract: Contract): string {
   const tree: TypeTree = {
     theme: "Theme",
+    css: "string",
     // A host adds its own variants to the palette.
     color: { "[variant: string]": "Color | Variant | undefined" },
   };
