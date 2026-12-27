@@ -162,7 +162,7 @@ export const Playground: Story = {
   args: {
     size: "medium",
     openable: true,
-    empty: "Nothing here",
+    empty: "Nothing here yet.",
     "move-label": "Move {item}",
     "moved-label": "{item} moved to {column}",
     level: 2,
@@ -253,7 +253,7 @@ export const Narrow: Story = {
       section(
         "In a panel",
         example(
-          "Columns keep 230px and scroll sideways",
+          "Columns keep 220px and scroll sideways",
           html`<div style="width: 100%; max-width: 640px">
             ${board({ openable: true })}
           </div>`,

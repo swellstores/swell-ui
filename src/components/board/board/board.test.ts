@@ -55,7 +55,9 @@ const card = (el: Element, id: string) =>
   inner(el, `slot[name="item:${id}"]`).closest(".card") as HTMLElement;
 const menuButton = (el: Element, id: string) =>
   card(el, id).querySelector(".move") as HTMLElement;
-const said = (el: Element) => inner(el, ".said").textContent;
+/** What a screen reader hears, a moment after. */
+const said = (el: Element) =>
+  expect.poll(() => all(el, ".announcement").at(-1)?.textContent);
 const lifted = (el: Element) => all(el, ".card:popover-open");
 const column = (el: Element, at: number) =>
   all(el, ".column")[at] as HTMLElement;
@@ -154,7 +156,7 @@ describe("swell-board", () => {
         all(el, ".empty")
           .filter((each) => each.checkVisibility())
           .map((each) => each.textContent);
-      expect(empty()).toEqual(["Nothing here"]);
+      expect(empty()).toEqual(["Nothing here yet."]);
       el.setAttribute("empty", "No repairs");
       expect(empty()).toEqual(["No repairs"]);
     });
@@ -187,6 +189,15 @@ describe("swell-board", () => {
       expect(shown(el)).toEqual(["b", "", "a"]);
     });
 
+    it("names a card by its label without item-label, and forgets a field that is null", () => {
+      const el = board("", "", [{ id: "a", label: "Trek", number: "R-1" }]);
+      const label = () => inner(el, ".label").textContent;
+      expect(label()).toBe("R-1");
+      el.itemLabel = null;
+      expect(el.hasAttribute("item-label")).toBe(false);
+      expect(label()).toBe("Trek");
+    });
+
     it("names a card by its id, else by its place, when the field is empty", () => {
       const el = board("", "", [{ id: "x7" }, { number: null }]);
       expect(all(el, ".label").map((label) => label.textContent)).toEqual([
@@ -216,6 +227,10 @@ describe("swell-board", () => {
       expect(inner(el, ".title").textContent).toBe("received");
       el.items = [null, { id: 1 }, { id: 1 }] as unknown as object[];
       expect(all(el, ".card")).toHaveLength(2);
+      el.items = { count: 1, results: repairs() } as unknown as object[];
+      expect(all(el, ".card")).toHaveLength(0);
+      el.columns = {} as unknown as [];
+      expect(shown(el)).toEqual([]);
     });
 
     it("takes properties set before it is on the page", () => {
@@ -283,7 +298,7 @@ describe("swell-board", () => {
       expect(moved[0]).toMatchObject({ from: "received", to: "ready" });
       expect(moved[0]?.item).toBe(items[0]);
       expect(items[0]?.status).toBe("received");
-      expect(said(el)).toBe("R-1 moved to Ready");
+      await said(el).toBe("R-1 moved to Ready");
     });
 
     it("works by the keyboard alone, and the focus goes along with the card", async () => {
@@ -346,13 +361,45 @@ describe("swell-board", () => {
         page.getByRole("button", { name: "R-1 verschieben" }),
       );
       await userEvent.click(page.getByRole("menuitemradio", { name: "Ready" }));
-      expect(said(el)).toBe("R-1 ist jetzt in Ready");
+      await said(el).toBe("R-1 ist jetzt in Ready");
     });
 
     it("has no menu with a single column", () => {
       const el = board();
       el.columns = COLUMNS.slice(0, 1);
       expect(menuButton(el, "a").checkVisibility()).toBe(false);
+    });
+
+    it("opens with an arrow key, and goes to the column that is typed", async () => {
+      const el = board();
+      menuButton(el, "a").focus();
+      await userEvent.keyboard("{ArrowDown}");
+      expect(focusedName(el)).toBe("Received");
+      await userEvent.keyboard("rea");
+      expect(focusedName(el)).toBe("Ready");
+    });
+
+    it("moves to the column that was chosen when the host changes the columns meanwhile", async () => {
+      const el = board();
+      const moved = moves(el);
+      const checked = () => inner(el, '.menu [aria-checked="true"]').innerText;
+      await userEvent.click(menuButton(el, "a"));
+      el.columns = [{ id: "new" }, ...COLUMNS.toReversed()];
+      el.items = repairs().map((item) => ({ ...item, status: "progress" }));
+      expect(checked()).toBe("In progress");
+      const { left, right } = menuButton(el, "a").getBoundingClientRect();
+      const menu = inner(el, ".menu").getBoundingClientRect();
+      expect(menu.left).toBeLessThan(right);
+      expect(menu.right).toBeGreaterThan(left);
+      await userEvent.click(page.getByRole("menuitemradio", { name: "Ready" }));
+      expect(moved.map(({ to }) => to)).toEqual(["ready"]);
+      await userEvent.click(menuButton(el, "a"));
+      el.columns = COLUMNS.slice(1);
+      await userEvent.click(
+        page.getByRole("menuitemradio", { name: "Received" }),
+      );
+      expect(moved).toHaveLength(1);
+      expect(inner(el, ".menu").matches(":popover-open")).toBe(false);
     });
 
     it("closes when its card goes", async () => {
@@ -369,14 +416,14 @@ describe("swell-board", () => {
       (all(el, ".menu button")[to] as HTMLElement).click();
     }
 
-    it("puts the card back when the host reverts, once", () => {
+    it("puts the card back when the host reverts, once", async () => {
       const el = board();
       const moved = moves(el);
       moveByMenu(el, "a", 2);
       expect(shown(el)).toEqual(["c", "b", "a"]);
       moved[0]?.revert();
       expect(shown(el)).toEqual(["a,c", "b", ""]);
-      expect(said(el)).toBe("R-1 moved to Received");
+      await said(el).toBe("R-1 moved to Received");
       moveByMenu(el, "a", 1);
       moved[0]?.revert();
       expect(shown(el)).toEqual(["c", "a,b", ""]);
@@ -438,7 +485,7 @@ describe("swell-board", () => {
       expect(moved).toHaveLength(1);
       expect(moved[0]).toMatchObject({ from: "received", to: "ready" });
       expect(opened).toEqual([]);
-      expect(said(el)).toBe("R-1 moved to Ready");
+      await said(el).toBe("R-1 moved to Ready");
     });
 
     it("lifts the card above everything, keeps its room and marks the column under it", async () => {
@@ -569,6 +616,27 @@ describe("swell-board", () => {
       expect(shown(el)).toEqual(["c", "b", ""]);
     });
 
+    it("lifts no card that went away while it was pressed", () => {
+      const el = board();
+      const moved = moves(el);
+      const errors: string[] = [];
+      const listen = (event: ErrorEvent) => {
+        event.preventDefault();
+        errors.push(event.message);
+      };
+      addEventListener("error", listen);
+      el.setPointerCapture = () => {};
+      const at = center(card(el, "a"));
+      point("pointerdown", card(el, "a"), at);
+      el.items = repairs().slice(1);
+      point("pointermove", window, { ...at, clientX: at.clientX + 60 });
+      removeEventListener("error", listen);
+      expect(errors).toEqual([]);
+      expect(el.matches(":state(dragging)")).toBe(false);
+      point("pointerup", window, center(column(el, 2)));
+      expect(moved).toHaveLength(0);
+    });
+
     it("ends when the board leaves the page", () => {
       const el = board();
       const moved = moves(el);
@@ -638,6 +706,14 @@ describe("swell-board", () => {
       await userEvent.dblClick(card(el, "b"));
       expect(opened).toEqual(["b"]);
       history.replaceState(null, "", " ");
+      document.body.addEventListener(
+        "click",
+        (event) => event.preventDefault(),
+        { once: true },
+      );
+      await userEvent.click(card(el, "b"));
+      await frames();
+      expect(opened).toEqual(["b"]);
     });
 
     it("opens nothing without openable", async () => {
@@ -669,7 +745,7 @@ describe("swell-board", () => {
   });
 
   describe("layout", () => {
-    it("shares the width among the columns, at least 230px each, and scrolls in itself", () => {
+    it("shares the width among the columns, at least 220px each, and scrolls in itself", () => {
       const el = board('style="width: 900px"');
       const widths = () =>
         all(el, ".column").map(
@@ -678,7 +754,7 @@ describe("swell-board", () => {
       expect(new Set(widths()).size).toBe(1);
       expect(widths()[0]).toBeGreaterThan(280);
       el.style.width = "600px";
-      expect(widths()).toEqual([230, 230, 230]);
+      expect(widths()).toEqual([220, 220, 220]);
       expect(el.getBoundingClientRect().width).toBe(600);
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
         innerWidth,

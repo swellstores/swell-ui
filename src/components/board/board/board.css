@@ -38,7 +38,7 @@
 
 :host .column {
   display: flex;
-  flex: 1 0 230px;
+  flex: 1 0 220px;
   flex-direction: column;
   box-sizing: border-box;
   width: 0;
@@ -111,10 +111,7 @@
 }
 
 :host .card {
-  display: flex;
   position: relative;
-  gap: calc(var(--_swell-board-gap) / 2);
-  align-items: flex-start;
   box-sizing: border-box;
   padding: calc(var(--_swell-board-space) - 2px) var(--_swell-board-space);
   border: var(--swell-border-width) solid var(--swell-color-border);
@@ -166,9 +163,15 @@
 
 :host .content {
   position: relative;
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* The first line keeps clear of the menu's button; the others have the whole card. */
+:host .content::before {
+  float: inline-end;
+  width: 24px;
+  height: 1lh;
+  content: "";
 }
 
 :host .label {
@@ -178,13 +181,13 @@
 /* The menu's button keeps to the corner, its dots in line with the first line of the text. */
 :host .move {
   display: grid;
-  position: relative;
-  flex: none;
+  position: absolute;
+  inset-block-start: calc(var(--_swell-board-space) - 2px);
+  inset-inline-end: calc(var(--_swell-board-space) / 2);
   place-items: center;
   width: 24px;
   height: 24px;
   margin-block: calc((1lh - 24px) / 2);
-  margin-inline-end: calc(var(--_swell-board-gap) / -2);
   padding: 0;
   border: 0;
   border-radius: calc(var(--swell-border-radius) - 2px);
@@ -208,6 +211,15 @@
 :host .move:focus-visible {
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
   outline-offset: 0;
+}
+
+/* A finger gets more room than the button shows. */
+@media (pointer: coarse) {
+  :host .move::after {
+    position: absolute;
+    inset: -8px;
+    content: "";
+  }
 }
 
 :host .menu {
@@ -273,13 +285,14 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 160px;
-  min-height: calc(var(--swell-control-height) - 4px);
+  min-height: max(24px, calc(var(--swell-control-height) - 2px));
   padding: calc((var(--swell-control-font-size) - 3px) / 2)
     calc(var(--swell-control-font-size) - 4px);
   border: 0;
   border-radius: calc(var(--swell-border-radius) - 2px);
   font: inherit;
   letter-spacing: inherit;
+  line-height: 1.35;
   text-align: start;
   background: none;
   color: inherit;
@@ -314,7 +327,7 @@
   visibility: visible;
 }
 
-:host .said {
+:host .announcement {
   position: absolute;
   width: 1px;
   height: 1px;
