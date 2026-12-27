@@ -1,0 +1,243 @@
+:host {
+  display: contents;
+}
+
+:host [hidden] {
+  display: none;
+}
+
+/* The dialog sits in the window's upper part, so content that grows moves neither its heading nor the reader's eye. It keeps the window's text, whatever surrounds the element, such as a table's cell. */
+:host dialog {
+  --_swell-dialog-width: 560px;
+  --_swell-dialog-edge: max(16px, 12dvh);
+
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: var(--_swell-dialog-width);
+  max-width: calc(100% - 32px);
+  height: fit-content;
+  max-height: calc(100dvh - 2 * var(--_swell-dialog-edge));
+  margin: var(--_swell-dialog-edge) auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: var(--swell-border-width) solid var(--swell-overlay-color-border);
+  border-radius: var(--swell-overlay-border-radius);
+  font: var(--swell-font-weight) var(--swell-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: break-word;
+  background: var(--swell-color-background);
+  color: var(--swell-color-foreground);
+  cursor: auto;
+  box-shadow: var(--swell-overlay-shadow) var(--swell-overlay-color-shadow);
+}
+
+:host dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: swell-dialog-enter var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
+}
+
+:host dialog::backdrop {
+  background: var(--swell-dialog-backdrop-color-background);
+  animation: swell-dialog-fade var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
+}
+
+:host([size="small"]) dialog {
+  --_swell-dialog-width: 400px;
+}
+
+:host([size="large"]) dialog {
+  --_swell-dialog-width: 820px;
+}
+
+@media (height < 560px) {
+  :host dialog {
+    --_swell-dialog-edge: 16px;
+  }
+}
+
+/* The middle of the heading's first line sits as far from the top as from the side, whatever the height of the close button. */
+:host .head {
+  --_swell-dialog-inset: calc(
+    var(--swell-dialog-padding) + 11px - var(--swell-control-small-height) / 2
+  );
+
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: flex-start;
+  padding-block: var(--_swell-dialog-inset)
+    calc(var(--_swell-dialog-inset) - 4px);
+  padding-inline: var(--swell-dialog-padding) var(--_swell-dialog-inset);
+}
+
+/* The first line of the heading sits in the middle of the close button. */
+:host .title {
+  flex: 1;
+  min-width: 0;
+}
+
+:host #heading {
+  display: block;
+  padding-block: max(0px, calc((var(--swell-control-small-height) - 1lh) / 2));
+}
+
+:host .close {
+  flex: none;
+  width: var(--swell-control-small-height);
+  padding: 0;
+}
+
+/* The padding above the content leaves room for the focus ring of its first field. */
+:host .body {
+  flex: 1;
+  min-height: 0;
+  padding: 4px var(--swell-dialog-padding) var(--swell-dialog-padding);
+  overflow: auto;
+  outline: none;
+  overscroll-behavior: contain;
+}
+
+:host .body[tabindex="0"]:focus-visible {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: calc(var(--swell-focus-width) * -1);
+}
+
+:host .foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: calc(var(--swell-dialog-padding) * 2 / 3) var(--swell-dialog-padding);
+  border-top: var(--swell-border-width) solid var(--swell-color-border);
+}
+
+/* A line sets the heading apart at the side, and in the middle once the content scrolls under it. */
+:host .scrolled .head,
+:host([placement="side"]) .head {
+  box-shadow: 0 var(--swell-border-width) var(--swell-color-border);
+}
+
+/* The panel at the side is as high as the window. */
+:host([placement="side"]) dialog {
+  --_swell-dialog-width: 520px;
+
+  max-width: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  margin-inline-start: auto;
+  border-width: 0;
+  border-inline-start-width: var(--swell-border-width);
+  border-radius: 0;
+  animation-name: swell-dialog-enter-side;
+}
+
+:host([placement="side"][size="small"]) dialog {
+  --_swell-dialog-width: 400px;
+}
+
+:host([placement="side"][size="large"]) dialog {
+  --_swell-dialog-width: 720px;
+}
+
+:host([placement="side"]:dir(rtl)) dialog {
+  animation-name: swell-dialog-enter-side-rtl;
+}
+
+:host([placement="side"]) .body {
+  padding-top: calc(var(--swell-dialog-padding) - 2px);
+}
+
+/* A phone's width: a sheet at the bottom. */
+@media (width < 600px) {
+  :host dialog,
+  :host([placement="side"]) dialog {
+    width: 100%;
+    max-width: none;
+    height: fit-content;
+    max-height: calc(100dvh - 48px);
+    margin: auto 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    border-width: var(--swell-border-width) 0 0;
+    border-radius: var(--swell-overlay-border-radius)
+      var(--swell-overlay-border-radius) 0 0;
+    animation-name: swell-dialog-enter-sheet;
+  }
+}
+
+@keyframes swell-dialog-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes swell-dialog-enter-side {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes swell-dialog-enter-side-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes swell-dialog-enter-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes swell-dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  :host dialog {
+    border-color: CanvasText;
+  }
+}
+
+/* On paper the dialog is its heading and its content, whole. */
+@media print {
+  :host dialog,
+  :host([placement="side"]) dialog {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+    border: none;
+    box-shadow: none;
+  }
+
+  :host dialog::backdrop,
+  :host .close,
+  :host .foot {
+    display: none;
+  }
+
+  :host .body,
+  :host .body[tabindex="0"]:focus-visible {
+    overflow: visible;
+    outline: none;
+  }
+}

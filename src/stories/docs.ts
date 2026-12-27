@@ -13,6 +13,7 @@ interface Declaration {
   cssParts?: Entry[];
   events?: Entry[];
   cssStates?: Entry[];
+  members?: (Entry & { kind?: string; parameters?: { name: string }[] })[];
 }
 
 interface Manifest {
@@ -56,6 +57,20 @@ const entries = (
     ),
   );
 
+/** The methods with a description; the others work as the browser's own, such as `focus()`. */
+const methods = (declaration?: Declaration): Entry[] =>
+  (declaration?.members ?? []).flatMap(
+    ({ kind, name, description, parameters = [] }) =>
+      kind === "method" && description
+        ? [
+            {
+              name: `${name}(${parameters.map((each) => each.name).join(", ")})`,
+              description: description.replace(/\s+/g, " "),
+            },
+          ]
+        : [],
+  );
+
 /** Every component's token file, by path. */
 export const TOKEN_FILES = import.meta.glob<object>(
   "../components/*/*/tokens.json",
@@ -69,7 +84,7 @@ export function componentDescription(tag: string, manifest: Manifest): string {
 
 /**
  * The reference under a component's attributes on its Docs page, drawn from the manifest and the token files:
- * its slots, parts, events and CSS states, the child elements declared in its folder, such as its list and options, and its tokens. A new component needs nothing written by hand.
+ * its methods, slots, parts, events and CSS states, the child elements declared in its folder, such as its list and options, and its tokens. A new component needs nothing written by hand.
  */
 export function componentReference(
   tag: string,
@@ -96,6 +111,7 @@ export function componentReference(
       : "";
   };
   return [
+    entries("###", "Methods", "Method", methods(element)),
     entries("###", "Slots", "Slot", element?.slots),
     entries("###", "CSS parts", "Part", element?.cssParts),
     entries("###", "Events", "Event", element?.events),

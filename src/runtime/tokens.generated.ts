@@ -671,6 +671,14 @@ export interface Config {
       };
       appearance?: "underline" | "segmented";
     };
+    dialog?: {
+      padding?: string;
+      backdrop?: {
+        color?: {
+          background?: Color;
+        };
+      };
+    };
   };
 }
 
@@ -697,7 +705,8 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "chip": "components",
   "thumbnail": "components",
   "card": "components",
-  "tabs": "components"
+  "tabs": "components",
+  "dialog": "components"
 };
 
 export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonly unit?: string }>> = {
@@ -1555,6 +1564,12 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "tabs.xlarge.height": {
     "type": "dimension"
+  },
+  "dialog.padding": {
+    "type": "dimension"
+  },
+  "dialog.backdrop.color.background": {
+    "type": "color"
   }
 };
 
@@ -1793,7 +1808,8 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "large",
       "xlarge"
     ]
-  }
+  },
+  "dialog": {}
 };
 
 export const STATES: Readonly<Record<string, readonly string[]>> = {

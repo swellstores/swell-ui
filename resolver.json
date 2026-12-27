@@ -73,6 +73,9 @@
         },
         {
           "$ref": "src/components/core/tabs/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/dialog/tokens.json"
         }
       ]
     }
@@ -100,6 +103,9 @@
           },
           {
             "$ref": "src/components/core/status/tokens.dark.json"
+          },
+          {
+            "$ref": "src/components/core/dialog/tokens.dark.json"
           }
         ]
       },
