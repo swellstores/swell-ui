@@ -1,0 +1,10 @@
+:host .bar {
+  fill: var(--_swell-chart-series);
+  transition: opacity var(--swell-motion-duration-fast)
+    var(--swell-motion-easing);
+}
+
+/* The point under the pointer keeps its strength, the others step back. */
+:host .pointing .bar:not(.on) {
+  opacity: 0.4;
+}

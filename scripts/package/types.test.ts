@@ -120,6 +120,24 @@ describe("prune", () => {
     );
   });
 
+  it("drops an import of an entry that only its internal members used", () => {
+    const chart = new Map([
+      [
+        "dist/line-chart.d.ts",
+        'import { Axes, type Scale } from "./axes.js";\nexport declare class LineChart extends Axes {}\n',
+      ],
+      [
+        "dist/axes.d.ts",
+        "export interface Scale {}\nexport declare class Axes {}\n",
+      ],
+    ]);
+    expect(Object.fromEntries(prune(chart, ["dist/line-chart.d.ts"]))).toEqual({
+      "dist/line-chart.d.ts":
+        'import { Axes } from "./axes.js";\nexport declare class LineChart extends Axes {}\n',
+      "dist/axes.d.ts": "export declare class Axes {}\n",
+    });
+  });
+
   it("leaves out a file no entry uses", () => {
     expect(published.has("dist/helpers.d.ts")).toBe(false);
   });

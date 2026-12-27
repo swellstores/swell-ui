@@ -1,0 +1,36 @@
+:host .line {
+  fill: none;
+  stroke: var(--_swell-chart-series);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:host .line.before {
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+/* One line stands on its own color, which fades toward zero. */
+:host stop {
+  stop-color: var(--_swell-chart-series);
+}
+
+:host .dot {
+  fill: var(--_swell-chart-series);
+}
+
+/* The dots of a point show with the line at the pointer; until then, the last one of the one line does. */
+:host .cursor,
+:host .dot:not(.alone, .last),
+:host .pointing .dot.last:not(.on) {
+  visibility: hidden;
+}
+
+:host .cursor {
+  stroke: var(--swell-chart-color-muted);
+}
+
+:host .pointing :is(.cursor, .dot.on) {
+  visibility: visible;
+}

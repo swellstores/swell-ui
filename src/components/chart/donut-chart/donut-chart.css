@@ -1,0 +1,144 @@
+:host {
+  container-type: inline-size;
+}
+
+:host .chart {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+:host .ring {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+:host .ring > * {
+  grid-area: 1 / 1;
+}
+
+:host .plot {
+  border-radius: 50%;
+}
+
+/* The parts go around from the top. */
+:host svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+:host .part {
+  fill: none;
+  stroke: var(--_swell-chart-series);
+  transition: opacity var(--swell-motion-duration-fast)
+    var(--swell-motion-easing);
+}
+
+:host .none {
+  fill: none;
+  stroke: var(--swell-chart-color-background);
+}
+
+:host .empty {
+  position: absolute;
+  inset: 0;
+}
+
+/* As wide as the ring, however long its text is. */
+:host .middle {
+  display: grid;
+  box-sizing: border-box;
+  width: 0;
+  min-width: 100%;
+  padding: 0 16%;
+  text-align: center;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+:host .middle > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host .middle b {
+  font-weight: var(--swell-font-heading-weight);
+}
+
+:host .middle span {
+  font-size: var(--swell-font-footnote-size);
+  color: var(--swell-color-muted);
+}
+
+/* The legend is the table of the values: names at the start, numbers at the end, a line between the rows. */
+:host table {
+  flex: 1;
+  min-width: 0;
+  max-width: 480px;
+  border-collapse: collapse;
+}
+
+:host tr + tr {
+  border-top: var(--swell-border-width) solid var(--swell-color-border);
+}
+
+:host :is(th, td) {
+  box-sizing: border-box;
+  max-width: 50cqi;
+  padding: 5px 0;
+  overflow: hidden;
+  font-weight: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+/* The numbers take what they need, and the names the rest. */
+:host th {
+  width: 100%;
+  max-width: 0;
+}
+
+:host .key {
+  margin-inline-end: 8px;
+}
+
+/* Digits line up from right to left too. */
+:host td {
+  padding-inline-start: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+:host .share {
+  font-size: var(--swell-font-footnote-size);
+  color: var(--swell-color-muted);
+}
+
+/* The part under the pointer keeps its strength, the others step back. */
+:host .pointing .part:not(.on) {
+  opacity: 0.4;
+}
+
+@container (inline-size < 372px) {
+  :host .chart {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  :host table {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :host .none {
+    stroke: GrayText;
+  }
+}

@@ -98,7 +98,7 @@ const declared = (statement: ts.Statement) =>
 
 /**
  * The declarations a package publishes: those that `entries` hold, with every declaration they use, followed through relative imports.
- * A file nothing uses is left out, and a used file keeps only the declarations and imports it needs. Paths are relative to one root and use `/`.
+ * A file nothing uses is left out, and a used file keeps only the declarations and imports it needs; an entry keeps all its declarations. Paths are relative to one root and use `/`.
  */
 export function prune(
   files: Map<string, string>,
@@ -202,10 +202,9 @@ export function prune(
   const result = new Map<string, string>();
   for (const [file, statements] of kept) {
     const source = sources.get(file)!;
-    if (wanted.get(file)?.has("*")) {
-      result.set(file, files.get(file)!);
-      continue;
-    }
+    let whole =
+      wanted.get(file)?.has("*") &&
+      statements.size === source.statements.length;
     let text = "";
     for (const statement of source.statements) {
       if (!statements.has(statement)) continue;
@@ -223,12 +222,13 @@ export function prune(
         const elements = clause.namedBindings.elements.filter((element) =>
           names.has(element.name.text),
         );
+        whole &&= elements.length === clause.namedBindings.elements.length;
         if (elements.length)
           text += `\nimport ${clause.isTypeOnly ? "type " : ""}{ ${elements.map((element) => element.getText()).join(", ")} } from ${statement.moduleSpecifier.getText()};`;
       } else
         text += source.text.slice(statement.getFullStart(), statement.getEnd());
     }
-    result.set(file, `${text.trim()}\n`);
+    result.set(file, whole ? files.get(file)! : `${text.trim()}\n`);
   }
   return result;
 }

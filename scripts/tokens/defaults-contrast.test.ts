@@ -42,6 +42,12 @@ const PAIRS: [string, string, number][] = [
   ["status.success.color.accent", "status.color.background", 3],
   ["status.warning.color.accent", "color.background", 3],
   ["status.warning.color.accent", "status.color.background", 3],
+  ...["1", "2", "3", "4", "5", "6", "muted"].flatMap(
+    (key): [string, string, number][] => [
+      [`chart.color.${key}`, "color.background", 3],
+      [`chart.color.${key}`, "color.secondary.background", 3],
+    ],
+  ),
 ];
 
 const contract = loadContract(

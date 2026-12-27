@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html } from "lit";
+import chart from "../../../tokens/chart.json";
 import color from "../../../tokens/color.json";
 import field from "../../../tokens/field.json";
 import focus from "../../../tokens/focus.json";
@@ -51,6 +52,11 @@ export const Palette: StoryObj = {
         "Overlays",
         swatches(colors(overlay)),
         "Surfaces that float above the page, such as the list of a select: their background, their border and dividers, and their shadow.",
+      ),
+      section(
+        "Charts",
+        swatches(colors(chart)),
+        "The series of a chart in their order, told apart by color-blind people too, and the quiet parts around them.",
       ),
     ),
 };
