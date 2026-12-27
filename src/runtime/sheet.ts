@@ -134,7 +134,7 @@ function readCss(result: Flattened, value: unknown) {
   const text = textOf(sheet);
   if (readable === undefined || text.length > MOST) {
     result.warnings.push(
-      `Swell UI: css takes up to ${String(MOST)} characters, with brackets up to ${String(DEEPEST)} deep in each other, and none of this one applies`,
+      `Swell UI: css takes up to ${String(MOST)} characters, with brackets up to ${String(DEEPEST)} deep in each other, and none of this one applies${readable === undefined ? "" : `: with a line for each side of its borders and corners, the browser reads ${String(text.length)}`}`,
     );
     return;
   }

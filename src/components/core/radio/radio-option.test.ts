@@ -43,7 +43,10 @@ const color = (token: string, property = "border-top-color") =>
 
 /** Finishes every transition inside the option, so its styles show their end values. */
 function settle(element: Element) {
-  for (const node of element.shadowRoot?.querySelectorAll("*") ?? [])
+  for (const node of [
+    element,
+    ...(element.shadowRoot?.querySelectorAll("*") ?? []),
+  ])
     for (const animation of node.getAnimations()) animation.finish();
 }
 
@@ -103,7 +106,7 @@ describe("swell-radio-option", () => {
     expect(parseFloat(frame.borderTopWidth)).toBeGreaterThanOrEqual(1);
     expect(frame.borderTopColor).toBe(color("--swell-color-border"));
     expect(frame.borderTopLeftRadius).toBe("8px");
-    expect(frame.backgroundColor).toBe(WHITE);
+    expect(getComputedStyle(express as Element).backgroundColor).toBe(WHITE);
     const row = style(express as Element, "row");
     expect([row.paddingLeft, row.paddingTop]).toEqual(["16px", "12px"]);
     settle(standard as Element);
@@ -438,11 +441,11 @@ describe("swell-radio-option", () => {
 
   it("fades a disabled option and keeps a 24px target", () => {
     const [standard, , overnight] = options(mount(group()));
-    expect(style(overnight as Element, "frame").opacity).toBe("0.5");
+    expect(getComputedStyle(overnight as Element).opacity).toBe("0.5");
     const [, framed] = options(
       mount(group('value="express" appearance="outline" disabled')),
     );
-    expect(style(framed as Element, "frame").opacity).toBe("0.5");
+    expect(getComputedStyle(framed as Element).opacity).toBe("0.5");
     for (const option of [standard, overnight])
       expect(
         part(option as Element, "row").getBoundingClientRect().height,
@@ -657,7 +660,7 @@ describe("swell-radio-option", () => {
       const [, pickup] = options(
         mount(segmented().replace('value="pickup"', 'value="pickup" disabled')),
       );
-      expect(style(pickup as Element, "frame").opacity).toBe("0.5");
+      expect(getComputedStyle(pickup as Element).opacity).toBe("0.5");
     });
 
     it("fades the marker of a disabled group", () => {
@@ -840,7 +843,9 @@ describe("swell-radio-option", () => {
       expect(frame.borderTopWidth).toBe("1px");
       expect(frame.borderTopColor).toBe(color("--swell-color-border"));
       expect(frame.borderTopLeftRadius).toBe("6px");
-      expect(frame.backgroundColor).toBe("rgb(250, 250, 250)");
+      expect(getComputedStyle(de as Element).backgroundColor).toBe(
+        "rgb(250, 250, 250)",
+      );
       const label = style(de as Element, "label");
       expect([label.fontSize, label.fontWeight]).toEqual(["13px", "500"]);
       const text = box(part(de as Element, "radio"));
@@ -866,14 +871,16 @@ describe("swell-radio-option", () => {
       expect(frame.borderTopColor).toBe(ACCENT);
       expect(frame.boxShadow).toContain(ACCENT);
       expect(frame.boxShadow).toContain("inset");
-      expect(frame.backgroundColor).toBe(probe("#f1f4fe"));
+      expect(getComputedStyle(en as Element).backgroundColor).toBe(
+        probe("#f1f4fe"),
+      );
       configure({
         components: {
           radio: { checked: { color: { background: "#112233" } } },
         },
       });
       settle(en as Element);
-      expect(style(en as Element, "frame").backgroundColor).toBe(
+      expect(getComputedStyle(en as Element).backgroundColor).toBe(
         "rgb(17, 34, 51)",
       );
       expect(style(en as Element, "label").fontWeight).toBe("700");
@@ -912,7 +919,7 @@ describe("swell-radio-option", () => {
       const [, , ru] = options(
         groupOf(buttons().replace('value="ru"', 'value="ru" disabled')),
       );
-      expect(style(ru as Element, "frame").opacity).toBe("0.5");
+      expect(getComputedStyle(ru as Element).opacity).toBe("0.5");
     });
 
     it("runs from the end in RTL", () => {

@@ -21,12 +21,45 @@
   display: none;
 }
 
+/* The ground, its corners and the text are the option's own, so a theme's fill comes with its color. */
+:host(:is(:state(outline), :state(button))) {
+  background: var(--swell-radio-color-background);
+}
+
+:host(:state(outline)) {
+  border-radius: var(--swell-radio-border-radius);
+}
+
+:host(:state(button)) {
+  border-radius: var(--swell-border-radius);
+  transition: background-color var(--swell-motion-duration-base)
+    var(--swell-motion-easing);
+}
+
+:host(:state(button):state(checked)) {
+  background: var(--swell-radio-checked-color-background);
+}
+
+:host(:state(segmented)) {
+  border-radius: var(--swell-radio-segmented-border-radius);
+  color: var(--swell-radio-segmented-color-foreground);
+  transition: color var(--swell-motion-duration-base) var(--swell-motion-easing);
+}
+
+:host(:state(segmented):state(checked)),
+:host(:state(segmented):not(:state(disabled), :state(checked)):hover) {
+  color: var(--swell-color-foreground);
+}
+
+:host(:state(disabled)) {
+  opacity: var(--swell-control-disabled-opacity);
+}
+
 /* The frame clips its details as they open and close: their clip keeps room for the fields' focus rings, which would cross the border. */
 :host(:state(outline)) .frame {
   overflow: clip;
   border: var(--swell-border-strong-width) solid var(--swell-radio-color-border);
-  border-radius: var(--swell-radio-border-radius);
-  background: var(--swell-radio-color-background);
+  border-radius: inherit;
   transition: border-color var(--swell-motion-duration-base)
     var(--swell-motion-easing);
 }
@@ -41,17 +74,10 @@
   box-sizing: border-box;
   height: max(24px, calc(var(--swell-control-height) - 12px));
   border: var(--swell-border-width) solid var(--swell-radio-color-border);
-  border-radius: var(--swell-border-radius);
-  background: var(--swell-radio-color-background);
+  border-radius: inherit;
   transition:
     border-color var(--swell-motion-duration-base) var(--swell-motion-easing),
-    background-color var(--swell-motion-duration-base)
-      var(--swell-motion-easing),
     box-shadow var(--swell-motion-duration-base) var(--swell-motion-easing);
-}
-
-:host(:state(disabled)) .frame {
-  opacity: var(--swell-control-disabled-opacity);
 }
 
 :host .row {
@@ -202,7 +228,6 @@
 
 :host(:state(button):state(checked)) .frame {
   border-color: var(--swell-color-accent);
-  background: var(--swell-radio-checked-color-background);
   box-shadow: inset 0 0 0 var(--swell-border-width) var(--swell-color-accent);
 }
 
@@ -375,7 +400,7 @@
 :host(:state(segmented)) :is(.frame, .row) {
   box-sizing: border-box;
   height: 100%;
-  border-radius: var(--swell-radio-segmented-border-radius);
+  border-radius: inherit;
 }
 
 :host(:state(segmented)) .row {
@@ -388,13 +413,6 @@
   align-items: center;
   height: 100%;
   min-height: 0;
-  color: var(--swell-radio-segmented-color-foreground);
-  transition: color var(--swell-motion-duration-base) var(--swell-motion-easing);
-}
-
-:host(:state(segmented):state(checked)) .radio,
-:host(:state(segmented):not(:state(disabled), :state(checked)):hover) .radio {
-  color: var(--swell-color-foreground);
 }
 
 :host(:state(segmented)) .text {
@@ -443,7 +461,7 @@
   }
 
   /* The label switches with the marker, which jumps, so it never fades from an author color. */
-  :host(:state(segmented)) .radio {
+  :host(:state(segmented)) {
     transition: none;
   }
 
