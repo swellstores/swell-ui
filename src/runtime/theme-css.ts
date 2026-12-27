@@ -55,7 +55,7 @@ const SIDES = ["border-top", "border-right", "border-bottom", "border-left"];
 
 /** The values that a shorthand sets beside the ones its author wrote. */
 const RESET =
-  /^(?:border-image-[a-z]+:(?:none|stretch|100%|0|1)?|text-decoration-thickness:(?:auto|initial)|font-(?:stretch|size-adjust|kerning|variant|optical|feature|variation|palette)[a-z-]*:(?:none|normal|auto|100%)?|line-height:(?:normal)?)$/;
+  /^(?:border-image-[a-z]+:(?:none|stretch|100%|0|1)?|text-decoration-thickness:(?:auto|initial)|font-(?:stretch|width|language|size-adjust|kerning|variant|optical|feature|variation|palette)[a-z-]*:(?:none|normal|auto|100%)?|line-height:(?:normal)?)$/;
 
 /** Writes the borders that `var()` stands in side by side, as they have no longhands to read, and a side without a line as one without a color: the kit's own line then still shows an error or a focus there, and nothing moves with it. */
 function splitBorders(style: CSSStyleDeclaration): void {
@@ -112,14 +112,12 @@ function isKept(name: string, reach: Reach): boolean {
   );
 }
 
-/** Whether a line of a switch goes all around it, as its thumb never has one. */
+/** Whether a line goes all around alike. */
 const isAround = (
   style: CSSStyleDeclaration,
   name: string,
   value: string,
-  names: readonly string[],
 ): boolean =>
-  !names.some((each) => /\bthumb\b/.test(each)) &&
   SIDES.every(
     (side) =>
       style.getPropertyValue(name.replace(/^border-.*-/, `${side}-`)) === value,
@@ -160,7 +158,7 @@ function cleanStyle(style: CSSStyleDeclaration, names: string[]): string[] {
       fits(own, value, names) &&
       (!isSwitch ||
         !/^border-.*(?:width|style|color)$/.test(own) ||
-        isAround(style, own, value, names)) &&
+        isAround(style, own, value)) &&
       !style.getPropertyPriority(name)
     )
       continue;
