@@ -46,7 +46,6 @@
     "./package.json": "./package.json"
   },
   "sideEffects": [
-    "./src/components/**/*.ts",
     "./dist/*.js",
     "./dist/elements/*.js",
     "./dist/chunks/*.js"

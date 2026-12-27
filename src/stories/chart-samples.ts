@@ -1,5 +1,4 @@
-/** The records and the configuration of the charts' stories. */
-import type { Config } from "../components/core/index.ts";
+/** The records of the charts' stories. */
 
 /** Twelve months of sales, with the year before, two channels and a profit that dips under zero. */
 export const MONTHS = [
@@ -83,33 +82,3 @@ export const DOLLARS = {
   currency: "USD",
   maximumFractionDigits: 0,
 } as const;
-
-/** What the charts take of the Swell dashboard's configuration, its `client/src/shared/ui-kit-config.js`, with the dashboard's own chart colors. */
-export const DASHBOARD: Config = {
-  color: {
-    background: { light: "#ffffff", dark: "#131417" },
-    foreground: { light: "#0e1117", dark: "#e8eaef" },
-    border: { light: "#e4e7ec", dark: "#2a2c32" },
-    accent: { light: "#424fff", dark: "#7480ff" },
-    muted: { light: "#6a7282", dark: "#979ca8" },
-    secondary: { hover: { background: { light: "#f5f6f8", dark: "#232529" } } },
-  },
-  font: { size: "13px" },
-  border: { radius: "6px" },
-  overlay: {
-    border: { radius: "8px" },
-    color: {
-      background: { light: "#ffffff", dark: "#131417" },
-      border: { light: "#d3d8e1", dark: "#3a3d45" },
-      shadow: { light: "rgb(16 24 40 / 25%)", dark: "rgb(0 0 0 / 70%)" },
-    },
-    shadow: "0 24px 64px -16px",
-  },
-  chart: {
-    color: {
-      muted: { light: "#858d9b", dark: "#858b98" },
-      border: { light: "rgb(15 18 25 / 6%)", dark: "rgb(255 255 255 / 6%)" },
-      background: { light: "#f2f4f7", dark: "#1c1e21" },
-    },
-  },
-};

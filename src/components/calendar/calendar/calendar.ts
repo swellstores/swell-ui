@@ -1015,7 +1015,7 @@ export class SwellCalendar extends SwellShadowElement {
     this.#fillPanel(this.#syncFormats());
     this.#panel.showPopover();
     this.#place();
-    this.#unfollow = follow(this.#place);
+    this.#unfollow = follow(this, this.#place);
     this.#cell(day)
       ?.querySelector(".more")
       ?.setAttribute("aria-expanded", "true");

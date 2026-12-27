@@ -308,8 +308,6 @@ export class SwellBoard extends SwellShadowElement {
     this.#said = find("said");
     this.#row.addEventListener("pointerdown", this.#onPointerDown);
     this.#row.addEventListener("click", this.#onClick);
-    // Scrolling in the board stays unheard on the page, which `follow` listens to.
-    this.#row.addEventListener("scroll", this.#placeMenu, { capture: true });
     this.#menu.addEventListener("click", this.#onChoice);
     this.#menu.addEventListener("keydown", this.#onMenuKey);
     this.#menu.addEventListener("beforetoggle", (event) => {
@@ -817,7 +815,7 @@ export class SwellBoard extends SwellShadowElement {
     card.move.setAttribute("aria-expanded", "true");
     this.#menu.showPopover();
     this.#placeMenu();
-    this.#unfollow = follow(this.#placeMenu);
+    this.#unfollow = follow(card.move, this.#placeMenu);
     this.#menu.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
   }
 

@@ -1,12 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html } from "lit";
-import {
-  DASHBOARD,
-  days,
-  DOLLARS,
-  HARD,
-  MONTHS,
-} from "../../../stories/chart-samples.ts";
+import { BRANDS } from "../../../stories/brands.ts";
+import { days, DOLLARS, HARD, MONTHS } from "../../../stories/chart-samples.ts";
 import { example, section, sections } from "../../../stories/sections.ts";
 import "./bar-chart.ts";
 
@@ -209,13 +204,13 @@ export const RightToLeft: Story = {
   `,
 };
 
-/** The chart with what it takes of the Swell dashboard's configuration. */
+/** The chart as the Swell dashboard draws it. */
 export const Dashboard: Story = {
   parameters: {
     controls: { disable: true },
     // A frame of its own on the docs page, where the configuration would reach the other stories.
     docs: { story: { inline: false, iframeHeight: 640 } },
-    swellConfig: DASHBOARD,
+    swellConfig: BRANDS.dashboard,
   },
   render: () =>
     html`<div style="display: grid; gap: 32px">${sales}${chart(true)}</div>`,
