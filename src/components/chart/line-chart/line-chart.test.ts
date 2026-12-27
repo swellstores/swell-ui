@@ -125,7 +125,7 @@ describe("swell-line-chart", () => {
       ["no value in any", [{ month: "A" }, { month: "B" }]],
     ])("says that there is nothing with %s", async (_, rows) => {
       const el = await chart({ rows });
-      expect(one(el, ".empty").textContent).toBe("Nothing to show yet.");
+      expect(one(el, ".empty").textContent).toBe("Nothing here yet.");
       expect(plot(el).tabIndex).toBe(-1);
       expect(all(el, "svg *")).toHaveLength(0);
       expect(one(el, "table").hidden).toBe(true);
@@ -134,8 +134,12 @@ describe("swell-line-chart", () => {
       expect(one(el, ".empty").textContent).toBe("No sales.");
     });
 
-    it("passes over a record that is null", async () => {
-      const el = await chart({ rows: [null, ...MONTHS] as object[] });
+    it("passes over a record and a series that are missing", async () => {
+      const el = await chart({
+        rows: [null, undefined, ...MONTHS] as object[],
+        category: (row: { month: string }) => row.month,
+        series: [{ label: "Sales", value: "sales" }, false] as never,
+      });
       expect(all(el, ".dot")).toHaveLength(3);
     });
 
@@ -183,6 +187,53 @@ describe("swell-line-chart", () => {
       await drawn();
       expect(names()[1]).toBe("Jan. 2026");
       expect(said(el)).toBe("März 2026: 1.500");
+    });
+
+    /** The names in the table and those on the axis, for points with these times. */
+    const written = async (...times: (string | Date)[]) => {
+      const el = await chart({
+        rows: times.map((month) => ({ month, sales: 1 })),
+      });
+      // WebKit writes "Dec 26, 2026 at 9:00 AM".
+      const plain = (each: string | null | undefined) =>
+        each?.replace(" at ", ", ").replace(/\s/g, " ");
+      return {
+        names: table(el)
+          .slice(1)
+          .map(([name]) => plain(name)),
+        axis: texts(el, ".names span").map(plain),
+      };
+    };
+
+    it("says the year on an axis of a year or more, however few its points are", async () => {
+      expect((await written("2024-06", "2025-06", "2026-06")).axis).toEqual([
+        "Jun 2024",
+        "Jun 2025",
+        "Jun 2026",
+      ]);
+      expect((await written("2026-12-28", "2027-01-04")).axis).toEqual([
+        "Dec 28",
+        "Jan 4",
+      ]);
+    });
+
+    it("takes full times all at midnight in UTC for days, wherever the reader is", async () => {
+      const { names } = await written(
+        "2026-12-01T00:00:00.000Z",
+        "2026-12-02T00:00:00Z",
+      );
+      expect(names).toEqual(["Dec 1, 2026", "Dec 2, 2026"]);
+    });
+
+    it("says the hour of several times on one day", async () => {
+      const at = (day: number, hour: number) => new Date(2026, 11, day, hour);
+      expect(await written(at(26, 9), at(26, 18))).toEqual({
+        names: ["Dec 26, 2026, 9:00 AM", "Dec 26, 2026, 6:00 PM"],
+        axis: ["9:00 AM", "6:00 PM"],
+      });
+      expect((await written(at(26, 9), at(26, 18), at(27, 9))).axis[0]).toBe(
+        "Dec 26, 9:00 AM",
+      );
     });
 
     it("writes numbers with a function or with the options of Intl, which shorten the axis", async () => {
@@ -495,13 +546,22 @@ describe("swell-line-chart", () => {
       },
     );
 
-    it.each([260, 320, 600, 1200])(
-      "never lets the names under it touch at %ipx",
-      async (width) => {
+    it.each([
+      [260, 60],
+      [320, 60],
+      [600, 60],
+      [1200, 60],
+      [320, 2],
+      [320, 3],
+      [400, 3],
+      [320, 13],
+    ])(
+      "never lets the names under it touch at %ipx with %i points",
+      async (width, length) => {
         const el = await chart({
-          rows: Array.from({ length: 60 }, (_, index) => ({
+          rows: Array.from({ length }, (_, index) => ({
             month:
-              index % 7
+              index % 7 && length > 3
                 ? `Name ${index}`
                 : "A name that nobody would read to its end",
             sales: index,
@@ -517,7 +577,9 @@ describe("swell-line-chart", () => {
         names.forEach((name, index) => {
           const next = names[index + 1];
           if (next) expect(name.right).toBeLessThan(next.left);
-          expect(name.left).toBeGreaterThanOrEqual(box.left - 0.5);
+          expect(name.left).toBeGreaterThanOrEqual(
+            el.getBoundingClientRect().left - 0.5,
+          );
           expect(name.right).toBeLessThanOrEqual(box.right + 0.5);
         });
       },

@@ -95,7 +95,7 @@ describe("swell-donut-chart", () => {
     await drawn();
     expect(all(el, "svg *")).toHaveLength(0);
     expect(middle(el)).toEqual(["", ""]);
-    expect(all(el, ".empty")[0]?.textContent).toBe("Nothing to show yet.");
+    expect(all(el, ".empty")[0]?.textContent).toBe("Nothing here yet.");
     expect(el.offsetHeight).toBe(148);
   });
 
@@ -156,6 +156,14 @@ describe("swell-donut-chart", () => {
       plot(el).getBoundingClientRect().bottom,
     );
     expect(table.offsetWidth).toBe(280);
+  });
+
+  it("keeps a width of its own in a row, which gives it none", async () => {
+    const el = await donut();
+    const card = el.parentElement as HTMLElement;
+    card.style.width = "auto";
+    (card.parentElement as HTMLElement).style.display = "flex";
+    expect(el.offsetWidth).toBe(280);
   });
 
   it("keeps long names and numbers inside", async () => {

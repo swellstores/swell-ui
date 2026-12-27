@@ -1,28 +1,21 @@
+import { accessibleName } from "../../runtime/content.ts";
 import { upgradeProperty } from "../../runtime/define.ts";
 import { SwellShadowElement } from "../../runtime/element.ts";
 import { languageOf } from "../../runtime/language.ts";
+import { fieldsOf, read, type Field } from "../../runtime/records.ts";
 import styles from "./chart.css?inline";
 
 /** Which value of a record to take: the name of its field, with dots for one inside, such as `customer.name`, or a function of the record. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- a host's records have a type of their own
-export type ChartField = string | ((row: any) => unknown);
+export type ChartField = Field;
 
 /** What stands where a value is missing. */
 export const NONE = "–";
 
-/** A month, a day or a time in ISO form. */
-const DATE = /^\d{4}-\d{2}(-\d{2}(T\d{2}:[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?)?$/;
-
-/** The value `field` names in `row`. */
-export function read(row: unknown, field: ChartField): unknown {
-  if (typeof field === "function") return field(row);
-  return field
-    .split(".")
-    .reduce<unknown>(
-      (value, key) => (value as Record<string, unknown> | null)?.[key],
-      row,
-    );
-}
+/** A month, a day or a time in ISO form, of a year that a code such as `1042-07` doesn't look like. */
+const DATE =
+  /^(19|20)\d{2}-\d{2}(-\d{2}(T\d{2}:[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?)?$/;
+/** The length of a day, in ms. */
+const DAY = 86_400_000;
 
 /** The number `field` names in `row`; a decimal written as text counts, and `null` stands for a missing one. */
 export function readNumber(row: unknown, field: ChartField): number | null {
@@ -67,7 +60,7 @@ export abstract class SwellChartElement extends SwellShadowElement {
 
   #rows: readonly object[] | null | undefined;
   #format: SwellChartElement["format"];
-  #functions = new Map<string, ChartField>();
+  #fields = fieldsOf(this);
   #queued = false;
 
   /** The records, an array of plain objects: each is a point of the chart. Set a new array to draw it anew. */
@@ -85,7 +78,7 @@ export abstract class SwellChartElement extends SwellShadowElement {
     return this.field("category");
   }
 
-  set category(field: ChartField) {
+  set category(field: ChartField | null | undefined) {
     this.setField("category", field);
   }
 
@@ -94,7 +87,7 @@ export abstract class SwellChartElement extends SwellShadowElement {
     return this.field("value");
   }
 
-  set value(field: ChartField) {
+  set value(field: ChartField | null | undefined) {
     this.setField("value", field);
   }
 
@@ -118,7 +111,7 @@ export abstract class SwellChartElement extends SwellShadowElement {
   }
 
   protected override update(name: string): void {
-    this.#functions.delete(name);
+    this.#fields.forget(name);
     this.redraw();
   }
 
@@ -136,18 +129,11 @@ export abstract class SwellChartElement extends SwellShadowElement {
 
   /** A field a host names with an attribute, or gives as a function. */
   protected field(name: string): ChartField {
-    return this.#functions.get(name) ?? this.getAttribute(name) ?? "";
+    return this.#fields.get(name);
   }
 
   protected setField(name: string, field: ChartField | null | undefined): void {
-    if (typeof field === "function") {
-      this.removeAttribute(name);
-      this.#functions.set(name, field);
-    } else {
-      this.#functions.delete(name);
-      if (field) this.setAttribute(name, field);
-      else this.removeAttribute(name);
-    }
+    this.#fields.set(name, field);
     this.redraw();
   }
 
@@ -163,16 +149,13 @@ export abstract class SwellChartElement extends SwellShadowElement {
   /** The records, whatever the host gave. */
   protected get records(): readonly object[] {
     return Array.isArray(this.#rows)
-      ? (this.#rows as (object | null)[]).filter((row) => row !== null)
+      ? (this.#rows as object[]).filter(Boolean)
       : [];
   }
 
-  /** The element's name for screen readers, from its own label or the elements that label it. */
+  /** The element's name for screen readers. */
   protected get accessibleName(): string {
-    const root = this.getRootNode() as Document | ShadowRoot;
-    const ids = this.getAttribute("aria-labelledby")?.split(/\s+/) ?? [];
-    const texts = ids.map((id) => root.getElementById(id)?.textContent.trim());
-    return texts.filter(Boolean).join(" ") || this.word("aria-label", "");
+    return accessibleName(this);
   }
 
   /** Writes numbers as `format` says; with the `step` and the `largest` number of an axis, shortened, unless `format` is a function. */
@@ -209,25 +192,43 @@ export abstract class SwellChartElement extends SwellShadowElement {
 
   /** Writes the names of the points; `short` ones fit an axis. A `Date`, a day such as `2026-12-28`, a month such as `2026-12` and a time in ISO form are written as dates in the reader's language, anything else as it is. */
   protected names(short = false): (row: object) => string {
-    const field = this.category;
-    const { length } = this.records;
-    // An axis longer than a year says the years too
-    const year = (inOne: number) =>
-      short && length <= inOne ? undefined : "numeric";
+    const { category } = this;
+    const textOf = (row: object) => {
+      const value = read(row, category) as string | number | Date | null;
+      return value instanceof Date
+        ? Number.isNaN(value.getTime())
+          ? ""
+          : value.toISOString()
+        : String(value ?? "");
+    };
+    const texts = this.records.map(textOf).filter((text) => DATE.test(text));
+    const times = texts.map(Date.parse).filter((time) => !Number.isNaN(time));
+    // An axis of a year or more says the years too
+    const year =
+      short && Math.max(...times) - Math.min(...times) < 365 * DAY
+        ? undefined
+        : "numeric";
     const intl = (options: Intl.DateTimeFormatOptions) =>
-      new Intl.DateTimeFormat(languageOf(this), { month: "short", ...options });
-    const local = intl({ day: "numeric", year: year(366) });
-    const days = intl({ day: "numeric", year: year(366), timeZone: "UTC" });
-    const months = intl({ year: year(12), timeZone: "UTC" });
+      new Intl.DateTimeFormat(languageOf(this), options);
+    const day = { month: "short", day: "numeric", year } as const;
+    const months = intl({ month: "short", year, timeZone: "UTC" });
+    const days = intl({ ...day, timeZone: "UTC" });
+    let full = intl(day);
+    // Full times all at midnight in UTC are days, as a database groups them by; several times on one day say their hour.
+    if (times.every((time) => time % DAY === 0)) full = days;
+    else {
+      const written = times.map((time) => full.format(time));
+      const hour = { hour: "numeric", minute: "2-digit" } as const;
+      if (written.some((text, index) => text === written[index - 1]))
+        full = intl(
+          short && new Set(written).size === 1 ? hour : { ...day, ...hour },
+        );
+    }
     return (row) => {
-      const value = read(row, field) as string | number | Date | null;
-      if (value === null || value === undefined || value === "") return NONE;
-      const text = value instanceof Date ? "" : String(value);
-      if (text && !DATE.test(text)) return text;
-      const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return text || NONE;
-      const format = { 7: months, 10: days }[text.length] ?? local;
-      return format.format(date);
+      const text = textOf(row);
+      const time = DATE.test(text) ? Date.parse(text) : NaN;
+      if (Number.isNaN(time)) return text || NONE;
+      return ({ 7: months, 10: days }[text.length] ?? full).format(time);
     };
   }
 
@@ -235,6 +236,6 @@ export abstract class SwellChartElement extends SwellShadowElement {
   protected showEmpty(empty: boolean): void {
     const word = this.find(".empty");
     word.hidden = !empty;
-    word.textContent = empty ? this.word("empty", "Nothing to show yet.") : "";
+    word.textContent = empty ? this.word("empty", "Nothing here yet.") : "";
   }
 }

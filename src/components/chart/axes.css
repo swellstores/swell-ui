@@ -112,6 +112,11 @@
   vertical-align: middle;
 }
 
+/* In the tip the names stand in one line, whatever their key. */
+:host .tip .key.before {
+  width: 9px;
+}
+
 /* The tip floats over the plot, beside its point; the pointer goes through it. */
 :host .tip {
   position: absolute;

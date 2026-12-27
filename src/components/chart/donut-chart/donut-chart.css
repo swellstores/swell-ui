@@ -1,7 +1,3 @@
-:host {
-  container-type: inline-size;
-}
-
 :host .chart {
   display: flex;
   align-items: center;
@@ -125,7 +121,7 @@
   opacity: 0.4;
 }
 
-@container (inline-size < 372px) {
+@container (inline-size < 420px) {
   :host .chart {
     flex-direction: column;
     gap: 16px;

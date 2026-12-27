@@ -32,7 +32,9 @@ function bar(
  * @attr {string} value - The field with the number of each bar.
  * @attr {boolean} stacked - Puts the bars of several `series` on each other, for parts that add up.
  * @attr {number} height - The height in px, the names under the plot included; 240 by default. A legend adds its own.
- * @attr {string} empty - What it says without records; `Nothing to show yet.` by default.
+ * @attr {string} empty - What it says without records; `Nothing here yet.` by default.
+ * @attr {string} aria-label - The name of the chart for screen readers.
+ * @attr {string} aria-labelledby - The id of an element in the page that names the chart in place of `aria-label`, such as its heading.
  */
 export class SwellBarChart extends SwellAxesElement {
   static override styles = SwellAxesElement.styles + styles;

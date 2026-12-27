@@ -22,9 +22,10 @@ export interface Scale {
   y: (value: number) => number;
 }
 
-/** The longest name under a chart before it is cut, and the room between two names, in px. */
+/** The longest name under a chart before it is cut, and the least room between two names, in px: more where not all of them fit. */
 const NAME = 96;
 const GAP = 12;
+const WIDE = 40;
 /** How far the tip keeps from its point, in px. */
 const OFFSET = 10;
 
@@ -110,9 +111,8 @@ export abstract class SwellAxesElement extends SwellPlotElement {
   }
 
   protected columns(rows: readonly object[]): Column[] {
-    const series = this.#series?.length
-      ? this.#series
-      : [{ label: "", value: this.value }];
+    const given = this.#series?.filter(Boolean) ?? [];
+    const series = given.length ? given : [{ label: "", value: this.value }];
     return series.map(({ label, value }, index) => ({
       key: seriesKey(index),
       label,
@@ -190,24 +190,38 @@ export abstract class SwellAxesElement extends SwellPlotElement {
     return lines;
   }
 
-  /** As many names as fit without touching, evenly from the first; a long one is cut. */
+  /** All names where they fit without touching, or a few, evenly from the first; a long one is cut. */
   #drawNames(texts: string[], width: number): void {
     const names = this.find(".names");
     const labels = texts.map((text) => part("span", "", text));
     names.replaceChildren(...labels);
-    const pitch = this.pitch(width);
-    const [first] = this.spot(0, width);
     const long = Math.min(
       Math.max(...labels.map((label) => label.offsetWidth)),
       NAME,
     );
-    // A name wider than its point has room for at an end moves inside the plot, toward the next one.
-    const every = Math.max(
-      1,
-      Math.ceil((long + GAP + Math.max(0, long / 2 - first)) / pitch),
-    );
-    const room = every * pitch - GAP;
-    const longest = room / 2 <= first ? room : (room + first) / 1.5;
+    // The first name may reach under the numbers.
+    const before = this.find(".ticks").offsetWidth;
+    const pitch = this.pitch(width);
+    /** How long every `step`th name can be without touching the next one. One that doesn't fit at an end moves inside, toward its neighbor. */
+    const room = (step: number) => {
+      const last = Math.floor((labels.length - 1) / step) * step;
+      const left = before + this.spot(0, width)[0];
+      const right = width - this.spot(last, width)[0];
+      const between = step * pitch - GAP;
+      return Math.min(
+        between,
+        (between + Math.min(left, right)) / 1.5,
+        last > step ? Infinity : (between + left + right) / 2,
+      );
+    };
+    let every = 1;
+    if (room(1) < long)
+      do every += 1;
+      while (
+        every < labels.length &&
+        (room(every) < long || every * pitch - long < WIDE)
+      );
+    const longest = room(every);
     const shown = labels.flatMap((label, index) => {
       if (index % every) return [];
       label.style.maxWidth = `${longest}px`;
@@ -218,7 +232,7 @@ export abstract class SwellAxesElement extends SwellPlotElement {
     shown.forEach(([label, index], at) => {
       const own = widths[at] as number;
       const [middle] = this.spot(index, width);
-      const start = Math.max(0, Math.min(middle - own / 2, width - own));
+      const start = Math.max(-before, Math.min(middle - own / 2, width - own));
       label.style.insetInlineStart = percent(start, width);
     });
   }

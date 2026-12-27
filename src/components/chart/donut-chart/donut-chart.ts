@@ -26,7 +26,9 @@ interface Part {
  * @attr {string} total-label - The word under the total; `Total` by default.
  * @attr {string} other-label - What the smallest parts together are called; `Other` by default.
  * @attr {number} height - The height of the ring in px, which is as wide; 148 by default. The legend stands beside it, or under it in a narrow place.
- * @attr {string} empty - What it says without records; `Nothing to show yet.` by default.
+ * @attr {string} empty - What it says without records; `Nothing here yet.` by default.
+ * @attr {string} aria-label - The name of the chart for screen readers.
+ * @attr {string} aria-labelledby - The id of an element in the page that names the chart in place of `aria-label`, such as its heading.
  */
 export class SwellDonutChart extends SwellPlotElement {
   static override styles = SwellPlotElement.styles + styles;

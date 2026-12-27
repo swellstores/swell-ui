@@ -16,7 +16,9 @@ const LIMIT = 8;
  * @attr {number} limit - How many records it shows before the button; 8 by default.
  * @attr {string} more-label - The button that shows them all; `Show all` by default.
  * @attr {string} less-label - The same button afterwards; `Show less` by default.
- * @attr {string} empty - What it says without records; `Nothing to show yet.` by default.
+ * @attr {string} empty - What it says without records; `Nothing here yet.` by default.
+ * @attr {string} aria-label - The name of the list for screen readers.
+ * @attr {string} aria-labelledby - The id of an element in the page that names the list in place of `aria-label`, such as its heading.
  */
 export class SwellBarList extends SwellChartElement {
   static override styles = SwellChartElement.styles + styles;

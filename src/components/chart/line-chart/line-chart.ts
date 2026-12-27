@@ -18,7 +18,9 @@ const px = (value: number) => value.toFixed(1);
  * @attr {string} compare-label - What the earlier period is called; `Before` by default.
  * @attr {string} value-label - What the line itself is called beside it; `Now` by default.
  * @attr {number} height - The height in px, the names under the plot included; 240 by default. A legend adds its own.
- * @attr {string} empty - What it says without records; `Nothing to show yet.` by default.
+ * @attr {string} empty - What it says without records; `Nothing here yet.` by default.
+ * @attr {string} aria-label - The name of the chart for screen readers.
+ * @attr {string} aria-labelledby - The id of an element in the page that names the chart in place of `aria-label`, such as its heading.
  */
 export class SwellLineChart extends SwellAxesElement {
   static override styles = SwellAxesElement.styles + styles;
@@ -35,7 +37,7 @@ export class SwellLineChart extends SwellAxesElement {
     return this.field("compare");
   }
 
-  set compare(field: ChartField) {
+  set compare(field: ChartField | null | undefined) {
     this.setField("compare", field);
   }
 

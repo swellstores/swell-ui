@@ -55,6 +55,11 @@ describe("swell-bar-list", () => {
     expect(page.getByRole("listitem").elements()).toHaveLength(3);
   });
 
+  it("writes a code that isn't a month as it is", async () => {
+    const el = await list([{ product: { name: "1042-07" }, sales: 1 }]);
+    expect(seen(el)).toEqual([["1042-07", "1"]]);
+  });
+
   it("puts negative and missing numbers last, without a bar", async () => {
     const el = await list([
       { product: { name: "None" } },
@@ -109,7 +114,7 @@ describe("swell-bar-list", () => {
 
   it("says that there is nothing without records", async () => {
     const el = await list(null);
-    expect(all(el, ".empty")[0]?.textContent).toBe("Nothing to show yet.");
+    expect(all(el, ".empty")[0]?.textContent).toBe("Nothing here yet.");
     expect(all(el, "ul")[0]?.hidden).toBe(true);
   });
 
