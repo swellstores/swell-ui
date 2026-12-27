@@ -11,7 +11,7 @@ const IMAGE =
     '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="#c00"/></svg>',
   );
 const box = (node: Element) => node.getBoundingClientRect();
-/** The box that draws the thumbnail's fill, corners and border. */
+/** The box that cuts the thumbnail's content at its corners and draws its border. */
 const frame = (el: Element) =>
   el.shadowRoot?.querySelector(".box") as HTMLElement;
 
@@ -41,7 +41,7 @@ describe("swell-thumbnail", () => {
 
   it("fills with the accent and draws its initials in the background color; secondary is quiet with a border", () => {
     const primary = mount("<swell-thumbnail>AK</swell-thumbnail>");
-    expect(getComputedStyle(frame(primary)).backgroundColor).toBe(
+    expect(getComputedStyle(primary).backgroundColor).toBe(
       probe("var(--swell-color-accent)"),
     );
     expect(getComputedStyle(frame(primary), "::after").borderTopColor).toBe(
@@ -53,7 +53,7 @@ describe("swell-thumbnail", () => {
     const secondary = mount(
       '<swell-thumbnail variant="secondary">O</swell-thumbnail>',
     );
-    expect(getComputedStyle(frame(secondary)).backgroundColor).toBe(
+    expect(getComputedStyle(secondary).backgroundColor).toBe(
       probe("var(--swell-color-secondary-background)"),
     );
     expect(getComputedStyle(secondary).color).toBe(

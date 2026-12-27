@@ -100,7 +100,9 @@ describe("swell-switch", () => {
     el.checked = true;
     settle(el);
     expect(getComputedStyle(track(el)).backgroundColor).toBe(ACCENT);
-    expect(thumb(el).insetInlineStart).toBe("17px");
+    const { insetInlineStart, translate } = thumb(el);
+    expect(parseFloat(insetInlineStart)).toBe(track(el).clientWidth - 2);
+    expect(translate).toBe("-100%");
   });
 
   it("draws an invalid switch's track in the danger color while off", () => {

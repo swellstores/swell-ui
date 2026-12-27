@@ -1,4 +1,4 @@
-/* The size's text sets the track, text + 7 high and twice that less 6 wide, and the thumb, 4px less than the track; the target stays at least 24px around the track. The rest is the checkbox's. */
+/* The size's text sets the track, text + 7 high and twice that less 6 wide, and the thumb keeps 2px from the edge of the track, also inside a thicker one of a theme; the target stays at least 24px around the track. The rest is the checkbox's. */
 swell-switch {
   --_swell-switch-box: calc(var(--swell-control-font-size) + 7px);
   --_swell-switch-width: calc(var(--_swell-switch-box) * 2 - 6px);
@@ -32,16 +32,16 @@ swell-switch .swell-switch-box {
 swell-switch .swell-switch-box::after {
   content: "";
   position: absolute;
-  inset-block: 0;
+  inset-block: 2px;
   inset-inline-start: 2px;
-  width: calc(var(--_swell-switch-box) - 4px);
-  height: calc(var(--_swell-switch-box) - 4px);
-  margin-block: auto;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: var(--swell-switch-color-foreground);
   box-shadow: var(--swell-switch-shadow) var(--swell-switch-color-shadow);
-  transition: inset-inline-start var(--swell-motion-duration-base)
-    var(--swell-motion-easing);
+  transition:
+    inset-inline-start var(--swell-motion-duration-base)
+      var(--swell-motion-easing),
+    translate var(--swell-motion-duration-base) var(--swell-motion-easing);
 }
 
 swell-switch .swell-switch-control:hover:not(:checked) + .swell-switch-box {
@@ -53,7 +53,12 @@ swell-switch[invalid] .swell-switch-control:not(:checked) + .swell-switch-box {
 }
 
 swell-switch .swell-switch-control:checked + .swell-switch-box::after {
-  inset-inline-start: calc(100% - var(--_swell-switch-box) + 2px);
+  inset-inline-start: calc(100% - 2px);
+  translate: -100%;
+}
+
+swell-switch:dir(rtl) .swell-switch-control:checked + .swell-switch-box::after {
+  translate: 100%;
 }
 
 /* Forced colors drop fills and shadows, so the track keeps an outline and the thumb a system color. */
