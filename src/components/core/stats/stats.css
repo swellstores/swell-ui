@@ -27,6 +27,37 @@
   border-inline-start-width: var(--swell-border-width);
 }
 
+/* Where two stand side by side, an odd last one takes the whole row. */
+:host
+  .grid.two
+  ::slotted(
+    :nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden]))
+  ) {
+  grid-column: 1 / -1;
+}
+
+/* Plain: no frame and quieter numbers, in line with what stands above and under them. The line at the start of each row lies outside the clip, which leaves room for a focus ring. */
+:host(:state(plain)) {
+  overflow: visible;
+  border: 0;
+  background: none;
+  clip-path: inset(-8px);
+}
+
+:host(:state(plain)) .grid {
+  --_swell-stats-size: calc(var(--swell-font-size) + 3px);
+  --_swell-stats-weight: var(--swell-font-medium-weight);
+
+  row-gap: 12px;
+  margin-inline-start: calc(-1 * (var(--swell-font-size) + 2px));
+}
+
+:host(:state(plain)) ::slotted(*) {
+  margin-block-start: 0;
+  padding-block: 2px;
+  border-block-start-width: 0;
+}
+
 @media print {
   :host {
     break-inside: avoid;

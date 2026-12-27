@@ -46,14 +46,20 @@ const sales: Args = {
   value: "$48,210",
   change: 0.12,
   good: "up",
-  note: "vs last month",
+  note: "$43,040 last month",
 };
 
 const day = [
   sales,
-  { label: "Orders", value: "1,284", change: 0.034, note: "vs last month" },
+  { label: "Orders", value: "1,284", change: 0.034, note: "1,242 last month" },
   { label: "Late", value: "3", change: -0.4, good: "down" as const },
   { label: "Average order", value: "$37.55", change: 0 },
+];
+
+const strip = [
+  { label: "In repair", value: "24" },
+  { label: "Waiting for parts", value: "7" },
+  { label: "Unpaid", value: "$1,480.00" },
 ];
 
 export const Playground: Story = {
@@ -108,7 +114,13 @@ export const Overview: Story = {
             note: "no change",
           })}</swell-stats
         >`,
-        "By default up is good news; the attribute good turns that round or takes the color of the arrow away. A change under 10% shows a tenth.",
+        "By default up is good news; the attribute good turns that round or leaves the change gray. A change under 10% shows a tenth.",
+      ),
+      section(
+        "Plain, over a list",
+        html`<swell-stats appearance="plain"
+          >${strip.map((each) => stat(each))}</swell-stats
+        >`,
       ),
       section(
         "Other content",
@@ -142,7 +154,7 @@ export const Overview: Story = {
             ),
           ),
         ),
-        "The rows stay even, so no number stands alone under the others where it can be helped.",
+        "The rows stay even, so no number stands alone under the others where it can be helped. Under two columns, an odd last one takes the whole row.",
       ),
     ),
 };
@@ -156,7 +168,7 @@ export const Long: Story = {
           "Average time from a repair's arrival to the message that it is ready",
         value: "3 days 4 hours",
         change: 12.4,
-        note: "vs the same thirty days of the year before",
+        note: "7 hours in the same thirty days of the year before",
       })}${stat({
         label: "Sales in all currencies",
         value: "-Rp 1,204,883,210,000.00",
@@ -175,8 +187,12 @@ export const Narrow: Story = {
         example(
           `${width}px`,
           html`<swell-stats style="width: ${width}px"
-            >${day.map((each) => stat(each))}</swell-stats
-          >`,
+              >${day.slice(1).map((each) => stat(each))}</swell-stats
+            ><swell-stats
+              appearance="plain"
+              style="width: ${width}px; margin-top: 24px"
+              >${strip.map((each) => stat(each))}</swell-stats
+            >`,
         ),
       ),
     ),
@@ -187,12 +203,17 @@ export const RightToLeft: Story = {
   parameters: { controls: { disable: true } },
   render: () =>
     html`<swell-stats lang="ar"
-      >${stat({ label: "المبيعات", value: "٤٨٬٢١٠ د.إ", change: 0.12, note: "عن الشهر الماضي" })}${stat({ label: "الطلبات", value: "١٬٢٨٤", change: -0.034 })}${stat({ label: "متأخرة", value: "٣", change: -0.4, good: "down" })}</swell-stats
+      >${stat({ label: "المبيعات", value: "٤٨٬٢١٠ د.إ", change: 0.12, note: "٤٣٬٠٤٠ د.إ الشهر الماضي" })}${stat({ label: "الطلبات", value: "١٬٢٨٤", change: -0.034 })}${stat({ label: "متأخرة", value: "٣", change: -0.4, good: "down" })}</swell-stats
     >`,
 };
 
 export const Dashboard: Story = {
   parameters: { controls: { disable: true }, swellConfig: BRANDS.dashboard },
   render: () =>
-    html`<swell-stats>${day.map((each) => stat(each))}</swell-stats>`,
+    stack(
+      html`<swell-stats>${day.map((each) => stat(each))}</swell-stats>`,
+      html`<swell-stats appearance="plain"
+        >${strip.map((each) => stat(each))}</swell-stats
+      >`,
+    ),
 };

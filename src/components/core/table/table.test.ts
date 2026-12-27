@@ -4,6 +4,7 @@ import {
   emulatesForcedColors,
   inForcedColors,
   mount,
+  probe,
   tabFromField,
 } from "../../../testing/probe.ts";
 import type { SwellInput } from "../input/input.ts";
@@ -72,6 +73,13 @@ const many = (count: number) =>
     cost: index,
   }));
 const tick = () => new Promise((resolve) => setTimeout(resolve));
+const picker = () => page.getByRole("combobox", { name: "Filter" });
+/** Chooses from the picker of the filters, by name and number. */
+const pick = async (name: string) => {
+  await picker().click();
+  await page.getByRole("option", { name, exact: true }).click();
+  await tick();
+};
 const search = async (el: Element, text: string) => {
   const field = part<SwellInput>(el, ".search");
   field.value = text;
@@ -152,6 +160,52 @@ describe("swell-table", () => {
       });
       await tick();
       expect(column(el)).toEqual([""]);
+    });
+
+    it("shows a dash in an empty cell, which the search, the CSV and screen readers skip", async () => {
+      const el = table('search="Find"', ROWS, {
+        content: '<b slot="cost:c">Free</b>',
+      });
+      await tick();
+      const before = lines(el).map((tr) =>
+        [...tr.children].map(
+          (cell) =>
+            getComputedStyle(
+              cell.querySelector(".value") as Element,
+              "::before",
+            ).content,
+        ),
+      );
+      const none = Array(5).fill("none");
+      // The column of buttons has no heading to say what's missing.
+      const dash = `"—" / ""`;
+      expect(before).toEqual([
+        none,
+        ["none", dash, "none", dash, "none"],
+        none,
+      ]);
+      expect(column(el, 1)[1]).toBe("");
+      expect(el.toCSV()).not.toContain("—");
+      await search(el, "—");
+      expect(lines(el)).toHaveLength(0);
+    });
+
+    it("sets off the first cell of a row, and names its parts for the host", async () => {
+      const el = table("loading", []);
+      await tick();
+      const names = (selector: string) =>
+        parts(el, selector).map((each) => each.getAttribute("part"));
+      expect(new Set(names("tbody tr"))).toEqual(new Set(["row"]));
+      expect(new Set(names("tbody tr > *"))).toEqual(new Set(["cell"]));
+      el.rows = ROWS;
+      await tick();
+      expect(names("thead tr > *")).toEqual(Array(5).fill("heading"));
+      expect(names("tbody tr")).toEqual(Array(3).fill("row"));
+      expect(names("tbody tr > *")).toEqual(Array(15).fill("cell"));
+      const weights = [...(lines(el)[0]?.children ?? [])].map(
+        (cell) => getComputedStyle(cell).fontWeight,
+      );
+      expect(weights).toEqual(["500", "400", "400", "400", "400"]);
     });
 
     it("aligns numbers and a column without a heading to the end", async () => {
@@ -296,7 +350,7 @@ describe("swell-table", () => {
         { label, match: ({ rush }: TableRow) => Boolean(rush) },
       ];
       el.filters = filters("Rush (1)");
-      await page.getByRole("tab", { name: "Rush (1) 1" }).click();
+      await pick("Rush (1) 1");
       el.filters = filters("Rush (2)");
       await tick();
       expect(column(el)).toEqual(["R-10"]);
@@ -305,10 +359,12 @@ describe("swell-table", () => {
       expect(lines(el)).toHaveLength(3);
     });
 
-    it("keeps the typing to itself", async () => {
+    it("keeps the typing and the choice of a filter to itself", async () => {
       const el = table('search="Find a repair"');
+      el.filters = [{ label: "Dear", match: ({ cost }) => cost !== 120 }];
       const heard = events(el.parentElement as Element, "input");
-      await tick();
+      await pick("Dear 2");
+      expect(lines(el)).toHaveLength(2);
       await userEvent.type(part(el, ".search input"), "anna");
       await expect.poll(() => lines(el).length).toBe(1);
       expect(heard).toEqual([]);
@@ -325,18 +381,24 @@ describe("swell-table", () => {
       expect(part(el, ".clear").checkVisibility()).toBe(false);
     });
 
-    it("has a tab for all rows and one per filter, each with its number, and keeps the chosen one by its label", async () => {
+    it("has a picker of all rows and of each filter, with their numbers in its list, and keeps the choice by its label", async () => {
       const el = table();
       el.filters = [
         { label: "Rush", match: ({ rush }) => Boolean(rush) },
         { label: "Free", match: ({ cost }) => cost === 0 },
       ];
+      await expect.element(picker()).toHaveTextContent("All");
+      await picker().click();
       await expect
-        .element(page.getByRole("tab", { name: "All 3", selected: true }))
+        .element(page.getByRole("option", { name: "All 3", selected: true }))
         .toBeVisible();
-      await page.getByRole("tab", { name: "Rush 1" }).click();
-      await tick();
+      await expect
+        .element(page.getByRole("option", { name: "Free 0" }))
+        .toBeVisible();
+      await userEvent.keyboard("{Escape}");
+      await pick("Rush 1");
       expect(column(el)).toEqual(["R-10"]);
+      await expect.element(picker()).toHaveTextContent("Rush");
       el.filters = [
         { label: "Cheap", match: ({ cost }) => cost < 100 },
         { label: "Rush", match: ({ rush }) => Boolean(rush) },
@@ -347,13 +409,49 @@ describe("swell-table", () => {
       el.filters = [];
       await tick();
       expect(lines(el)).toHaveLength(3);
-      expect(part(el, ".filters").checkVisibility()).toBe(false);
+      expect(part(el, ".filter").checkVisibility()).toBe(false);
+    });
+
+    it("chooses a filter by the keyboard, before the search in the order of the page", async () => {
+      const field = tabFromField();
+      const el = table('search="Find a repair"');
+      el.filters = [{ label: "Rush", match: ({ rush }) => Boolean(rush) }];
+      await tick();
+      field.focus();
+      await userEvent.tab();
+      const filter = part(el, ".filter");
+      expect(el.shadowRoot?.activeElement).toBe(filter);
+      await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+      await tick();
+      expect(column(el)).toEqual(["R-10"]);
+      expect(el.shadowRoot?.activeElement).toBe(filter);
+      await userEvent.tab();
+      expect(el.shadowRoot?.activeElement?.tagName).toBe("INPUT");
+    });
+
+    it("draws the picker, the search and the actions in one line, the search over what is left, without borders until they have the focus", async () => {
+      const el = table('search="Find a repair" download="x.csv"');
+      el.filters = [{ label: "Rush", match: () => true }];
+      await tick();
+      const boxes = [".filter", ".search", ".download"].map((selector) =>
+        part(el, selector).getBoundingClientRect(),
+      ) as [DOMRect, DOMRect, DOMRect];
+      const middles = boxes.map(({ top, bottom }) => (top + bottom) / 2);
+      expect(new Set(middles).size).toBe(1);
+      expect(boxes[0].right).toBeLessThan(boxes[1].left);
+      expect(boxes[1].width).toBeGreaterThan(500);
+      expect(boxes[2].left - boxes[1].right).toBeLessThan(10);
+      const frame = part(part(el, ".search"), '[part="frame"]');
+      const border = () => getComputedStyle(frame).borderTopColor;
+      expect(border()).toBe("rgba(0, 0, 0, 0)");
+      await page.getByRole("searchbox").click();
+      await expect.poll(border).toBe(probe("var(--swell-focus-color)"));
     });
 
     it("says that nothing matches, with a button that shows all again", async () => {
       const el = table('search="Find a repair"');
       el.filters = [{ label: "Rush", match: ({ rush }) => Boolean(rush) }];
-      await page.getByRole("tab", { name: "Rush 1" }).click();
+      await pick("Rush 1");
       await search(el, "zebra");
       expect(part(el, ".none").checkVisibility()).toBe(true);
       expect(part(el, "table").checkVisibility()).toBe(false);
@@ -362,9 +460,7 @@ describe("swell-table", () => {
         .toBe("Nothing matches.");
       await page.getByRole("button", { name: "Show all" }).click();
       expect(lines(el)).toHaveLength(3);
-      await expect
-        .element(page.getByRole("tab", { name: "All 3", selected: true }))
-        .toBeVisible();
+      await expect.element(picker()).toHaveTextContent("All");
       expect(el.shadowRoot?.activeElement?.tagName).toBe("INPUT");
     });
   });
@@ -378,8 +474,59 @@ describe("swell-table", () => {
       await page.getByRole("button", { name: "Show 50 more" }).click();
       await page.getByRole("button", { name: "Show 20 more" }).click();
       expect(lines(el)).toHaveLength(120);
-      expect(part(el, ".foot").checkVisibility()).toBe(false);
+      expect(part(el, ".count").textContent).toBe("120");
+      expect(part(el, ".more").checkVisibility()).toBe(false);
       expect(el.shadowRoot?.activeElement).toBe(lines(el)[100]);
+    });
+
+    it("always says how many rows there are, in the host's words, and says it to screen readers after a search", async () => {
+      const el = table(
+        'search="Find" total-label="{count} repair | {count} repairs"',
+      );
+      await tick();
+      const foot = part(el, ".foot");
+      expect(foot.checkVisibility()).toBe(true);
+      expect(foot.innerText.trim()).toBe("3 repairs");
+      await search(el, "r-1");
+      expect(foot.innerText.trim()).toBe("2 repairs");
+      await expect
+        .poll(() => part(el, ".announcement")?.textContent)
+        .toBe("2 repairs");
+      await search(el, "kowalski");
+      expect(foot.innerText.trim()).toBe("1 repair");
+      await search(el, "zebra");
+      expect(foot.checkVisibility()).toBe(false);
+      el.rows = [];
+      await tick();
+      expect(foot.checkVisibility()).toBe(false);
+    });
+
+    it("says a number without words as one of all to screen readers", async () => {
+      const el = table('search="Find"');
+      await tick();
+      await search(el, "kowalski");
+      expect(part(el, ".foot").innerText.trim()).toBe("1");
+      await expect
+        .poll(() => part(el, ".announcement")?.textContent)
+        .toBe("1 of 1");
+    });
+
+    it("cuts a long filter in its picker instead of drawing it over the search", async () => {
+      const el = table('search="Find"', ROWS, { width: 340 });
+      el.filters = [
+        {
+          label: "Waiting for the customer to say yes",
+          match: () => true,
+        },
+      ];
+      await pick("Waiting for the customer to say yes 3");
+      const picker = part(el, ".filter");
+      const box = picker.getBoundingClientRect();
+      const chevron = part(picker, ".chevron").getBoundingClientRect();
+      expect(chevron.right).toBeLessThanOrEqual(box.right);
+      expect(box.right).toBeLessThanOrEqual(
+        part(el, ".search").getBoundingClientRect().left,
+      );
     });
 
     it("keeps the number of rows while the records are replaced, and starts again after a search", async () => {
@@ -479,7 +626,7 @@ describe("swell-table", () => {
       });
       const heard = events(el, "open");
       await tick();
-      await userEvent.dblClick(lines(el)[1]?.children[1] as Element);
+      await userEvent.dblClick(lines(el)[1]?.children[2] as Element);
       await tick();
       expect(heard).toEqual([{ row: ROWS[1] }]);
       const dialog = el.querySelector("swell-dialog") as HTMLElement;
@@ -645,7 +792,7 @@ describe("swell-table", () => {
 
     it("takes its words from its attributes", async () => {
       const el = table(
-        'download="x" page-size="1" more-label="Noch {count}" count-label="{shown} von {total}" download-label="Laden" all-label="Alle"',
+        'download="x" page-size="1" more-label="Noch {count}" count-label="{shown} von {total}" download-label="Laden" filter-label="Auswahl" all-label="Alle"',
       );
       el.filters = [{ label: "Eilig", match: () => false }];
       await expect
@@ -656,8 +803,8 @@ describe("swell-table", () => {
         .element(page.getByRole("button", { name: "Laden" }))
         .toBeVisible();
       await expect
-        .element(page.getByRole("tab", { name: "Alle 3" }))
-        .toBeVisible();
+        .element(page.getByRole("combobox", { name: "Auswahl" }))
+        .toHaveTextContent("Alle");
     });
   });
 
@@ -667,6 +814,13 @@ describe("swell-table", () => {
       { id: "item", label: "Item" },
       { id: "actions", label: "" },
     ];
+
+    it("has the same room over and under its order without a search or a picker", async () => {
+      const el = table('download="repairs.csv"', MANY, { width: 340 });
+      await expect.poll(() => el.matches(":state(narrow)")).toBe(true);
+      const bar = getComputedStyle(part(el, ".bar"));
+      expect(bar.paddingTop).toBe(bar.paddingBottom);
+    });
 
     it("stays a table while its columns fit, and is cards when they don't", async () => {
       const el = table("", [{ id: 1, name: "Anna", item: "Lamp" }], {
@@ -743,6 +897,33 @@ describe("swell-table", () => {
         .toBeVisible();
     });
 
+    it("keeps the picker and the search in one line, over the order and the actions", async () => {
+      const el = table('search="Find a repair" download="x.csv"', MANY, {
+        width: 520,
+        columns: [
+          ...COLUMNS,
+          ...["b", "c", "d", "e"].map((id) => ({
+            id,
+            label: "Another long name",
+          })),
+        ],
+      });
+      el.filters = [{ label: "Rush", match: () => true }];
+      await tick();
+      const middles = [
+        ".filter",
+        ".search",
+        ".sort swell-select",
+        ".download",
+      ].map((selector) => {
+        const { top, bottom } = part(el, selector).getBoundingClientRect();
+        return Math.round((top + bottom) / 2);
+      });
+      expect(middles[0]).toBe(middles[1]);
+      expect(middles[2]).toBe(middles[3]);
+      expect(middles[2]).toBeGreaterThan(middles[0] as number);
+    });
+
     it("has no select for a few records, seen at a glance", async () => {
       const el = table('sort="number"', MANY.slice(1), { width: 340 });
       await tick();
@@ -756,7 +937,7 @@ describe("swell-table", () => {
       const el = table('sort="number"', MANY, { width: 340 });
       const heard = events(el, "sort");
       await tick();
-      const select = part<SwellSelect>(el, "swell-select");
+      const select = part<SwellSelect>(el, ".sort swell-select");
       expect(select.value).toBe("number");
       select.value = "cost";
       select.dispatchEvent(new Event("change", { bubbles: true }));
@@ -802,6 +983,24 @@ describe("swell-table", () => {
         const cell = lines(el)[0]?.firstElementChild as HTMLElement;
         expect(getComputedStyle(cell).borderBottomWidth).toBe("1px");
         expect(getComputedStyle(el).borderTopStyle).toBe("solid");
+      });
+    },
+  );
+
+  it.runIf(emulatesForcedColors)(
+    "writes the number of a highlighted filter in the text's color with forced colors",
+    async () => {
+      const el = table();
+      el.filters = [{ label: "Rush", match: ({ rush }) => Boolean(rush) }];
+      await tick();
+      await inForcedColors(async () => {
+        await userEvent.click(page.getByRole("combobox", { name: "Filter" }));
+        await userEvent.keyboard("{ArrowDown}");
+        const option = el.shadowRoot?.activeElement as HTMLElement;
+        expect(option.localName).toBe("swell-select-option");
+        expect(getComputedStyle(option, "::after").color).toBe(
+          getComputedStyle(option).color,
+        );
       });
     },
   );

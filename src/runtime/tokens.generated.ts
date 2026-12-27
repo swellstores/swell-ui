@@ -718,6 +718,11 @@ export interface Config {
       border?: {
         radius?: string;
       };
+      success?: {
+        color?: {
+          foreground?: Color;
+        };
+      };
     };
     calendar?: {
       border?: {
@@ -1702,6 +1707,9 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   "stats.border.radius": {
     "type": "dimension"
   },
+  "stats.success.color.foreground": {
+    "type": "color"
+  },
   "calendar.border.radius": {
     "type": "dimension"
   },
@@ -1998,6 +2006,9 @@ export const STATES: Readonly<Record<string, readonly string[]>> = {
   ],
   "file": [
     "hover"
+  ],
+  "stats": [
+    "success"
   ]
 };
 

@@ -129,6 +129,9 @@
             "$ref": "src/components/core/dialog/tokens.dark.json"
           },
           {
+            "$ref": "src/components/core/stats/tokens.dark.json"
+          },
+          {
             "$ref": "src/components/calendar/calendar/tokens.dark.json"
           },
           {

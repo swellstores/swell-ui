@@ -4,6 +4,7 @@
     12px,
     calc(var(--swell-control-font-size) - 1px)
   );
+  --_swell-table-weight: var(--swell-font-weight);
 
   /* How far the fill and the ring of a row stick out of it. */
   --_swell-table-reach: 0px;
@@ -36,33 +37,18 @@
   clip-path: inset(50%);
 }
 
-/* The first tab's label stands over the text of the cells, and the accent line reaches 6px past each label, the first one's too. Their line goes on to the edges of the frame, and more tabs than fit scroll sideways. */
-:host .filters {
-  box-sizing: border-box;
-  padding-inline: calc(var(--swell-table-padding-inline) - 6px);
-  overflow-x: auto;
-  scrollbar-width: none;
-  box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
-    var(--swell-color-border);
-}
-
-:host .filters swell-tabs {
-  --swell-focus-offset: calc(-1 * var(--swell-focus-width));
-  --swell-tabs-padding: 6px;
-  --swell-tabs-gap: 14px;
-  --swell-tabs-indicator-inset: 0px;
-
-  gap: 0;
-  width: max-content;
-  min-width: 100%;
-}
-
+/* One bar over the rows: which of them, a search over the rest of the line, and the actions. The picker and the search have no border until they take the focus; their text is in line with that of the cells, and their boxes reach past it. */
 :host .bar {
+  --_swell-table-past: calc(var(--swell-table-padding-inline) - 4px);
+  --_swell-table-inset: calc(
+    var(--_swell-table-past) - var(--swell-border-width)
+  );
+
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px var(--swell-table-padding-inline);
   align-items: center;
-  padding: var(--swell-table-padding-block) var(--swell-table-padding-inline);
+  padding: 4px var(--swell-table-padding-inline);
   border-bottom: var(--swell-border-width) solid var(--swell-color-border);
 }
 
@@ -70,10 +56,61 @@
   display: none;
 }
 
-:host .search {
-  flex: 1 1 220px;
+:host .find {
+  display: flex;
+  flex: 1 1 200px;
+  gap: 4px;
   min-width: 0;
-  max-width: 360px;
+  margin-inline: calc(-1 * var(--_swell-table-past));
+}
+
+:host :is(.filter, .search) {
+  --swell-field-color-border: transparent;
+  --swell-field-hover-color-border: transparent;
+  --swell-field-outline-color-background: transparent;
+}
+
+:host .filter {
+  --swell-field-padding: var(--_swell-table-inset);
+  --swell-field-small-padding: var(--_swell-table-inset);
+  --swell-font-weight: var(--swell-font-strong-weight);
+  --swell-select-chevron-color-accent: var(--swell-color-muted);
+
+  flex: none;
+  max-width: min(220px, 50%);
+}
+
+:host .filter:is(:hover, :state(open)) {
+  --swell-field-outline-color-background: var(
+    --swell-color-secondary-hover-background
+  );
+}
+
+/* A choice says how many rows it has. */
+:host .filter swell-select-option {
+  min-width: 180px;
+  font-weight: var(--_swell-table-weight);
+}
+
+:host .filter swell-select-option::after {
+  font-variant-numeric: tabular-nums;
+  color: var(--swell-color-muted);
+  content: attr(data-count);
+}
+
+@media (forced-colors: active) {
+  :host .filter swell-select-option:focus-visible::after {
+    color: inherit;
+  }
+}
+
+:host .search {
+  flex: 1;
+  min-width: 0;
+}
+
+:host .search::part(start) {
+  padding-inline-start: var(--_swell-table-inset);
 }
 
 :host .clear {
@@ -100,8 +137,12 @@
   height: 14px;
 }
 
-/* A finger gets more room than the button shows. */
+/* A finger gets more room than the button shows. A touch screen writes a field's text in 16px, or iOS would zoom in, so the selects beside the search do too. */
 @media (pointer: coarse) {
+  :host swell-select {
+    --swell-control-font-size: 16px;
+  }
+
   :host .clear {
     position: relative;
   }
@@ -155,6 +196,17 @@
 
 :host :is(.number, .date) {
   font-variant-numeric: tabular-nums;
+}
+
+:host tbody th {
+  font-weight: var(--swell-font-medium-weight);
+}
+
+/* An empty cell shows a dash, which screen readers skip. */
+:host tbody .blank[data-label] > .value::before {
+  color: var(--swell-color-muted);
+  content: "—";
+  content: "—" / "";
 }
 
 /* A column without a heading is as wide as its content. */
@@ -392,15 +444,7 @@
   padding-inline: 0;
 }
 
-:host(:state(plain)) .filters {
-  padding-inline: 0;
-}
-
-:host(:state(plain)) .filters swell-tabs {
-  --swell-tabs-padding: 0px;
-}
-
-:host(:state(plain)) .filters[hidden] + .bar {
+:host(:state(plain)) .bar {
   padding-top: 0;
 }
 
@@ -423,13 +467,8 @@
   padding-inline-end: 0;
 }
 
-/* A narrow one has a short search and download. */
+/* A narrow one has a short download. */
 @container (width < 560px) {
-  :host .search {
-    flex-basis: 140px;
-    max-width: none;
-  }
-
   :host .download span {
     display: none;
   }
@@ -452,18 +491,20 @@
     min-width: 0;
   }
 
-  /* A touch screen writes a field's text in 16px, or iOS would zoom in, so the select beside the search does too. */
-  @media (pointer: coarse) {
-    :host(:state(narrow)) .sort swell-select {
-      --swell-control-font-size: 16px;
-    }
-  }
-
   :host(:state(narrow)) .turn {
     flex: none;
   }
 
-  :host(:state(narrow)) .bar:has(.sort:not([hidden])) .search {
+  :host(:state(narrow)) .bar:has(.sort:not([hidden])) {
+    row-gap: 8px;
+    padding-bottom: var(--swell-table-padding-block);
+  }
+
+  :host(:state(narrow)) .bar:has(.find[hidden] + .sort:not([hidden])) {
+    padding-top: var(--swell-table-padding-block);
+  }
+
+  :host(:state(narrow)) .bar:has(.sort:not([hidden])) .find {
     flex-basis: 100%;
   }
 
@@ -537,11 +578,6 @@
     display: none;
   }
 
-  /* A record without a title still has its place. */
-  :host(:state(narrow)) tbody tr > .blank:first-child > .value::before {
-    content: "–";
-  }
-
   /* Without a pointer to show it, a chevron says that the row opens. */
   :host(:state(narrow)) .go {
     display: block;
@@ -575,7 +611,7 @@
     color-scheme: light;
   }
 
-  :host :is(.filters, .bar, .more, .go) {
+  :host :is(.bar, .more, .go) {
     display: none;
   }
 

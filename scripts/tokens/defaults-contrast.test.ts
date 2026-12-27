@@ -36,6 +36,7 @@ const PAIRS: [string, string, number][] = [
   ["switch.label.color.foreground", "color.background", 4.5],
   ["radio.segmented.color.foreground", "color.secondary.background", 4.5],
   ["radio.segmented.color.ring", "color.secondary.background", 3],
+  ["stats.success.color.foreground", "color.background", 4.5],
   ["status.danger.color.accent", "color.background", 4.5],
   ["status.danger.color.accent", "status.color.background", 3],
   ["status.success.color.accent", "color.background", 3],

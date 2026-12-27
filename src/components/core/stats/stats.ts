@@ -12,9 +12,12 @@ const NARROWEST = 164;
  *
  * @tag swell-stats
  * @slot - The numbers, `<swell-stat>` elements.
+ * @attr {"plain"} appearance - `plain` draws a quiet strip without a frame, for numbers over a list; only the attribute sets it.
  */
 export class SwellStats extends SwellShadowElement {
   static override group = "stats";
+  static override appearance = "stats";
+  static override appearances = ["plain"];
   static override styles = styles;
   static override template = `<div class="ruler"></div><div class="grid"><slot></slot></div>`;
 
@@ -63,6 +66,7 @@ export class SwellStats extends SwellShadowElement {
       columns = Math.ceil(stats.length / Math.ceil(stats.length / fit));
       grid.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
       grid.classList.toggle("several", columns > 1);
+      grid.classList.toggle("two", columns === 2);
       fit = columns - 1;
     } while (fit && !stats.every(fits));
   }

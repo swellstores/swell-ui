@@ -6,8 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
-- `<swell-table>`: a list of records that sorts, searches, filters, shows more and saves a CSV. A cell can hold the host's own content, and in a narrow place each record is a card. Its tokens are `table.padding` and `table.small.padding`, each with `block` and `inline`, and `table.border.radius`.
-- `<swell-stats>` and `<swell-stat>`: numbers side by side, each with its name and how it changed. The corners take `stats.border.radius`.
+- `<swell-table>`: a list of records that sorts, searches, filters, shows more and saves a CSV. One bar over the rows holds a picker of the filters, the search, and the host's own actions. A cell can hold the host's own content, an empty one shows a dash, and in a narrow place each record is a card. Its foot says how many there are, in the words of `total-label`. The parts `heading`, `row` and `cell` take the host's styles. Its tokens are `table.padding` and `table.small.padding`, each with `block` and `inline`, and `table.border.radius`.
+- `<swell-stats>` and `<swell-stat>`: numbers side by side, each with its name, how it changed and a note, in one frame, or without one with `appearance="plain"`. Their tokens are `stats.border.radius` and `stats.success.color.foreground`, a change that is good news.
 - `<swell-empty>`: an empty state, with an icon and what to do about it.
 - The `chart` module, `@swell/swell-ui/chart`: `<swell-line-chart>`, `<swell-bar-chart>`, `<swell-donut-chart>` and `<swell-bar-list>`. Their colors are a new global group of tokens, `chart`: `chart.color.1` to `chart.color.6` for the series, and `chart.color.muted`, `border` and `background`.
 - The `board` module, `@swell/swell-ui/board`: `<swell-board>`, records as cards in columns, which the user drags from one to another or moves from a card's menu. Its tokens are `board.color.background`, `board.color.border` and `board.border.radius`.

@@ -13,9 +13,6 @@ import "../select/select-option.ts";
 import "../select/select.ts";
 import type { SwellSelect } from "../select/select.ts";
 import "../skeleton/skeleton.ts";
-import "../tabs/tab.ts";
-import "../tabs/tabs.ts";
-import type { SwellTabs } from "../tabs/tabs.ts";
 import styles from "./table.css?inline";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- a function of the host's own record takes its own type, and an interface fits no other index signature */
@@ -31,7 +28,7 @@ export interface TableColumn {
   label?: string;
   /** The value of its cells: a field's name, with dots for one inside, such as `customer.name`, or a function of the record. */
   value?: string | ((row: any) => unknown);
-  /** What a cell says for its value, such as a status in words: a function of the value and the record, or for a number the options of `Intl.NumberFormat`, such as `{ style: "currency", currency: "USD" }`. The search finds it. An empty value says nothing and isn't asked for. */
+  /** What a cell says for its value, such as a status in words: a function of the value and the record, or for a number the options of `Intl.NumberFormat`, such as `{ style: "currency", currency: "USD" }`. The search finds it. An empty value isn't asked for: its cell shows a dash, which the search and the CSV leave out. */
   format?: ((value: any, row: any) => string) | Intl.NumberFormatOptions;
   /** What the values are; numbers and `Date`s are known by themselves, a date in a text, such as `2026-12-28` or a full time, needs `date`. Say `number` of a table that is `loading` before its first rows, so the heading stands where the numbers will. */
   type?: "text" | "number" | "date";
@@ -39,9 +36,9 @@ export interface TableColumn {
   sortable?: boolean;
 }
 
-/** A tab over a table that shows some of its records. */
+/** A choice of the picker over a table, which shows some of its records. */
 export interface TableFilter {
-  /** The text of the tab. */
+  /** Its name in the picker. */
   label: string;
   /** Whether a record is one of them. */
   match: (row: any) => boolean;
@@ -70,9 +67,11 @@ interface Line {
 /** The words the table says by itself, by the attribute that gives them in the host's language. */
 const WORDS = {
   empty: "Nothing here yet.",
+  "filter-label": "Filter",
   "all-label": "All",
   "more-label": "Show {count} more",
   "count-label": "{shown} of {total}",
+  "total-label": "{count}",
   "none-label": "Nothing matches.",
   "reset-label": "Show all",
   "clear-label": "Clear",
@@ -90,11 +89,10 @@ const CHEVRON = `<path d="m9 6 6 6-6 6"/>`;
 /** The roles keep a table for screen readers while a narrow one is drawn as cards. */
 const TEMPLATE = `
   <div class="ruler"></div>
-  <div class="filters" hidden><swell-tabs appearance="underline"></swell-tabs></div>
   <div class="bar" hidden>
-    <swell-input class="search" type="search" hidden>${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', "start")}<button slot="end" class="clear" type="button" tabindex="0" hidden>${icon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</button></swell-input>
+    <div class="find"><swell-select class="filter" appearance="outline"></swell-select><swell-input class="search" type="search" appearance="outline" hidden>${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', "start")}<button slot="end" class="clear" type="button" tabindex="0" hidden>${icon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</button></swell-input></div>
     <div class="sort" hidden><swell-select></swell-select><swell-button class="turn" type="button" variant="secondary">${icon(ARROW, "start")}</swell-button></div>
-    <div class="actions"><swell-button class="download" type="button" variant="secondary" hidden>${icon('<path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>', "start")}<span></span></swell-button><slot name="actions"></slot></div>
+    <div class="actions"><swell-button class="download" type="button" variant="secondary" appearance="plain" hidden>${icon('<path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>', "start")}<span></span></swell-button><slot name="actions"></slot></div>
   </div>
   <div class="scroll"><table role="table"><thead role="rowgroup"><tr role="row"></tr></thead><tbody role="rowgroup"></tbody></table></div>
   <div class="empty" hidden><slot name="empty"><swell-empty></swell-empty></slot></div>
@@ -161,11 +159,13 @@ function field(text: string): string {
  * @attr {"plain"} appearance - `plain` draws no frame, for a table in a `<swell-card>`; only the attribute sets it.
  * @attr {"small" | "medium"} size - How large the text, the rows and the controls are; `medium` by default.
  * @attr {string} empty - What it says while there are no rows; `Nothing here yet.` by default.
- * @attr {string} all-label - The tab before the filters; `All` by default.
+ * @attr {string} filter-label - The name of the picker of the filters for screen readers; `Filter` by default.
+ * @attr {string} all-label - Its first choice, all the rows; `All` by default.
  * @attr {string} none-label - What it says when nothing matches; `Nothing matches.` by default.
  * @attr {string} reset-label - The button that then clears the search and the filter; `Show all` by default.
  * @attr {string} more-label - The button for more rows; `Show {count} more` by default.
- * @attr {string} count-label - How many rows show; `{shown} of {total}` by default.
+ * @attr {string} count-label - How many rows show while there are more; `{shown} of {total}` by default.
+ * @attr {string} total-label - How many there are once all of them show, such as `{count} repairs`, or `{count} repair | {count} repairs` with the words for one first; `{count}` by default.
  * @attr {string} clear-label - The name of the button that clears the search; `Clear` by default.
  * @attr {string} download-label - The button that saves the CSV; `Download` by default.
  * @attr {string} sort-label - The name of the select that sorts a narrow table; `Sort by` by default.
@@ -175,6 +175,9 @@ function field(text: string): string {
  * @attr {string} aria-labelledby - The id of an element in the page that names the table in place of `aria-label`, such as its heading.
  * @fires {CustomEvent<{ row: any }>} open - The user pressed a row, with its record in `detail.row`; it bubbles. A listener that cancels the click keeps it from firing.
  * @fires {CustomEvent<{ sort: string }>} sort - The user sorted the table, with the new `sort` in `detail.sort`; it bubbles.
+ * @csspart heading - The heading of a column.
+ * @csspart row - The row of a record.
+ * @csspart cell - A cell of a record.
  * @cssstate narrow - Each record is a card.
  */
 export class SwellTable extends SwellShadowElement {
@@ -210,6 +213,7 @@ export class SwellTable extends SwellShadowElement {
   #queued = false;
   #pressed: { x: number; y: number } | undefined;
   #saying: ReturnType<typeof setTimeout> | undefined;
+  #spoken = "";
   #cards = false;
   /** Columns are out of sight at the end of the table. */
   #beyond = false;
@@ -226,7 +230,7 @@ export class SwellTable extends SwellShadowElement {
     super();
     const search = this.#search;
     // What the user types reaches the table only: a native input event would leave the shadow root as the table's own.
-    for (const control of [search, this.#find("swell-select")])
+    for (const control of [search, this.#picker, this.#order])
       control.addEventListener("input", (event) => event.stopPropagation());
     search.addEventListener("input", () => this.#narrow());
     this.#on(".clear", () => {
@@ -234,9 +238,8 @@ export class SwellTable extends SwellShadowElement {
       search.focus();
       this.#narrow();
     });
-    this.#find("swell-tabs").addEventListener("change", (event) => {
-      const index = Number((event.target as SwellTabs).value) - 1;
-      this.#filter = this.#filters[index]?.label;
+    this.#picker.addEventListener("change", () => {
+      this.#filter = this.#filters[Number(this.#picker.value) - 1]?.label;
       this.#narrow();
     });
     this.#on(".reset", () => {
@@ -249,8 +252,8 @@ export class SwellTable extends SwellShadowElement {
     });
     this.#on(".more", () => this.#more());
     this.#on(".download", () => this.#save());
-    this.#find("swell-select").addEventListener("change", (event) =>
-      this.#sortBy((event.target as SwellSelect).value),
+    this.#order.addEventListener("change", () =>
+      this.#sortBy(this.#order.value),
     );
     this.#on(".turn", () => this.#sortBy(this.sort.replace(/^-/, "")));
     this.#find("thead").addEventListener("click", (event) => {
@@ -294,7 +297,7 @@ export class SwellTable extends SwellShadowElement {
     this.#queue();
   }
 
-  /** Tabs over the rows, each with some of them and their number: `{ label, match }`, such as `{ label: "Rush", match: (row) => row.rush }`. The first tab shows all. */
+  /** The choices of a picker before the search, each with some of the rows and their number: `{ label, match }`, such as `{ label: "Rush", match: (row) => row.rush }`. The first choice shows all. */
   get filters(): readonly TableFilter[] | null | undefined {
     return this.#filters;
   }
@@ -411,6 +414,16 @@ export class SwellTable extends SwellShadowElement {
     return this.#find(".search");
   }
 
+  /** The select of the filters. */
+  get #picker(): SwellSelect {
+    return this.#find(".filter");
+  }
+
+  /** The select that sorts a narrow table. */
+  get #order(): SwellSelect {
+    return this.#find(".sort swell-select");
+  }
+
   get #size(): number {
     return Math.max(0, Number(this.getAttribute("page-size"))) || PAGE;
   }
@@ -441,11 +454,19 @@ export class SwellTable extends SwellShadowElement {
     this.#render();
     this.#say();
     // After the last page the button is gone, so the focus goes on to the first new row.
-    if (!this.#find(".foot").hidden) return;
+    if (!this.#find(".more").hidden) return;
     const row = this.#body.children[length] as HTMLElement;
     const open = row.querySelector<HTMLElement>(".open");
     if (!open) row.tabIndex = -1;
     this.#focus(open ?? row);
+  }
+
+  /** The words of `total-label` for a number of rows: those before the ` | ` for one, those after it for more. */
+  #totalFor(count: number): string {
+    const [one = "", more = one] = this.#word("total-label").split(" | ");
+    const single =
+      new Intl.PluralRules(languageOf(this)).select(count) === "one";
+    return single ? one : more;
   }
 
   /** Says the number of rows once the typing pauses. */
@@ -455,7 +476,7 @@ export class SwellTable extends SwellShadowElement {
       const none = !this.#find(".none").hidden;
       announce(
         this.shadowRoot as ShadowRoot,
-        none ? this.#word("none-label") : this.#find(".count").textContent,
+        none ? this.#word("none-label") : this.#spoken,
         "status",
       );
     }, 500);
@@ -674,13 +695,20 @@ export class SwellTable extends SwellShadowElement {
     this.#find(".reset").textContent = this.#word("reset-label");
 
     const numbers = new Intl.NumberFormat(languageOf(this));
-    this.#find(".foot").hidden = shown === rows.length;
-    this.#find(".count").textContent = fill(this.#word("count-label"), {
+    const rest = rows.length - shown;
+    const total = numbers.format(rows.length);
+    this.#find(".foot").hidden = !shown;
+    const some = fill(this.#word("count-label"), {
       shown: numbers.format(shown),
-      total: numbers.format(rows.length),
+      total,
     });
+    const all = fill(this.#totalFor(rows.length), { count: total });
+    this.#find(".count").textContent = rest ? some : all;
+    // A number alone tells nobody what it counts when it is only heard.
+    this.#spoken = rest || !this.hasAttribute("total-label") ? some : all;
+    this.#find(".more").hidden = !rest;
     this.#find(".more").textContent = fill(this.#word("more-label"), {
-      count: numbers.format(Math.min(this.#size, rows.length - shown)),
+      count: numbers.format(Math.min(this.#size, rest)),
     });
     this.#lay();
   }
@@ -689,36 +717,26 @@ export class SwellTable extends SwellShadowElement {
     const filters = this.#filters;
     if (!filters.some(({ label }) => label === this.#filter))
       this.#filter = undefined;
-    this.#find(".filters").hidden = !any || !filters.length;
-    const tabs = this.#find<SwellTabs>("swell-tabs");
-    set(tabs, "aria-label", accessibleName(this) || null);
-    set(tabs, "size", this.getAttribute("size"));
-    while (tabs.children.length > filters.length + 1)
-      tabs.lastElementChild?.remove();
-    while (tabs.children.length < filters.length + 1)
-      tabs.append(document.createElement("swell-tab"));
-    const language = languageOf(this);
+    const picker = this.#picker;
+    picker.hidden = !any || !filters.length;
+    set(picker, "size", this.getAttribute("size"));
+    set(picker, "aria-label", this.#word("filter-label"));
+    while (picker.children.length > filters.length + 1)
+      picker.lastElementChild?.remove();
+    while (picker.children.length < filters.length + 1)
+      picker.append(document.createElement("swell-select-option"));
+    const numbers = new Intl.NumberFormat(languageOf(this));
     [undefined, ...filters].forEach((filter, index) => {
-      const tab = tabs.children[index] as HTMLElement;
-      const count = filter
-        ? this.#rows.filter(filter.match).length
-        : this.#rows.length;
-      set(tab, "value", String(index));
-      set(tab, "label", filter?.label ?? this.#word("all-label"));
-      // An empty tab says so when it is opened, and a long number is a short one here.
-      set(
-        tab,
-        "count",
-        count
-          ? new Intl.NumberFormat(language, {
-              notation: count < 10_000 ? "standard" : "compact",
-              maximumFractionDigits: 1,
-            }).format(count)
-          : null,
-      );
+      const option = picker.children[index] as HTMLElement;
+      const rows = filter ? this.#rows.filter(filter.match) : this.#rows;
+      set(option, "value", String(index));
+      write(option, filter?.label ?? this.#word("all-label"));
+      set(option, "data-count", numbers.format(rows.length));
     });
-    const chosen = filters.findIndex(({ label }) => label === this.#filter) + 1;
-    if (tabs.value !== String(chosen)) tabs.value = String(chosen);
+    const chosen = String(
+      filters.findIndex(({ label }) => label === this.#filter) + 1,
+    );
+    if (picker.value !== chosen) picker.value = chosen;
   }
 
   #drawBar(any: boolean, views: View[]) {
@@ -742,7 +760,7 @@ export class SwellTable extends SwellShadowElement {
     const sortable = views.filter((view) => view.sortable);
     const sort = this.#find(".sort");
     sort.hidden = !sortable.length || this.#rows.length < FEW;
-    const select = this.#find<SwellSelect>("swell-select");
+    const select = this.#order;
     set(select, "size", size);
     set(select, "aria-label", this.#word("sort-label"));
     set(select, "placeholder", this.#word("sort-label"));
@@ -777,9 +795,11 @@ export class SwellTable extends SwellShadowElement {
       !download.hidden ||
       hasContent(this.#find<HTMLSlotElement>('slot[name="actions"]'));
     this.#find(".actions").hidden = !actions;
+    const find = this.#find(".find");
+    find.hidden = search.hidden && this.#picker.hidden;
     const bar = this.#find(".bar");
-    bar.hidden = search.hidden && sort.hidden && !actions;
-    bar.classList.toggle("only-sort", search.hidden && !actions);
+    bar.hidden = find.hidden && sort.hidden && !actions;
+    bar.classList.toggle("only-sort", find.hidden && !actions);
   }
 
   #drawHead(views: View[]) {
@@ -805,11 +825,13 @@ export class SwellTable extends SwellShadowElement {
     return [0, 1, 2, 3, 4].map((row) => {
       const tr = document.createElement("tr");
       tr.setAttribute("role", "row");
+      tr.setAttribute("part", "row");
       tr.className = "bone";
       tr.append(
         ...views.map(({ label, type }, index) => {
           const cell = document.createElement("td");
           cell.setAttribute("role", "cell");
+          cell.setAttribute("part", "cell");
           if (!label) return cell;
           cell.className = type;
           cell.dataset.label = label;
@@ -861,6 +883,7 @@ export class SwellTable extends SwellShadowElement {
   #line(views: View[]): Line {
     const tr = document.createElement("tr");
     tr.setAttribute("role", "row");
+    tr.setAttribute("part", "row");
     const cells = views.map((_, index) => {
       const cell = bodyCell(index);
       const opens = index === 0 && this.openable;
@@ -931,6 +954,7 @@ function write(element: Element, text: string) {
 function headCell({ id, label, sortable }: View): HTMLElement {
   const cell = document.createElement(label ? "th" : "td");
   cell.setAttribute("role", label ? "columnheader" : "cell");
+  cell.setAttribute("part", "heading");
   if (!sortable) return cell;
   const by = document.createElement("button");
   by.type = "button";
@@ -946,6 +970,7 @@ function headCell({ id, label, sortable }: View): HTMLElement {
 function bodyCell(index: number): HTMLTableCellElement {
   const cell = document.createElement(index ? "td" : "th");
   cell.setAttribute("role", index ? "cell" : "rowheader");
+  cell.setAttribute("part", "cell");
   return cell;
 }
 

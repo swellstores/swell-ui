@@ -3,7 +3,8 @@ import { SwellShadowElement } from "../../../runtime/element.ts";
 import { languageOf } from "../../../runtime/language.ts";
 import styles from "./stat.css?inline";
 
-const TEMPLATE = `<div class="label"></div><div class="value"><slot></slot></div><div class="under" hidden><span class="change" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span></span></span><span class="note"></span></div>`;
+/** The arrow says which way; screen readers read the change with its sign. */
+const TEMPLATE = `<div class="label"></div><div class="row"><div class="value"><slot></slot></div><div class="change" hidden><span class="seen" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg><span></span></span><span class="said"></span></div></div><div class="note"></div>`;
 
 /** Whether a stat's number has room for itself on one line. */
 export function fits(stat: Element): boolean {
@@ -12,16 +13,16 @@ export function fits(stat: Element): boolean {
 }
 
 /**
- * A number with its name, and how it changed: `Sales`, `$48,210`, `+12% vs last month`.
+ * A number with its name, how it changed, and a note under it: `Sales`, `$48,210`, `↑ 12%`, `1,284 orders`.
  * It draws no frame of its own, so it also sits in a card; several stand side by side in a `<swell-stats>`.
  *
  * @tag swell-stat
  * @slot - What stands in place of `value`, such as a number with a badge.
  * @attr {string} label - What the number is.
  * @attr {string | number} value - The number as it is read, such as `$48,210`.
- * @attr {number} change - How it changed, as a fraction: `0.12` says `+12%`, `-0.4` says `-40%`, each with its arrow.
- * @attr {"up" | "down" | "none"} good - Which way is good news, its arrow in the success color and the other's in the danger color: `up` by default; `down` for what should fall, such as late orders; `none` for neither.
- * @attr {string} note - A few quiet words after the change, or under the value without one, such as `vs last month`.
+ * @attr {number} change - How it changed, as a fraction, beside the value: `0.12` says 12% with an arrow up, `-0.4` says 40% with one down.
+ * @attr {"up" | "down" | "none"} good - Which way is good news, green, and the other bad news, red: `up` by default; `down` for what should fall, such as late orders; `none` for neither.
+ * @attr {string} note - A few quiet words under the value, such as `$43,040 the month before`.
  */
 export class SwellStat extends SwellShadowElement {
   static override styles = styles;
@@ -57,21 +58,23 @@ export class SwellStat extends SwellShadowElement {
     change.hidden = !Number.isFinite(by);
     if (!change.hidden) {
       // A small change shows a tenth of a percent, so 0.4% isn't 0%.
-      const text = new Intl.NumberFormat(languageOf(this), {
-        style: "percent",
-        signDisplay: "exceptZero",
-        maximumFractionDigits: Math.abs(by) < 0.1 ? 1 : 0,
-      }).format(by);
-      (change.lastElementChild as HTMLElement).textContent = text;
+      const write = (signDisplay: "never" | "exceptZero") =>
+        new Intl.NumberFormat(languageOf(this), {
+          style: "percent",
+          signDisplay,
+          maximumFractionDigits: Math.abs(by) < 0.1 ? 1 : 0,
+        }).format(by);
+      this.#find(".seen span").textContent = write("never");
+      this.#find(".said").textContent = write("exceptZero");
       const way = Math.abs(by) < 0.0005 ? "none" : by > 0 ? "up" : "down";
       const good = this.getAttribute("good") ?? "up";
       change.dataset.way = way;
       change.dataset.news =
         way === "none" || good === "none" ? "" : way === good ? "good" : "bad";
     }
-    const note = this.getAttribute("note");
-    this.#find(".note").textContent = note;
-    this.#find(".under").hidden = change.hidden && !note;
+    const note = this.#find(".note");
+    note.textContent = this.getAttribute("note");
+    note.hidden = !note.textContent;
   }
 }
 

@@ -26,16 +26,35 @@ describe("swell-stat", () => {
   });
 
   it.each([
-    ["0.12", "+12%", "up"],
-    ["-0.4", "-40%", "down"],
-    ["0.034", "+3.4%", "up"],
-    ["12.4", "+1,240%", "up"],
-    ["0", "0%", "none"],
-    ["-0.0001", "0%", "none"],
-  ])("writes a change of %s as %s", (change, text, way) => {
-    const el = stat(`change="${change}"`);
-    expect(part(el, ".change").textContent?.trim()).toBe(text);
-    expect(part(el, ".change").dataset.way).toBe(way);
+    ["0.12", "12%", "+12%", "up"],
+    ["-0.4", "40%", "-40%", "down"],
+    ["0.034", "3.4%", "+3.4%", "up"],
+    ["12.4", "1,240%", "+1,240%", "up"],
+    ["0", "0%", "0%", "none"],
+    ["-0.0001", "0%", "0%", "none"],
+  ])(
+    "writes a change of %s as %s with an arrow, and as %s for screen readers",
+    (change, seen, said, way) => {
+      const el = stat(`change="${change}"`);
+      expect(part(el, ".seen").textContent).toBe(seen);
+      expect(part(el, ".seen").ariaHidden).toBe("true");
+      expect(part(el, ".said").textContent).toBe(said);
+      expect(part(el, ".change").dataset.way).toBe(way);
+    },
+  );
+
+  it("stands the change beside the value, or under it where both don't fit, and the note alone under them", () => {
+    const el = stat('value="$48,210" change="0.12" note="1,284 orders"');
+    const box = (selector: string) =>
+      part(el, selector).getBoundingClientRect();
+    el.style.width = "300px";
+    expect(box(".change").left).toBe(box(".value").right + 8);
+    expect(box(".change").bottom).toBeLessThan(box(".value").bottom);
+    expect(box(".note").left).toBe(box(".value").left);
+    expect(box(".note").top).toBeGreaterThanOrEqual(box(".value").bottom);
+    el.style.width = "100px";
+    expect(box(".change").left).toBe(box(".value").left);
+    expect(box(".change").top).toBeGreaterThanOrEqual(box(".value").bottom);
   });
 
   it("writes the change in the language of the page", () => {
@@ -53,22 +72,26 @@ describe("swell-stat", () => {
   });
 
   it.each(["", "soon", "Infinity"])(
-    "shows no line under the value for a change of %j",
+    "shows no change of %j, and no line without a note",
     (change) => {
       const el = stat(`value="3" change="${change}"`);
-      expect(part(el, ".under").checkVisibility()).toBe(false);
+      expect(part(el, ".change").checkVisibility()).toBe(false);
+      expect(part(el, ".note").checkVisibility()).toBe(false);
     },
   );
 
-  it("draws the arrow of good news in the success color and of bad news in the danger color, by `good`", () => {
-    const color = (attributes: string) =>
-      getComputedStyle(part(stat(attributes), ".change svg")).color;
-    const success = probe("var(--swell-color-success)", "color");
+  it("draws good news green and bad news red, the arrow and the percent alike, by `good`", () => {
+    const color = (attributes: string) => {
+      const el = stat(attributes);
+      const [arrow, text] = [".change svg", ".seen span"].map(
+        (selector) => getComputedStyle(part(el, selector)).color,
+      );
+      expect(arrow).toBe(text);
+      return text;
+    };
+    const success = probe("#0e7a4d", "color");
     const danger = probe("var(--swell-color-danger)", "color");
     const muted = probe("var(--swell-color-muted)", "color");
-    expect(getComputedStyle(part(stat('change="0.1"'), ".change")).color).toBe(
-      probe("var(--swell-color-foreground)", "color"),
-    );
     expect(color('change="0.1"')).toBe(success);
     expect(color('change="-0.1"')).toBe(danger);
     expect(color('change="0.1" good="down"')).toBe(danger);
@@ -79,9 +102,9 @@ describe("swell-stat", () => {
 });
 
 describe("swell-stats", () => {
-  const group = (width: number, values: string[]) =>
+  const group = (width: number, values: string[], attributes = "") =>
     mount(
-      `<div style="width: ${width}px"><swell-stats>${values
+      `<div style="width: ${width}px"><swell-stats ${attributes}>${values
         .map(
           (value) => `<swell-stat label="Sales" value="${value}"></swell-stat>`,
         )
@@ -129,5 +152,38 @@ describe("swell-stats", () => {
     await expect.poll(() => rows(el)).toEqual([2]);
     el.firstElementChild?.setAttribute("value", "$123,456,789,012.50");
     await expect.poll(() => rows(el)).toEqual([1, 1]);
+  });
+
+  it("gives an odd last number the whole row where two stand side by side", async () => {
+    const el = group(340, ["1", "2", "3", "4"]);
+    const wide = (index: number) =>
+      (el.children[index] as HTMLElement).offsetWidth > el.clientWidth / 2 + 1;
+    await expect.poll(() => rows(el)).toEqual([2, 2]);
+    expect(wide(3)).toBe(false);
+    (el.children[1] as HTMLElement).hidden = true;
+    await expect.poll(() => wide(3)).toBe(true);
+    expect(wide(2)).toBe(false);
+    (el.parentElement as HTMLElement).style.width = "900px";
+    await expect.poll(() => wide(3)).toBe(false);
+  });
+
+  it("is a strip without a frame when plain, its first number in line with the page", async () => {
+    const el = group(900, ["1", "2"], 'appearance="plain"');
+    await expect.poll(() => rows(el)).toEqual([2]);
+    const { borderTopWidth, backgroundColor } = getComputedStyle(el);
+    expect(borderTopWidth).toBe("0px");
+    expect(backgroundColor).toBe(probe("transparent"));
+    const [first, second] = [...el.children] as [Element, Element];
+    const value = part(first, ".value");
+    expect(value.getBoundingClientRect().left).toBe(
+      el.getBoundingClientRect().left,
+    );
+    expect(getComputedStyle(value).fontSize).toBe("17px");
+    expect(getComputedStyle(value).fontWeight).toBe("500");
+    expect(getComputedStyle(second).borderLeftWidth).toBe("1px");
+    expect(getComputedStyle(second).borderTopWidth).toBe("0px");
+    el.removeAttribute("appearance");
+    expect(getComputedStyle(value).fontSize).toBe("23px");
+    expect(getComputedStyle(value).fontWeight).toBe("650");
   });
 });

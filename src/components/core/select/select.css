@@ -23,6 +23,7 @@
   );
 
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--swell-field-gap);
 }
 
@@ -32,6 +33,7 @@
 
 :host .box {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--swell-field-gap);
   position: relative;
 }

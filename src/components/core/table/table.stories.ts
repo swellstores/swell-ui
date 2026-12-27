@@ -122,6 +122,7 @@ const table = (
   html`<swell-table
     aria-label="Repairs"
     lang="en"
+    total-label="{count} repair | {count} repairs"
     sort=${sort || nothing}
     search=${args.search || nothing}
     download=${args.download || nothing}
@@ -149,7 +150,10 @@ const many = repairs(120);
 export const Playground: Story = {
   args: whole,
   argTypes: {
-    filters: { control: "boolean", description: "Tabs over the rows." },
+    filters: {
+      control: "boolean",
+      description: "The picker before the search.",
+    },
     appearance: { control: "inline-radio", options: [undefined, "plain"] },
     size: { ...SIZE_CONTROL, options: ["small", "medium"] },
   },
@@ -163,7 +167,7 @@ export const Overview: Story = {
       section(
         "Rows",
         table(),
-        "Numbers end in one line and dates are written in the page's language. A heading sorts by its column, the largest number and the latest date first; empty values stay last.",
+        "Numbers end in one line and dates are written in the page's language. A heading sorts by its column, the largest number and the latest date first; empty values show a dash and stay last.",
       ),
       section(
         "Search, filters, a download and an action",
@@ -172,7 +176,7 @@ export const Overview: Story = {
           many.slice(0, 60),
           html`${badges(many.slice(0, 60))}${add}`,
         ),
-        "The search looks in what the cells say. The download saves what the search and the filter leave, all pages of it.",
+        "The picker shows some of the rows, and its list how many. The search looks in what the cells say. The download saves what the search and the filter leave, all pages of it.",
       ),
       section(
         "Openable",
@@ -286,6 +290,7 @@ export const RightToLeft: Story = {
       search="ابحث عن إصلاح"
       download="repairs.csv"
       download-label="تنزيل"
+      filter-label="تصفية"
       all-label="الكل"
       openable
       sort="-cost"
