@@ -10,6 +10,7 @@ import {
   SwellShadowElement,
 } from "../../../runtime/element.ts";
 import { follow, place } from "../../../runtime/popup.ts";
+import { typeSearch } from "../../../runtime/search.ts";
 import { listStates, optionList, SwellSelectOption } from "./select-option.ts";
 import styles from "./select.css?inline";
 
@@ -27,8 +28,6 @@ const TEMPLATE = `
   <div class="list" id="list" role="listbox" popover="auto"><slot></slot></div>
   <select class="autofill" hidden></select>`;
 
-/** How long typed letters keep adding to one search, in ms. */
-const SEARCH_TIME = 500;
 /** How many options PageUp and PageDown move. */
 const PAGE = 10;
 
@@ -120,8 +119,7 @@ export class SwellSelect extends SwellShadowElement {
   /** Whether the list was open when the pointer went down on the field; its light dismiss closes it before the click. */
   #openOnPress = false;
   #unfollow: (() => void) | undefined;
-  #search = "";
-  #searchTimer: ReturnType<typeof setTimeout> | undefined;
+  #search = typeSearch();
 
   constructor() {
     super();
@@ -365,7 +363,7 @@ export class SwellSelect extends SwellShadowElement {
     this.#open = open;
     this.#field.setAttribute("aria-expanded", String(open));
     this.#unfollow?.();
-    this.#unfollow = open ? follow(this.#place) : undefined;
+    this.#unfollow = open ? follow(this, this.#place) : undefined;
     this.updateStates();
   }
 
@@ -380,26 +378,6 @@ export class SwellSelect extends SwellShadowElement {
     removeEventListener("pointercancel", this.#release, { capture: true });
     setTimeout(() => (this.#openOnPress = false));
   };
-
-  /**
-   * The option that `letter` leads to: typed letters within a moment form one search, from the focused option on.
-   * One letter typed again cycles through the options that start with it, as a native select does.
-   */
-  #match(letter: string, from: SwellSelectOption | undefined) {
-    clearTimeout(this.#searchTimer);
-    this.#search += letter.toLowerCase();
-    this.#searchTimer = setTimeout(() => (this.#search = ""), SEARCH_TIME);
-    const search = this.#search;
-    const term = [...search].every((each) => each === search[0])
-      ? search.charAt(0)
-      : search;
-    const enabled = this.#enabled();
-    const index = from ? enabled.indexOf(from) : -1;
-    const start = term.length === 1 ? index + 1 : Math.max(index, 0);
-    return [...enabled.slice(start), ...enabled.slice(0, start)].find(
-      (option) => option.label.toLowerCase().startsWith(term),
-    );
-  }
 
   #onKeyDown = (event: KeyboardEvent) => {
     if (this.#inactive || event.defaultPrevented) return;
@@ -417,8 +395,8 @@ export class SwellSelect extends SwellShadowElement {
     const chosen = this.#chosenOption() ?? enabled[0];
     const { key } = event;
     let option: SwellSelectOption | undefined;
-    if (this.#letter(event))
-      option = this.#match(key, this.#chosenOption()) ?? chosen;
+    if (this.#search.takes(event))
+      option = this.#search.find(key, enabled, this.#chosenOption()) ?? chosen;
     else if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(key))
       option = chosen;
     else if (key === "Home") option = enabled[0];
@@ -433,7 +411,8 @@ export class SwellSelect extends SwellShadowElement {
     const index = enabled.indexOf(option);
     const { key } = event;
     let next: SwellSelectOption | undefined;
-    if (this.#letter(event)) next = this.#match(key, option);
+    if (this.#search.takes(event))
+      next = this.#search.find(key, enabled, option);
     else if (key === "ArrowUp" && event.altKey) {
       event.preventDefault();
       this.#choose(option);
@@ -462,17 +441,6 @@ export class SwellSelect extends SwellShadowElement {
     } else return;
     event.preventDefault();
     next?.focus();
-  }
-
-  /** Whether a key types a letter for the search: a space too while a search goes on, as in "United States". */
-  #letter(event: KeyboardEvent): boolean {
-    return (
-      event.key.length === 1 &&
-      (event.key !== " " || this.#search !== "") &&
-      !event.altKey &&
-      !event.ctrlKey &&
-      !event.metaKey
-    );
   }
 
   /** Closes the list when the focus leaves both the field and the options. */

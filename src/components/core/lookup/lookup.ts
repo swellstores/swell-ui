@@ -270,7 +270,7 @@ export class SwellLookup extends SwellInput {
     if (open) {
       this.#popup.showPopover();
       const above = this.#place();
-      this.#unfollow = follow(this.#place);
+      this.#unfollow = follow(this, this.#place);
       this.#enter(above);
     } else {
       // The action goes with the list: its focus goes back to the input.

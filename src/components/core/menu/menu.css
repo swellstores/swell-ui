@@ -1,0 +1,22 @@
+/* The items take their height and corners from here, so they follow the size of the menu. */
+:host {
+  --_swell-menu-item-height: max(24px, calc(var(--swell-control-height) - 2px));
+  --_swell-menu-item-corner: calc(var(--swell-border-radius) - 2px);
+}
+
+/* A menu is a popover whose panel holds rows, laid out as those of a select's menu list (ARCHITECTURE.md → Size). */
+:host [part="panel"] {
+  padding: calc(var(--swell-control-font-size) - 8px);
+  text-align: start;
+  white-space: normal;
+}
+
+:host ::slotted(swell-divider) {
+  margin: 4px 2px;
+}
+
+@media print {
+  :host [part="panel"] {
+    display: none;
+  }
+}

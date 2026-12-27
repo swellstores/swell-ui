@@ -1,0 +1,88 @@
+:host {
+  display: block;
+  min-width: 180px;
+  border-radius: var(--_swell-menu-item-corner);
+  font: var(--swell-font-weight) var(--swell-control-font-size) / 1.35
+    var(--swell-font-family);
+  color: var(--swell-color-foreground);
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+:host a {
+  display: flex;
+  box-sizing: border-box;
+  gap: calc(var(--swell-control-font-size) - 6px);
+  align-items: center;
+  min-height: var(--_swell-menu-item-height);
+  padding: calc((var(--swell-control-font-size) - 3px) / 2)
+    calc(var(--swell-control-font-size) - 4px);
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  transition: background-color var(--swell-motion-duration-fast)
+    var(--swell-motion-easing);
+}
+
+:host .label {
+  flex: 1;
+  min-width: 0;
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+
+:host slot[name="start"]::slotted(svg) {
+  flex: none;
+  width: calc(var(--swell-control-font-size) + 2px);
+  height: calc(var(--swell-control-font-size) + 2px);
+  color: var(--swell-color-muted);
+}
+
+:host([variant="destructive"]),
+:host([variant="destructive"]) slot[name="start"]::slotted(svg) {
+  color: var(--swell-color-destructive-accent);
+}
+
+/* The anchor draws the row, as it takes the focus of a link. */
+:host(:hover) a,
+:host(:focus-visible) a,
+:host a:focus-visible {
+  background: var(--swell-color-secondary-hover-background);
+}
+
+:host(:focus-visible) a,
+:host a:focus-visible {
+  outline: var(--swell-focus-width) solid var(--swell-focus-color);
+  outline-offset: calc(var(--swell-focus-width) * -1);
+}
+
+:host([disabled]) {
+  opacity: var(--swell-control-disabled-opacity);
+  cursor: not-allowed;
+}
+
+:host([disabled]) a {
+  background: transparent;
+}
+
+/* The item under the focus takes the highlight colors, as an option of a select does. */
+@media (forced-colors: active) {
+  :host a {
+    transition: none;
+  }
+
+  :host(:focus-visible) a,
+  :host a:focus-visible {
+    forced-color-adjust: none;
+    outline-color: HighlightText;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  :host slot[name="start"]::slotted(svg),
+  :host([variant="destructive"]) slot[name="start"]::slotted(svg) {
+    color: inherit;
+  }
+}

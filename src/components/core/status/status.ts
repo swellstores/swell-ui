@@ -1,27 +1,10 @@
+import { announce } from "../../../runtime/announce.ts";
+import { slottedText } from "../../../runtime/content.ts";
 import { defineElement } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
+import { TYPE_ICONS } from "../../../runtime/icons.ts";
 import { ATTRIBUTES } from "../../../runtime/tokens.generated.ts";
 import styles from "./status.css?inline";
-
-const svg = (body: string) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
-
-const ICONS: Record<string, string> = {
-  danger: svg(
-    '<circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/>',
-  ),
-  success: svg(
-    '<circle cx="12" cy="12" r="9"/><path d="m8.1 12.3 2.7 2.7 5.1-5.4"/>',
-  ),
-  warning: svg(
-    '<path d="M12 3.9 21 19.8H3z"/><path d="M12 10.2v4.2"/><path d="M12 17.1h.01"/>',
-  ),
-};
-
-/** How long a fresh region stays empty, so screen readers register it before its message; as in React Aria. */
-const REGISTER_MS = 100;
-/** How long an announcement stays in the accessibility tree after it is made; as in React Aria. */
-const CLEAR_MS = 7000;
 
 /**
  * A status message: an error, a success or a warning.
@@ -55,8 +38,7 @@ export class SwellStatus extends SwellShadowElement {
     if (records.some((record) => this.#changesMessage(record)))
       this.#announce();
   });
-  #region: HTMLElement | undefined;
-  #timers: ReturnType<typeof setTimeout>[] = [];
+  #clear: (() => void) | undefined;
   #connectedBefore = false;
   /** The markup of the type's icon now shown, so a change elsewhere leaves it in place. */
   #typeIcon = "";
@@ -83,7 +65,7 @@ export class SwellStatus extends SwellShadowElement {
 
   override disconnectedCallback(): void {
     this.#observer.disconnect();
-    this.#clear();
+    this.#clear?.();
     super.disconnectedCallback();
   }
 
@@ -96,37 +78,14 @@ export class SwellStatus extends SwellShadowElement {
 
   /** Replaces the region with a fresh one and puts the message into it a moment later. */
   #announce() {
-    this.#clear();
-    const message = [...this.childNodes]
-      .filter((node) =>
-        node instanceof Element ? !node.slot : node instanceof Text,
-      )
-      .map((node) => node.textContent)
-      .join("")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (!message || !this.shadowRoot) return;
-    const region = document.createElement("div");
-    region.className = "announcement";
-    region.setAttribute(
-      "role",
-      this.getAttribute("type") === "danger" ? "alert" : "status",
-    );
-    this.shadowRoot.append(region);
-    this.#region = region;
-    this.#timers = [
-      setTimeout(() => {
-        region.textContent = message;
-      }, REGISTER_MS),
-      setTimeout(() => this.#clear(), REGISTER_MS + CLEAR_MS),
-    ];
-  }
-
-  #clear() {
-    for (const timer of this.#timers) clearTimeout(timer);
-    this.#timers = [];
-    this.#region?.remove();
-    this.#region = undefined;
+    this.#clear?.();
+    const message = slottedText(this);
+    if (message && this.shadowRoot)
+      this.#clear = announce(
+        this.shadowRoot,
+        message,
+        this.getAttribute("type") === "danger" ? "alert" : "status",
+      );
   }
 
   /** Whether a change reaches the message: anything but the slotted content, such as a start icon, and the `hidden` attribute. */
@@ -158,7 +117,7 @@ export class SwellStatus extends SwellShadowElement {
         .some((element) => !element.hasAttribute("hidden"));
       icon.hidden = !known && !own;
       typeIcon.hidden = !known || own;
-      const svg = known ? (ICONS[type] ?? "") : "";
+      const svg = known ? (TYPE_ICONS[type] ?? "") : "";
       if (svg !== this.#typeIcon) typeIcon.innerHTML = this.#typeIcon = svg;
     }
     if (known) this.internals.states.add("typed");

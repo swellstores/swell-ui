@@ -11,6 +11,16 @@ const manifest = {
           description: "A radio group.",
           slots: [{ name: "", description: "The options." }],
           cssParts: [{ name: "options", description: "The row of options." }],
+          members: [
+            { kind: "field", name: "value", description: "The value." },
+            {
+              kind: "method",
+              name: "choose",
+              parameters: [{ name: "value" }],
+              description: "Chooses\nan option.",
+            },
+            { kind: "method", name: "focus" },
+          ],
           events: [{ name: "change", description: "The choice changed." }],
           cssStates: [
             {
@@ -98,6 +108,9 @@ describe("componentReference", () => {
   it("lists the element's states, its option element and its tokens", () => {
     const docs = componentReference("swell-radio", manifest, tokens);
     expect(docs).not.toContain("A radio group.");
+    expect(docs).toContain(
+      "### Methods\n| Method | Description |\n|---|---|\n| `choose(value)` | Chooses an option. |\n\n",
+    );
     expect(docs).toContain("### Slots\n| Slot | Description |");
     expect(docs).toContain("| `(default)` | The options. |");
     expect(docs).toContain("### CSS parts\n| Part | Description |");

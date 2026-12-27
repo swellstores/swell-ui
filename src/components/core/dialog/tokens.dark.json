@@ -1,0 +1,18 @@
+{
+  "dialog": {
+    "$description": "Dark theme values of dialog.",
+    "backdrop": {
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0196, 0.0235, 0.0353],
+            "hex": "#050609",
+            "alpha": 0.62
+          }
+        }
+      }
+    }
+  }
+}

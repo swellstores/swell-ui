@@ -1,0 +1,126 @@
+/* The element and the box of its messages, a popover with a shadow root of its own, share this stylesheet. */
+:host(:not([popover])) {
+  display: contents;
+}
+
+:host([popover]) {
+  --_swell-toast-line: calc(var(--swell-font-size) * var(--swell-font-leading));
+  --_swell-toast-rise: 12px;
+
+  position: fixed;
+  inset: auto 0 calc(16px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  width: 100%;
+  height: fit-content;
+  margin: 0;
+  padding: 0 16px;
+  overflow: visible;
+  border: none;
+  font: var(--swell-font-weight) var(--swell-font-size) /
+    var(--swell-font-leading) var(--swell-font-family);
+  letter-spacing: var(--swell-font-tracking);
+  text-align: start;
+  white-space: normal;
+  background: transparent;
+  color: var(--swell-color-foreground);
+  cursor: auto;
+  pointer-events: none;
+}
+
+:host([popover]:popover-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Over a dialog on a phone, a sheet at the bottom, the messages go to the top: they would cover the actions. */
+@media (width < 600px) {
+  :host([popover].modal) {
+    --_swell-toast-rise: -12px;
+
+    inset: calc(16px + env(safe-area-inset-top, 0px)) 0 auto;
+  }
+}
+
+/* The padding and the icon follow the text, and the buttons sit in the middle of the first line. */
+:host .toast {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  box-sizing: border-box;
+  max-width: min(460px, 100%);
+  padding-block: calc(var(--swell-font-size) - 3px);
+  padding-inline: calc(var(--swell-font-size) + 1px) 6px;
+  border: var(--swell-border-width) solid var(--swell-overlay-color-border);
+  border-radius: var(--swell-border-radius);
+  background: var(--swell-color-background);
+  box-shadow: var(--swell-overlay-shadow) var(--swell-overlay-color-shadow);
+  pointer-events: auto;
+}
+
+:host .toast > svg {
+  --_swell-toast-icon: calc(var(--swell-font-size) + 3px);
+
+  flex: none;
+  width: var(--_swell-toast-icon);
+  height: var(--_swell-toast-icon);
+  margin-block: calc((var(--_swell-toast-line) - var(--_swell-toast-icon)) / 2);
+}
+
+:host .success > svg {
+  color: var(--swell-color-success);
+}
+
+:host .warning > svg {
+  color: var(--swell-color-warning);
+}
+
+:host .danger > svg {
+  color: var(--swell-color-danger);
+}
+
+:host .text {
+  flex: 1;
+  min-width: 0;
+  max-height: 30dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+:host swell-button {
+  flex: none;
+  margin-block: calc(
+    (var(--_swell-toast-line) - var(--swell-control-xsmall-height)) / 2
+  );
+}
+
+:host .close {
+  width: var(--swell-control-xsmall-height);
+  padding: 0;
+}
+
+:host .action + .close {
+  margin-inline-start: -4px;
+}
+
+:host .announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (forced-colors: active) {
+  :host .toast {
+    border-color: CanvasText;
+  }
+}
+
+@media print {
+  :host([popover]:popover-open) {
+    display: none;
+  }
+}

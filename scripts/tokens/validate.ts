@@ -15,6 +15,7 @@ import {
 /** Words a group uses for its parts and properties; an attribute value can't be one of them. */
 const PART_AND_PROPERTY_WORDS = new Set([
   "color",
+  "backdrop",
   "chevron",
   "circle",
   "error",
