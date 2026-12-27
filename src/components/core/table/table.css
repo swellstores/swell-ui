@@ -265,35 +265,19 @@
     var(--swell-color-background);
 }
 
-:host(:state(beyond)) tr:not(.bone) > td:last-child:not([data-label])::before {
+:host(:state(beyond)) tr:not(.bone) > td:last-child:not([data-label])::before,
+:host(:state(beyond)) tr:not(.bone) > td:last-child:not([data-label])::after {
   inset-inline-start: -28px;
-  background:
-    linear-gradient(
-      to left,
-      var(--_swell-table-fill) calc(100% - 28px),
-      transparent
-    ),
-    linear-gradient(
-      to left,
-      var(--swell-color-background) calc(100% - 28px),
-      transparent
-    );
+  mask: linear-gradient(to left, black calc(100% - 28px), transparent);
 }
 
 :host(:state(beyond):dir(rtl))
   tr:not(.bone)
-  > td:last-child:not([data-label])::before {
-  background:
-    linear-gradient(
-      to right,
-      var(--_swell-table-fill) calc(100% - 28px),
-      transparent
-    ),
-    linear-gradient(
-      to right,
-      var(--swell-color-background) calc(100% - 28px),
-      transparent
-    );
+  > td:last-child:not([data-label])::before,
+:host(:state(beyond):dir(rtl))
+  tr:not(.bone)
+  > td:last-child:not([data-label])::after {
+  mask: linear-gradient(to right, black calc(100% - 28px), transparent);
 }
 
 /* A heading that sorts is a button over its whole cell. */
