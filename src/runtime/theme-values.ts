@@ -245,11 +245,14 @@ const isFonts: Check = (value) => {
   );
 };
 
-/** Space between letters, also by the size of their own. */
-const isSpacing: Check = (value) => {
+/** Space between letters, also by the size of their own. A label in a narrow place has less room for it than a text. */
+const isSpacing: Check = (value, names) => {
+  const most = names.every((name) => /^swell-(?:badge|text)\b/.test(name))
+    ? 4
+    : 2;
   const space =
     value === "normal" ? 0 : pixels(value.replace(/([\d.])em$/i, "$1rem"));
-  return space !== undefined && space >= -0.5 && space <= 2;
+  return space !== undefined && space >= -0.5 && space <= most;
 };
 
 const SIDE =
@@ -272,6 +275,7 @@ const PROPERTIES = [
   ),
   // Firefox leans the words to any angle, until they're gone.
   property("size", "font-style", among("normal italic oblique")),
+  property("size", "font-variant-caps", among("normal small-caps")),
   property("size", "letter-spacing", isSpacing),
   property(
     "size",

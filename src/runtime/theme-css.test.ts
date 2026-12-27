@@ -923,8 +923,21 @@ describe("what a theme's css can't do", () => {
     ["swell-menu::part(panel)", "0 24px 48px red, 0 0 0 1px red"],
     ["swell-stats", "0 20px 60px rgb(0 0 0 / 30%)"],
     ["swell-status::part(message)", "8px 8px 0 #111"],
+    ["swell-toast::part(message)", "0 20px 25px -5px red, 0 8px 10px -6px red"],
   ])("but leaves %s a shadow: %s", (names, shadow) => {
     expect(theme(`${names} { box-shadow: ${shadow} }`).said).toBe("");
+  });
+
+  it("but takes the type of a theme", () => {
+    const { said } = theme(`
+      swell-text[type="eyebrow"] { text-transform: uppercase; letter-spacing: .16em }
+      swell-badge { font-variant-caps: small-caps; letter-spacing: 0.04em; font-family: "Courier New", ui-monospace, monospace }
+      swell-button { font: italic 700 14px/1 Georgia, serif; font-weight: var(--swell-font-strong-weight); text-decoration: underline dotted red }
+      swell-switch::part(thumb) { border: 2px outset #ccc; border-radius: 0 }
+    `);
+    expect(said).toMatch(
+      /leaves out font-size of swell-button; line-height of swell-button$/,
+    );
   });
 
   it("takes the kit's ground away with a picture that's left out", () => {
@@ -957,7 +970,7 @@ describe("what a theme's css can't say in the kit's name", () => {
     "swell-radio-option { background: radial-gradient(circle at 10px 12px, #fff 3px, var(--swell-color-accent) 3px) }",
     "swell-select-option { background: linear-gradient(red, blue) }",
     "swell-switch { box-shadow: 2px 2px 0 red }",
-    "swell-switch::part(thumb) { border: 1px solid red }",
+    "swell-switch::part(thumb) { border-left: 4px solid red }",
     "swell-switch::part(track) { border-right: 4px solid #fff }",
     "swell-switch::part(track) { border-color: red #fff red red }",
     // A line through a price, or through what's typed.

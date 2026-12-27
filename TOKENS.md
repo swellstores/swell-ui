@@ -331,13 +331,13 @@ SwellUI.configure({
   | --- | --- |
   | `color`, `background-color` | a color |
   | `background-image`, `background` | up to eight layers of colors and gradients. A gradient has up to 16 stops, in `px`, `rem`, `%`, `deg` or `turn`; one that repeats starts at 0. The tiles of `background-size` measure 16 square pixels or more, such as `4px 4px` or `100% 2px` |
-  | `border` and its sides | a line, a color and a width in `px` or `rem`: up to 4px, 3px for a link, 12px for a card, stats, a table, a calendar, a board's column, a dialog, a panel, a list and a message. The track of a switch has the same one all around, its thumb none |
+  | `border` and its sides | a line, a color and a width in `px` or `rem`: up to 4px, 3px for a link, 12px for a card, stats, a table, a calendar, a board's column, a dialog, a panel, a list and a message. The track and the thumb of a switch have the same one all around |
   | `border-radius` | `px` or `rem`: any for what holds one line, such as a button, a badge or the frame of an input, else up to 32px |
   | `box-shadow` | up to four layers, their colors written out or the kit's own, such as `var(--swell-color-accent)`; see below |
   | `text-shadow` | on badges, buttons, chips, links, menu items, texts and the parts of tabs: two layers with a blur up to 16px, one of them up to 2px away |
   | `font-family` | up to 16 fonts, none of signs in place of letters |
-  | `font-weight`, `font-style`, `text-transform` | 100 to 1000; `normal`, `italic`, `oblique`; `none`, `uppercase`, `lowercase`, `capitalize` |
-  | `letter-spacing` | -0.5px to 2px, also in `em` |
+  | `font-weight`, `font-style`, `font-variant-caps`, `text-transform` | 100 to 1000; `italic`, `oblique`; `small-caps`; `uppercase`, `lowercase`, `capitalize` |
+  | `letter-spacing` | -0.5px to 2px, 4px for a text and a badge, also in `em` |
   | `text-decoration` | `none` or `underline`, with its style and color |
 
 - **Gradients** go on surfaces: badges, boards, buttons, calendars, cards, chips, dialogs, dividers, empty states, menus, popovers, skeletons, stats, messages, tables but not their rows and cells, tabs, thumbnails and toasts. Elsewhere a line in one could strike out a price or what's typed, or draw the other answer of a choice.
