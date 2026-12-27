@@ -163,6 +163,12 @@
   outline-offset: 0;
 }
 
+/* A theme's line and shadow in the color of the focus would hide it. Firefox finds no focus with `:has()` under a bare `:host`. */
+:host(:focus-within) .card:not(:popover-open):has(> .open:focus-visible) {
+  border-color: var(--swell-color-border) !important;
+  box-shadow: none !important;
+}
+
 :host .content {
   position: relative;
   overflow-wrap: break-word;

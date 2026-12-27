@@ -22,7 +22,7 @@
   min-width: 0;
   margin: 0;
   padding: 0;
-  border: 0;
+  border: 0 solid transparent;
   border-radius: 2px;
   font: var(--swell-tabs-font-weight) var(--swell-control-font-size) / 1
     var(--swell-font-family);

@@ -10,6 +10,8 @@
   letter-spacing: var(--swell-font-tracking);
   text-transform: uppercase;
   vertical-align: middle;
+  border-radius: var(--swell-thumbnail-border-radius);
+  background: var(--swell-thumbnail-color-background);
   color: var(--swell-thumbnail-color-foreground);
 }
 
@@ -19,8 +21,7 @@
   place-items: center;
   width: 100%;
   height: 100%;
-  border-radius: var(--swell-thumbnail-border-radius);
-  background: var(--swell-thumbnail-color-background);
+  border-radius: inherit;
   overflow: clip;
 }
 
@@ -34,7 +35,7 @@
   pointer-events: none;
 }
 
-:host([shape="circle"]) .box {
+:host([shape="circle"]) {
   border-radius: 999px;
 }
 

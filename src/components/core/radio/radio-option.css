@@ -10,6 +10,7 @@
   );
 
   display: block;
+  border: 0 solid transparent;
   font: var(--swell-font-weight) var(--swell-control-font-size) /
     var(--swell-font-leading) var(--swell-font-family);
   letter-spacing: var(--swell-font-tracking);

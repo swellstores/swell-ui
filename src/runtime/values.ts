@@ -21,7 +21,7 @@ const withoutStrings = (value: string) =>
   value.replace(/"[^"\n\r\f]*"|'[^'\n\r\f]*'/g, "");
 
 /** Whether `value` calls only those. An escape could spell the name of any other, and a quote in a comment hide it. */
-export const paints = (value: string): boolean =>
+const paints = (value: string): boolean =>
   !/\\|\/\*/.test(value) &&
   [...withoutStrings(value).matchAll(/([\w-]+)\(/g)].every(([, name]) =>
     FUNCTIONS.has((name as string).toLowerCase()),
@@ -37,10 +37,46 @@ function isClosed(value: string): boolean {
   return open.length === 0;
 }
 
-const safe = (value: string) =>
-  !UNSAFE.test(value) && isClosed(value) && paints(value);
-const isColor = (value: string) =>
-  safe(value) && CSS.supports("color", value.trim());
+/** What one value may hold, in characters: gradients without end could write words or stop the page. */
+const MOST = 1000;
+
+/** Whether `value` stays inside its own declaration and loads nothing. */
+export const safe = (value: string): boolean =>
+  value.length <= MOST &&
+  !UNSAFE.test(value) &&
+  isClosed(value) &&
+  paints(value);
+
+/** Cuts `text` at every `mark` outside its brackets. */
+export function cut(text: string, mark: RegExp): string[] {
+  const parts = [""];
+  let depth = 0;
+  for (const char of text) {
+    if (char === "(") depth++;
+    if (char === ")") depth--;
+    if (depth === 0 && mark.test(char)) parts.push("");
+    else parts.push(`${parts.pop() ?? ""}${char}`);
+  }
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+/** What a color starts with: a hash, a name or a function of one. */
+const COLOR =
+  /^(?:#[\da-f]+$|[a-z]+$|(?:rgba?|hsla?|hwb|(?:ok)?(?:lab|lch)|color(?:-mix)?|light-dark|contrast-color)\()/i;
+/** A variable, with a value in its place or none. One of the kit's own that isn't a color could hold a length. */
+const VARIABLE =
+  /^var\(\s*--(?!swell-(?!dashboard-|[\w-]*color))[\w-]+\s*(?:,(.*))?\)$/is;
+
+/** Whether `value` is one color. The browser takes anything with `var()` or `env()` for one, also `env(x, 900px red)`, which is a length and a color in a shadow. */
+export function isColor(value: string): boolean {
+  const color = value.trim();
+  if (!safe(color) || !CSS.supports("color", color)) return false;
+  if (cut(color.replaceAll(")", ") "), /\s/).length > 1) return false;
+  const [variable, instead] = VARIABLE.exec(color) ?? [];
+  return variable
+    ? instead === undefined || isColor(instead)
+    : COLOR.test(color);
+}
 
 /** The tokens of a host's own variant, a palette of `color`, such as `color.promo.accent` and, under the pointer, `color.promo.hover.accent`. */
 const HOST_VARIANT_TOKEN = new RegExp(

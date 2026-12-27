@@ -7,7 +7,7 @@ import {
   type Config,
   type Theme,
 } from "./tokens.generated.ts";
-import { cleanTheme, MOST, textOf } from "./theme-css.ts";
+import { cleanTheme, DEEPEST, legible, MOST, textOf } from "./theme-css.ts";
 import { isTokenValue, plain, toCss } from "./values.ts";
 
 export interface Flattened {
@@ -128,12 +128,13 @@ function readCss(result: Flattened, value: unknown) {
     return;
   }
   const sheet = new CSSStyleSheet();
-  if (value.length <= MOST) sheet.replaceSync(value);
+  const readable = value.length <= MOST ? legible(value) : undefined;
+  if (readable !== undefined) sheet.replaceSync(readable);
   const left = cleanTheme(sheet);
   const text = textOf(sheet);
-  if (value.length > MOST || text.length > MOST) {
+  if (readable === undefined || text.length > MOST) {
     result.warnings.push(
-      `Swell UI: css takes up to ${String(MOST)} characters, and none of this one applies`,
+      `Swell UI: css takes up to ${String(MOST)} characters, with brackets up to ${String(DEEPEST)} deep in each other, and none of this one applies`,
     );
     return;
   }
