@@ -1,4 +1,11 @@
-import { fits, isLine, type Reach, reachOf, widthOf } from "./theme-values.ts";
+import {
+  fits,
+  isKnown,
+  isLine,
+  type Reach,
+  reachOf,
+  widthOf,
+} from "./theme-values.ts";
 import { cut, safe } from "./values.ts";
 
 /** What a theme's CSS may hold, in characters: the time to read it grows faster than its length. */
@@ -13,13 +20,17 @@ const MOST_OF_RULE = 150;
 
 const REACHES: readonly Reach[] = ["size", "paint", "line"];
 
+/** The elements a theme paints: all of the kit but `swell-ui`, which draws nothing and would pass its type and color on to the host's own words, as a `swell-` element of the host would. */
+export const TAGS =
+  "badge bar-chart bar-list board button calendar card checkbox chip dialog disclosure divider donut-chart empty file input line-chart link lookup lookup-list lookup-option menu menu-item popover quantity radio radio-option select select-option skeleton stat stats status switch tab table tabs text textarea thumbnail toast";
+
 const ATTRIBUTE = String.raw`\[(?:variant|appearance|size|type|shape|placement|disabled)(?:="[a-z0-9-]+")?\]`;
 const STATE = String.raw`:(?:hover|active|focus|focus-visible|focus-within|disabled|state\([a-z-]+\))`;
 const NOT = String.raw`:not\(${ATTRIBUTE}(?:, ${ATTRIBUTE})*\)`;
 
-/** An element of the kit by its tag, narrowed by its look and its state, and maybe one of its parts: `swell-button:not([variant]):hover`, `swell-tabs::part(tab chosen)`. `swell-ui` draws nothing, and would pass its type and color on to the host's own words. */
+/** An element of the kit by its tag, narrowed by its look and its state, and maybe one of its parts: `swell-button:not([variant]):hover`, `swell-tabs::part(tab chosen)`. */
 const SELECTOR = new RegExp(
-  `^(swell(?!-ui(?![a-z-]))(?:-[a-z]+)+)((?:${ATTRIBUTE}|${STATE}|${NOT})*)(?:(::part\\([a-z]+(?: [a-z]+)*\\))((?:${STATE})*))?$`,
+  `^(swell-(?:${TAGS.replaceAll(" ", "|")}))((?:${ATTRIBUTE}|${STATE}|${NOT})*)(?:(::part\\([a-z]+(?: [a-z]+)*\\))((?:${STATE})*))?$`,
 );
 
 /** The states a theme's paint doesn't reach. */
@@ -34,8 +45,9 @@ const SEGMENTS =
   /^swell-(?:radio-option(?!.*:state\(checked\))|tabs.*::part\((?!.*\bchosen\b))/;
 /** The parts of a switch, where a line on one side could draw the thumb at the other end. */
 const SWITCH = /^swell-switch\b.*::/;
-/** The states a press goes through. */
-const PRESSED = /:(?:hover|active|focus)|:state\(focused\)/;
+/** The states a press can go through, all but the ones of a look or a choice: a list that's open closes under it. */
+const PRESSED =
+  /:(?:hover|active|focus)|:state\((?!(?:outline|filled|plain|underline|segmented|steps|menu|button|vertical|card|quiet|checked|selected|disabled)\))/;
 
 /** The parts of the fields that draw them in light DOM, which `::part()` doesn't reach: what draws one, and the state that keeps the kit's paint. */
 const LIGHT_PARTS: Record<string, readonly [string, string]> = {
@@ -138,6 +150,15 @@ function shorten(left: readonly (readonly [name: string, why: string])[]) {
   );
 }
 
+/** What stands in the text of a style that a theme may not set, with its value. */
+const strays = (style: CSSStyleDeclaration): [string, string][] =>
+  cut(style.cssText, /;/)
+    .map((line): [string, string] => {
+      const end = line.indexOf(":");
+      return [line.slice(0, end).trim(), line.slice(end + 1).trim()];
+    })
+    .filter(([name]) => !isKnown(name));
+
 function cleanStyle(style: CSSStyleDeclaration, names: string[]): string[] {
   if (style.length > MOST_OF_RULE) {
     style.cssText = "";
@@ -178,8 +199,14 @@ function cleanStyle(style: CSSStyleDeclaration, names: string[]): string[] {
           : ", which stays the kit's,",
       ]);
   }
-  // Without its picture, the rest of a `background` would take the kit's ground away.
-  if (left.some(([name]) => name === "background-image"))
+  // WebKit prints what it doesn't list: `-webkit-line-clamp` with `var()`.
+  for (const [name, value] of strays(style)) {
+    style.removeProperty(name);
+    if (!RESET.test(`${name}:${value}`)) left.push([name, ""]);
+  }
+  if (strays(style).some(([, value]) => value)) style.cssText = "";
+  // A part of a background that doesn't fit takes the picture with it, which would fill the element without its size. Without the picture, the rest would take the kit's ground away.
+  if (left.some(([name]) => /^background-(?!color)/.test(name)))
     for (const name of [...style])
       if (
         /^background-(?!color)/.test(name) ||

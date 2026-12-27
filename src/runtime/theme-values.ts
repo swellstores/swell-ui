@@ -6,19 +6,26 @@ type Check = (value: string, names: readonly string[]) => boolean;
 /** What a property goes through: the states that a theme's rule of it doesn't reach. */
 export type Reach = "size" | "paint" | "line";
 
-/** The elements that stand in a line of text, whose border and shadow lie over the lines around it. */
-const INLINE = /^swell-(?:badge|chip|link)\b/;
+/** The elements that may stand in a line of text, whose shadow lies over the lines around it. */
+const INLINE = /^swell-(?:badge|chip)\b/;
+/** A link is part of its line: what stands out of it covers the words above. */
+const isLink = (name: string): boolean => /^swell-link\b/.test(name);
 /** What stands by itself or opens over the page: it has the room for a thick border and a deep, soft shadow. */
 const BOXES =
   /^swell-(?:card|stats|table|calendar)(?!.*::)(?![a-z-])|::part\((?:column|dialog|panel|list|message|plain)\)/;
 /** What holds too little for its corners to cut off: they may be round. */
 const ROUND =
   /^swell-(?:badge|button|chip|checkbox|switch|thumbnail|divider|skeleton|quantity|menu-item|select-option|lookup-option|tabs.*::part|(?:input|select|lookup)\b.*::part\(frame)(?![a-z-])/;
-/** What may have a picture for a ground. A line in one could strike out a price or what's typed, and a dot draw another answer. */
+/** What may have a gradient for a ground. In a field or a choice it would run under what's typed, or draw another answer, and in a row under a price. */
 const GROUNDS =
-  /^swell-(?:badge|board|button|calendar|card|chip|dialog|divider|empty|menu|popover|skeleton|stats|status|table(?!.*\b(?:row|cell)\b)|tabs|thumbnail|toast)(?![a-z-])/;
+  /^swell-(?:badge|board|button|calendar|card|chip|dialog|divider|empty|menu|popover|skeleton|stats|status|table(?!.*\b(?:row|cell)\b)|tabs.*::part|thumbnail|toast)(?![a-z-])/;
 /** The elements with words of their own. The shadow of a text goes on into everything that another one holds, the errors too. */
-const WORDS = /^swell-(?:badge|button|chip|link|menu-item|text|tabs.*::part)\b/;
+const WORDS =
+  /^swell-(?:badge|button|chip|link|menu-item|stat|text|tabs.*::part)\b/;
+/** What holds the host's own words with no ground of its own under them: a color or a type would go on into them, and white ones stand on the host's white. */
+const HOLDERS = /^swell-(?:disclosure|tab|tabs(?!.*::))(?![a-z-])/;
+/** What an element passes on to the words in it. */
+const PASSED = /^(?:color|font-.*|letter-spacing|text-.*)$/;
 /** The boxes whose look says whether they're chosen: a shadow or a border could draw the other answer. */
 const CHOICES = /^swell-(?:checkbox|switch)\b/;
 
@@ -50,9 +57,14 @@ export const isLine = among(
   "none hidden solid dashed dotted double groove ridge inset outset",
 );
 
+/** A line of a choice draws no ring in a ring, as `double` does: with a ground it's the dot of a chosen one. */
+const isLineOf: Check = (value, names) =>
+  isLine(value) &&
+  (value !== "double" || !names.some((name) => CHOICES.test(name)));
+
 /** A width that thickens a line, and can't lay a border over what's around it or what it holds. */
 const isWidth: Check = (value, names) => {
-  const most = names.some((name) => /^swell-link\b/.test(name))
+  const most = names.some(isLink)
     ? 3
     : names.every((name) => BOXES.test(name))
       ? 12
@@ -109,7 +121,8 @@ function shadowsOf(value: string, most: number): Shadow[] | undefined {
  * The middle of its soft edge stays near, and past that one layer goes on, so half of what it falls on shows through.
  */
 const isNear: Check = (value, names) => {
-  if (names.some((name) => CHOICES.test(name))) return value === "none";
+  if (names.some((name) => CHOICES.test(name) || isLink(name)))
+    return value === "none";
   const near = names.some((name) => INLINE.test(name)) ? 4 : 8;
   const isBox = names.every((name) => BOXES.test(name));
   const soft = new Set<number>();
@@ -143,7 +156,7 @@ const isWordShadow: Check = (value, names) => {
   );
 };
 
-/** A place in a gradient or a background: WebKit doesn't come back from a gradient that repeats from far away. */
+/** A place in a gradient or a background: WebKit doesn't come back from one that's far away. */
 function isPlace(text: string): boolean {
   const [, size, unit = ""] =
     /^([+-]?(?:\d+\.?\d*|\.\d+))(px|rem|%|deg|turn)?$/i.exec(text) ?? [];
@@ -155,79 +168,92 @@ function isPlace(text: string): boolean {
 }
 
 const isAim = among(
-  "to at from in top right bottom left center circle ellipse closest-side closest-corner farthest-side farthest-corner srgb srgb-linear display-p3 lab oklab lch oklch hsl hwb shorter longer increasing decreasing hue",
+  "to at in top right bottom left center circle ellipse farthest-corner srgb srgb-linear display-p3 lab oklab lch oklch hsl hwb",
 );
+/** How far the colors of a gradient stand apart, in hundredths of its length: any nearer, and a dark one between two light ones is a line through the words of a badge. */
+const APART: Record<string, number> = { linear: 45, radial: 60 };
 
-/** One gradient of few stops, each a color with a place or two, or a place between two of them. */
+/** A gradient that runs smoothly from one end of the element to the other, so nothing can be drawn with it: no edge, no line and no dot. */
 function isGradient(value: string): boolean {
-  const [, repeats, inside = ""] =
-    /^(repeating-)?(?:linear|radial|conic)-gradient\((.*)\)$/is.exec(value) ??
-    [];
+  const [, kind = "", inside = ""] =
+    /^(linear|radial)-gradient\((.*)\)$/is.exec(value) ?? [];
   const parts = cut(inside, /,/).map((part) => cut(part, /\s/));
-  const stops = parts.slice(
-    parts[0]?.every((part) => isAim(part) || isPlace(part)) ? 1 : 0,
+  const [aim = []] = parts;
+  const isAimed = aim.every((part) => isAim(part) || isPlace(part));
+  // A size of its own, which stands before `at`, would make a dot of it.
+  const size = aim.slice(0, aim.includes("at") ? aim.indexOf("at") : undefined);
+  if (isAimed && /^radial$/i.test(kind) && size.some(isPlace)) return false;
+  const stops = parts.slice(isAimed ? 1 : 0).map((stop) => ({
+    colors: stop.filter(isOwnColor),
+    places: stop.filter((part) => /^(?:[+-]?[\d.]+%|0(?:px)?)$/i.test(part)),
+    of: stop.length,
+  }));
+  if (
+    stops.length < 2 ||
+    stops.length > 3 ||
+    !stops.every(
+      ({ colors, places, of }) =>
+        colors.length === 1 && places.length <= 1 && of === 1 + places.length,
+    )
+  )
+    return false;
+  const last = stops.length - 1;
+  const at = stops.map(({ places: [place] }, index) =>
+    place === undefined ? (index / last) * 100 : parseFloat(place),
   );
-  const first = stops[0]?.find(isPlace);
-  return (
-    stops.length >= 2 &&
-    stops.length <= 16 &&
-    stops.every(
-      (stop) =>
-        stop.filter(isPlace).length <= 2 &&
-        stop.filter((part) => !isPlace(part)).length <= 1 &&
-        stop.every((part) => isPlace(part) || isOwnColor(part)),
-    ) &&
-    (!repeats || first === undefined || parseFloat(first) === 0)
+  // The place in the middle of two that are given.
+  if (last === 2 && !stops[1]?.places.length)
+    at[1] = ((at[0] ?? 0) + (at[2] ?? 0)) / 2;
+  const least = APART[kind.toLowerCase()] ?? 100;
+  return at.every(
+    (place, index) =>
+      Math.abs(place) <= 200 &&
+      (!index || place - (at[index - 1] ?? 0) >= least),
   );
 }
-
-/** The least a tile of a background measures, in square pixels: Firefox takes its time for each. */
-const LEAST_TILE = 16;
 
 const isTileWord = among("auto cover contain initial");
-/** A size of a background. A hundredth of the element counts as a pixel, and the whole of it, also without a number, as a hundred. */
-function isTile(parts: readonly string[]): boolean {
-  const [width = 100, height = 100] = parts
-    .filter(isPlace)
-    .map((part) => pixels(part.replace("%", "px")) ?? 0);
-  return (
-    parts.every((part) => isPlace(part) || isTileWord(part)) &&
-    width >= 1 &&
-    height >= 1 &&
-    width * height >= LEAST_TILE
+/** A size of a background that covers the element: a tile would be a line or a dot of its own. */
+const isTile = (part: string): boolean =>
+  isTileWord(part) || /^[12]\d\d%$/.test(part);
+/** A place of a background. One in pixels would show where it ends. */
+const isWhere = (part: string): boolean =>
+  /^(?:left|right|top|bottom|center|initial|0(?:px)?|[+-]?[\d.]+%)$/i.test(
+    part,
   );
-}
-
-const isWhere = among("left right top bottom center initial");
 const isHow = among(
   "none repeat no-repeat repeat-x repeat-y round space scroll border-box padding-box content-box initial",
 );
 
-/** A check for each layer of a background, of which there are few. */
+/** A check for a background of one gradient, maybe over a second layer that holds the color. */
 const layers =
   (check: (parts: readonly string[]) => boolean): Check =>
   (value) => {
     const all = cut(value, /,/);
-    return all.length <= 8 && all.every((layer) => check(cut(layer, /\s/)));
+    return all.length <= 2 && all.every((layer) => check(cut(layer, /\s/)));
   };
 
+/** Whether a layer is a gradient, on what may have one. */
+const isPicture = (part: string, names: readonly string[]): boolean =>
+  names.every((name) => GROUNDS.test(name)) && isGradient(part);
+/** Two gradients that let each other through in the middle would be a line. */
+const isOne = (value: string): boolean =>
+  (value.match(/gradient\(/gi)?.length ?? 0) <= 1;
+
 /** The shorthand that `var()` stands in, whose sizes follow a slash. */
-const isBackground: Check = (value, names) => {
-  const isLayer = (part: string) =>
-    isHow(part) ||
-    isWhere(part) ||
-    isOwnColor(part) ||
-    (names.every((name) => GROUNDS.test(name)) && isGradient(part));
-  return layers((parts) => {
+const isBackground: Check = (value, names) =>
+  isOne(value) &&
+  layers((parts) => {
     const at = parts.indexOf("/");
-    const [places, sizes] =
-      at < 0 ? [parts, undefined] : [parts.slice(0, at), parts.slice(at + 1)];
-    return (
-      places.every((part) => isPlace(part) || isLayer(part)) &&
-      (!sizes || isTile(sizes.filter((part) => !isLayer(part))))
+    return parts.every(
+      (part, index) =>
+        index === at ||
+        isHow(part) ||
+        isOwnColor(part) ||
+        isPicture(part, names) ||
+        (at >= 0 && index > at ? isTile(part) : isWhere(part)),
     );
   })(value.replaceAll("/", " / "), names);
-};
 
 const isUnderline = among("none underline solid double dotted dashed initial");
 
@@ -247,12 +273,12 @@ const isFonts: Check = (value) => {
 
 /** Space between letters, also by the size of their own. A label in a narrow place has less room for it than a text. */
 const isSpacing: Check = (value, names) => {
-  const most = names.every((name) => /^swell-(?:badge|text)\b/.test(name))
-    ? 4
-    : 2;
-  const space =
-    value === "normal" ? 0 : pixels(value.replace(/([\d.])em$/i, "$1rem"));
-  return space !== undefined && space >= -0.5 && space <= most;
+  if (value === "normal") return true;
+  const isRoomy = names.every((name) => /^swell-(?:badge|text)\b/.test(name));
+  const em = /^([+-]?[\d.]+)em$/i.exec(value)?.[1];
+  // As pixels of a text of 14px, which most of the kit's are.
+  const space = em === undefined ? pixels(value) : Number(em) * 14;
+  return space !== undefined && space >= -0.5 && space <= (isRoomy ? 4.2 : 2.1);
 };
 
 const SIDE =
@@ -263,9 +289,20 @@ const property = (reach: Reach, name: string, check: Check) =>
 
 /** Every property that a theme may set, with what it takes. */
 const PROPERTIES = [
+  // Before the other sides, for the first that fits a name counts: above a link stands a line of the text it's in.
+  property(
+    "size",
+    "border-(?:top|block-start)-width",
+    (value, names) => isWidth(value, names) && !names.some(isLink),
+  ),
+  property(
+    "size",
+    "border-(?:top|block-start)-style",
+    (value, names) => isLineOf(value, names) && !names.some(isLink),
+  ),
   // The shape of an element stays through every state, and changes in none that a press goes through: a button that grows under it jumps away, and one with new corners misses it. The control scale holds the size of its text.
   property("size", `border-${SIDE}-width`, isWidth),
-  property("size", `border-${SIDE}-style`, isLine),
+  property("size", `border-${SIDE}-style`, isLineOf),
   property("size", "border-(?:[a-z]+-[a-z]+-)?radius", isRadius),
   property("size", "font-family", isFonts),
   property("size", "font-weight", (value) =>
@@ -290,20 +327,27 @@ const PROPERTIES = [
     "background-color",
     (value) => value === "initial" || isColor(value),
   ),
-  property("paint", "background-image", (value, names) =>
-    layers(
-      ([part = "", ...more]) =>
-        !more.length &&
-        (/^(?:none|initial)$/.test(part) ||
-          (names.every((name) => GROUNDS.test(name)) && isGradient(part))),
-    )(value, names),
+  property(
+    "paint",
+    "background-image",
+    (value, names) =>
+      isOne(value) &&
+      layers(
+        ([part = "", ...more]) =>
+          !more.length &&
+          (/^(?:none|initial)$/.test(part) || isPicture(part, names)),
+      )(value, names),
   ),
   property(
     "paint",
     "background-position(?:-[xy])?",
-    layers((parts) => parts.every((part) => isPlace(part) || isWhere(part))),
+    layers((parts) => parts.every(isWhere)),
   ),
-  property("paint", "background-size", layers(isTile)),
+  property(
+    "paint",
+    "background-size",
+    layers((parts) => parts.every(isTile)),
+  ),
   property(
     "paint",
     "background-(?:repeat|attachment|clip|origin)",
@@ -323,6 +367,12 @@ const PROPERTIES = [
 export const reachOf = (name: string): Reach =>
   PROPERTIES.find(([, names]) => names.test(name))?.[0] ?? "paint";
 
+/** Whether a theme's text may hold `name`: a property, or a shorthand of some. */
+export const isKnown = (name: string): boolean =>
+  /^(?:background|border(?:-(?!image)[a-z]+){0,2}|text-decoration)$/.test(
+    name,
+  ) || PROPERTIES.some(([, names]) => names.test(name));
+
 /** Whether a theme may set `value`, on what `names` select. */
 export const fits: (name: string, ...of: Parameters<Check>) => boolean = (
   name,
@@ -332,4 +382,5 @@ export const fits: (name: string, ...of: Parameters<Check>) => boolean = (
   safe(value) &&
   // A value for a variable that isn't there would be a second one, which nothing here reads.
   !/var\((?!\s*--[\w-]+\s*\))/i.test(value) &&
+  !(PASSED.test(name) && names.some((of) => HOLDERS.test(of))) &&
   !!PROPERTIES.find(([, known]) => known.test(name))?.[2](value, names);
