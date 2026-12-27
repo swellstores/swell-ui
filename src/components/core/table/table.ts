@@ -111,6 +111,8 @@ const HALVED = 18;
 const PAGE = 50;
 /** Under this width, in px, a table whose columns don't fit is a list of cards. */
 const CARDS = 560;
+/** Fewer cards than this are seen at a glance, so a narrow table offers no order. */
+const FEW = 5;
 /** A day, or a month. */
 const DAY = /^\d{4}-\d{2}(-\d{2})?$/;
 
@@ -142,7 +144,7 @@ function field(text: string): string {
  * A table of records, for a page of them or in a card: it sorts, searches, filters, shows more and saves a CSV by itself.
  * Give it `columns` and `rows`, arrays of plain objects, from a script. Numbers align to the end; dates and numbers are written in the page's language.
  * Pressing a heading sorts by it, the largest number and the latest date first.
- * Where it is narrower than 560px and its columns don't fit, each record is a small card: the first column its title, the others with their labels, and a select sorts.
+ * Where it is narrower than 560px and its columns don't fit, each record is a small card: the first column its title, the others with their labels, and a select sorts five or more.
  * For more than text in a cell, add a child with the slot `<column>:<id of the record>`; the search and the CSV still go by the column, so let its `format` say what such a cell shows.
  * Name the table with `aria-label` or `aria-labelledby`.
  *
@@ -739,8 +741,7 @@ export class SwellTable extends SwellShadowElement {
 
     const sortable = views.filter((view) => view.sortable);
     const sort = this.#find(".sort");
-    // One row has no order.
-    sort.hidden = !any || !sortable.length || this.#rows.length === 1;
+    sort.hidden = !sortable.length || this.#rows.length < FEW;
     const select = this.#find<SwellSelect>("swell-select");
     set(select, "size", size);
     set(select, "aria-label", this.#word("sort-label"));

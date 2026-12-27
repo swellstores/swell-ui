@@ -38,6 +38,9 @@ const ROWS: TableRow[] = [
   },
 ];
 
+/** Enough records for a narrow table to offer their order. */
+const MANY = [...ROWS, { id: "d" }, { id: "e" }];
+
 const table = (
   attributes = "",
   rows: TableRow[] = ROWS,
@@ -740,8 +743,17 @@ describe("swell-table", () => {
         .toBeVisible();
     });
 
+    it("has no select for a few records, seen at a glance", async () => {
+      const el = table('sort="number"', MANY.slice(1), { width: 340 });
+      await tick();
+      expect(part(el, ".sort").hidden).toBe(true);
+      el.rows = MANY;
+      await tick();
+      expect(part(el, ".sort").hidden).toBe(false);
+    });
+
     it("sorts by a select and a button that turns the order", async () => {
-      const el = table('sort="number"', ROWS, { width: 340 });
+      const el = table('sort="number"', MANY, { width: 340 });
       const heard = events(el, "sort");
       await tick();
       const select = part<SwellSelect>(el, "swell-select");
