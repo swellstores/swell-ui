@@ -1,4 +1,5 @@
 import { resolveSetting } from "../../../runtime/config.ts";
+import { slottedText } from "../../../runtime/content.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
 import { groupLink } from "../../../runtime/link.ts";
@@ -96,16 +97,7 @@ export abstract class SwellOptionElement extends SwellShadowElement {
 
   /** The text of the option's label: its text and its elements outside a named slot, without the comments a framework leaves. */
   get label(): string {
-    return [...this.childNodes]
-      .filter((node) =>
-        node instanceof Element
-          ? !node.hasAttribute("slot")
-          : node.nodeType === Node.TEXT_NODE,
-      )
-      .map((node) => node.textContent)
-      .join("")
-      .replace(/\s+/g, " ")
-      .trim();
+    return slottedText(this);
   }
 
   get value(): string {

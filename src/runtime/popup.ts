@@ -46,12 +46,25 @@ export function place(
   return !down;
 }
 
-/** Calls `update` while the page scrolls or the window resizes; returns the function that stops it. */
-export function follow(update: () => void): () => void {
-  addEventListener("scroll", update, { capture: true, passive: true });
+/**
+ * Calls `update` while the page scrolls or the window resizes; returns the function that stops it.
+ * A scroller in a shadow root, such as the body of a dialog, tells only that root, so the roots around `anchor` are listened to as well.
+ */
+export function follow(anchor: Element, update: () => void): () => void {
+  const targets: EventTarget[] = [window];
+  let node: Node | null = anchor;
+  while (node) {
+    if (node instanceof ShadowRoot) targets.push(node);
+    node =
+      (node instanceof Element ? node.assignedSlot : null) ??
+      (node instanceof ShadowRoot ? node.host : node.parentNode);
+  }
+  for (const target of targets)
+    target.addEventListener("scroll", update, { capture: true, passive: true });
   addEventListener("resize", update);
   return () => {
-    removeEventListener("scroll", update, { capture: true });
+    for (const target of targets)
+      target.removeEventListener("scroll", update, { capture: true });
     removeEventListener("resize", update);
   };
 }

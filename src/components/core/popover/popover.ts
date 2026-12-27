@@ -26,6 +26,8 @@ const TEMPLATE = `<slot name="trigger"></slot><div part="panel" role="dialog" po
 export class SwellPopover extends SwellShadowElement {
   static override styles = styles;
   static override template = TEMPLATE;
+  /** What `aria-haspopup` says on the trigger; nothing for a panel of any content. */
+  static popup = "";
   static override observedAttributes = [
     ...SwellShadowElement.observedAttributes,
     "open",
@@ -57,16 +59,16 @@ export class SwellPopover extends SwellShadowElement {
       setTimeout(() => {
         if (event.defaultPrevented || !this.isConnected) return;
         this.open = !wasOpen;
-        if (this.open) focusFirst(this, this.#panel);
+        if (this.open) this.focusContent();
       });
     });
-    this.#panel.addEventListener("beforetoggle", (event) => {
+    this.panel.addEventListener("beforetoggle", (event) => {
       const open = event.newState === "open";
       // `:focus-within` misses a control in the top-layer panel in Chromium and WebKit, so the root's active element tells.
       const active = (this.getRootNode() as Document | ShadowRoot)
         .activeElement;
       if (!open && !this.#focusLeft && active && this.contains(active))
-        this.#trigger?.focus();
+        this.trigger?.focus();
       this.#focusLeft = false;
       this.#syncOpen(open);
       this.#toggling = true;
@@ -127,43 +129,58 @@ export class SwellPopover extends SwellShadowElement {
     }
   }
 
-  get #panel(): HTMLElement {
+  protected get panel(): HTMLElement {
     return this.shadowRoot?.querySelector('[part="panel"]') as HTMLElement;
   }
 
-  get #trigger(): HTMLElement | null {
+  protected get trigger(): HTMLElement | null {
     return this.querySelector<HTMLElement>(':scope > [slot="trigger"]');
   }
 
+  /** The name of the panel. */
+  protected get label(): string | null {
+    return this.getAttribute("aria-label");
+  }
+
+  /** Moves the focus into the panel that the trigger opened. */
+  protected focusContent(): void {
+    focusFirst(this, this.panel);
+  }
+
   #syncLabel() {
-    const label = this.getAttribute("aria-label");
-    if (label) this.#panel.setAttribute("aria-label", label);
-    else this.#panel.removeAttribute("aria-label");
+    const { label } = this;
+    if (label) this.panel.setAttribute("aria-label", label);
+    else this.panel.removeAttribute("aria-label");
   }
 
   /** Shows or hides the panel to match `open`; the panel's `beforetoggle` does the rest. */
   #syncPanel() {
     if (!this.isConnected || this.#toggling) return;
-    const shown = this.#panel.matches(":popover-open");
-    if (this.open && !shown) this.#panel.showPopover();
-    else if (!this.open && shown) this.#panel.hidePopover();
+    const shown = this.panel.matches(":popover-open");
+    if (this.open && !shown) this.panel.showPopover();
+    else if (!this.open && shown) this.panel.hidePopover();
     if (this.open) this.#place();
   }
 
   #syncOpen(open: boolean) {
     this.#unfollow?.();
-    this.#unfollow = open ? follow(this.#place) : undefined;
+    this.#unfollow = open ? follow(this, this.#place) : undefined;
     this.#syncTrigger(open);
+    this.#syncLabel();
   }
 
   /** The element that carries `aria-expanded`; a trigger that leaves the slot loses it. */
   #expanded: HTMLElement | undefined;
 
   #syncTrigger(open = this.open) {
-    const trigger = this.#trigger ?? undefined;
-    if (this.#expanded !== trigger)
+    const trigger = this.trigger ?? undefined;
+    const { popup } = this.definition as typeof SwellPopover;
+    if (this.#expanded !== trigger) {
       this.#expanded?.removeAttribute("aria-expanded");
+      if (popup) this.#expanded?.removeAttribute("aria-haspopup");
+    }
     trigger?.setAttribute("aria-expanded", String(open));
+    if (popup) trigger?.setAttribute("aria-haspopup", popup);
     this.#expanded = trigger;
   }
 
@@ -176,8 +193,8 @@ export class SwellPopover extends SwellShadowElement {
 
   /** Places the panel under the trigger, or above it when there is more room there; the class picks the entrance's side. */
   #place = () => {
-    const panel = this.#panel;
-    const anchor = this.#trigger ?? this;
+    const panel = this.panel;
+    const anchor = this.trigger ?? this;
     const above = place(anchor, panel, this);
     panel.classList.toggle("above", above);
     // The panel grows from the middle of its trigger, wherever it lines up; its box is still scaled by the entrance, so `left` tells where it sits.
