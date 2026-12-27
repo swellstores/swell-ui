@@ -1,9 +1,11 @@
 import type { Config } from "../components/core/index.ts";
+import dashboard from "./dashboard.json" with { type: "json" };
 
 /**
  * The brands the Storybook toolbar offers: each is a configuration passed to `configure()`.
  * `kindred` is the main theme of the checkout prototype: what it has beyond the kit's defaults.
  * The prototype has no dark kindred, so its dark values are the kit's dark defaults.
+ * `dashboard` draws the kit as the Swell dashboard does.
  */
 export const BRANDS: Record<string, Config> = {
   default: {},
@@ -33,4 +35,5 @@ export const BRANDS: Record<string, Config> = {
       },
     },
   },
+  dashboard: dashboard as Config,
 };

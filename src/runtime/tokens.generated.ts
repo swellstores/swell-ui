@@ -671,6 +671,15 @@ export interface Config {
       };
       appearance?: "underline" | "segmented";
     };
+    board?: {
+      border?: {
+        radius?: string;
+      };
+      color?: {
+        background?: Color;
+        border?: Color;
+      };
+    };
   };
 }
 
@@ -697,7 +706,8 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "chip": "components",
   "thumbnail": "components",
   "card": "components",
-  "tabs": "components"
+  "tabs": "components",
+  "board": "components"
 };
 
 export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonly unit?: string }>> = {
@@ -1555,6 +1565,15 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "tabs.xlarge.height": {
     "type": "dimension"
+  },
+  "board.border.radius": {
+    "type": "dimension"
+  },
+  "board.color.background": {
+    "type": "color"
+  },
+  "board.color.border": {
+    "type": "color"
   }
 };
 
@@ -1793,7 +1812,8 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "large",
       "xlarge"
     ]
-  }
+  },
+  "board": {}
 };
 
 export const STATES: Readonly<Record<string, readonly string[]>> = {

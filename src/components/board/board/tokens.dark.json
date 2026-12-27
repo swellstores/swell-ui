@@ -1,0 +1,13 @@
+{
+  "board": {
+    "color": {
+      "background": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0549, 0.0627, 0.0824],
+          "hex": "#0e1015"
+        }
+      }
+    }
+  }
+}
