@@ -81,6 +81,32 @@ export const inGlobalScope = (declaration: string) =>
       `declare global {\n  namespace svelteHTML {\n${body.replace(/^/gm, "  ").trimEnd()}\n  }\n}`,
   );
 
+interface Manifest {
+  modules: {
+    path: string;
+    declarations?: {
+      name: string;
+      members?: { kind: string; name: string; type?: { text: string } }[];
+    }[];
+  }[];
+}
+
+/**
+ * The manifest with each property of a type that its component's module declares, such as `TableRow[]`, typed by the component's class.
+ * The generators copy a type's text and don't import what it names.
+ */
+export function withReachableTypes<T extends Manifest>(manifest: T): T {
+  const result = structuredClone(manifest);
+  for (const { path: file, declarations = [] } of result.modules)
+    for (const { name, members = [] } of declarations)
+      for (const member of members)
+        if (member.kind === "field" && /\b[A-Z]/.test(member.type?.text ?? ""))
+          member.type = {
+            text: `import("${componentTypePath(name, undefined, file)}").${name}["${member.name}"]`,
+          };
+  return result;
+}
+
 /** The JSX types without the module augmentations the generator adds for every framework, which fail where a framework isn't installed; each framework's own file adds its own. */
 export function withoutAugmentations(declaration: string): string {
   const start = declaration.search(/^declare (module|global)\b/m);
@@ -112,10 +138,11 @@ export function writeEditorFiles(root: string) {
     stronglyTypedEvents: true,
     useCemTypes: true,
   };
-  generateJsxTypes(manifest, { ...types, fileName: "jsx.d.ts" });
-  generateVuejsTypes(manifest, { ...types, fileName: "vue.d.ts" });
+  const typed = withReachableTypes(manifest);
+  generateJsxTypes(typed, { ...types, fileName: "jsx.d.ts" });
+  generateVuejsTypes(typed, { ...types, fileName: "vue.d.ts" });
   // Without a component's class, the Svelte generator types each attribute from the manifest.
-  generateSvelteTypes(manifest, {
+  generateSvelteTypes(typed, {
     outdir: out(FRAMEWORKS),
     fileName: "svelte.d.ts",
   });

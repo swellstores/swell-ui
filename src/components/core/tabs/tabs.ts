@@ -143,7 +143,7 @@ export class SwellTabs extends SwellShadowElement {
       button.type = "button";
       button.className = "tab";
       button.setAttribute("role", "tab");
-      button.innerHTML = `<span class="node" aria-hidden="true"><span class="number"></span>${CHECK}</span><span class="label"></span><span class="done-label"></span>`;
+      button.innerHTML = `<span class="node" aria-hidden="true"><span class="number"></span>${CHECK}</span><span class="label"></span><span class="count"></span><span class="done-label"></span>`;
       this.#list.append(button);
       buttons.push(button);
     }
@@ -155,6 +155,10 @@ export class SwellTabs extends SwellShadowElement {
     tabs.forEach((tab, index) => {
       const button = buttons[index] as HTMLButtonElement;
       (button.querySelector(".label") as HTMLElement).textContent = tab.label;
+      const count = tab.getAttribute("count");
+      (button.querySelector(".count") as HTMLElement).textContent = count
+        ? ` ${count}`
+        : "";
       (button.querySelector(".number") as HTMLElement).textContent = tab.done
         ? ""
         : String(index + 1);

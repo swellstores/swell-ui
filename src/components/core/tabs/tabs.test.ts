@@ -56,6 +56,32 @@ describe("swell-tabs", () => {
     });
   });
 
+  it("cuts no tail off the letters of a label", () => {
+    const el = mount<SwellTabs>(
+      TABS("", '<swell-tab value="ready" label="Ready"></swell-tab>'),
+    );
+    const label = el.shadowRoot?.querySelector(".label") as HTMLElement;
+    const text = document.createRange();
+    text.selectNodeContents(label);
+    expect(text.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      label.getBoundingClientRect().bottom,
+    );
+  });
+
+  it("shows the count of a tab after its label, and in its name", async () => {
+    const el = mount<SwellTabs>(
+      TABS("", '<swell-tab value="late" label="Late" count="12"></swell-tab>'),
+    );
+    await expect
+      .element(page.getByRole("tab", { name: "Late 12", exact: true }))
+      .toBeVisible();
+    el.firstElementChild?.removeAttribute("count");
+    await tick();
+    await expect
+      .element(page.getByRole("tab", { name: "Late", exact: true }))
+      .toBeVisible();
+  });
+
   describe("value", () => {
     it("chooses the tab of its value, else the first one that isn't disabled", () => {
       const el = mount<SwellTabs>(TABS('value="up"'));

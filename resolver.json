@@ -73,6 +73,12 @@
         },
         {
           "$ref": "src/components/core/tabs/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/table/tokens.json"
+        },
+        {
+          "$ref": "src/components/core/stats/tokens.json"
         }
       ]
     }

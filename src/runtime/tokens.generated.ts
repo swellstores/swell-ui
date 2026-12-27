@@ -671,6 +671,26 @@ export interface Config {
       };
       appearance?: "underline" | "segmented";
     };
+    table?: {
+      padding?: {
+        block?: string;
+        inline?: string;
+      };
+      border?: {
+        radius?: string;
+      };
+      small?: {
+        padding?: {
+          block?: string;
+          inline?: string;
+        };
+      };
+    };
+    stats?: {
+      border?: {
+        radius?: string;
+      };
+    };
   };
 }
 
@@ -697,7 +717,9 @@ export const GROUPS: Readonly<Record<string, "global" | "components">> = {
   "chip": "components",
   "thumbnail": "components",
   "card": "components",
-  "tabs": "components"
+  "tabs": "components",
+  "table": "components",
+  "stats": "components"
 };
 
 export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonly unit?: string }>> = {
@@ -1555,6 +1577,24 @@ export const TOKENS: Readonly<Record<string, { readonly type: TokenType; readonl
   },
   "tabs.xlarge.height": {
     "type": "dimension"
+  },
+  "table.padding.block": {
+    "type": "dimension"
+  },
+  "table.padding.inline": {
+    "type": "dimension"
+  },
+  "table.border.radius": {
+    "type": "dimension"
+  },
+  "table.small.padding.block": {
+    "type": "dimension"
+  },
+  "table.small.padding.inline": {
+    "type": "dimension"
+  },
+  "stats.border.radius": {
+    "type": "dimension"
   }
 };
 
@@ -1793,7 +1833,13 @@ export const ATTRIBUTES: Readonly<Record<string, Partial<Record<Attribute, reado
       "large",
       "xlarge"
     ]
-  }
+  },
+  "table": {
+    "size": [
+      "small"
+    ]
+  },
+  "stats": {}
 };
 
 export const STATES: Readonly<Record<string, readonly string[]>> = {
