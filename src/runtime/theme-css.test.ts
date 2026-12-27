@@ -838,6 +838,8 @@ describe("what a theme's css can't do", () => {
       `background: ${layer}; background-size: 0.1px 0.1px`,
       `background: ${layer} 0 0 / 0.1px 8px`,
       `background: ${layer} 0 0 / 0.1%`,
+      `background: ${layer}; background-size: 1px 1.01px`,
+      `background: ${layer}; background-size: 1% 1.01%`,
       `background: ${layer}, ${layer}; background-size: 4px, 1e-2px`,
       `background: ${layer} 0 0 / 8px var(--swell-border-width)`,
       `background: ${layer} 0 0 / var(--mine)`,
@@ -845,10 +847,10 @@ describe("what a theme's css can't do", () => {
       "background: var(--swell-font-family)",
     ])
       expect(theme(`swell-card { ${css} }`).kept).not.toMatch(
-        /0\.1|0\.01|var|calc/,
+        /0\.1|0\.01|1\.01|var|calc/,
       );
     const { said } = theme(
-      `swell-card { background: ${layer} 0 0 / 50% 8px repeat-x var(--swell-color-accent) }`,
+      `swell-card { background: ${layer} 0 0 / 50% 8px repeat-x var(--swell-color-accent) } swell-button { background: ${layer} 0 0 / 100% 2px, ${layer} 0 0 / 4px 4px }`,
     );
     expect(said).toBe("");
   });

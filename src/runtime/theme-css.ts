@@ -128,7 +128,10 @@ const isOwnColor = (value: string): boolean =>
   isColor(value) &&
   (!/^var\(/i.test(value) || /^var\(\s*--swell-(?!dashboard-)/i.test(value));
 
-/** Whether the layers of a background are few, and none is drawn in tiles that Firefox takes minutes for. */
+/** The least a tile of a background measures, in square pixels: Firefox takes its time for each. */
+const LEAST_TILE = 16;
+
+/** Whether the layers of a background are few, and none is drawn in tiles without number. */
 function isDrawn(name: string, value: string): boolean {
   const layers = cut(value, /,/);
   return (
@@ -136,20 +139,30 @@ function isDrawn(name: string, value: string): boolean {
     layers.every((layer) => {
       // In a shorthand with `var()` the size follows a slash.
       const [before = "", ...after] = cut(layer, /\//);
+      if (
+        cut(before, /\s/).some(
+          (part) => /^var\(\s*--swell-/i.test(part) && !isColor(part),
+        )
+      )
+        return false;
       const sizes = name === "background-size" ? [before] : after;
+      const parts = sizes.flatMap((size) => cut(size, /\s/));
+      const isNumber = (part: string) => /^[-+.\d]/.test(part);
+      // A hundredth of the element counts as a pixel, and the whole of it as a hundred.
+      const [width = 100, height = 100] = parts
+        .filter(isNumber)
+        .map((part) => pixels(part.replace("%", "px")) ?? 0);
       return (
-        cut(before, /\s/).every(
-          (part) => !/^var\(\s*--swell-/i.test(part) || isColor(part),
-        ) &&
-        sizes
-          .flatMap((size) => cut(size, /\s/))
-          .every((part) =>
-            /^[-+.\d]/.test(part)
-              ? (pixels(part.replace("%", "px")) ?? 0) >= 1
-              : /^[a-z-]+$/i.test(part) ||
-                /gradient\(/i.test(part) ||
-                isOwnColor(part),
-          )
+        width >= 1 &&
+        height >= 1 &&
+        width * height >= LEAST_TILE &&
+        parts.every(
+          (part) =>
+            isNumber(part) ||
+            /^[a-z-]+$/i.test(part) ||
+            /gradient\(/i.test(part) ||
+            isOwnColor(part),
+        )
       );
     })
   );
@@ -356,7 +369,7 @@ export function cleanTheme(
     while (rule.cssRules.length) rule.deleteRule(0);
     left.push(
       ...cleanStyle(rule.style, names).map(
-        (name) => `${name} of ${rule.selectorText}`,
+        (name) => `${name} of ${rule.selectorText.slice(0, MOST_OF_SELECTOR)}`,
       ),
     );
     if (rule.style.length) at++;
