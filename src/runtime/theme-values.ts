@@ -289,15 +289,15 @@ const property = (reach: Reach, name: string, check: Check) =>
 
 /** Every property that a theme may set, with what it takes. */
 const PROPERTIES = [
-  // Before the other sides, for the first that fits a name counts: above a link stands a line of the text it's in.
+  // The first that fits a name counts. A link has a line below, as the one above it would cover the words there, and without that no box.
   property(
     "size",
-    "border-(?:top|block-start)-width",
+    `border-(?!bottom|block-end)${SIDE}-width`,
     (value, names) => isWidth(value, names) && !names.some(isLink),
   ),
   property(
     "size",
-    "border-(?:top|block-start)-style",
+    `border-(?!bottom|block-end)${SIDE}-style`,
     (value, names) => isLineOf(value, names) && !names.some(isLink),
   ),
   // The shape of an element stays through every state, and changes in none that a press goes through: a button that grows under it jumps away, and one with new corners misses it. The control scale holds the size of its text.
@@ -312,7 +312,11 @@ const PROPERTIES = [
   ),
   // Firefox leans the words to any angle, until they're gone.
   property("size", "font-style", among("normal italic oblique")),
-  property("size", "font-variant-caps", among("normal small-caps")),
+  property(
+    "size",
+    "font-variant-caps",
+    among("normal small-caps all-small-caps"),
+  ),
   property("size", "letter-spacing", isSpacing),
   property(
     "size",

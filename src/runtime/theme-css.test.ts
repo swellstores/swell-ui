@@ -1017,7 +1017,7 @@ describe("what a theme's css can't say in the kit's name", () => {
     "swell-input::part(frame) { border-top-width: 12px }",
     "swell-link { border-width: 4px }",
     // The line above a link.
-    "swell-link, swell-link::part(link) { border-top-width: 1px; border-block-start-style: solid }",
+    "swell-link, swell-link::part(link) { border-top-width: 1px; border-block-start-style: solid; border-left-style: solid }",
     "swell-link::part(link) { box-shadow: 0 0 0 4px #fff }",
     // What moves as the pointer goes down.
     "swell-select:state(open) { border-width: 4px }",

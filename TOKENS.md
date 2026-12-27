@@ -331,12 +331,12 @@ SwellUI.configure({
   | --- | --- |
   | `color`, `background-color` | a color |
   | `background-image`, `background` | one gradient, and a color under it; see below |
-  | `border` and its sides | a line, a color and a width in `px` or `rem`: up to 4px, 12px for a card, stats, a table, a calendar, a board's column, a dialog, a panel, a list and a message, and 3px for a link, which has none above. The track and the thumb of a switch have the same one all around, and a switch and a checkbox none that's `double` |
+  | `border` and its sides | a line, a color and a width in `px` or `rem`: up to 4px, 12px for a card, stats, a table, a calendar, a board's column, a dialog, a panel, a list and a message, and 3px for a link, which has one below only. The track and the thumb of a switch have the same one all around, and a switch and a checkbox none that's `double` |
   | `border-radius` | `px` or `rem`: any for what holds one line, such as a button, a badge or the frame of an input, else up to 32px |
   | `box-shadow` | up to four layers, their colors written out or the kit's own, such as `var(--swell-color-accent)`; see below |
   | `text-shadow` | on badges, buttons, chips, links, menu items, a single stat, texts and the parts of tabs: two layers with a blur up to 16px, one of them up to 2px away |
   | `font-family` | up to 16 fonts, none of signs in place of letters |
-  | `font-weight`, `font-style`, `font-variant-caps`, `text-transform` | 100 to 1000; `italic`, `oblique`; `small-caps`; `uppercase`, `lowercase`, `capitalize` |
+  | `font-weight`, `font-style`, `font-variant-caps`, `text-transform` | 100 to 1000; `italic`, `oblique`; `small-caps`, `all-small-caps`; `uppercase`, `lowercase`, `capitalize` |
   | `letter-spacing` | -0.5px to 2px or `0.15em`; for a text and a badge to 4px or `0.3em` |
   | `text-decoration` | `none` or `underline`, with its style and color |
 
