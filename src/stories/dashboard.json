@@ -527,6 +527,35 @@
       "border": {
         "radius": "8px"
       }
+    },
+    "calendar": {
+      "border": {
+        "radius": "8px"
+      },
+      "success": {
+        "color": {
+          "background": {
+            "light": "rgba(18, 148, 94, 0.1)",
+            "dark": "rgba(62, 207, 142, 0.13)"
+          }
+        }
+      },
+      "warning": {
+        "color": {
+          "background": {
+            "light": "rgba(214, 140, 20, 0.12)",
+            "dark": "rgba(240, 170, 60, 0.14)"
+          }
+        }
+      },
+      "danger": {
+        "color": {
+          "background": {
+            "light": "rgba(215, 55, 61, 0.1)",
+            "dark": "rgba(242, 85, 90, 0.13)"
+          }
+        }
+      }
     }
   }
 }
