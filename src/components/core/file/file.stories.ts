@@ -207,8 +207,8 @@ export const Overview: Story = {
               multiple
               choose-label="Dateien auswählen"
               drop-label="oder hier ablegen"
-              remove-label="Entfernen:"
-              refused-label="passt nicht: Hier gehen nur Bilder."
+              remove-label="{name} entfernen"
+              refused-label="{name} passt nicht: Hier gehen nur Bilder."
               accept="image/*"
               .files=${PHOTOS}
             ></swell-file>`,

@@ -104,6 +104,19 @@
   margin-inline-start: -4px;
 }
 
+/* A finger gets more room than the button shows. */
+@media (pointer: coarse) {
+  :host .close {
+    position: relative;
+  }
+
+  :host .close::after {
+    position: absolute;
+    inset: -8px -4px;
+    content: "";
+  }
+}
+
 :host .announcement {
   position: absolute;
   width: 1px;

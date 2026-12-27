@@ -27,7 +27,7 @@ const render = ({ heading, text, icon, action }: Args) =>
   html`<swell-empty heading=${heading || nothing}
     >${icon ? icons.pin("start") : nothing}${text}${
       action
-        ? html`<swell-button slot="action" type="button"
+        ? html`<swell-button slot="actions" type="button"
             >Add a place</swell-button
           >`
         : nothing

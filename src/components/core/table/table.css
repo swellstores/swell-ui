@@ -28,7 +28,7 @@
   display: none !important;
 }
 
-:host .said {
+:host .announcement {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -36,8 +36,10 @@
   clip-path: inset(50%);
 }
 
-/* The first tab's label stands over the text of the cells, whatever the padding of the tabs. Their line goes on to the edges of the frame, and more tabs than fit scroll sideways. */
+/* The first tab's label stands over the text of the cells, and the accent line reaches 6px past each label, the first one's too. Their line goes on to the edges of the frame, and more tabs than fit scroll sideways. */
 :host .filters {
+  box-sizing: border-box;
+  padding-inline: calc(var(--swell-table-padding-inline) - 6px);
   overflow-x: auto;
   scrollbar-width: none;
   box-shadow: inset 0 calc(-1 * var(--swell-border-width)) 0
@@ -46,9 +48,9 @@
 
 :host .filters swell-tabs {
   --swell-focus-offset: calc(-1 * var(--swell-focus-width));
-
-  /* The first label stands over the text of the first column. */
-  --swell-tabs-padding: var(--swell-table-padding-inline);
+  --swell-tabs-padding: 6px;
+  --swell-tabs-gap: 14px;
+  --swell-tabs-indicator-inset: 0px;
 
   gap: 0;
   width: max-content;
@@ -96,6 +98,19 @@
 :host .clear svg {
   width: 14px;
   height: 14px;
+}
+
+/* A finger gets more room than the button shows. */
+@media (pointer: coarse) {
+  :host .clear {
+    position: relative;
+  }
+
+  :host .clear::after {
+    position: absolute;
+    inset: -8px;
+    content: "";
+  }
 }
 
 :host .actions {
@@ -164,6 +179,34 @@
   border-bottom: 0;
 }
 
+/* The buttons at the end of a row stay in sight while a wide table scrolls under them, and a fade says that it does. */
+:host(:not(:state(narrow))) tr:not(.bone) > td:last-child:not([data-label]) {
+  --_swell-table-fill: var(--swell-color-background);
+
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+  background: linear-gradient(
+      var(--_swell-table-fill),
+      var(--_swell-table-fill)
+    )
+    var(--swell-color-background);
+}
+
+:host(:state(beyond)) tr > td:last-child:not([data-label])::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  width: 28px;
+  background: linear-gradient(to left, var(--_swell-table-fill), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+:host(:state(beyond):dir(rtl)) tr > td:last-child:not([data-label])::after {
+  background: linear-gradient(to right, var(--_swell-table-fill), transparent);
+}
+
 /* A heading that sorts is a button over its whole cell. */
 :host thead th:has(.by) {
   padding: 0;
@@ -225,6 +268,13 @@
   display: none;
 }
 
+/* A name of several words takes two lines where the table is tight. */
+:host .halved .text {
+  display: block;
+  min-width: var(--_swell-table-half);
+  white-space: normal;
+}
+
 /* A long text takes two lines and its title says the rest. */
 :host .long .text {
   display: -webkit-box;
@@ -284,14 +334,31 @@
     border-radius: var(--_swell-table-reach);
     background: var(--swell-color-secondary-hover-background);
   }
+
+  :host([openable]:not(:state(narrow)))
+    tbody
+    tr:not(.bone):hover
+    > td:last-child:not([data-label]) {
+    --_swell-table-fill: var(--swell-color-secondary-hover-background);
+  }
 }
 
 :host .open:focus-visible::after,
 :host tr:focus-visible > :first-child::before {
   content: "";
+  z-index: 2;
   border-radius: 4px;
   outline: var(--swell-focus-width) solid var(--swell-focus-color);
   outline-offset: calc(-1 * var(--swell-focus-width));
+}
+
+/* A bar stands in the middle of a line of text, so the rows keep their height when they come. */
+:host .bone swell-skeleton {
+  margin-block: calc((1lh - var(--swell-control-font-size) + 4px) / 2);
+}
+
+:host .bone .number swell-skeleton {
+  margin-inline-start: auto;
 }
 
 /* The rows that are there fade while others are on their way. */
@@ -312,7 +379,7 @@
 }
 
 /* Plain: no frame, and the text runs to the edges of what holds the table, so it lines up with a card's title. A row's fill reaches past them. */
-:host([plain]) {
+:host(:state(plain)) {
   --_swell-table-reach: 8px;
 
   overflow: visible;
@@ -321,90 +388,111 @@
   background: none;
 }
 
-:host([plain]) :is(.bar, .foot) {
+:host(:state(plain)) :is(.bar, .foot) {
   padding-inline: 0;
 }
 
-:host([plain]) .filters swell-tabs {
+:host(:state(plain)) .filters {
+  padding-inline: 0;
+}
+
+:host(:state(plain)) .filters swell-tabs {
   --swell-tabs-padding: 0px;
 }
 
-:host([plain]) .bar {
+:host(:state(plain)) .filters[hidden] + .bar {
   padding-top: 0;
 }
 
-:host([plain]) .foot {
+:host(:state(plain)) .foot {
   padding-bottom: 0;
 }
 
-:host([plain]) .scroll {
+:host(:state(plain)) .scroll {
   margin-inline: calc(-1 * var(--_swell-table-reach));
   padding-inline: var(--_swell-table-reach);
 }
 
-:host([plain]) tr > :first-child,
-:host([plain]) tr > :first-child .by {
+:host(:state(plain)) tr > :first-child,
+:host(:state(plain)) tr > :first-child .by {
   padding-inline-start: 0;
 }
 
-:host([plain]) tr > :last-child,
-:host([plain]) tr > :last-child .by {
+:host(:state(plain)) tr > :last-child,
+:host(:state(plain)) tr > :last-child .by {
   padding-inline-end: 0;
 }
 
-/* Narrow: each record is a card, its first column the title, and the others its labels and values. */
+/* A narrow one has a short search and download. */
 @container (width < 560px) {
-  :host .bar.only-sort {
-    display: flex;
-  }
-
-  :host .sort {
-    display: flex;
-    flex: 1 1 150px;
-    gap: 8px;
-  }
-
-  :host .sort swell-select {
-    flex: 1;
-    min-width: 0;
-  }
-
-  :host .turn {
-    flex: none;
-  }
-
   :host .search {
-    flex-basis: 100%;
+    flex-basis: 140px;
     max-width: none;
   }
 
   :host .download span {
     display: none;
   }
+}
 
-  :host thead {
+/* Where the columns don't fit a narrow one, each record is a card: its first column the title with the row's buttons beside it, and the others its labels and values. Paper keeps the table. */
+@media screen {
+  :host(:state(narrow)) .bar.only-sort {
+    display: flex;
+  }
+
+  :host(:state(narrow)) .sort {
+    display: flex;
+    flex: 1 1 150px;
+    gap: 8px;
+  }
+
+  :host(:state(narrow)) .sort swell-select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* A touch screen writes a field's text in 16px, or iOS would zoom in, so the select beside the search does too. */
+  @media (pointer: coarse) {
+    :host(:state(narrow)) .sort swell-select {
+      --swell-control-font-size: 16px;
+    }
+  }
+
+  :host(:state(narrow)) .turn {
+    flex: none;
+  }
+
+  :host(:state(narrow)) .bar:has(.sort:not([hidden])) .search {
+    flex-basis: 100%;
+  }
+
+  :host(:state(narrow)) thead {
     display: none;
   }
 
-  :host :is(table, tbody) {
+  :host(:state(narrow)) :is(table, tbody) {
     display: block;
   }
 
-  :host tbody tr {
+  :host(:state(narrow)) tbody tr {
     display: grid;
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+    row-gap: 4px;
     padding: calc(var(--swell-table-padding-block) + 2px)
       var(--swell-table-padding-inline);
     border-bottom: var(--swell-border-width) solid var(--swell-color-border);
   }
 
-  :host tbody tr:last-child {
+  :host(:state(narrow)) tbody tr:last-child {
     border-bottom: 0;
   }
 
-  :host tbody tr > * {
+  :host(:state(narrow)) tbody tr > * {
     display: grid;
     grid-template-columns: minmax(72px, 32%) minmax(0, 1fr);
+    grid-column: 1 / -1;
+    order: 2;
     gap: 12px;
     align-items: baseline;
     height: auto;
@@ -414,59 +502,67 @@
     overflow-wrap: anywhere;
   }
 
-  :host tbody tr > :is(.number, td) {
+  :host(:state(narrow)) tbody tr > :is(.number, td) {
     text-align: start;
   }
 
-  :host tbody tr > [data-label]:not(:first-child)::before {
+  :host(:state(narrow)) tbody tr > [data-label]:not(:first-child)::before {
     content: attr(data-label);
     font-size: var(--_swell-table-small-text);
     color: var(--swell-color-muted);
   }
 
-  :host tbody tr > :first-child {
+  /* The title, the row's buttons and the chevron share the first line, which the buttons don't make higher. */
+  :host(:state(narrow)) tbody tr > :first-child {
+    display: contents;
     font-weight: var(--swell-font-strong-weight);
   }
 
-  :host tbody tr > :is(:first-child, :not([data-label])) {
-    display: block;
+  :host(:state(narrow)) tbody tr > :first-child > .value {
+    grid-row: 1;
+    grid-column: 1;
   }
 
-  :host tbody tr > .blank:not(:first-child) {
+  :host(:state(narrow)) tbody tr > :not(:first-child, [data-label]) {
+    display: block;
+    grid-row: 1;
+    grid-column: auto;
+    order: 0;
+    align-self: center;
+    margin-block: -6px;
+    margin-inline-start: 8px;
+  }
+
+  :host(:state(narrow)) tbody tr > .blank:not(:first-child) {
     display: none;
   }
 
   /* A record without a title still has its place. */
-  :host tbody tr > .blank:first-child > .value::before {
+  :host(:state(narrow)) tbody tr > .blank:first-child > .value::before {
     content: "–";
   }
 
   /* Without a pointer to show it, a chevron says that the row opens. */
-  :host([openable]) tbody tr:not(.bone) > :first-child {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  :host .go {
+  :host(:state(narrow)) .go {
     display: block;
-    flex: none;
+    grid-row: 1;
+    order: 1;
+    align-self: center;
     width: 16px;
     height: 16px;
-    margin-inline-end: -4px;
+    margin-inline: 8px -4px;
     color: var(--swell-color-muted);
   }
 
-  :host(:dir(rtl)) .go {
+  :host(:state(narrow):dir(rtl)) .go {
     scale: -1 1;
   }
 
-  :host([plain]) tbody tr {
+  :host(:state(plain):state(narrow)) tbody tr {
     padding-inline: 0;
   }
 
-  :host .long .text {
+  :host(:state(narrow)) :is(.halved, .long) .text {
     min-width: 0;
   }
 }
@@ -491,7 +587,7 @@
     white-space: normal;
   }
 
-  :host .long .text {
+  :host :is(.halved, .long) .text {
     display: block;
     overflow: visible;
     min-width: 0;

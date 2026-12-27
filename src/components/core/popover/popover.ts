@@ -159,7 +159,11 @@ export class SwellPopover extends SwellShadowElement {
     const shown = this.panel.matches(":popover-open");
     if (this.open && !shown) this.panel.showPopover();
     else if (!this.open && shown) this.panel.hidePopover();
-    if (this.open) this.#place();
+    if (!this.open) return;
+    this.#place();
+    // In a slot that isn't drawn yet, such as a cell of a table, the trigger has a place in the next frame.
+    if (!this.getClientRects().length)
+      requestAnimationFrame(() => this.open && this.#place());
   }
 
   #syncOpen(open: boolean) {

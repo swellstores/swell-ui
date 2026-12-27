@@ -56,6 +56,7 @@ function drag(
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.body.replaceChildren();
   configure({});
 });
@@ -150,16 +151,36 @@ describe("swell-file", () => {
       expect(names(control(el).files)).toEqual(["a.csv"]);
     });
 
+    /** Whether the user has just pressed something, which opens the dialog on a click by script. */
+    const activation = (isActive: boolean) =>
+      vi
+        .spyOn(navigator, "userActivation", "get")
+        .mockReturnValue({ isActive, hasBeenActive: true });
+
     it("empties the native input before the dialog, so a fixed file picked again is told of, and fills it when the dialog is left", () => {
       const { el } = field('name="costs"');
       el.files = [file("a.csv")];
       const input = control(el);
+      activation(true);
       input.addEventListener("click", (event) => event.preventDefault());
       input.click();
       expect(input.files).toHaveLength(0);
       expect(names(el.files)).toEqual(["a.csv"]);
       input.dispatchEvent(new Event("cancel", { bubbles: true }));
       expect(names(input.files)).toEqual(["a.csv"]);
+    });
+
+    it("keeps the files in the native input after a click that opens no dialog", async () => {
+      const { el } = field('name="costs"');
+      el.files = [file("a.csv")];
+      const input = control(el);
+      activation(false);
+      input.click();
+      expect(names(input.files)).toEqual(["a.csv"]);
+      activation(true);
+      el.addEventListener("click", (event) => event.preventDefault());
+      input.click();
+      await expect.poll(() => names(input.files)).toEqual(["a.csv"]);
     });
   });
 
@@ -291,7 +312,7 @@ describe("swell-file", () => {
       await expect
         .element(page.getByRole("alert").filter({ hasText: "notes.txt" }))
         .toHaveTextContent(
-          "notes.txt can’t be used: only .csv, .xlsx, and image files work here.",
+          "\u2068notes.txt\u2069 can’t be used: only .csv, .xlsx, and image files work here.",
         );
       expect(names(el.files)).toEqual(["a.csv"]);
       expect(names(input.files)).toEqual(["a.csv"]);
@@ -312,7 +333,7 @@ describe("swell-file", () => {
 
     it("takes the good files of a pick and names up to three others", () => {
       const { el, heard } = field(
-        'accept="application/vnd.ms-excel" multiple refused-label="ne va pas."',
+        'lang="fr" accept="application/vnd.ms-excel,.csv" multiple refused-label="Pas de {name}, mais {kinds}."',
       );
       const others = ["1.txt", "2.txt", "3.txt", "4.txt"].map((name) =>
         file(name, "text/plain"),
@@ -320,11 +341,13 @@ describe("swell-file", () => {
       drag("drop", el, [...others, file("a.xls", "application/vnd.ms-excel")]);
       expect(names(el.files)).toEqual(["a.xls"]);
       expect(part(el, "refused").textContent).toBe(
-        "1.txt, 2.txt, 3.txt, … ne va pas.",
+        "Pas de \u20681.txt, 2.txt, 3.txt, …\u2069, mais application/vnd.ms-excel et .csv.",
       );
       el.removeAttribute("refused-label");
       drag("drop", el, [file("1.txt", "text/plain")]);
-      expect(part(el, "refused").textContent).toBe("1.txt can’t be used here.");
+      expect(part(el, "refused").textContent).toBe(
+        "\u20681.txt\u2069 can’t be used here.",
+      );
       expect(heard).toEqual(["input", "change"]);
     });
   });
@@ -384,11 +407,11 @@ describe("swell-file", () => {
     });
 
     it("names its buttons with remove-label", () => {
-      const { el } = field('remove-label="Entfernen:"');
+      const { el } = field('remove-label="{name} entfernen"');
       el.files = [file("a.csv")];
       const button = part(el, "remove");
-      expect(button.getAttribute("aria-label")).toBe("Entfernen: a.csv");
-      el.setAttribute("remove-label", "Retirer");
+      expect(button.getAttribute("aria-label")).toBe("a.csv entfernen");
+      el.setAttribute("remove-label", "Retirer {name}");
       expect(button.getAttribute("aria-label")).toBe("Retirer a.csv");
     });
 

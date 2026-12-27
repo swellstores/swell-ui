@@ -180,7 +180,11 @@ export class SwellToast extends SwellShadowElement {
     const modal = topModal();
     const home = modal ?? (this.shadowRoot as ShadowRoot);
     box.classList.toggle("modal", Boolean(modal));
-    if (box.parentNode !== home) home.append(box);
+    if (box.parentNode !== home) {
+      home.append(box);
+      // WebKit fires no `pointerleave` for a box that moved from under the pointer.
+      this.#hold(false);
+    }
     if (this.#messages.length > 0 && !box.matches(":popover-open"))
       box.showPopover();
   };
@@ -195,8 +199,12 @@ export class SwellToast extends SwellShadowElement {
     const held = this.#over || this.#box.matches(":focus-within");
     for (const entry of messages) {
       clearTimeout(entry.timer);
-      if (!held && entry.duration > 0 && Number.isFinite(entry.duration))
-        entry.timer = setTimeout(() => this.#close(entry), entry.duration);
+      // A longer time than a timer holds would run out at once.
+      if (!held && entry.duration > 0)
+        entry.timer = setTimeout(
+          () => this.#close(entry),
+          Math.min(entry.duration, 2 ** 31 - 1),
+        );
     }
   }
 

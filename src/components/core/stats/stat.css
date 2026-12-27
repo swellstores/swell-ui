@@ -19,10 +19,10 @@
 
 /* In a group of several columns a number stays on one line, so the group sees when it doesn't fit and takes fewer. */
 :host .value {
+  min-height: 1lh;
   font: var(--swell-font-heading-weight) calc(var(--swell-font-size) + 9px) /
     1.35 var(--swell-font-heading-family);
   letter-spacing: var(--swell-font-heading-tracking);
-  font-variant-numeric: tabular-nums;
   white-space: var(--_swell-stats-wrap, normal);
   color: var(--swell-color-foreground);
 }

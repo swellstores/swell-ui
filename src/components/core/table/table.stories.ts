@@ -21,7 +21,7 @@ interface Args {
   download: string;
   filters: boolean;
   loading: boolean;
-  plain: boolean;
+  appearance?: "plain";
   size: "small" | "medium";
 }
 
@@ -78,11 +78,6 @@ const repairs = (count: number): TableRow[] =>
     rush: index % 5 === 1,
   }));
 
-const money = new Intl.NumberFormat("en", {
-  style: "currency",
-  currency: "USD",
-});
-
 const columns: TableColumn[] = [
   { id: "number", label: "Number" },
   { id: "customer", label: "Customer", value: "customer.name" },
@@ -93,7 +88,11 @@ const columns: TableColumn[] = [
     format: (status: Status) => STATUS[status][0],
   },
   { id: "due", label: "Due", type: "date" },
-  { id: "cost", label: "Cost", format: (cost: number) => money.format(cost) },
+  {
+    id: "cost",
+    label: "Cost",
+    format: { style: "currency", currency: "USD" },
+  },
 ];
 
 const filters: TableFilter[] = [
@@ -129,7 +128,7 @@ const table = (
     size=${args.size ?? nothing}
     ?openable=${args.openable}
     ?loading=${args.loading}
-    ?plain=${args.plain}
+    appearance=${args.appearance ?? nothing}
     .columns=${columns}
     .rows=${rows}
     .filters=${args.filters ? filters : []}
@@ -142,7 +141,6 @@ const whole: Args = {
   download: "repairs.csv",
   filters: true,
   loading: false,
-  plain: false,
   size: "medium",
 };
 
@@ -152,6 +150,7 @@ export const Playground: Story = {
   args: whole,
   argTypes: {
     filters: { control: "boolean", description: "Tabs over the rows." },
+    appearance: { control: "inline-radio", options: [undefined, "plain"] },
     size: { ...SIZE_CONTROL, options: ["small", "medium"] },
   },
   render: (args) => table(args, many, html`${badges(many)}${add}`),
@@ -186,7 +185,7 @@ export const Overview: Story = {
         html`<swell-card
           ><swell-text type="heading" style="display: block; margin-bottom: 8px"
             >Latest repairs</swell-text
-          >${table({ plain: true, openable: true }, repairs(4))}</swell-card
+          >${table({ appearance: "plain", openable: true }, repairs(4))}</swell-card
         >`,
       ),
       section(
@@ -211,7 +210,7 @@ export const Empty: Story = {
           [],
           html`<swell-empty slot="empty" heading="No repairs yet"
             >A repair starts here when you take it in.<swell-button
-              slot="action"
+              slot="actions"
               type="button"
               >New repair</swell-button
             ></swell-empty
@@ -271,7 +270,7 @@ export const Narrow: Story = {
       example(
         "Plain in a card, 320px",
         html`<swell-card style="width: 320px"
-          >${table({ plain: true, openable: true }, repairs(3))}</swell-card
+          >${table({ appearance: "plain", openable: true }, repairs(3))}</swell-card
         >`,
       ),
     ),

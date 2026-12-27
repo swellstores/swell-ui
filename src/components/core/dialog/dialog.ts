@@ -27,6 +27,17 @@ const FIELD =
 const POPUP =
   ':popover-open, :state(open), :is(swell-popover, swell-menu)[open], [role="combobox"][aria-expanded="true"]';
 
+/** Whether a popup is open in `root` or in the shadow root of an element there, such as the select of a table. */
+const popupIn = (root: ParentNode): boolean =>
+  [...root.querySelectorAll("*")].some(
+    (element) =>
+      element.matches(POPUP) ||
+      (element.shadowRoot !== null && popupIn(element.shadowRoot)),
+  );
+
+/** What had the focus before each dialog, then before the one under it. */
+const openers = new WeakMap<HTMLDialogElement, (Element | null)[]>();
+
 /**
  * A dialog above the page, for a short form, a decision or a record's details: while it is open, the rest of the page neither scrolls nor takes presses or the focus.
  * It opens and closes with `open`, or with `show()` and `close()`. Its close button, Escape and a press outside it close it; listen to `toggle` to follow.
@@ -60,8 +71,6 @@ export class SwellDialog extends SwellShadowElement {
 
   #dialog: HTMLDialogElement;
   #body: HTMLElement;
-  /** What had the focus before the dialog. */
-  #opener: Element | null = null;
   /** The press started outside the dialog, with no popup open to close first. */
   #pressedOutside = false;
   #announce = announceToggle(this);
@@ -81,8 +90,7 @@ export class SwellDialog extends SwellShadowElement {
     });
     // The backdrop is the dialog's own; its content covers the rest of it.
     this.#dialog.addEventListener("pointerdown", (event) => {
-      this.#pressedOutside =
-        event.target === this.#dialog && !this.querySelector(POPUP);
+      this.#pressedOutside = event.target === this.#dialog && !popupIn(this);
     });
     this.#dialog.addEventListener("click", (event) => {
       if (
@@ -104,18 +112,13 @@ export class SwellDialog extends SwellShadowElement {
       trackModal(this.#dialog, false);
       this.open = false;
     });
-    this.addEventListener("keydown", (event) => {
-      if (
-        event.key === "Escape" &&
-        this.hasAttribute("persistent") &&
-        topModal() === this.#dialog &&
-        !this.querySelector(POPUP)
-      )
-        event.preventDefault();
-    });
     this.#body.addEventListener("scroll", () => this.#syncScroll());
     if (typeof ResizeObserver !== "undefined") {
-      const sizes = new ResizeObserver(() => this.#syncScroll());
+      const sizes = new ResizeObserver(() => {
+        this.#syncScroll();
+        // Where the page stops drawing it, such as in a table's row that a search leaves out, an open dialog would block the page unseen.
+        if (!this.#dialog.getClientRects().length) this.open = false;
+      });
       sizes.observe(this.#body);
       sizes.observe(this.#body.firstElementChild as HTMLElement);
     }
@@ -143,14 +146,14 @@ export class SwellDialog extends SwellShadowElement {
     upgradeProperty(this, "open");
     super.connectedCallback();
     this.#syncOpen();
+    // On the document, as the focus leaves the dialog with a button that goes.
+    document.addEventListener("keydown", this.#onKeyDown);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    if (!this.open) return;
     this.open = false;
-    // The browser gives the focus back only as a dialog closes, not as it leaves the page.
-    if (!focused() || focused() === document.body) this.#focusOpener();
+    document.removeEventListener("keydown", this.#onKeyDown);
   }
 
   protected override update(name: string): void {
@@ -160,6 +163,16 @@ export class SwellDialog extends SwellShadowElement {
     } else this.#syncNames();
   }
 
+  #onKeyDown = (event: KeyboardEvent) => {
+    if (
+      event.key === "Escape" &&
+      this.hasAttribute("persistent") &&
+      topModal() === this.#dialog &&
+      !popupIn(this)
+    )
+      event.preventDefault();
+  };
+
   /** Opens or closes the native dialog to match `open`. */
   #syncOpen() {
     const dialog = this.#dialog;
@@ -168,9 +181,11 @@ export class SwellDialog extends SwellShadowElement {
     if (!open) {
       dialog.close();
       trackModal(dialog, false);
+      this.#focusBack();
       return;
     }
-    this.#opener = focused();
+    const under = topModal();
+    openers.set(dialog, [focused(), ...((under && openers.get(under)) ?? [])]);
     dialog.removeAttribute("aria-describedby");
     dialog.showModal();
     // WebKit lays a dialog that joins the page out for the window's size before its last change, until the shadow root takes its styles anew.
@@ -210,9 +225,14 @@ export class SwellDialog extends SwellShadowElement {
     );
   }
 
-  #focusOpener() {
-    if (this.#opener instanceof HTMLElement && this.#opener.isConnected)
-      this.#opener.focus({ preventScroll: true });
+  /** Gives the focus back where the browser doesn't: from a dialog that left the page, or that closed together with the one it was opened from. */
+  #focusBack() {
+    const lost = () =>
+      this.matches(":focus-within") ||
+      (focused() ?? document.body) === document.body;
+    for (const opener of openers.get(this.#dialog) ?? [])
+      if (lost())
+        (opener as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
   #syncNames() {

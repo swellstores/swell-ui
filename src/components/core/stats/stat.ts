@@ -18,7 +18,7 @@ export function fits(stat: Element): boolean {
  * @tag swell-stat
  * @slot - What stands in place of `value`, such as a number with a badge.
  * @attr {string} label - What the number is.
- * @attr {string} value - The number as it is read, such as `$48,210`.
+ * @attr {string | number} value - The number as it is read, such as `$48,210`.
  * @attr {number} change - How it changed, as a fraction: `0.12` says `+12%`, `-0.4` says `-40%`, each with its arrow.
  * @attr {"up" | "down" | "none"} good - Which way is good news, its arrow in the success color and the other's in the danger color: `up` by default; `down` for what should fall, such as late orders; `none` for neither.
  * @attr {string} note - A few quiet words after the change, or under the value without one, such as `vs last month`.

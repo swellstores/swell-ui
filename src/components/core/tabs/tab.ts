@@ -44,7 +44,7 @@ const TEMPLATE = `<span class="node" aria-hidden="true"><span class="number"></s
  * @slot end - Vertical steps: content beside the heading, such as a link that opens a done step or a note.
  * @attr {string} value - The group's value while the tab is chosen; the label by default.
  * @attr {string} label - The text of the tab or of the step's heading.
- * @attr {string} count - A number after the label, quieter than it, such as how many orders the tab holds; it joins the tab's name. Vertical steps show none.
+ * @attr {string | number} count - A number after the label, quieter than it, such as how many orders the tab holds; it joins the tab's name. Vertical steps show none.
  * @attr {boolean} done - Marks a step as done: its number becomes a check, and the line to the next step fills.
  * @attr {boolean} disabled - The tab can't be chosen, such as a step that isn't open yet.
  * @cssstate selected - The tab is chosen.

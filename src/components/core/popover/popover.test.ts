@@ -365,6 +365,18 @@ describe("swell-popover", () => {
       expect(box(panel(el)).left).toBe(box(trigger(el)).left);
     });
 
+    it("sits there too when it opens before the slot around it is drawn", async () => {
+      const cell = mount('<div style="margin: 80px"></div>');
+      const root = cell.attachShadow({ mode: "open" });
+      cell.innerHTML = popover("<p>Text</p>", "open");
+      const el = cell.firstElementChild as SwellPopover;
+      root.append(document.createElement("slot"));
+      await expect
+        .poll(() => near(box(panel(el)).left, box(trigger(el)).left))
+        .toBe(true);
+      expect(box(panel(el)).top).toBeGreaterThan(box(trigger(el)).bottom);
+    });
+
     it("lines up with the trigger's end edge near the window's end", () => {
       const el = mount<SwellPopover>(
         `<div style="display: flex; justify-content: flex-end; padding: 0 16px">${popover('<div style="width: 320px">Content</div>')}</div>`,

@@ -72,6 +72,12 @@ describe("swell-toast", () => {
       expect(texts()).toEqual(["Stays"]);
     });
 
+    it("keeps a message with a duration no timer holds", async () => {
+      mountToast().show("Stays", { duration: 2 ** 31 });
+      await later(60_000);
+      expect(texts()).toEqual(["Stays"]);
+    });
+
     it("gives a danger its own duration", async () => {
       mountToast().show("Failed", { type: "danger", duration: 100 });
       await later(100);
@@ -270,6 +276,15 @@ describe("swell-toast", () => {
       expect(reachable()).toBe(true);
       expect(texts()).toEqual(["Failed"]);
       button("close").click();
+      expect(texts()).toEqual([]);
+    });
+
+    it("lets a message go that moved from under the pointer, of which WebKit tells nothing", async () => {
+      const el = mountToast();
+      el.show("Saved");
+      box().dispatchEvent(new PointerEvent("pointerenter"));
+      openDialog("One");
+      await later(5000);
       expect(texts()).toEqual([]);
     });
 

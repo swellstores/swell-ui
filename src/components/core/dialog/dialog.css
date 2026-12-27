@@ -3,7 +3,7 @@
 }
 
 :host [hidden] {
-  display: none;
+  display: none !important;
 }
 
 /* The dialog sits in the window's upper part, so content that grows moves neither its heading nor the reader's eye. It keeps the window's text, whatever surrounds the element, such as a table's cell. */
@@ -92,6 +92,19 @@
   flex: none;
   width: var(--swell-control-small-height);
   padding: 0;
+}
+
+/* A finger gets more room than the button shows. */
+@media (pointer: coarse) {
+  :host .close {
+    position: relative;
+  }
+
+  :host .close::after {
+    position: absolute;
+    inset: -8px;
+    content: "";
+  }
 }
 
 /* The padding above the content leaves room for the focus ring of its first field. */

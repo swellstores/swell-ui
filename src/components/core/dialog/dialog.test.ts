@@ -254,6 +254,26 @@ describe("swell-dialog", () => {
       expect(el.open).toBe(false);
     });
 
+    it("stays open while persistent after the button with the focus went", async () => {
+      const el = dialog("<button>Next</button>", 'heading="A" persistent');
+      await show(el);
+      el.querySelector("button")?.focus();
+      el.replaceChildren("Done");
+      for (let press = 0; press < 3; press++)
+        await userEvent.keyboard("{Escape}");
+      expect(native(el).open).toBe(true);
+    });
+
+    it("closes when the page no longer draws it, such as in a row that is filtered out", async () => {
+      const opener = tabFromField();
+      const el = dialog();
+      await show(el);
+      (el.parentElement as HTMLElement).hidden = true;
+      await expect.poll(() => el.open).toBe(false);
+      expect(document.body.style.overflow).toBe("");
+      expect(document.activeElement).toBe(opener);
+    });
+
     it("stays open when a file input inside is canceled", async () => {
       const el = dialog('<input type="file">');
       await show(el);
@@ -329,6 +349,21 @@ describe("swell-dialog", () => {
       },
     );
 
+    it("finds an open popup in the shadow root of an element inside", async () => {
+      const el = dialog("<div></div>");
+      const root = el.querySelector("div")?.attachShadow({ mode: "open" });
+      (root as ShadowRoot).innerHTML = SELECT;
+      await show(el);
+      const select = root?.querySelector("swell-select") as HTMLElement;
+      select.focus();
+      await userEvent.keyboard("{ArrowDown}");
+      await pressOutside();
+      expect(select.matches(":state(open)")).toBe(false);
+      expect(el.open).toBe(true);
+      await pressOutside();
+      expect(el.open).toBe(false);
+    });
+
     it("keeps the list of a select under its field as the body scrolls", async () => {
       const el = dialog(`${SELECT}${PARAGRAPHS}`);
       await show(el);
@@ -354,13 +389,14 @@ describe("swell-dialog", () => {
     it("shows its foot only with actions", async () => {
       const el = dialog("Text");
       await show(el);
-      expect(inner(el, ".foot").hidden).toBe(true);
+      const foot = inner(el, ".foot");
+      expect(foot.checkVisibility()).toBe(false);
       el.insertAdjacentHTML("beforeend", ACTIONS);
       await tick();
-      expect(inner(el, ".foot").hidden).toBe(false);
+      expect(foot.checkVisibility()).toBe(true);
       el.querySelector("swell-button")?.remove();
       await tick();
-      expect(inner(el, ".foot").hidden).toBe(true);
+      expect(foot.checkVisibility()).toBe(false);
     });
 
     it("scrolls long content between its heading and its actions", async () => {
@@ -495,6 +531,23 @@ describe("swell-dialog", () => {
       expect(first.open).toBe(false);
       expect(document.activeElement).toBe(opener);
     });
+
+    it.each([
+      ["leave the page", (el: SwellDialog) => el.remove()],
+      ["close", (el: SwellDialog) => el.close()],
+    ])(
+      "gives the focus back to what opened the first when both %s together",
+      async (_, end) => {
+        const opener = tabFromField();
+        const first = dialog("<input>");
+        const second = dialog("<input>");
+        await show(first);
+        await show(second);
+        end(first);
+        end(second);
+        expect(document.activeElement).toBe(opener);
+      },
+    );
 
     it("works inside the other's content too", async () => {
       const outer = dialog(

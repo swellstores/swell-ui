@@ -9,6 +9,7 @@ import {
 import type { SwellInput } from "../input/input.ts";
 import type { SwellSelect } from "../select/select.ts";
 import type { SwellTable, TableColumn, TableRow } from "./table.ts";
+import "../dialog/dialog.ts";
 import "./table.ts";
 
 const COLUMNS: TableColumn[] = [
@@ -116,6 +117,38 @@ describe("swell-table", () => {
       expect(column(el, 0)).toEqual(["1.234,5"]);
       expect(column(el, 1)).toEqual(["31.01.2027"]);
       expect(column(el, 2)[0]).toMatch(/19(69|70)$/);
+    });
+
+    it("writes a month as that month everywhere", async () => {
+      const el = table("", [{ m: "2026-12" }, { m: "2027-01-01" }], {
+        columns: [{ id: "m", label: "M", type: "date" }],
+      });
+      await tick();
+      expect(column(el)).toEqual(["Dec 2026", "Jan 1, 2027"]);
+      expect(el.toCSV()).toBe("M\r\n2026-12\r\n2027-01-01\r\n");
+    });
+
+    it("writes numbers, also those in a text, with the options of `format`", async () => {
+      const el = table("", [{ cost: 1234.5 }, { cost: "9" }, { cost: null }], {
+        columns: [
+          {
+            id: "cost",
+            label: "Cost",
+            format: { style: "currency", currency: "USD" },
+          },
+        ],
+      });
+      await tick();
+      expect(column(el)).toEqual(["$1,234.50", "$9.00", ""]);
+      expect(el.toCSV()).toBe("Cost\r\n1234.5\r\n9\r\n\r\n");
+    });
+
+    it("says nothing for a date that isn't one", async () => {
+      const el = table("", [{ due: new Date("soon") }], {
+        columns: [{ id: "due", label: "Due", type: "date" }],
+      });
+      await tick();
+      expect(column(el)).toEqual([""]);
     });
 
     it("aligns numbers and a column without a heading to the end", async () => {
@@ -253,6 +286,22 @@ describe("swell-table", () => {
       }
     });
 
+    it("keeps the chosen filter when only its label changes, such as with a number in it", async () => {
+      const el = table();
+      const filters = (label: string) => [
+        { label: "Cheap", match: ({ cost }: TableRow) => cost < 100 },
+        { label, match: ({ rush }: TableRow) => Boolean(rush) },
+      ];
+      el.filters = filters("Rush (1)");
+      await page.getByRole("tab", { name: "Rush (1) 1" }).click();
+      el.filters = filters("Rush (2)");
+      await tick();
+      expect(column(el)).toEqual(["R-10"]);
+      el.filters = [];
+      await tick();
+      expect(lines(el)).toHaveLength(3);
+    });
+
     it("keeps the typing to itself", async () => {
       const el = table('search="Find a repair"');
       const heard = events(el.parentElement as Element, "input");
@@ -306,7 +355,7 @@ describe("swell-table", () => {
       expect(part(el, ".none").checkVisibility()).toBe(true);
       expect(part(el, "table").checkVisibility()).toBe(false);
       await expect
-        .poll(() => part(el, ".said").textContent)
+        .poll(() => part(el, ".announcement")?.textContent)
         .toBe("Nothing matches.");
       await page.getByRole("button", { name: "Show all" }).click();
       expect(lines(el)).toHaveLength(3);
@@ -420,6 +469,24 @@ describe("swell-table", () => {
       expect(heard).toEqual([{ row: ROWS[1] }]);
     });
 
+    it("opens once for a double click, and not for a press in a cell's dialog", async () => {
+      const el = table("openable", ROWS, {
+        content:
+          '<swell-dialog slot="actions:a" heading="Delete it?"><p>Text</p></swell-dialog>',
+      });
+      const heard = events(el, "open");
+      await tick();
+      await userEvent.dblClick(lines(el)[1]?.children[1] as Element);
+      await tick();
+      expect(heard).toEqual([{ row: ROWS[1] }]);
+      const dialog = el.querySelector("swell-dialog") as HTMLElement;
+      dialog.setAttribute("open", "");
+      part(dialog, "dialog").click();
+      el.querySelector("p")?.click();
+      await tick();
+      expect(heard).toHaveLength(1);
+    });
+
     it("stays closed after a drag that selects text", async () => {
       const el = table("openable");
       const heard = events(el, "open");
@@ -472,6 +539,12 @@ describe("swell-table", () => {
       ]);
       await tick();
       expect(column(el)).toEqual(["1", "2", "3", "4"]);
+      el.innerHTML = '<b slot="number:7">Three</b>';
+      await tick();
+      expect(
+        lines(el).map((tr) => tr.querySelector(".slotted") !== null),
+      ).toEqual([false, false, true, false]);
+      expect(column(el)[3]).toBe("4");
     });
   });
 
@@ -486,6 +559,7 @@ describe("swell-table", () => {
         { number: "+1", customer: { name: "a, b" }, cost: 0.1 + 0.2 },
         { number: "@me", cost: 1, due: new Date(2027, 0, 31, 14, 5) },
         { number: "-", cost: null, due: "2027-01-31" },
+        { number: "Hi;=1+1" },
       ]);
       await tick();
       expect(el.toCSV()).toBe(
@@ -495,11 +569,26 @@ describe("swell-table", () => {
           '+1,"a, b",0.3,',
           `"'=HYPERLINK(""x"")","Two\nlines",-5,`,
           "'-,,,2027-01-31",
+          "Hi;'=1+1,,,",
           "",
         ].join("\r\n"),
       );
       await search(el, "me");
       expect(el.toCSV().split("\r\n")).toHaveLength(3);
+    });
+
+    it("saves the clock of each time, also on the days it is changed", () => {
+      // Every hour of a year holds the changes of any zone.
+      const rows = Array.from({ length: 366 * 24 }, (_, hour) => ({
+        at: new Date(Date.UTC(2026, 0, 1, hour)),
+      }));
+      const el = table("", rows, { columns: [{ id: "at", label: "At" }] });
+      const two = (number: number) => String(number).padStart(2, "0");
+      const clocks = rows.map(
+        ({ at }) =>
+          `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:00`,
+      );
+      expect(el.toCSV().split("\r\n").slice(1, -1)).toEqual(clocks);
     });
 
     it("saves it under its name, with the mark Excel needs", async () => {
@@ -570,6 +659,67 @@ describe("swell-table", () => {
   });
 
   describe("narrow", () => {
+    const NAMES = [
+      { id: "name", label: "Name" },
+      { id: "item", label: "Item" },
+      { id: "actions", label: "" },
+    ];
+
+    it("stays a table while its columns fit, and is cards when they don't", async () => {
+      const el = table("", [{ id: 1, name: "Anna", item: "Lamp" }], {
+        width: 340,
+        columns: NAMES,
+      });
+      await tick();
+      expect(el.matches(":state(narrow)")).toBe(false);
+      expect(part(el, "thead").checkVisibility()).toBe(true);
+      el.columns = [...NAMES, ...COLUMNS.slice(1, 4)];
+      el.rows = [
+        { ...ROWS[0], name: "Anna Kowalski", item: "Desk lamp, brass" },
+      ];
+      await tick();
+      expect(el.matches(":state(narrow)")).toBe(true);
+      (el.parentElement as HTMLElement).style.width = "900px";
+      await expect.poll(() => el.matches(":state(narrow)")).toBe(false);
+    });
+
+    it("keeps the row's buttons in sight where the columns go on past the edge of a wider one", async () => {
+      const texts = Array.from({ length: 6 }, (_, index) => ({
+        id: `c${index}`,
+        label: `Column ${index}`,
+        value: () => "Twelve letters",
+      }));
+      const el = table("", ROWS, {
+        width: 600,
+        columns: [...texts, { id: "actions", label: "" }],
+        content: '<button slot="actions:a">Edit</button>',
+      });
+      await tick();
+      expect(el.matches(":state(narrow)")).toBe(false);
+      const scroll = part(el, ".scroll");
+      expect(scroll.scrollWidth).toBeGreaterThan(scroll.clientWidth);
+      const right = (element: Element) => element.getBoundingClientRect().right;
+      expect(right(el.querySelector("button") as Element)).toBeLessThan(
+        right(el),
+      );
+    });
+
+    it("breaks names of a few words over two lines rather than hide a column", async () => {
+      const el = table(
+        "",
+        [{ id: 1, name: "Anna Maria Kowalski", item: "Desk lamp of brass" }],
+        { width: 900, columns: NAMES },
+      );
+      await tick();
+      const height = () =>
+        lines(el)[0]?.querySelector(".value .text")?.getBoundingClientRect()
+          .height ?? 0;
+      const line = height();
+      (el.parentElement as HTMLElement).style.width = "335px";
+      await expect.poll(height).toBe(line * 2);
+      expect(el.matches(":state(narrow)")).toBe(false);
+    });
+
     it("draws each record as a card, and stays a table for screen readers", async () => {
       const el = table("openable", ROWS, { width: 340 });
       await tick();

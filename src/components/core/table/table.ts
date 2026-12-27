@@ -1,6 +1,10 @@
+import { announce } from "../../../runtime/announce.ts";
+import { accessibleName, fill } from "../../../runtime/content.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
 import { languageOf } from "../../../runtime/language.ts";
+import { afterClick } from "../../../runtime/press.ts";
+import { read } from "../../../runtime/records.ts";
 import "../button/button.ts";
 import "../empty/empty.ts";
 import "../input/input.ts";
@@ -14,8 +18,9 @@ import "../tabs/tabs.ts";
 import type { SwellTabs } from "../tabs/tabs.ts";
 import styles from "./table.css?inline";
 
+/* eslint-disable @typescript-eslint/no-explicit-any -- a function of the host's own record takes its own type, and an interface fits no other index signature */
+
 /** A record: a plain object of any shape. Its `id` names the slots of its cells; a record without one takes its place in the array, from 0. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the host's own records, which `unknown` would make it cast in every function
 export type TableRow = Record<string, any>;
 
 /** A column of a table. */
@@ -25,10 +30,9 @@ export interface TableColumn {
   /** Its heading. A column without one, such as one of buttons, doesn't sort and stays out of the CSV. */
   label?: string;
   /** The value of its cells: a field's name, with dots for one inside, such as `customer.name`, or a function of the record. */
-  value?: string | ((row: TableRow) => unknown);
-  /** What a cell says for its value, such as money or a status in words; the search finds it. An empty value says nothing and isn't asked for. */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- as a record
-  format?: (value: any, row: TableRow) => string;
+  value?: string | ((row: any) => unknown);
+  /** What a cell says for its value, such as a status in words: a function of the value and the record, or for a number the options of `Intl.NumberFormat`, such as `{ style: "currency", currency: "USD" }`. The search finds it. An empty value says nothing and isn't asked for. */
+  format?: ((value: any, row: any) => string) | Intl.NumberFormatOptions;
   /** What the values are; numbers and `Date`s are known by themselves, a date in a text needs `date`. */
   type?: "text" | "number" | "date";
   /** `false` for a heading that doesn't sort. */
@@ -40,7 +44,7 @@ export interface TableFilter {
   /** The text of the tab. */
   label: string;
   /** Whether a record is one of them. */
-  match: (row: TableRow) => boolean;
+  match: (row: any) => boolean;
 }
 
 /** A column as it is drawn, with what it reads from a record. */
@@ -85,6 +89,7 @@ const CHEVRON = `<path d="m9 6 6 6-6 6"/>`;
 
 /** The roles keep a table for screen readers while a narrow one is drawn as cards. */
 const TEMPLATE = `
+  <div class="ruler"></div>
   <div class="filters" hidden><swell-tabs appearance="underline"></swell-tabs></div>
   <div class="bar" hidden>
     <swell-input class="search" type="search" hidden>${icon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', "start")}<button slot="end" class="clear" type="button" tabindex="0" hidden>${icon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</button></swell-input>
@@ -93,31 +98,28 @@ const TEMPLATE = `
   </div>
   <div class="scroll"><table role="table"><thead role="rowgroup"><tr role="row"></tr></thead><tbody role="rowgroup"></tbody></table></div>
   <div class="empty" hidden><slot name="empty"><swell-empty></swell-empty></slot></div>
-  <swell-empty class="none" hidden><span></span><swell-button slot="action" class="reset" type="button" variant="secondary" size="small"></swell-button></swell-empty>
-  <div class="foot" hidden><span class="count"></span><swell-button class="more" type="button" variant="secondary" size="small"></swell-button></div>
-  <span class="said" role="status"></span>`;
+  <swell-empty class="none" hidden><span></span><swell-button slot="actions" class="reset" type="button" variant="secondary" size="small"></swell-button></swell-empty>
+  <div class="foot" hidden><span class="count"></span><swell-button class="more" type="button" variant="secondary" size="small"></swell-button></div>`;
 
 /** What takes a press on its own inside a row. */
 const CONTROL =
-  "a[href], button, input, select, textarea, label, summary, [tabindex], [contenteditable], :disabled";
+  "a[href], button, input, select, textarea, label, summary, [tabindex], [contenteditable], dialog, :disabled";
 /** A text longer than this may take two lines, and is cut after them. */
 const LONG = 36;
+/** One longer than this takes two lines where the columns don't fit otherwise. */
+const HALVED = 18;
 const PAGE = 50;
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** Under this width, in px, a table whose columns don't fit is a list of cards. */
+const CARDS = 560;
+/** A day, or a month. */
+const DAY = /^\d{4}-\d{2}(-\d{2})?$/;
 
 const isEmpty = (value: unknown) =>
-  value === null || value === undefined || value === "" || value !== value;
-
-/** The value of a field of a record, with dots for one inside. */
-function read(row: TableRow, field: string): unknown {
-  if (field in row) return row[field];
-  return field
-    .split(".")
-    .reduce<unknown>(
-      (value, name) => (isEmpty(value) ? undefined : (value as TableRow)[name]),
-      row,
-    );
-}
+  value === null ||
+  value === undefined ||
+  value === "" ||
+  ((typeof value === "number" || value instanceof Date) &&
+    Number.isNaN(Number(value)));
 
 function toDate(value: unknown): Date | undefined {
   const date = new Date(value as string | number | Date);
@@ -128,13 +130,11 @@ function toDate(value: unknown): Date | undefined {
 const plain = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-const fill = (words: string, values: Record<string, string>) =>
-  words.replace(/\{(\w+)\}/g, (all, name: string) => values[name] ?? all);
-
-/** A field of a CSV. A text that would run as a formula in Excel starts with an apostrophe there. */
+/** A field of a CSV. A text that would run as a formula in Excel starts with an apostrophe there, also after a semicolon, where Excel ends the cell in many countries. */
 function field(text: string): string {
-  const safe =
-    /^[=+\-@\t\r]/.test(text) && Number.isNaN(Number(text)) ? `'${text}` : text;
+  const safe = (
+    /^[=+\-@\t\r]/.test(text) && Number.isNaN(Number(text)) ? `'${text}` : text
+  ).replace(/;(?=[=+\-@\t\r])/g, ";'");
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
@@ -142,21 +142,21 @@ function field(text: string): string {
  * A table of records, for a page of them or in a card: it sorts, searches, filters, shows more and saves a CSV by itself.
  * Give it `columns` and `rows` from script. Numbers align to the end; dates and numbers are written in the page's language.
  * Pressing a heading sorts by it, the largest number and the latest date first.
- * Narrower than 560px, each record is a small card: the first column its title, the others with their labels, and a select sorts.
+ * Where it is narrower than 560px and its columns don't fit, each record is a small card: the first column its title, the others with their labels, and a select sorts.
  * For more than text in a cell, add a child with the slot `<column>:<id of the record>`; the search and the CSV still go by the column, so let its `format` say what such a cell shows.
- * Name the table with `aria-label`.
+ * Name the table with `aria-label` or `aria-labelledby`.
  *
  * @tag swell-table
  * @slot <column>:<id> - What a cell shows in place of its text, such as `<swell-badge slot="status:64f1">Ready</swell-badge>`. A link or a control in it keeps its own press.
  * @slot actions - Buttons after the search, the main one last.
  * @slot empty - What shows while there are no rows, such as a `<swell-empty>` with a button.
- * @attr {string} sort - The `id` of the column the rows are sorted by, with a minus for descending: `-cost`. It follows what the person chooses. Without it, the order of `rows`. Empty values come last either way.
+ * @attr {string} sort - The `id` of the column the rows are sorted by, with a minus for descending: `-cost`. It follows what the user chooses. Without it, the order of `rows`. Empty values come last either way.
  * @attr {string} search - Shows a search field with this label, such as `Find a repair`; it finds words in what the cells say.
  * @attr {number} page-size - How many rows show at first, and how many each press of the button under them adds; 50 by default.
  * @attr {boolean} openable - Pressing a row fires `open`. The first column is its button for the keyboard and screen readers.
  * @attr {string} download - Shows a button that saves the rows the search and the filter leave, all pages of them, as a CSV of this name, such as `repairs.csv`.
  * @attr {boolean} loading - The rows are on their way: bars stand in for them, or the rows that are there fade.
- * @attr {boolean} plain - Draws no frame, for a table in a `<swell-card>`.
+ * @attr {"plain"} appearance - `plain` draws no frame, for a table in a `<swell-card>`; only the attribute sets it.
  * @attr {"small" | "medium"} size - How large the text, the rows and the controls are; `medium` by default.
  * @attr {string} empty - What it says while there are no rows; `Nothing here yet.` by default.
  * @attr {string} all-label - The tab before the filters; `All` by default.
@@ -169,16 +169,22 @@ function field(text: string): string {
  * @attr {string} sort-label - The name of the select that sorts a narrow table; `Sort by` by default.
  * @attr {string} ascending-label - The name of the button beside it that turns the order to ascending; `Sort ascending` by default.
  * @attr {string} descending-label - The same to descending; `Sort descending` by default.
- * @fires {CustomEvent<{ row: Record<string, any> }>} open - A row was pressed, with its record in `detail.row`; it bubbles. A listener that cancels the click on the row keeps it from firing.
- * @fires {CustomEvent<{ sort: string }>} sort - The person sorted the table, with the new `sort` in `detail.sort`; it bubbles.
+ * @attr {string} aria-label - The name of the table for screen readers.
+ * @attr {string} aria-labelledby - The id of an element in the page that names the table in place of `aria-label`, such as its heading.
+ * @fires {CustomEvent<{ row: any }>} open - The user pressed a row, with its record in `detail.row`; it bubbles. A listener that cancels the click keeps it from firing.
+ * @fires {CustomEvent<{ sort: string }>} sort - The user sorted the table, with the new `sort` in `detail.sort`; it bubbles.
+ * @cssstate narrow - Each record is a card.
  */
 export class SwellTable extends SwellShadowElement {
   static override group = "table";
+  static override appearance = "table";
+  static override appearances = ["plain"];
   static override styles = styles;
   static override template = TEMPLATE;
   static override observedAttributes = [
     ...SwellShadowElement.observedAttributes,
     "aria-label",
+    "aria-labelledby",
     "sort",
     "search",
     "page-size",
@@ -188,9 +194,9 @@ export class SwellTable extends SwellShadowElement {
     ...Object.keys(WORDS),
   ];
 
-  #columns: TableColumn[] = [];
-  #rows: TableRow[] = [];
-  #filters: TableFilter[] = [];
+  #columns: readonly TableColumn[] = [];
+  #rows: readonly TableRow[] = [];
+  #filters: readonly TableFilter[] = [];
   /** The label of the chosen filter; none for all rows. */
   #filter: string | undefined;
   #pages = 1;
@@ -202,11 +208,22 @@ export class SwellTable extends SwellShadowElement {
   #queued = false;
   #pressed: { x: number; y: number } | undefined;
   #saying: ReturnType<typeof setTimeout> | undefined;
+  #cards = false;
+  /** Columns are out of sight at the end of the table. */
+  #beyond = false;
+  /** Without it, as in jsdom, it stays a table. */
+  #resized =
+    typeof ResizeObserver === "undefined"
+      ? undefined
+      : new ResizeObserver(() => {
+          this.#cards = false;
+          this.#lay();
+        });
 
   constructor() {
     super();
     const search = this.#search;
-    // What the person types reaches the table only: a native input event would leave the shadow root as the table's own.
+    // What the user types reaches the table only: a native input event would leave the shadow root as the table's own.
     for (const control of [search, this.#find("swell-select")])
       control.addEventListener("input", (event) => event.stopPropagation());
     search.addEventListener("input", () => this.#narrow());
@@ -238,6 +255,9 @@ export class SwellTable extends SwellShadowElement {
       const by = (event.target as Element).closest<HTMLElement>(".by");
       if (by) this.#sortBy(by.dataset.column ?? "");
     });
+    this.#find(".scroll").addEventListener("scroll", () => this.#lay(), {
+      passive: true,
+    });
     const body = this.#body;
     body.addEventListener("pointerdown", ({ clientX: x, clientY: y }) => {
       this.#pressed = { x, y };
@@ -253,32 +273,42 @@ export class SwellTable extends SwellShadowElement {
   }
 
   /** The columns: `{ id, label, value, format, type, sortable }`, of which only `id` is needed. */
-  get columns(): TableColumn[] {
+  get columns(): readonly TableColumn[] | null | undefined {
     return this.#columns;
   }
 
-  set columns(value: TableColumn[] | null | undefined) {
+  set columns(value: readonly TableColumn[] | null | undefined) {
     this.#columns = Array.isArray(value) ? value.filter(Boolean) : [];
     this.#queue();
   }
 
   /** The records, one per row. Set a new array after a change; the search, the filter, the sort and the focus stay. */
-  get rows(): TableRow[] {
+  get rows(): readonly TableRow[] | null | undefined {
     return this.#rows;
   }
 
-  set rows(value: TableRow[] | null | undefined) {
+  set rows(value: readonly TableRow[] | null | undefined) {
     this.#rows = Array.isArray(value) ? value.filter(Boolean) : [];
     this.#queue();
   }
 
   /** Tabs over the rows, each with some of them and their number: `{ label, match }`, such as `{ label: "Rush", match: (row) => row.rush }`. The first tab shows all. */
-  get filters(): TableFilter[] {
+  get filters(): readonly TableFilter[] | null | undefined {
     return this.#filters;
   }
 
-  set filters(value: TableFilter[] | null | undefined) {
-    this.#filters = Array.isArray(value) ? value.filter(Boolean) : [];
+  set filters(value: readonly TableFilter[] | null | undefined) {
+    const filters = Array.isArray(value)
+      ? (value.filter(Boolean) as TableFilter[])
+      : [];
+    const at = this.#filters.findIndex(({ label }) => label === this.#filter);
+    // The chosen one may have only a new label, such as `Late (3)` after `Late (4)`.
+    if (
+      filters.length === this.#filters.length &&
+      !filters.some(({ label }) => label === this.#filter)
+    )
+      this.#filter = filters[at]?.label;
+    this.#filters = filters;
     this.#queue();
   }
 
@@ -330,12 +360,32 @@ export class SwellTable extends SwellShadowElement {
     ])
       upgradeProperty(this, name);
     super.connectedCallback();
+    // The ruler has no height, which the cards change: an observer that changes what it observes reports an error.
+    this.#resized?.observe(this.#find(".ruler"));
     this.#queue();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.#resized?.disconnect();
     clearTimeout(this.#saying);
+  }
+
+  protected override extraStates(): string[] {
+    return this.#cards ? ["narrow"] : this.#beyond ? ["beyond"] : [];
+  }
+
+  /** Draws cards where the columns don't fit a narrow table. They stay until the width or the columns change, so a filter with fewer rows doesn't turn them back. */
+  #lay() {
+    if (!this.#resized || !this.clientWidth) return;
+    if (!this.#cards) {
+      this.updateStates();
+      const { scrollWidth, clientWidth, scrollLeft } = this.#find(".scroll");
+      const hidden = scrollWidth - clientWidth;
+      this.#cards = this.clientWidth < CARDS && hidden > 0;
+      this.#beyond = hidden - Math.abs(scrollLeft) > 1;
+    }
+    this.updateStates();
   }
 
   protected override update(name: string): void {
@@ -401,9 +451,11 @@ export class SwellTable extends SwellShadowElement {
     clearTimeout(this.#saying);
     this.#saying = setTimeout(() => {
       const none = !this.#find(".none").hidden;
-      this.#find(".said").textContent = none
-        ? this.#word("none-label")
-        : this.#find(".count").textContent;
+      announce(
+        this.shadowRoot as ShadowRoot,
+        none ? this.#word("none-label") : this.#find(".count").textContent,
+        "status",
+      );
     }, 500);
   }
 
@@ -438,13 +490,11 @@ export class SwellTable extends SwellShadowElement {
       Math.hypot(event.clientX - from.x, event.clientY - from.y) > 6
     )
       return;
-    // After every handler of the click, so a framework's on the page can still cancel it.
-    setTimeout(() => {
-      if (event.defaultPrevented || !this.isConnected) return;
+    afterClick(event, () =>
       this.dispatchEvent(
         new CustomEvent("open", { bubbles: true, detail: { row } }),
-      );
-    });
+      ),
+    );
   };
 
   /** Saves the CSV from a data URL, which works in a frame without an origin of its own. */
@@ -460,24 +510,33 @@ export class SwellTable extends SwellShadowElement {
 
   #views(): View[] {
     const language = languageOf(this);
-    const numbers = new Intl.NumberFormat(language);
     const dates = new Intl.DateTimeFormat(language, { dateStyle: "medium" });
-    // A day without a time is the same day everywhere.
+    // A day without a time, or a month, is the same one everywhere.
     const days = new Intl.DateTimeFormat(language, {
       dateStyle: "medium",
       timeZone: "UTC",
     });
+    const months = new Intl.DateTimeFormat(language, {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
     return this.#columns.map((column) => {
-      const { id, label = "", format } = column;
-      const from = column.value ?? id;
-      const value = (row: TableRow) =>
-        typeof from === "function" ? from(row) : read(row, from);
+      const { id, label = "" } = column;
+      const format =
+        typeof column.format === "function" ? column.format : undefined;
+      const options = format ? undefined : (column.format ?? undefined);
+      const numbers = new Intl.NumberFormat(
+        language,
+        options as Intl.NumberFormatOptions,
+      );
+      const value = (row: TableRow) => read(row, column.value ?? id);
       let first: unknown;
       if (!column.type)
         for (const row of this.#rows) if (!isEmpty((first = value(row)))) break;
       const type =
         column.type ??
-        (typeof first === "number"
+        (options || typeof first === "number"
           ? "number"
           : first instanceof Date
             ? "date"
@@ -489,7 +548,10 @@ export class SwellTable extends SwellShadowElement {
         if (type === "number" && Number.isFinite(Number(given)))
           return numbers.format(Number(given));
         const date = type === "date" ? toDate(given) : undefined;
-        if (date) return (DAY.test(String(given)) ? days : dates).format(date);
+        if (date) {
+          const day = DAY.exec(String(given));
+          return (day ? (day[1] ? days : months) : dates).format(date);
+        }
         return Array.isArray(given) ? given.join(", ") : String(given);
       };
       const key = (row: TableRow) => {
@@ -509,9 +571,12 @@ export class SwellTable extends SwellShadowElement {
         if (type === "number") return String(Number(number.toPrecision(15)));
         const given = String(value(row));
         if (DAY.test(given)) return given;
-        const at = new Date(number);
-        at.setMinutes(at.getMinutes() - at.getTimezoneOffset());
-        return at.toISOString().slice(0, 16).replace("T", " ");
+        // The clock of that moment as if it stood in UTC, which ISO writes.
+        const ahead = new Date(number).getTimezoneOffset() * 60_000;
+        return new Date(number - ahead)
+          .toISOString()
+          .slice(0, 16)
+          .replace("T", " ");
       };
       return {
         id,
@@ -526,7 +591,7 @@ export class SwellTable extends SwellShadowElement {
   }
 
   /** The records the search and the filter leave, sorted. */
-  #matching(views: View[]): TableRow[] {
+  #matching(views: View[]): readonly TableRow[] {
     const match = this.#filters.find(
       ({ label }) => label === this.#filter,
     )?.match;
@@ -582,9 +647,7 @@ export class SwellTable extends SwellShadowElement {
     this.#drawFilters(any);
     this.#drawBar(any, views);
     const table = this.#find("table");
-    const name = this.getAttribute("aria-label");
-    if (name) table.setAttribute("aria-label", name);
-    else table.removeAttribute("aria-label");
+    set(table, "aria-label", accessibleName(this) || null);
     table.setAttribute("aria-busy", String(this.loading));
     this.#find(".scroll").hidden = !shown && !waiting;
     const shape = JSON.stringify([
@@ -594,6 +657,7 @@ export class SwellTable extends SwellShadowElement {
     ]);
     if (shape !== this.#shape) {
       this.#shape = shape;
+      this.#cards = false;
       this.#lines.clear();
       this.#body.replaceChildren(...(waiting ? this.#bones(views) : []));
       this.#find("thead tr").replaceChildren(...views.map(headCell));
@@ -616,6 +680,7 @@ export class SwellTable extends SwellShadowElement {
     this.#find(".more").textContent = fill(this.#word("more-label"), {
       count: numbers.format(Math.min(this.#size, rows.length - shown)),
     });
+    this.#lay();
   }
 
   #drawFilters(any: boolean) {
@@ -624,7 +689,7 @@ export class SwellTable extends SwellShadowElement {
       this.#filter = undefined;
     this.#find(".filters").hidden = !any || !filters.length;
     const tabs = this.#find<SwellTabs>("swell-tabs");
-    set(tabs, "aria-label", this.getAttribute("aria-label"));
+    set(tabs, "aria-label", accessibleName(this) || null);
     set(tabs, "size", this.getAttribute("size"));
     while (tabs.children.length > filters.length + 1)
       tabs.lastElementChild?.remove();
@@ -674,7 +739,8 @@ export class SwellTable extends SwellShadowElement {
 
     const sortable = views.filter((view) => view.sortable);
     const sort = this.#find(".sort");
-    sort.hidden = !any || !sortable.length;
+    // One row has no order.
+    sort.hidden = !any || !sortable.length || this.#rows.length === 1;
     const select = this.#find<SwellSelect>("swell-select");
     set(select, "size", size);
     set(select, "aria-label", this.#word("sort-label"));
@@ -740,9 +806,12 @@ export class SwellTable extends SwellShadowElement {
       tr.setAttribute("role", "row");
       tr.className = "bone";
       tr.append(
-        ...views.map((_, index) => {
+        ...views.map(({ label, type }, index) => {
           const cell = document.createElement("td");
           cell.setAttribute("role", "cell");
+          if (!label) return cell;
+          cell.className = type;
+          cell.dataset.label = label;
           const bar = document.createElement("swell-skeleton");
           bar.style.width = `${45 + ((row * 17 + index * 29) % 40)}%`;
           cell.append(bar);
@@ -764,15 +833,14 @@ export class SwellTable extends SwellShadowElement {
     const ids = new Map(this.#rows.map((row, index) => [row, index]));
     const lines = new Map<string, Line>();
     for (const row of rows) {
-      const id = String(row.id ?? ids.get(row));
-      let key = id;
-      // Two records of one id are two rows.
+      let key = String(row.id ?? ids.get(row));
+      // Two records of one id are two rows, and the first has what is slotted for it.
       while (lines.has(key)) key += "+";
       const line = this.#lines.get(key) ?? this.#line(views);
       lines.set(key, line);
       this.#records.set(line.tr, row);
       views.forEach(({ id: column }, index) =>
-        this.#drawCell(line, index, views, row, `${column}:${id}`, slotted),
+        this.#drawCell(line, index, views, row, `${column}:${key}`, slotted),
       );
     }
     for (const [key, { tr }] of this.#lines) if (!lines.has(key)) tr.remove();
@@ -821,7 +889,10 @@ export class SwellTable extends SwellShadowElement {
     const slot = cell.querySelector("slot") as HTMLSlotElement;
     if (slot.name !== name) slot.name = name;
     cell.className = view.type;
-    cell.classList.toggle("long", view.type === "text" && text.length > LONG);
+    const { length } = view.type === "text" ? text : "";
+    cell.classList.toggle("long", length > LONG);
+    cell.classList.toggle("halved", length > HALVED && length <= LONG);
+    cell.style.setProperty("--_swell-table-half", `${length / 2 + 2}ch`);
     cell.classList.toggle("slotted", rich);
     cell.classList.toggle("blank", !text && !rich);
     set(cell, "data-label", view.label || null);

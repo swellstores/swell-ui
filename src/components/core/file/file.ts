@@ -1,3 +1,4 @@
+import { fill } from "../../../runtime/content.ts";
 import { defineElement, upgradeProperty } from "../../../runtime/define.ts";
 import {
   createDescription,
@@ -7,6 +8,7 @@ import {
 } from "../../../runtime/description.ts";
 import { SwellFieldElement } from "../../../runtime/element.ts";
 import { onFormReset } from "../../../runtime/form.ts";
+import { languageOf } from "../../../runtime/language.ts";
 import styles from "./file.css?inline";
 
 const PASSED = ["name", "accept"];
@@ -75,9 +77,9 @@ function takes(accept: string | null, { name, type }: File): boolean {
   );
 }
 
-/** What the field says of a refused file, with the kinds it takes when they have a short name. */
-function refusal(accept: string | null): string {
-  const names = kinds(accept).map(
+/** The kinds an `accept` lists by their short names, such as `.csv` and `image`; one without keeps its MIME type. */
+const kindNames = (accept: string | null) =>
+  kinds(accept).map(
     (kind) =>
       /^(image|audio|video)\/\*$/.exec(kind)?.[1] ??
       kind.replace(
@@ -85,10 +87,6 @@ function refusal(accept: string | null): string {
         ".$1",
       ),
   );
-  return names.length === 0 || names.some((name) => name.includes("/"))
-    ? "can’t be used here."
-    : `can’t be used: only ${new Intl.ListFormat("en").format(names)} files work here.`;
-}
 
 /** A size in bytes for people, such as `12 kB`, in the language of the page around `element`. */
 function sizeText(bytes: number, element: Element): string {
@@ -101,19 +99,12 @@ function sizeText(bytes: number, element: Element): string {
           ? ["megabyte", 1e6]
           : ["gigabyte", 1e9];
   const value = bytes / divisor;
-  const format = (language?: string) =>
-    new Intl.NumberFormat(language, {
-      style: "unit",
-      unit,
-      unitDisplay: unit === "byte" ? "long" : "short",
-      maximumFractionDigits: value < 9.95 ? 1 : 0,
-    }).format(value);
-  try {
-    return format(element.closest("[lang]")?.getAttribute("lang") || undefined);
-  } catch {
-    // A `lang` that is no language tag, such as en_US.
-    return format();
-  }
+  return new Intl.NumberFormat(languageOf(element), {
+    style: "unit",
+    unit,
+    unitDisplay: unit === "byte" ? "long" : "short",
+    maximumFractionDigits: value < 9.95 ? 1 : 0,
+  }).format(value);
 }
 
 const same = (some: File[], others: File[]) =>
@@ -174,10 +165,10 @@ function preview(file: File, place: HTMLElement) {
  * @attr {"xsmall" | "small" | "medium" | "large" | "xlarge"} size - How large the field is, by the height and text of a control of the size; `medium` by default.
  * @attr {string} choose-label - The words in the area; `Choose a file` by default, or `Choose files`.
  * @attr {string} drop-label - The words after them, where files can be dropped: not on a touch screen; `or drop it here` by default, or `or drop them here`.
- * @attr {string} remove-label - The name of a remove button, before the file's name; `Remove` by default.
- * @attr {string} refused-label - What is said after the name of a file of another kind; by default `can’t be used: only .csv files work here.`, with the kinds in `accept`.
- * @fires input - The person picked, dropped or removed a file; it bubbles from the native input.
- * @fires change - The person picked, dropped or removed a file, after `input`; it bubbles from the native input.
+ * @attr {string} remove-label - The name of a remove button, with `{name}` for the file's name; `Remove {name}` by default.
+ * @attr {string} refused-label - What is said of a file of another kind, with `{name}` for its name and `{kinds}` for the kinds in `accept`; by default `{name} can’t be used: only {kinds} files work here.`
+ * @fires input - The user picked, dropped or removed a file; it bubbles from the native input.
+ * @fires change - The user picked, dropped or removed a file, after `input`; it bubbles from the native input.
  */
 export class SwellFile extends SwellFieldElement {
   static override labelPosition = false;
@@ -307,7 +298,14 @@ export class SwellFile extends SwellFieldElement {
     control.addEventListener("input", this.#onPick);
     control.addEventListener("change", this.#onPick);
     // A file fixed and picked again is told of only by an empty input: the browser compares the names.
-    control.addEventListener("click", () => (control.value = ""));
+    control.addEventListener("click", (event) => {
+      // Without a dialog no `cancel` brings the files back: a script's click opens none, unless the user has just pressed something, and nor does one that a listener cancels.
+      if (navigator.userActivation?.isActive === false) return;
+      control.value = "";
+      setTimeout(() => {
+        if (event.defaultPrevented) this.#show(this.#files);
+      });
+    });
     control.addEventListener("cancel", () => this.#show(this.#files));
     this.#control = control;
     const words = create("span", "words");
@@ -410,7 +408,7 @@ export class SwellFile extends SwellFieldElement {
         row.remove();
         this.#rows.delete(file);
       }
-    const label = this.getAttribute("remove-label") ?? "Remove";
+    const label = this.getAttribute("remove-label") ?? "Remove {name}";
     files.forEach((file, index) => {
       const row = this.#rows.get(file) ?? this.#row(file);
       this.#rows.set(file, row);
@@ -418,7 +416,7 @@ export class SwellFile extends SwellFieldElement {
       if (there !== row) this.#list.insertBefore(row, there ?? null);
       const remove = row.lastElementChild as HTMLButtonElement;
       remove.disabled = this.disabled;
-      remove.setAttribute("aria-label", `${label} ${file.name}`);
+      remove.setAttribute("aria-label", fill(label, { name: file.name }));
     });
     this.#list.hidden = files.length === 0;
   }
@@ -531,18 +529,27 @@ export class SwellFile extends SwellFieldElement {
 
   /** Says which files were refused, by name, or clears that. */
   #refuse(files: File[]) {
-    const names = document.createElement("bdi");
-    names.textContent =
+    const names =
       files
         .slice(0, 3)
         .map((file) => file.name)
         .join(", ") + (files.length > 3 ? ", …" : "");
+    const kinds = kindNames(this.getAttribute("accept"));
+    const own = this.getAttribute("refused-label");
     const words =
-      this.getAttribute("refused-label") ??
-      refusal(this.getAttribute("accept"));
-    this.#refused.replaceChildren(
-      ...(files.length ? [names, ` ${words}`] : []),
-    );
+      own ??
+      (kinds.length === 0 || kinds.some((kind) => kind.includes("/"))
+        ? "{name} can’t be used here."
+        : "{name} can’t be used: only {kinds} files work here.");
+    this.#refused.textContent = files.length
+      ? fill(words, {
+          // Isolated, so a name from right to left leaves the words around it in order.
+          name: `\u2068${names}\u2069`,
+          kinds: new Intl.ListFormat(own ? languageOf(this) : "en").format(
+            kinds,
+          ),
+        })
+      : "";
   }
 }
 

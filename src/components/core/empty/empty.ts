@@ -2,7 +2,7 @@ import { defineElement } from "../../../runtime/define.ts";
 import { SwellShadowElement } from "../../../runtime/element.ts";
 import styles from "./empty.css?inline";
 
-const TEMPLATE = `<span class="icon" hidden><slot name="start"></slot></span><div class="words"><div class="heading" role="heading" aria-level="2" hidden></div><div class="body"><slot></slot></div></div><slot name="action"></slot>`;
+const TEMPLATE = `<span class="icon" hidden><slot name="start"></slot></span><div class="words"><div class="heading" role="heading" aria-level="2" hidden></div><div class="body"><slot></slot></div></div><slot name="actions"></slot>`;
 
 /**
  * An empty state: what a list, a card or a page says while it has nothing to show, with what to do about it.
@@ -11,7 +11,7 @@ const TEMPLATE = `<span class="icon" hidden><slot name="start"></slot></span><di
  * @tag swell-empty
  * @slot - A sentence under the heading, or alone.
  * @slot start - An icon above the heading; an svg is drawn at 20px, in a quiet box.
- * @slot action - What to do about it: a `<swell-button>`, two at most, the main one first.
+ * @slot actions - What to do about it: a `<swell-button>`, or two, the main one last.
  * @attr {string} heading - What isn't here, in a few words.
  * @attr {number} level - The level of the heading, 1 to 6; 2 by default.
  */

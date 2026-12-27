@@ -57,7 +57,7 @@
 }
 
 @media print {
-  :host slot[name="action"] {
+  :host slot[name="actions"] {
     display: none;
   }
 }

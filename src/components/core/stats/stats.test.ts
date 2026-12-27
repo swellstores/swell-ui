@@ -45,6 +45,13 @@ describe("swell-stat", () => {
     ).toContain("3,4");
   });
 
+  it("keeps the line of a value that isn't there yet", () => {
+    const el = stat('label="Sales"');
+    const height = el.getBoundingClientRect().height;
+    el.setAttribute("value", "$48,210");
+    expect(el.getBoundingClientRect().height).toBe(height);
+  });
+
   it.each(["", "soon", "Infinity"])(
     "shows no line under the value for a change of %j",
     (change) => {
