@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "description": "Web components for Swell checkout, dashboard, apps and storefronts, styled by the host through design tokens.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/swellstores/swell-ui.git"
+  },
   "publishConfig": {
     "access": "public"
   },

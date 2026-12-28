@@ -6,6 +6,8 @@ on:
 
 permissions:
   contents: read
+  # npm knows the job by this, without a token: the package names it as its trusted publisher
+  id-token: write
 
 jobs:
   publish:
@@ -23,7 +25,5 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       # Twice if need be: WebKit's build for Linux now and then ends the page of the tests
       - run: npm run check || npm run check
-      # The check built the package; the token is for this step alone
+      # The check built the package
       - run: npm publish --ignore-scripts
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
