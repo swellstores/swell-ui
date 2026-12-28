@@ -6,12 +6,16 @@ import {
   reachOf,
   widthOf,
 } from "./theme-values.ts";
-import { cut, safe } from "./values.ts";
+import { cut, safe, supports } from "./values.ts";
 
 /** What a theme's CSS may hold, in characters: the time to read it grows faster than its length. */
 export const MOST = 65_536;
-/** How deep its brackets may stand in each other: at some thousand the browser's own parser ends the page. */
-export const DEEPEST = 50;
+/** How deep its brackets may stand in each other, those of `@media` and a rule with them: Chrome's time to read a `color-mix()` in another doubles with each. */
+export const DEEPEST = 10;
+/** What one selector or declaration may hold, in characters: WebKit ends the page over a selector with thousands of steps, and takes a minute for thousands of grid areas. */
+export const LONGEST = 2000;
+/** What a string may hold, in characters: more is the data of an address. */
+const MOST_OF_STRING = 200;
 /** What one selector and one list of selectors may hold: WebKit throws at a selector without end. */
 const MOST_OF_SELECTOR = 200;
 const MOST_SELECTORS = 100;
@@ -80,7 +84,7 @@ function splitBorders(style: CSSStyleDeclaration): void {
     const [color = "currentcolor", more] = parts.filter(
       (part) => part !== width && part !== line,
     );
-    if (!line || more || !CSS.supports("color", color)) continue;
+    if (!line || more || !supports("color", color)) continue;
     for (const side of border === "border" ? SIDES : [border]) {
       style.setProperty(`${side}-width`, width ?? "medium");
       style.setProperty(`${side}-style`, line);
@@ -355,21 +359,42 @@ const PIECE =
   /\/\*[^]*?(?:\*\/|$)|url\((?![ \t\n\r\f]*["'])(?:\\[^]|[^)\\])*\)?|\\[^]?[\w\u0080-\uffff-]*|"(?:\\(?:\r\n|[^])|[^"\\\n\r\f])*"?|'(?:\\(?:\r\n|[^])|[^'\\\n\r\f])*'?/gi;
 const CLOSING: Record<string, string> = { "(": ")", "[": "]", "{": "}" };
 
-/** The text of a theme for the browser to read, without what could hide a bracket: comments, escapes, and what an address or a broken string holds. Undefined when its brackets stand in each other too deep. */
+/** The text of a theme for the browser to read, without what could hide a bracket: comments, escapes, and what an address or a broken string holds. Undefined when its brackets stand in each other too deep, or a selector or declaration goes on too long. */
 export function legible(css: string): string | undefined {
-  const text = css.replace(PIECE, (piece) => {
-    if (/^url/i.test(piece)) return "url()";
-    if (/^["']/.test(piece))
-      return /^(["'])[^\\]*\1$/.test(piece) ? piece : '""';
-    return " ";
-  });
+  const text = css
+    .replace(PIECE, (piece) => {
+      if (/^url/i.test(piece)) return "url()";
+      if (/^["']/.test(piece))
+        return piece.length <= MOST_OF_STRING && /^(["'])[^\\]*\1$/.test(piece)
+          ? piece
+          : '""';
+      return " ";
+    })
+    // Chrome 159 ends the page over one in `min()` or `abs()`.
+    .replace(/\brandom\(/gi, "none(");
   const open: string[] = [];
-  for (const mark of text.replace(/"[^"]*"|'[^']*'/g, "")) {
+  let whole = 0;
+  let part = 0;
+  let longest = 0;
+  for (const mark of text.replace(/"[^"]*"|'[^']*'/g, (string) =>
+    " ".repeat(string.length),
+  )) {
+    // In brackets, but for those of a rule, these end nothing.
+    const ends = "{};,".includes(mark) && open.every((each) => each === "}");
+    if (ends && mark !== ",") {
+      // A selector goes on to its comma, a declaration past it.
+      if ((mark === "{" ? longest : whole) > LONGEST) return undefined;
+      whole = part = longest = 0;
+    } else {
+      whole++;
+      part = ends ? 0 : part + 1;
+      longest = Math.max(longest, part);
+    }
     const closing = CLOSING[mark];
     if (closing && open.push(closing) > DEEPEST) return undefined;
     if (mark === open.at(-1)) open.pop();
   }
-  return text;
+  return whole > LONGEST ? undefined : text;
 }
 
 /** The text of a stylesheet's rules. */

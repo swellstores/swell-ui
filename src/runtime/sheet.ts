@@ -7,7 +7,14 @@ import {
   type Config,
   type Theme,
 } from "./tokens.generated.ts";
-import { cleanTheme, DEEPEST, legible, MOST, textOf } from "./theme-css.ts";
+import {
+  cleanTheme,
+  DEEPEST,
+  legible,
+  LONGEST,
+  MOST,
+  textOf,
+} from "./theme-css.ts";
 import { isTokenValue, plain, toCss } from "./values.ts";
 
 export interface Flattened {
@@ -134,7 +141,7 @@ function readCss(result: Flattened, value: unknown) {
   const text = textOf(sheet);
   if (readable === undefined || text.length > MOST) {
     result.warnings.push(
-      `Swell UI: css takes up to ${String(MOST)} characters, with brackets up to ${String(DEEPEST)} deep in each other, and none of this one applies${readable === undefined ? "" : `: with a line for each side of its borders and corners, the browser reads ${String(text.length)}`}`,
+      `Swell UI: css takes up to ${String(MOST)} characters, with brackets up to ${String(DEEPEST)} deep in each other and up to ${String(LONGEST)} in one selector or declaration, and none of this one applies${readable === undefined ? "" : `: with a line for each side of its borders and corners, the browser reads ${String(text.length)}`}`,
     );
     return;
   }

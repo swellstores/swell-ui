@@ -27,6 +27,22 @@ describe("defaults", () => {
     );
   });
 
+  it("takes colors and shadows where the document can't check them, as in jsdom", () => {
+    vi.stubGlobal("CSS", { escape: CSS.escape });
+    try {
+      configure({
+        color: { accent: "#123456" },
+        components: { switch: { shadow: "0 1px 2px" } },
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(root().getPropertyValue("--swell-color-accent")).toContain(
+      "#123456",
+    );
+    expect(root().getPropertyValue("--swell-switch-shadow")).toBe("0 1px 2px");
+  });
+
   it("takes the prototype's durations", () => {
     const duration = (name: string) =>
       root().getPropertyValue(`--swell-motion-duration-${name}`).trim();

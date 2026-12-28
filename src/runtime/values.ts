@@ -27,13 +27,18 @@ const paints = (value: string): boolean =>
     FUNCTIONS.has((name as string).toLowerCase()),
   );
 
-/** Whether every quote and bracket of `value` is closed: an open one takes in the rest of the sheet. */
+/** How deep the brackets of a value may stand in each other: Chrome's time to read a `color-mix()` in another doubles with each. */
+const DEEPEST = 8;
+
+/** Whether every quote and bracket of `value` is closed, as an open one takes in the rest of the sheet, and none too deep. */
 function isClosed(value: string): boolean {
   const open: string[] = [];
-  for (const mark of withoutStrings(value).match(/["'()[\]]/g) ?? [])
+  for (const mark of withoutStrings(value).match(/["'()[\]]/g) ?? []) {
     if (mark === "(") open.push(")");
     else if (mark === "[") open.push("]");
     else if (mark !== open.pop()) return false;
+    if (open.length > DEEPEST) return false;
+  }
   return open.length === 0;
 }
 
@@ -60,6 +65,13 @@ export function cut(text: string, mark: RegExp): string[] {
   return parts.map((part) => part.trim()).filter(Boolean);
 }
 
+/** Whether the browser takes `value` for `property`. A document that can't say, such as jsdom, takes any. */
+export const supports = (property: string, value: string): boolean =>
+  (globalThis.CSS as Partial<typeof CSS> | undefined)?.supports?.(
+    property,
+    value,
+  ) ?? true;
+
 /** What a color starts with: a hash, a name or a function of one. `inherit` and its like are none: they take over what stands around. */
 const COLOR =
   /^(?:#[\da-f]+$|(?!(?:inherit|initial|unset|revert)$)[a-z]+$|(?:rgba?|hsla?|hwb|(?:ok)?(?:lab|lch)|color(?:-mix)?|light-dark|contrast-color)\()/i;
@@ -70,7 +82,7 @@ const VARIABLE =
 /** Whether `value` is one color. The browser takes anything with `var()` or `env()` for one, also `env(x, 900px red)`, which is a length and a color in a shadow. */
 export function isColor(value: string): boolean {
   const color = value.trim();
-  if (!safe(color) || !CSS.supports("color", color)) return false;
+  if (!safe(color) || !supports("color", color)) return false;
   if (cut(color.replaceAll(")", ") "), /\s/).length > 1) return false;
   const [variable, instead] = VARIABLE.exec(color) ?? [];
   return variable
@@ -122,7 +134,7 @@ export function isTokenValue(name: string, value: unknown): boolean {
         safe(value) &&
         !value.includes(",") &&
         !/\binset\b/.test(value) &&
-        CSS.supports("box-shadow", `${value} red`)
+        supports("box-shadow", `${value} red`)
       );
     default:
       return typeof value === "string" && safe(value);

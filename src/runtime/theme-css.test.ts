@@ -638,7 +638,7 @@ describe("what a theme's css can't do", () => {
     "text-shadow: 9px 0 red",
     "text-shadow: 1px 0 red, 2px 0 red, 3px 0 red",
     `background-image: ${Array(9).fill("linear-gradient(red, blue)").join(", ")}`,
-    `background-image: linear-gradient(${Array(400).fill("red").join(", ")})`,
+    `background-image: linear-gradient(${Array(300).fill("red").join(", ")})`,
     "border-style: var(--none, none)",
     "border-width: calc(0px)",
     "letter-spacing: -30px",
@@ -755,16 +755,29 @@ describe("what a theme's css can't do", () => {
       `${"@media all{".repeat(5000)} swell-button { color: red }`,
     );
     expect(kept).toBe("");
-    expect(said).toContain("brackets up to 50 deep");
+    expect(said).toContain("brackets up to 10 deep");
   });
 
   it.each([
     ["rules", "a{".repeat(8000)],
     ["scopes", "@scope{".repeat(8000)],
     ["selectors", ":is(".repeat(15_000)],
+    ["steps", `swell-a${" a".repeat(32_000)}{color:red}`],
+    ["steps with lists", `swell-a${" :is(a,b)".repeat(7000)}{color:red}`],
+    ["steps before others", `swell-a${" a".repeat(32_000)},b,c{color:red}`],
+    ["steps in a rule", `@media all{swell-a${" a".repeat(32_000)}{color:red}}`],
+    ["one without steps", `swell-a${"[size]".repeat(8300)}{color:red}`],
+    ["steps with a block", `swell-a${" :is({})".repeat(8000)}{color:red}`],
     [
       "conditions",
       `@media ${"(".repeat(8000)}hover${")".repeat(8000)}{swell-a{color:red}}`,
+    ],
+    ["colors in colors", `swell-a{color:${"color-mix(in srgb,".repeat(45)}`],
+    ["a declaration", `swell-a{color:${"a ".repeat(2000)};}swell-b{color:red}`],
+    ["one that's left open", `swell-a{color:${"a, ".repeat(2000)}`],
+    [
+      "names of areas",
+      `swell-a{grid-template-areas:${Array.from({ length: 30 }, (_, i) => `"${"abcdefghi ".repeat(9)}${String(i)}"`).join(" ")}}`,
     ],
     ["a comment that closes them", "a{/*}*/".repeat(8000)],
     ["a string that closes them", `a{b:"}";`.repeat(8000)],
@@ -794,6 +807,13 @@ describe("what a theme's css can't do", () => {
     const start = performance.now();
     theme(css);
     expect(performance.now() - start).toBeLessThan(4000);
+  });
+
+  it("keeps a number at random from the browser, and the data of an address", () => {
+    const { kept } = theme(
+      `a{width:min(random(1px,2px))} swell-card{width:ABS(Random(1px,2px));background:url("data:,${"a".repeat(9000)}")} swell-button{color:red}`,
+    );
+    expect(kept).toMatch(/^swell-button \{ color: red; ?\}$/);
   });
 
   it("turns a quote that's left open into rules of its own", () => {
@@ -1213,7 +1233,7 @@ it("a theme paints every element of the kit but swell-ui", () => {
 describe("a selector without end", () => {
   it.each([
     ["a list", Array(3000).fill("swell-a").join(", ")],
-    ["one", `swell-a${"[size]".repeat(8300)}`],
+    ["one", `swell-a${"[size]".repeat(300)}`],
   ])("%s leaves the rules before it as they were checked", (_, selector) => {
     const button = mount("<swell-button success>A</swell-button>");
     const before = style(button).backgroundColor;
@@ -1354,6 +1374,13 @@ describe("the configuration", () => {
     [{ color: { accent: "var(--x, 900px red)" } }],
     [{ color: { accent: "var(--swell-font-family)" } }],
     [{ color: { accent: `rgb(${"(".repeat(600)}${")".repeat(600)})` } }],
+    [
+      {
+        color: {
+          accent: `${"color-mix(in srgb,".repeat(30)}x${",red)".repeat(30)}`,
+        },
+      },
+    ],
     [{ border: { radius: "calc(1px + [2px)" } }],
   ])("takes no address and nothing left open: %j", (config) => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
