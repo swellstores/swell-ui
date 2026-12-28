@@ -6,10 +6,10 @@ Ask questions in an issue on GitHub. Changes from the Swell team go through pull
 
 A release is published from `main`:
 
-1. In [CHANGELOG.md](CHANGELOG.md), move the entries under `[Unreleased]` to a heading for the new version with its date, and commit.
-2. Bump the version by the rules in [ARCHITECTURE.md → Versioning](ARCHITECTURE.md#versioning): `npm version patch`, `minor` or `major`, which commits and tags it.
+1. In [CHANGELOG.md](CHANGELOG.md), move the entries under `[Unreleased]` to a heading for the new version with its date.
+2. Bump the version by the rules in [ARCHITECTURE.md → Versioning](ARCHITECTURE.md#versioning): `npm version patch`, `minor` or `major`, with `--no-git-tag-version`.
 3. Run the full check and pack the package: `npm run release`.
-4. Publish the packed file: `npm publish swell-swell-ui-<version>.tgz`. A plain `npm publish` from the folder runs the full check first (`prepublishOnly`), which builds the package. The package is public on npm (`publishConfig.access`), so apps and storefronts install it without a token.
-5. Push the commit and the tag: `git push --follow-tags`.
+4. Commit both to `main` and push. The workflow `Test` runs the full check on GitHub, on Linux: wait for it to pass.
+5. Create a release on GitHub from `main` with the new tag `v<version>`. The workflow `Publish to npm` runs the full check, which builds the package, and publishes it with the repository's `NPM_TOKEN` secret. When a step fails, nothing is published: run the job again if the token or the network failed; if the code did, delete the release and its tag, fix `main` and release again. The package is public on npm (`publishConfig.access`), so apps and storefronts install it without a token.
 
 The Swell platform serves the kit at `/.swell/ui/v<major>/` from the version of `@swell/swell-ui` that swell-admin depends on, so a release reaches apps and storefronts once swell-admin takes the new version and deploys.

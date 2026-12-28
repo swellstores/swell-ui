@@ -259,11 +259,13 @@ Within a major version, the public surface keeps its names and meaning, and a mi
 - the entry's functions and the `SwellUI` global: `configure`, `setTheme`, `getConfig`, `onChange`, `version`, `load` and `ready`;
 - the members of the runtime a page shares between copies of the kit.
 
+A host names its variants beside the kit's own colors, in `color`, so a minor version adds no plain color there: it would take the name from a host's variant.
+
 The markup a component renders belongs to the component, including the classes and ids in the light DOM of a field component, and changes with any release.
 
 ### Delivery
 
-The kit ships as the package `@swell/swell-ui`: ES modules with their TypeScript declarations, the React wrappers, the type entries of the other frameworks, the editor data, `custom-elements.json`, the token files with `resolver.json`, and README.md, TOKENS.md and CHANGELOG.md. `npm run release` runs the full check and packs it for `npm publish`. The JavaScript in `dist/`:
+The kit ships as the package `@swell/swell-ui`: ES modules with their TypeScript declarations, the React wrappers, the type entries of the other frameworks, the editor data, `custom-elements.json`, the token files with `resolver.json`, and README.md, TOKENS.md and CHANGELOG.md. `npm run release` runs the full check and packs it, and a release on GitHub publishes it to npm ([CONTRIBUTING.md → Releases](CONTRIBUTING.md#releases)). The JavaScript in `dist/`:
 
 - `index.js`, the entry: the loader and the `SwellUI` global, which import the runtime from its chunk;
 - `<module>.js`, each other module's entry;

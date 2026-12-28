@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-28
+
+The first stable release: from here, a tag, an attribute, an event, a token or a setting is renamed or removed only in a new major version.
+
 ### Added
 
 - `<swell-table>`: a list of records that sorts, searches, filters, shows more and saves a CSV. One bar over the rows holds a picker of the filters, the search, and the host's own actions. A cell can hold the host's own content, an empty one shows a dash, and in a narrow place each record is a card. Its foot says how many there are, in the words of `total-label`. The parts `heading`, `row` and `cell` take the host's styles. Its tokens are `table.padding` and `table.small.padding`, each with `block` and `inline`, and `table.border.radius`.
@@ -28,7 +32,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
-- A token value that loads an address, such as `url()`, or leaves a quote or a bracket open is reported and skipped, as every value that doesn't fit its token. So is `inherit` for a color, and a font of signs, such as Webdings.
+- A token value that loads an address, such as `url()`, leaves a quote or a bracket open, or nests its brackets more than 8 deep is reported and skipped, as every value that doesn't fit its token. So is `inherit` for a color, and a font of signs, such as Webdings.
 - A text field shows nothing for the value `null`, in place of the word "null".
 - An input, a textarea, a lookup, a checkbox and a switch without a `label` take their name from their own `aria-label`.
 - The list of a select or a lookup and the panel of a popover follow their field or trigger when it scrolls inside a shadow root.

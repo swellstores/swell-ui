@@ -15,7 +15,6 @@ The components are custom elements (`<swell-button>`, `<swell-input>`, `<swell-c
 - [Apps and storefronts](#apps-and-storefronts)
 - [Browser support](#browser-support)
 - [API](#api)
-- [Contributing](#contributing)
 - [License](#license)
 
 ## Background
@@ -263,10 +262,6 @@ Swell UI runs in the browser, in Chrome 125, Firefox 126, Safari 17.5 and later.
 - Components: their attributes, properties, events, slots, parts and states, in the package's `custom-elements.json` (Custom Elements Manifest).
 - The entry's functions, also on the `SwellUI` global: `configure`, `setTheme`, `getConfig`, `onChange` and `version` in [TOKENS.md → Configuration](TOKENS.md#configuration), `load` and `ready` in [Loading](#loading).
 - Tokens and settings: [TOKENS.md](TOKENS.md), the files in [`tokens/`](tokens) and each component's `tokens.json`.
-
-## Contributing
-
-Ask questions in an issue on GitHub. [CONTRIBUTING.md](CONTRIBUTING.md) describes how changes and releases are made.
 
 ## License
 
