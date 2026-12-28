@@ -42,10 +42,12 @@ const names = (list?: { name: string }[]) =>
   (list ?? []).map((item) => item.name);
 
 describe("custom-elements.json", () => {
-  it("lists no innerHTML member: a text field's shadow root is not the element", () => {
-    expect(
-      declarations.flatMap((declaration) => names(declaration.members)),
-    ).not.toContain("innerHTML");
+  it("lists no member that a class sets on an element inside it", () => {
+    const members = declarations.flatMap((declaration) =>
+      names(declaration.members),
+    );
+    expect(members).not.toContain("innerHTML");
+    expect(members).not.toContain("className");
   });
 
   it("holds only the public API of the elements", () => {

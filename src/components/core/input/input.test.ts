@@ -12,6 +12,10 @@ const TRANSPARENT = "rgba(0, 0, 0, 0)";
 const control = (el: Element) => el.querySelector("input") as HTMLInputElement;
 const part = (el: Element, name: string) =>
   el.querySelector(`.swell-input-${name}`) as HTMLElement;
+/** Whether the browser has a month field: Chromium does, and WebKit on Linux. */
+const hasMonthField =
+  Object.assign(document.createElement("input"), { type: "month" }).type ===
+  "month";
 /** The visible field: the frame in the shadow root around the native input. */
 const frame = (el: Element) =>
   el.shadowRoot?.querySelector('[part="frame"]') as HTMLElement;
@@ -384,7 +388,7 @@ describe("swell-input", () => {
       expect(validity.valid).toBe(true);
     });
 
-    it.skipIf(server.browser === "chromium")(
+    it.skipIf(hasMonthField)(
       "takes a written month where the browser has no month field",
       () => {
         const el = mount<SwellInput>(

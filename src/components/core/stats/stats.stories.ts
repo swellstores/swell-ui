@@ -127,7 +127,7 @@ export const Overview: Story = {
         grid(
           example(
             "A number with a badge",
-            html`<swell-stats style="width: 420px"
+            html`<swell-stats style="width: min(420px, 100vw - 48px)"
               >${stat(
                 { label: "Trial", note: "Ends on January 4" },
                 html`9 days <swell-badge>Pro</swell-badge>`,

@@ -122,12 +122,32 @@ export const Overview: Story = {
               appearance="steps"
               done-label="Completed"
               value="delivery"
-              style="width: 420px"
+              style="width: min(420px, 100vw - 48px)"
               >${checkout}</swell-tabs
             >`,
           ),
         ),
         "Underlined and segmented tabs are chosen as the arrows move; steps with Enter or Space. A done step shows a check and fills the line to the next one; a disabled step can't be chosen yet.",
+      ),
+      section(
+        "Counts",
+        stack(
+          ...["underline", "segmented"].map((appearance) =>
+            example(
+              appearance === "underline" ? "Underline" : "Segmented",
+              html`<swell-tabs
+                aria-label="Orders"
+                appearance=${appearance}
+                style=${column}
+              >
+                <swell-tab value="open" label="Open" count="12"></swell-tab>
+                <swell-tab value="late" label="Late" count="3"></swell-tab>
+                <swell-tab value="done" label="Done"></swell-tab>
+              </swell-tabs>`,
+            ),
+          ),
+        ),
+        "count is a quiet number after the label, and part of the tab's name.",
       ),
       section(
         "Vertical steps",
@@ -140,7 +160,7 @@ export const Overview: Story = {
               done-label="Completed"
               orientation="vertical"
               value="delivery"
-              style="width: 420px"
+              style="width: min(420px, 100vw - 48px)"
             >
               <swell-tab value="contact" label="Contact" done>
                 <swell-text slot="summary">anna@example.com</swell-text>
@@ -219,7 +239,7 @@ export const LockedStep: Story = {
       aria-label="Checkout"
       appearance="steps"
       value="delivery"
-      style="width: 420px"
+      style="width: min(420px, 100%)"
       @request=${onRequest}
       ><swell-tab value="contact" label="Contact" done>
         <swell-text>anna@example.com</swell-text>

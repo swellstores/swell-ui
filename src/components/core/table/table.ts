@@ -151,7 +151,7 @@ function field(text: string): string {
  * @slot actions - Buttons after the search, the main one last.
  * @slot empty - What shows while there are no rows, such as a `<swell-empty>` with a button.
  * @attr {string} sort - The `id` of the column the rows are sorted by, with a minus for descending: `-cost`. It follows what the user chooses. Without it, the order of `rows`. Empty values come last either way.
- * @attr {string} search - Shows a search field with this label, such as `Find a repair`; it finds words in what the cells say.
+ * @attr {string} search - Shows a search field with this label, such as `Find a repair`, or `Search` where it is empty; it finds words in what the cells say.
  * @attr {number} page-size - How many rows show at first, and how many each press of the button under them adds; 50 by default.
  * @attr {boolean} openable - Pressing a row fires `open`. The first column is its button for the keyboard and screen readers.
  * @attr {string} download - Shows a button that saves the rows the search and the filter leave, all pages of them, as a CSV of this name, such as `repairs.csv`.
@@ -178,6 +178,7 @@ function field(text: string): string {
  * @csspart heading - The heading of a column.
  * @csspart row - The row of a record.
  * @csspart cell - A cell of a record.
+ * @cssstate plain - The table draws no frame.
  * @cssstate narrow - Each record is a card.
  */
 export class SwellTable extends SwellShadowElement {
@@ -215,8 +216,6 @@ export class SwellTable extends SwellShadowElement {
   #saying: ReturnType<typeof setTimeout> | undefined;
   #spoken = "";
   #cards = false;
-  /** Columns are out of sight at the end of the table. */
-  #beyond = false;
   /** Without it, as in jsdom, it stays a table. */
   #resized =
     typeof ResizeObserver === "undefined"
@@ -377,7 +376,7 @@ export class SwellTable extends SwellShadowElement {
   }
 
   protected override extraStates(): string[] {
-    return this.#cards ? ["narrow"] : this.#beyond ? ["beyond"] : [];
+    return this.#cards ? ["narrow"] : [];
   }
 
   /** Draws cards where the columns don't fit a narrow table. They stay until the width or the columns change, so a filter with fewer rows doesn't turn them back. */
@@ -385,10 +384,15 @@ export class SwellTable extends SwellShadowElement {
     if (!this.#resized || !this.clientWidth) return;
     if (!this.#cards) {
       this.updateStates();
-      const { scrollWidth, clientWidth, scrollLeft } = this.#find(".scroll");
+      const scroll = this.#find(".scroll");
+      const { scrollWidth, clientWidth, scrollLeft } = scroll;
       const hidden = scrollWidth - clientWidth;
       this.#cards = this.clientWidth < CARDS && hidden > 0;
-      this.#beyond = hidden - Math.abs(scrollLeft) > 1;
+      // Columns are out of sight at the end of the table.
+      scroll.classList.toggle(
+        "beyond",
+        !this.#cards && hidden - Math.abs(scrollLeft) > 1,
+      );
     }
     this.updateStates();
   }
@@ -745,7 +749,8 @@ export class SwellTable extends SwellShadowElement {
     const search = this.#search;
     const label = this.getAttribute("search");
     search.hidden = !any || label === null;
-    for (const name of ["aria-label", "placeholder"]) set(search, name, label);
+    for (const name of ["aria-label", "placeholder"])
+      set(search, name, label || "Search");
     set(search, "size", size);
     const clear = this.#find(".clear");
     clear.hidden = !search.value;

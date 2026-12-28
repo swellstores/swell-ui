@@ -303,8 +303,13 @@ swell-file .swell-file-remove:disabled {
   cursor: not-allowed;
 }
 
+/* As faded as a disabled control, also in a theme that doesn't fade a disabled field. */
 swell-file .swell-file-remove:disabled {
   color: var(--swell-color-muted);
+  opacity: min(
+    1,
+    var(--swell-control-disabled-opacity) / var(--swell-field-disabled-opacity)
+  );
 }
 
 swell-file .swell-file-hint,

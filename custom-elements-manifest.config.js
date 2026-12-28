@@ -5,8 +5,8 @@ const isPublic = (member) =>
   member.privacy !== "private" &&
   member.privacy !== "protected" &&
   !member.name.endsWith("Callback") &&
-  // The analyzer reads `root.innerHTML = …` on a text field's shadow root as a field of the element.
-  member.name !== "innerHTML";
+  // The analyzer reads `root.innerHTML = …` on a text field's shadow root, or `box.className = …` on a toast's box, as a field of the element.
+  !["innerHTML", "className"].includes(member.name);
 
 export default {
   globs: ["src/components/**/*.ts", "src/runtime/text-field.ts"],

@@ -13,6 +13,7 @@ const NARROWEST = 164;
  * @tag swell-stats
  * @slot - The numbers, `<swell-stat>` elements.
  * @attr {"plain"} appearance - `plain` draws a quiet strip without a frame, for numbers over a list; only the attribute sets it.
+ * @cssstate plain - The numbers have no frame.
  */
 export class SwellStats extends SwellShadowElement {
   static override group = "stats";

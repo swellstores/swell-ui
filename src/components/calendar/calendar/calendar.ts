@@ -188,6 +188,7 @@ const nameOf = (entry: Entry, formats: Formats) =>
  * @fires {CustomEvent<{ item: any }>} open - The user pressed an item of an `openable` calendar, with its record in `detail.item`; it bubbles. A listener that cancels the click keeps it from firing.
  * @fires {CustomEvent<{ day: string }>} add - The user pressed a day of an `addable` calendar, or its +, with the day, such as `2026-12-28`, in `detail.day`; it bubbles. A listener that cancels the click keeps it from firing.
  * @fires {CustomEvent<{ month: string; first: string; last: string }>} month - The user moved to another month, with the new `month`, `first` and `last` in `detail`; it bubbles.
+ * @cssstate plain - The calendar draws no frame.
  * @cssstate narrow - The calendar is a small month with a list under it.
  */
 export class SwellCalendar extends SwellShadowElement {

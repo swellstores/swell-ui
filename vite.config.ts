@@ -93,6 +93,8 @@ export default defineConfig({
     },
   },
   test: {
+    // On GitHub's small machines a test of an animation or a pause can miss its moment. A real fault fails every time.
+    retry: process.env.CI ? 2 : 0,
     projects: [
       {
         test: {

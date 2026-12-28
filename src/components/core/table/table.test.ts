@@ -327,6 +327,16 @@ describe("swell-table", () => {
   });
 
   describe("search and filters", () => {
+    it("names a search that the host gives no label", async () => {
+      const el = table("search");
+      await tick();
+      const input = part<HTMLInputElement>(el, ".search input");
+      expect([input.ariaLabel, input.placeholder]).toEqual([
+        "Search",
+        "Search",
+      ]);
+    });
+
     it("finds every word in what the cells say, whatever the case and the accents", async () => {
       const el = table('search="Find a repair"');
       await tick();
@@ -859,6 +869,12 @@ describe("swell-table", () => {
       expect(right(el.querySelector("button") as Element)).toBeLessThan(
         right(el),
       );
+      // The columns fade under them until the last one is in sight.
+      const cell = part(el, "tbody td:last-child");
+      const fade = () => getComputedStyle(cell, "::before").maskImage;
+      expect(fade()).toContain("gradient");
+      scroll.scrollLeft = scroll.scrollWidth;
+      await expect.poll(fade).toBe("none");
     });
 
     it("breaks names of a few words over two lines rather than hide a column", async () => {

@@ -444,6 +444,20 @@ describe("swell-file", () => {
     expect(names(el.files)).toEqual(["a.csv"]);
   });
 
+  it.each([0.5, 1])(
+    "fades the button of a disabled field where the field's own fade is %s",
+    (opacity) => {
+      configure({ field: { disabled: { opacity } } });
+      const { el } = field("disabled");
+      el.files = [file("a.csv")];
+      const button = part(el, "remove");
+      let shown = 1;
+      for (let each: Element | null = button; each; each = each.parentElement)
+        shown *= Number(getComputedStyle(each).opacity);
+      expect(shown).toBe(0.5);
+    },
+  );
+
   it("shows its error and marks the input while invalid", () => {
     const { el } = field('label="Costs" error="Choose a file."');
     expect(part(el, "error").hidden).toBe(true);

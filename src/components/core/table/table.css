@@ -265,16 +265,18 @@
     var(--swell-color-background);
 }
 
-:host(:state(beyond)) tr:not(.bone) > td:last-child:not([data-label])::before,
-:host(:state(beyond)) tr:not(.bone) > td:last-child:not([data-label])::after {
+:host .beyond tr:not(.bone) > td:last-child:not([data-label])::before,
+:host .beyond tr:not(.bone) > td:last-child:not([data-label])::after {
   inset-inline-start: -28px;
   mask: linear-gradient(to left, black calc(100% - 28px), transparent);
 }
 
-:host(:state(beyond):dir(rtl))
+:host(:dir(rtl))
+  .beyond
   tr:not(.bone)
   > td:last-child:not([data-label])::before,
-:host(:state(beyond):dir(rtl))
+:host(:dir(rtl))
+  .beyond
   tr:not(.bone)
   > td:last-child:not([data-label])::after {
   mask: linear-gradient(to right, black calc(100% - 28px), transparent);

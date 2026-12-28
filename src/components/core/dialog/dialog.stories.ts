@@ -5,6 +5,7 @@ import { example, grid, section, sections } from "../../../stories/sections.ts";
 import "../button/button.ts";
 import "../checkbox/checkbox.ts";
 import "../input/input.ts";
+import "../link/link.ts";
 import "../lookup/lookup-list.ts";
 import "../lookup/lookup-option.ts";
 import "../lookup/lookup.ts";

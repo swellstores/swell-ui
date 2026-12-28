@@ -1129,17 +1129,18 @@ describe("swell-lookup focus and updates", () => {
   });
 
   it("fires one change for a choice, and the browser's own change for a later edit", async () => {
+    // Above the lookup, where its open list doesn't cover it.
+    const other = mount('<input aria-label="City">');
     const el = mount(LOOKUP);
-    const after = mount('<input aria-label="City">');
     const change = vi.fn();
     el.addEventListener("change", change);
     await userEvent.type(control(el), "1");
     await userEvent.click(options(el)[0] as Element);
     await tick();
-    await userEvent.click(after);
+    await userEvent.click(other);
     expect(change).toHaveBeenCalledOnce();
     await userEvent.type(control(el), "!");
-    await userEvent.click(after);
+    await userEvent.click(other);
     expect(change).toHaveBeenCalledTimes(2);
   });
 

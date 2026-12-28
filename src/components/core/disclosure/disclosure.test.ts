@@ -309,8 +309,7 @@ describe("swell-disclosure", () => {
     el.open = false;
     expect(el.getBoundingClientRect().height).toBeLessThanOrEqual(open);
     expect(getComputedStyle(trigger(el)).opacity).toBe("0");
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    expect(el.matches(":state(closing)")).toBe(false);
+    await expect.poll(() => el.matches(":state(closing)")).toBe(false);
     expect(getComputedStyle(trigger(el)).position).toBe("static");
     expect(content(el).getBoundingClientRect().height).toBe(0);
   });
